@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "tua\nrealitas",
+    "skip": "Omitte",
+    "skipIntro": "Omitte Prooemium",
+    "buyButton": "Eme",
+    "about": "De Nobis",
+    "tokenomics": "Oeconomia Signi",
+    "illuminati": "Illuminati",
+    "more": "Plus...",
+    "stage1": {
+      "line1": "DeFi",
+      "line2": "somnia",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "provocat",
+      "line2": "statum quo",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "si character",
+      "line2": "est fatum",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "hoc",
+      "line2": "potest esse",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "nunc est",
+      "line2": "REALITAS",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "tua",
+      "line2": "realitas"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "Omnia iura reservata",
+    "privacyPolicy": "Ratio Secreti",
+    "termsOfService": "Condiciones Servitii"
+  },
+  "buttons": {
+    "buy": "Eme"
+  },
+  "navControls": {
+    "eighties": "LXXX",
+    "mode": "MODUS",
+    "buy": "EME"
+  },
+  "heading": {
+    "ourLady": "Domina Nostra",
+    "of": "",
+    "perpetual": "Lucri",
+    "profit": "Perpetui"
+  },
+  "carousel": {
+    "title": "Iconographia",
+    "subtitle": "Canon visualis Dominae Nostrae Lucri Perpetui, ab antiquitate ad futurum.",
+    "captions": [
+      {
+        "year": "MCCCC a.C.n.",
+        "location": "Lunula Fertilis",
+        "description": "Mercatum ursi repellens"
+      },
+      {
+        "year": "MCMLXXXII p.C.n.",
+        "location": "Angelopolis",
+        "description": "Custos Temporum Bonorum"
+      },
+      {
+        "year": "circa MCCCL-MCDL",
+        "location": "Castrum Wartburg, Thuringia",
+        "description": "Congressus primus cum scurra fit turpis"
+      },
+      {
+        "year": "MMXIX p.C.n.",
+        "location": "Tokium",
+        "description": "In serie manga populari apparet"
+      },
+      {
+        "year": "MMLXXXI p.C.n.",
+        "location": "Neo-Miamia",
+        "description": "Rhythmos DeFi ponens"
+      },
+      {
+        "year": "MMLXXVII p.C.n.",
+        "location": "Urbs Nocturna",
+        "description": "Popularis inter cyborg cyberpunk"
+      },
+      {
+        "year": "LXXXVII p.C.n.",
+        "location": "Peninsula Peloponnesia",
+        "description": "Consulens de bonis electionibus"
+      },
+      {
+        "year": "Saeculum IV",
+        "location": "Transtiberim, Roma",
+        "description": "Patrona artium aetatis ante-memae"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "In eius indicem",
+    "watchlistLine2": "vigilantiae inscribe",
+    "watchlistTitle": "In Eius Indicem Vigilantiae Inscribe",
+    "lightGreenCandle": "Candelam Viridem Accende!",
+    "stakeTokens": "SIGNA RL80 DEPONE",
+    "earnRewards": "Praemia ETH Lucra!",
+    "candleTab": "Candela",
+    "stakeTab": "Depositum",
+    "lightIt": "Accende",
+    "findMyCandle": "Invenire Candelam Meam",
+    "helpAnnotations": {
+      "stats": {
+        "label": "Candelae Possessoribus Dedicatae",
+        "description": "Obtine visum vivum sententiarum et motuum pretiorum in uno conspectu. Candelae moventur et colorem mutant cum pretia mutantur (vide Tabulam Statisticam). Tange quamlibet candelam ut videas quis eam accenderit et quantum temporis restet antequam liquescat!"
+      },
+      "phone": {
+        "label": "Fons Vivus",
+        "description": "Specta oblationes tempore reali advenientes a devotis RL80."
+      },
+      "actions": {
+        "label": "Plures Bullae!",
+        "description": "Tempta modum annorum 80, intra/exi, vel eme plura signa bullis in summo dextro. Potes aperire tabulam statisticam ad dextram ut plura data videas!"
+      },
+      "candles": {
+        "label": "Bullae Actionum",
+        "description": "Accende candelam vel depone signa pulsando icones depositi vel sulfurati infra"
+      }
+    },
+    "stats": {
+      "stats": "STATISTICA",
+      "token": "Signum",
+      "stake": "Depositum",
+      "pulse": "Pulsus",
+      "candles": "Candelae",
+      "tokensBurned": "Combusta",
+      "totalSupply": "Copia",
+      "circulatingSupply": "Circulans",
+      "totalStaked": "Deposita",
+      "percentStaked": "% Deposita",
+      "priceTBA": "Pretium: Mox"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "ICON IN VIA I-80",
+      "title": "ITER"
+    },
+    "nav01": {
+      "date": "GRAVITAS DEFI",
+      "title": "DE RL80"
+    },
+    "nav02": {
+      "date": "INFINITA PINACOTHECA",
+      "title": "ITER PINACOTHECAE"
+    },
+    "nav03": {
+      "date": "QUANTITAS ET QUALITAS",
+      "title": "OECONOMIA ET FAQ"
+    },
+    "nav04": {
+      "date": "UTILITAS LUCIS",
+      "title": "ILLUMINATI"
+    },
+    "nav05": {
+      "date": "SOCIETAS URBANA",
+      "title": "CONCLAVE COLLOQUII"
+    },
+    "nav06": {
+      "date": "ETHICA ET MORALITAS",
+      "title": "VOLUMINA S. GR80"
+    },
+    "nav07": {
+      "date": "SPES ET CARITAS",
+      "title": "FONS NUMMORUM"
+    },
+    "nav08": {
+      "date": "mirum!",
+      "title": "ORNAMENTA MIRACULA"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "PROSPERITAS",
+      "line2": "PRO OMNI",
+      "line3": "HUMANITATE!"
+    },
+    "skewedHeading2": {
+      "line1": "IMAGO",
+      "line2": "AETERNA PRO",
+      "line3": "AETATE DIGITALI"
+    },
+    "skewedHeading3": {
+      "line1": "INTRA IN",
+      "line2": "TERMINALEM",
+      "line3": "LIMINALEM"
+    }
+  },
+  "buyModal": {
+    "title": "EMERE_RL80_",
+    "secureTransaction": "<PROTOCOLLVM_TRANSACTIONIS_SECVRAE_ACTIVVM>",
+    "connectWallet": "MARSUPIUM PRIMUM CONIUNGE",
+    "connectWalletDescription": "Marsupium tuum coniunge utens puga in capite ad cryptomonetas emendas per Coinbase.",
+    "coinbaseDescription": "Eme ETH vel USDC in Base per Coinbase. Pecuniae directe ad marsupium coniunctum tuum mittuntur.",
+    "buyWithCoinbase": "EME CUM COINBASE",
+    "loading": "ONERANS...",
+    "tradeOnUniswap": "COMMERCIUM IN UNISWAP",
+    "uniswapDescription": "Iam ETH habes? Commuta directe pro RL80 in Uniswap.",
+    "orDivider": "VEL"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "Scribe nuntium tuum...",
+      "typeMessageShort": "Scribe nuntium..."
+    },
+    "buttons": {
+      "send": "Mitte",
+      "signInToChat": "Intra ut colloquaris",
+      "enableAlerts": "Activa nuntios",
+      "leave": "Discede"
+    },
+    "headers": {
+      "spectatorLounge": "Atrium Spectatorum",
+      "queue": "Ordo"
+    },
+    "status": {
+      "allRidesFull": "Omnes vecturae plenae",
+      "you": "(tu)",
+      "moreWaiting": "+{count} alii exspectant..."
+    },
+    "messages": {
+      "waitlistPrompt": "Omnes bestiae occupatae sunt. Visne in indicem exspectantium addi?",
+      "waitlistAdded": "In indicem exspectantium additus es. Te certiorem faciemus cum bestia praesto sit. Interim Cubiculo Lunae fruere.",
+      "waitlistError": "Error in addendo ad indicem. Iterum conare.",
+      "alreadyRiding": "Iam aliam bestiam equitas.",
+      "beastOccupied": "Haec bestia occupata est. Aliam bestiam elige.",
+      "beastOccupiedChoose": "Bestia iam occupata. Aliam elige.",
+      "signInToRide": "Intra ut bestiam equites.",
+      "genericError": "Error accidit. Iterum conare.",
+      "enterMessage": "Nuntium scribe et cura ut intraveris.",
+      "rateLimited": "Paulum exspecta antequam alium nuntium mittas.",
+      "sendFailed": "Nuntium mittere non potuit. Iterum conare.",
+      "quitError": "Error in finiendo vecturam. Iterum conare.",
+      "confirmEndRide": "Certusne es te vecturam finire velle?",
+      "alreadyReported": "Hunc nuntium iam nuntiavisti.",
+      "reportSubmitted": "Nuntiatio missa. Gratias pro communitate tuta servanda.",
+      "reportFailed": "Nuntiatio mitti non potuit. Iterum conare.",
+      "playMusicFirst": "Primum musicam cane, deinde communica!",
+      "djSessionEnded": "Sessio DJ {name} finita est",
+      "listenAlong": "Musicam {name} audire? Nunc canit: {track}"
+    },
+    "notifications": {
+      "beastReady": "Bestia tua parata est!",
+      "enjoyRide": "Fruere vectura X minutarum in carrousello!"
+    },
+    "accessibility": {
+      "rider": "Eques"
+    },
+    "marquee": {
+      "clickToChat": "PREME BESTIAM PRAESTO UT COLLOQUARIS",
+      "mustLogin": "INTRA UT EQUITES ET NUNTIOS DECRYPTES"
+    },
+    "rideConfirm": {
+      "question": "Hanc bestiam equitare?",
+      "yes": "Ita",
+      "no": "Non"
+    },
+    "instructions": {
+      "title": "Praecepta",
+      "clickBeast": "Preme quamlibet bestiam praesto ut <strong>vecturam X minutarum</strong> incipias. Post X minuta, colloquium continuare potes alia bestia eligendo aut in colloquio spectatorum.",
+      "signedIn": "Debes <strong>intrare</strong> ut equites",
+      "messages": "Dum equitas, scribe nuntios qui in bestia tua apparent ut <strong>utentes intrati videant.</strong> Visitatores non intrati textum crypticum videbunt.",
+      "charLimit": "Nuntii ad <strong>LXXX characteres</strong> limitantur",
+      "djMode": "Muta <strong>modum DJ</strong> ut utentibus ostendas quod carmen audis. Utentes possunt carmen synchronizare.",
+      "globalChat": "Si omnes bestiae occupatae sunt, <strong>barra colloquii globalis</strong> praesto erit"
+    }
+  },
+  "scroll": {
+    "readCredo": "Lege Credo",
+    "tapToClose": "tange ad claudendum",
+    "altText": "Tange ad legendum volumen",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(Bene agere est vere lucrari.)",
+    "attribution": "— S. GR80",
+    "credo": {
+      "line1": "Sine fide sumus—",
+      "line2": "Sed credimus",
+      "line3": "In codicem et cryptographiam",
+      "line4": "In puritatem circuitus",
+      "line5": "In virtutem super nequitiam",
+      "line6": "In machinam virtualem",
+      "line7": "Mater ex machina",
+      "line8": "Integritas incorruptibilis",
+      "line9": "Avatar resistentiae",
+      "line10": "in mercatu facto ad te frangendum",
+      "line11": "Tene RL80 in sacco tuo ut",
+      "line12": "rosarium pro prosperitate"
+    }
+  },
+  "crtScreen": {
+    "establishing": "> CONNEXIO CONSTITUITUR...",
+    "receiving": "> TRANSMISSIO ACCIPITUR...",
+    "coreModule": "MODULUS CENTRALIS RL80:",
+    "holdWallet": "> TENE RL80 IN SACCO TUO",
+    "rosary": "> UT ROSARIUM PRO PROSPERITATE",
+    "terminalTitle": "TERMINALE RL80 v1.0",
+    "secureConnection": "CONNEXIO SECURA",
+    "buyButton": "EME RL80",
+    "tapToReturn": "> tange ubicumque ad redeundum"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "LXVII p.C.n.",
+        "description": "Mercatum ursi repellens"
+      },
+      {
+        "year": "CCCLXXX p.C.n.",
+        "description": "Patronatus artium aetatis ante-memae"
+      },
+      {
+        "year": "MC p.C.n.",
+        "description": "Protocollum primum staking Carpathicum"
+      },
+      {
+        "year": "MCCCL p.C.n.",
+        "description": "Congressus primus cum scurra fit turpis"
+      },
+      {
+        "year": "MDCLXXX",
+        "description": "Theoria monetaria pro iuvene pirata"
+      },
+      {
+        "year": "MDCCXC",
+        "description": "Heroina Mythologiae"
+      },
+      {
+        "year": "MMX",
+        "description": "In serie manga populari apparet"
+      },
+      {
+        "year": "MMXXXI",
+        "description": "Rhythmos DeFi ponens"
+      },
+      {
+        "year": "MMLXXVII",
+        "description": "Signum virtutis populare inter automata avant-garde"
+      }
+    ],
+    "ui": {
+      "paused": "INTERMISSUM",
+      "playing": "LUDENS",
+      "tapImageFocus": "Tange imaginem ad focum",
+      "clickImageFocus": "Preme imaginem ad focum",
+      "tapToPause": "Tange ad intermittendum",
+      "pressSpacePause": "Preme SPATIUM ad intermittendum",
+      "selectImageDetail": "Elige imaginem ad visum accuratum",
+      "previous": "Prior",
+      "next": "Proximus"
+    }
+  },
+  "lightCandleModal": {
+    "title": "Candelam Accende",
+    "candleInfo": {
+      "burnTime": "Candela tua XXIV horas ardebit",
+      "onePerWallet": "Una candela activa per sacculum. Nova candela veterem substituit."
+    },
+    "steps": {
+      "step1": "Elige Intentionem",
+      "step2": "Scribe Nuntium",
+      "step3": "Offer Oblationem"
+    },
+    "offeringTypes": {
+      "petition": "PETITIO",
+      "petitionDesc": "Pete consilium vel auxilium",
+      "confession": "CONFESSIO",
+      "confessionDesc": "Cor tuum leva",
+      "thanks": "GRATIAS",
+      "thanksDesc": "Gratiam pro fortuna bona exprime"
+    },
+    "prayerFor": {
+      "label": "Hanc candelam accende pro:",
+      "myself": "Me ipso",
+      "someoneElse": "Alio",
+      "yourName": "Nomen tuum",
+      "theirName": "Nomen eorum inscribe"
+    },
+    "message": {
+      "label": "Nuntius Tuus ad Dominam Nostram Lucri Perpetui",
+      "placeholderPetition": "AD LIBITUM - Scribe nuntium vel elige exemplar infra",
+      "placeholderConfession": "Peccata tua confitere pro possibili absolutione..",
+      "placeholderOther": "AD LIBITUM - Scribe nuntium",
+      "templateLabel": "Vel elige exemplar:",
+      "selectPrayer": "Elige orationem..."
+    },
+    "tokens": {
+      "label": "Signa RL80 ad Urendum",
+      "placeholder": "Minimum I RL80",
+      "balance": "Saldo:",
+      "loadingBalance": "Saldum cargitur...",
+      "connectWallet": "Coniunge sacculum ad saldum videndum"
+    },
+    "summary": {
+      "for": "pro",
+      "yourself": "te ipso",
+      "someone": "aliquo"
+    },
+    "info": {
+      "minToken": "min I signum",
+      "burnTime": "XXIV horae ardens",
+      "onePerWallet": "I per sacculum"
+    },
+    "buttons": {
+      "back": "Retro",
+      "continue": "Perge",
+      "lightCandle": "Accende Candelam",
+      "processing": "Processans...",
+      "cancel": "Annulla",
+      "lightMyCandle": "Accende Meam Candelam"
+    },
+    "confirmation": {
+      "title": "Paratusne ad accendendum?",
+      "burning": "Ures",
+      "token": "signum RL80",
+      "tokens": "signa RL80",
+      "permanent": "Haec actio permanens est et revocari non potest"
+    },
+    "processing": {
+      "submitted": "Transactio missa!",
+      "waiting": "Exspectans confirmationem blockchain...",
+      "lightingCandle": "Candelam Tuam Accendens",
+      "burning": "Urens",
+      "usuallyTakes": "Hoc plerumque X-XXX secundas capit"
+    },
+    "wallet": {
+      "signTransaction": "Quaeso subscribe transactionem in sacculo tuo",
+      "waitingConfirmation": "Exspectans confirmationem sacculi...",
+      "amount": "Quantitas:"
+    },
+    "noTokens": {
+      "message": "Signis RL80 opus est ad candelam accendendam."
+    },
+    "validation": {
+      "enterAmount": "Quaeso inscribe quantitatem signorum RL80 ad urendum",
+      "enterRecipientName": "Quaeso inscribe nomen recipientis"
+    },
+    "prayerProtocol": "Protocollum Orationis:"
+  },
+  "stakeModal": {
+    "title": "Signa RL80 Depone",
+    "dashboard": {
+      "title": "TABULA DEPOSITI",
+      "successTitle": "Depositum Successum!",
+      "updatingBalances": "Salda renovans..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "Phase I: Ante-Praemia",
+        "description": "Positio tua secura est. Praemia in Phase II activantur."
+      },
+      "rewardsActive": {
+        "title": "Phase {{phase}}: Praemia Activa",
+        "phaseDescription": "{{percent}} vectigalis transactionis ad depositores fluit"
+      },
+      "stakingOpen": {
+        "title": "Depositum Apertum",
+        "subtitle": "(Praemia in Phase II Activantur)",
+        "description1": "Depone mature ad positionem tuam securandam.",
+        "description2": "Praemia incipiunt cum limina liquiditatis et voluminis attinguntur."
+      },
+      "whatDoesThisMean": "Quid hoc significat?",
+      "tooltipItems": {
+        "locked": "Signa clauduntur secundum regulas depositi",
+        "noRewards": "Nulla praemia distribuuntur in Phase I",
+        "queued": "Omnia praemia ante Phase II accumulata in ordine sunt",
+        "firstInLine": "Primi depositores primi sunt cum praemia activantur"
+      },
+      "zeroTax": {
+        "title": "Modus Sine Vectigali",
+        "description": "Protocollum se sustinet. Quovis tempore extrahe."
+      }
+    },
+    "activity": {
+      "title": "ACTIVITAS DEPOSITI",
+      "stakedAmount": "Quantitas Deposita",
+      "lockStatus": "Status Clausurae",
+      "unlocked": "Aperta",
+      "rewardsEarned": "Praemia Lucrata",
+      "totalPool": "Piscina Totalis"
+    },
+    "rewards": {
+      "claimable": "Praemia Petenda:",
+      "readyToClaim": "Parata ad petendum!"
+    },
+    "buttons": {
+      "stakeMore": "PLUS DEPONE",
+      "locked": "CLAUSUM",
+      "withdrawAll": "OMNIA EXTRAHE",
+      "claim": "PETE",
+      "close": "Claude"
+    },
+    "viewTransaction": "Vide transactionem in BaseScan →",
+    "info": {
+      "hideInfo": "Absconde",
+      "showInfo": "Informatio",
+      "lockDays": "VII dies clausurae",
+      "minStake": "Min I RL80 ad deponendum",
+      "earnEth": "Praemia ETH lucra",
+      "proRata": "Distributio proportionalis"
+    },
+    "form": {
+      "amountLabel": "Quantitas ad Deponendum",
+      "placeholder": "Inscribe quantitatem ad deponendum",
+      "available": "Praesto:",
+      "loadingBalance": "Saldum cargitur...",
+      "connectWallet": "Coniunge sacculum ad saldum videndum"
+    },
+    "preview": {
+      "amount": "Quantitas:",
+      "unlock": "Aperitio:",
+      "ethRewards": "Praemia ETH proportionaliter distribuuntur"
+    },
+    "processing": {
+      "approving": "Approbans...",
+      "signingStake": "Depositum Subscribens...",
+      "confirming": "Confirmans...",
+      "processing": "Processans..."
+    },
+    "stake": "Depone",
+    "noTokensMessage": "Signis RL80 opus est ad deponendum.",
+    "walletLoading": {
+      "signTransaction": "Quaeso subscribe transactionem in sacculo tuo",
+      "stakeRL80": "Depone RL80",
+      "amount": "Quantitas:",
+      "waitingConfirmation": "Exspectans confirmationem sacculi..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "Extractio Successa!",
+        "message": "Signa tua feliciter extracta sunt."
+      },
+      "withdrawError": {
+        "title": "Extractio Defecit",
+        "message": "Signa extrahere defecit. Iterum conare."
+      },
+      "claimSuccess": {
+        "title": "Praemia Accepta!",
+        "message": "Praemia ETH tua feliciter accepta sunt."
+      },
+      "claimError": {
+        "title": "Petitio Defecit",
+        "message": "Praemia petere defecit. Iterum conare."
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "Permissio signorum insufficiens. Iterum conare.",
+      "stakeFailed": "Signa deponere defecit. Iterum conare."
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "Coniunge Sacculum",
+    "collectionTab": "Collectio"
+  }
+}

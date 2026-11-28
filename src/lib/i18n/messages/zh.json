@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "你的\n现实",
+    "skip": "跳过",
+    "skipIntro": "跳过简介",
+    "buyButton": "购买",
+    "about": "关于",
+    "tokenomics": "代币经济",
+    "illuminati": "光明会",
+    "more": "更多...",
+    "stage1": {
+      "line1": "去中心化",
+      "line2": "金融梦想",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "挑战",
+      "line2": "现状",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "如果品格",
+      "line2": "即是命运",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "这",
+      "line2": "可能是",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "现在是",
+      "line2": "现实",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "你的",
+      "line2": "现实"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "版权所有",
+    "privacyPolicy": "隐私政策",
+    "termsOfService": "服务条款"
+  },
+  "buttons": {
+    "buy": "购买"
+  },
+  "navControls": {
+    "eighties": "80s",
+    "mode": "模式",
+    "buy": "购买"
+  },
+  "heading": {
+    "ourLady": "永恒利润",
+    "of": "之",
+    "perpetual": "圣母",
+    "profit": ""
+  },
+  "carousel": {
+    "title": "圣像学",
+    "subtitle": "永恒利润圣母的视觉经典，从古代到未来。",
+    "captions": [
+      {
+        "year": "公元前2200年",
+        "location": "新月沃土",
+        "description": "击退熊市"
+      },
+      {
+        "year": "公元1982年",
+        "location": "洛杉矶",
+        "description": "美好时光的守护者"
+      },
+      {
+        "year": "约1350-1450年",
+        "location": "瓦尔特堡城堡，图林根",
+        "description": "早期小丑遭遇变得丑陋"
+      },
+      {
+        "year": "公元2019年",
+        "location": "东京",
+        "description": "出现在热门漫画系列中"
+      },
+      {
+        "year": "公元2081年",
+        "location": "新迈阿密",
+        "description": "奠定DeFi节拍"
+      },
+      {
+        "year": "公元2077年",
+        "location": "夜之城",
+        "description": "在赛博朋克机械人中流行"
+      },
+      {
+        "year": "公元87年",
+        "location": "伯罗奔尼撒半岛",
+        "description": "关于做出正确选择的建议"
+      },
+      {
+        "year": "4世纪",
+        "location": "罗马台伯河外区",
+        "description": "前表情包时代的艺术赞助人"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "进入她的",
+    "watchlistLine2": "观察名单",
+    "watchlistTitle": "进入她的观察名单",
+    "lightGreenCandle": "点燃绿色蜡烛！",
+    "stakeTokens": "质押RL80代币",
+    "earnRewards": "赚取ETH奖励！",
+    "candleTab": "蜡烛",
+    "stakeTab": "质押",
+    "lightIt": "点燃",
+    "findMyCandle": "找到我的蜡烛",
+    "helpAnnotations": {
+      "stats": {
+        "label": "持有者专属蜡烛",
+        "description": "一览实时情绪和价格走势。蜡烛随价格变化而移动和变色（请查看统计面板）。点击任何蜡烛查看谁点燃了它以及还有多长时间融化！"
+      },
+      "phone": {
+        "label": "实时动态",
+        "description": "实时观看RL80信徒的供奉到来。"
+      },
+      "actions": {
+        "label": "更多按钮！",
+        "description": "尝试80年代模式、登录/登出，或使用右上角的按钮购买更多代币。您可以打开右侧的统计面板查看更多数据！"
+      },
+      "candles": {
+        "label": "操作按钮",
+        "description": "点击下方的质押或火柴图标来点燃蜡烛或质押代币"
+      }
+    },
+    "stats": {
+      "stats": "统计",
+      "token": "代币",
+      "stake": "质押",
+      "pulse": "脉冲",
+      "candles": "蜡烛",
+      "tokensBurned": "已燃烧",
+      "totalSupply": "总供应",
+      "circulatingSupply": "流通量",
+      "totalStaked": "已质押",
+      "percentStaked": "% 已质押",
+      "priceTBA": "价格：即将公布"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "I-80上的图标",
+      "title": "路线图"
+    },
+    "nav01": {
+      "date": "DEFI引力",
+      "title": "关于RL80"
+    },
+    "nav02": {
+      "date": "无限画廊",
+      "title": "画廊之旅"
+    },
+    "nav03": {
+      "date": "数量与质量",
+      "title": "代币经济与FAQ"
+    },
+    "nav04": {
+      "date": "光之效用",
+      "title": "光明会"
+    },
+    "nav05": {
+      "date": "文明社会",
+      "title": "聊天室"
+    },
+    "nav06": {
+      "date": "伦理与道德",
+      "title": "圣GR80卷轴"
+    },
+    "nav07": {
+      "date": "希望与慈善",
+      "title": "许愿池"
+    },
+    "nav08": {
+      "date": "哇!",
+      "title": "奇迹小饰品"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "繁荣",
+      "line2": "属于全",
+      "line3": "人类!"
+    },
+    "skewedHeading2": {
+      "line1": "数字时代",
+      "line2": "永恒的",
+      "line3": "偶像"
+    },
+    "skewedHeading3": {
+      "line1": "进入",
+      "line2": "阈限",
+      "line3": "终端"
+    }
+  },
+  "buyModal": {
+    "title": "购买_RL80_",
+    "secureTransaction": "<安全交易协议激活>",
+    "connectWallet": "请先连接钱包",
+    "connectWalletDescription": "使用页面顶部的按钮连接钱包，通过Coinbase购买加密货币。",
+    "coinbaseDescription": "通过Coinbase在Base上购买ETH或USDC。资金将直接发送到您连接的钱包。",
+    "buyWithCoinbase": "通过COINBASE购买",
+    "loading": "加载中...",
+    "tradeOnUniswap": "在UNISWAP交易",
+    "uniswapDescription": "已有ETH？在Uniswap上直接兑换RL80。",
+    "orDivider": "或"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "输入消息...",
+      "typeMessageShort": "输入消息..."
+    },
+    "buttons": {
+      "send": "发送",
+      "signInToChat": "登录聊天",
+      "enableAlerts": "启用通知",
+      "leave": "离开"
+    },
+    "headers": {
+      "spectatorLounge": "观众休息室",
+      "queue": "队列"
+    },
+    "status": {
+      "allRidesFull": "所有骑乘已满",
+      "you": "(你)",
+      "moreWaiting": "还有{count}人等待..."
+    },
+    "messages": {
+      "waitlistPrompt": "所有神兽都已被占用。你想加入等待名单吗？",
+      "waitlistAdded": "你已加入等待名单。神兽可用时我们会通知你。请在月亮房间等待。",
+      "waitlistError": "加入等待名单时出错。请重试。",
+      "alreadyRiding": "你已经在骑另一只神兽了。",
+      "beastOccupied": "这只神兽已被占用。请选择其他神兽。",
+      "beastOccupiedChoose": "神兽已被占用。请选择另一只。",
+      "signInToRide": "请登录以骑乘神兽。",
+      "genericError": "发生错误。请重试。",
+      "enterMessage": "请输入消息并确保已登录。",
+      "rateLimited": "请稍等再发送消息。",
+      "sendFailed": "消息发送失败。请重试。",
+      "quitError": "退出骑乘时出错。请重试。",
+      "confirmEndRide": "确定要结束骑乘吗？",
+      "alreadyReported": "你已举报过此消息。",
+      "reportSubmitted": "举报已提交。感谢你维护社区安全。",
+      "reportFailed": "举报失败。请重试。",
+      "playMusicFirst": "先播放音乐，然后分享！",
+      "djSessionEnded": "{name}的DJ播放已结束",
+      "listenAlong": "收听{name}的音乐？正在播放：{track}"
+    },
+    "notifications": {
+      "beastReady": "你的神兽准备好了！",
+      "enjoyRide": "享受你10分钟的旋转木马之旅！"
+    },
+    "accessibility": {
+      "rider": "骑手"
+    },
+    "marquee": {
+      "clickToChat": "点击任意可用神兽开始聊天",
+      "mustLogin": "请登录以骑乘和解密消息"
+    },
+    "rideConfirm": {
+      "question": "骑这只神兽？",
+      "yes": "是",
+      "no": "否"
+    },
+    "instructions": {
+      "title": "准则",
+      "clickBeast": "点击任何可用的神兽开始<strong>10分钟骑乘</strong>。10分钟后，你可以选择另一只神兽或在观众聊天室继续对话。",
+      "signedIn": "你必须<strong>登录</strong>才能骑乘",
+      "messages": "骑乘时，输入的消息会显示在你的神兽上供<strong>已登录用户查看。</strong>未登录的访客将看到加密文字。",
+      "charLimit": "消息限制为<strong>80个字符</strong>",
+      "djMode": "开启<strong>DJ模式</strong>让用户看到你正在听的歌曲。用户可以选择同步播放。",
+      "globalChat": "如果所有神兽都被占用，<strong>全局聊天侧边栏</strong>将可用"
+    }
+  },
+  "scroll": {
+    "readCredo": "阅读信条",
+    "tapToClose": "点击关闭",
+    "altText": "点击阅读卷轴",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(善行即真正获利。)",
+    "attribution": "— 圣GR80",
+    "credo": {
+      "line1": "我们不需信任—",
+      "line2": "但我们相信",
+      "line3": "代码与密码学",
+      "line4": "电路的纯净",
+      "line5": "美德胜于邪恶",
+      "line6": "虚拟机器",
+      "line7": "Mater ex machina",
+      "line8": "不可腐蚀的诚信",
+      "line9": "抵抗的化身",
+      "line10": "在想击垮你的市场中",
+      "line11": "在钱包中持有RL80",
+      "line12": "作为繁荣的念珠"
+    }
+  },
+  "crtScreen": {
+    "establishing": "> 正在建立连接...",
+    "receiving": "> 正在接收传输...",
+    "coreModule": "RL80 核心模块:",
+    "holdWallet": "> 在钱包中持有RL80",
+    "rosary": "> 作为繁荣的念珠",
+    "terminalTitle": "RL80 终端 v1.0",
+    "secureConnection": "安全连接",
+    "buyButton": "购买 RL80",
+    "tapToReturn": "> 点击任意处返回"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "公元67年",
+        "description": "击退熊市"
+      },
+      {
+        "year": "公元380年",
+        "description": "前表情包时代的艺术赞助"
+      },
+      {
+        "year": "公元1100年",
+        "description": "早期喀尔巴阡质押协议"
+      },
+      {
+        "year": "公元1350年",
+        "description": "早期小丑遭遇变得丑陋"
+      },
+      {
+        "year": "1680年",
+        "description": "年轻私掠船员的货币理论"
+      },
+      {
+        "year": "1790年",
+        "description": "神话女英雄"
+      },
+      {
+        "year": "2010年",
+        "description": "出现在热门漫画系列中"
+      },
+      {
+        "year": "2031年",
+        "description": "奠定DeFi节拍"
+      },
+      {
+        "year": "2077年",
+        "description": "前卫自动机器人中流行的美德信号"
+      }
+    ],
+    "ui": {
+      "paused": "已暂停",
+      "playing": "播放中",
+      "tapImageFocus": "点击图片聚焦",
+      "clickImageFocus": "点击图片聚焦",
+      "tapToPause": "点击暂停",
+      "pressSpacePause": "按空格键暂停",
+      "selectImageDetail": "选择图片查看详情",
+      "previous": "上一个",
+      "next": "下一个"
+    }
+  },
+  "lightCandleModal": {
+    "title": "点燃蜡烛",
+    "candleInfo": {
+      "burnTime": "您的蜡烛将燃烧24小时",
+      "onePerWallet": "每个钱包一支活跃蜡烛。点燃新蜡烛将替换现有蜡烛。"
+    },
+    "steps": {
+      "step1": "选择您的意图",
+      "step2": "写下您的消息",
+      "step3": "献上供品"
+    },
+    "offeringTypes": {
+      "petition": "祈愿",
+      "petitionDesc": "寻求指引或帮助",
+      "confession": "忏悔",
+      "confessionDesc": "释放心灵",
+      "thanks": "感谢",
+      "thanksDesc": "表达对好运的感激"
+    },
+    "prayerFor": {
+      "label": "为谁点燃这支蜡烛：",
+      "myself": "我自己",
+      "someoneElse": "其他人",
+      "yourName": "您的名字",
+      "theirName": "输入他们的名字"
+    },
+    "message": {
+      "label": "致永恒利润圣母的消息",
+      "placeholderPetition": "可选 - 写下消息或选择下方模板",
+      "placeholderConfession": "为可能的赦免忏悔罪过..",
+      "placeholderOther": "可选 - 写一条消息",
+      "templateLabel": "或选择模板：",
+      "selectPrayer": "选择祈祷文..."
+    },
+    "tokens": {
+      "label": "要销毁的RL80代币",
+      "placeholder": "最少1 RL80",
+      "balance": "余额：",
+      "loadingBalance": "正在加载余额...",
+      "connectWallet": "连接钱包查看余额"
+    },
+    "summary": {
+      "for": "为",
+      "yourself": "你自己",
+      "someone": "某人"
+    },
+    "info": {
+      "minToken": "最少1代币",
+      "burnTime": "燃烧24小时",
+      "onePerWallet": "每钱包1支"
+    },
+    "buttons": {
+      "back": "返回",
+      "continue": "继续",
+      "lightCandle": "点燃蜡烛",
+      "processing": "处理中...",
+      "cancel": "取消",
+      "lightMyCandle": "点燃我的蜡烛"
+    },
+    "confirmation": {
+      "title": "准备好点燃了吗？",
+      "burning": "您即将销毁",
+      "token": "RL80代币",
+      "tokens": "RL80代币",
+      "permanent": "此操作是永久性的，无法撤销"
+    },
+    "processing": {
+      "submitted": "交易已提交！",
+      "waiting": "等待区块链确认...",
+      "lightingCandle": "正在点燃您的蜡烛",
+      "burning": "销毁中",
+      "usuallyTakes": "通常需要10-30秒"
+    },
+    "wallet": {
+      "signTransaction": "请在钱包中签署交易",
+      "waitingConfirmation": "等待钱包确认...",
+      "amount": "金额："
+    },
+    "noTokens": {
+      "message": "您需要RL80代币才能点燃蜡烛。"
+    },
+    "validation": {
+      "enterAmount": "请输入要销毁的RL80代币数量",
+      "enterRecipientName": "请输入收件人姓名"
+    },
+    "prayerProtocol": "祈祷协议："
+  },
+  "stakeModal": {
+    "title": "质押RL80代币",
+    "dashboard": {
+      "title": "质押仪表板",
+      "successTitle": "质押成功！",
+      "updatingBalances": "正在更新余额..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "第1阶段：预奖励",
+        "description": "您的仓位已确保。奖励将在第2阶段激活。"
+      },
+      "rewardsActive": {
+        "title": "第{{phase}}阶段: 奖励激活",
+        "phaseDescription": "{{percent}}的交易税流向质押者"
+      },
+      "stakingOpen": {
+        "title": "质押开放",
+        "subtitle": "（奖励在第2阶段激活）",
+        "description1": "尽早质押以确保您的仓位。",
+        "description2": "达到流动性和交易量阈值后奖励开始。"
+      },
+      "whatDoesThisMean": "这意味着什么？",
+      "tooltipItems": {
+        "locked": "代币按质押规则锁定",
+        "noRewards": "第1阶段不分配奖励",
+        "queued": "第2阶段之前累积的所有奖励都在队列中",
+        "firstInLine": "早期质押者在奖励激活时排在最前面"
+      },
+      "zeroTax": {
+        "title": "零税模式",
+        "description": "协议自我维持。随时可提取。"
+      }
+    },
+    "activity": {
+      "title": "质押活动",
+      "stakedAmount": "质押金额",
+      "lockStatus": "锁定状态",
+      "unlocked": "已解锁",
+      "rewardsEarned": "已赚取奖励",
+      "totalPool": "总池"
+    },
+    "rewards": {
+      "claimable": "可领取奖励：",
+      "readyToClaim": "准备领取！"
+    },
+    "buttons": {
+      "stakeMore": "质押更多",
+      "locked": "已锁定",
+      "withdrawAll": "全部提取",
+      "claim": "领取",
+      "close": "关闭"
+    },
+    "viewTransaction": "在BaseScan上查看交易 →",
+    "info": {
+      "hideInfo": "隐藏",
+      "showInfo": "信息",
+      "lockDays": "7天锁定",
+      "minStake": "最低1 RL80可质押",
+      "earnEth": "赚取ETH奖励",
+      "proRata": "按比例分配"
+    },
+    "form": {
+      "amountLabel": "质押金额",
+      "placeholder": "输入质押金额",
+      "available": "可用：",
+      "loadingBalance": "正在加载余额...",
+      "connectWallet": "连接钱包查看余额"
+    },
+    "preview": {
+      "amount": "金额：",
+      "unlock": "解锁：",
+      "ethRewards": "ETH奖励按比例分配"
+    },
+    "processing": {
+      "approving": "批准中...",
+      "signingStake": "签署质押中...",
+      "confirming": "确认中...",
+      "processing": "处理中..."
+    },
+    "stake": "质押",
+    "noTokensMessage": "您需要RL80代币才能质押。",
+    "walletLoading": {
+      "signTransaction": "请在钱包中签署交易",
+      "stakeRL80": "质押RL80",
+      "amount": "金额：",
+      "waitingConfirmation": "等待钱包确认..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "提取成功！",
+        "message": "您的代币已成功提取。"
+      },
+      "withdrawError": {
+        "title": "提取失败",
+        "message": "代币提取失败。请重试。"
+      },
+      "claimSuccess": {
+        "title": "奖励已领取！",
+        "message": "您的ETH奖励已成功领取。"
+      },
+      "claimError": {
+        "title": "领取失败",
+        "message": "奖励领取失败。请重试。"
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "代币授权不足。请重试。",
+      "stakeFailed": "代币质押失败。请重试。"
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "连接钱包",
+    "collectionTab": "收藏"
+  }
+}

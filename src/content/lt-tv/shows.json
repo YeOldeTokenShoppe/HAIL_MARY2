@@ -1,0 +1,15 @@
+{
+  "shows": [
+    {
+      "id": "news",
+      "title": "LT Weekly News Recap",
+      "format": "News",
+      "graphics": "news"
+    },
+    {
+      "id": "morality",
+      "title": "Markets & Morality",
+      "format": "Moral philosophy"
+    }
+  ]
+}

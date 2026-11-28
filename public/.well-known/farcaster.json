@@ -1,0 +1,21 @@
+{
+ "accountAssociation": {
+    "header": "eyJmaWQiOjEzMjM1ODQsInR5cGUiOiJhdXRoIiwia2V5IjoiMHhGOTRFOGY5MjA0MTEwQkVGQWVDODg3ODgwZDRCNTY3QjUyRTc1ZTIyIn0",
+    "payload": "eyJkb21haW4iOiJybDgwLmNvbSJ9",
+    "signature": "WDDe7kl1UlrytWHioFslbAubpiHpGBK5d9NorMdekDwNO2DMWbl15edm85+p4Plzc8yXv+U2yg4IRvUVao4b8Bw="
+  },
+  "frame": {
+    "version": "1",
+    "name": "RL80 Gachapon NFT Machine",
+    "homeUrl": "https://rl80.com/miniapp/gachapon",
+    "iconUrl": "https://rl80.com/avatar.png",
+    "splashImageUrl": "https://rl80.com/gachaponPrize.jpg",
+    "splashBackgroundColor": "#0a0a0a",
+    "subtitle": "Claim NFT collectibles",
+    "description": "Hold RL80 tokens to claim free NFT collectibles from the Gachapon machine. 80 unique editions per drop.",
+    "primaryCategory": "entertainment",
+    "tags": ["rl80", "nft", "gachapon", "collectibles"],
+    "requiredChains": ["eip155:8453"],
+    "webhookUrl": "https://api.neynar.com/f/app/d757bb65-dd51-4d2f-b61e-d77ad46e260c/event"
+  }
+}

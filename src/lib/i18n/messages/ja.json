@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "あなたの\n現実",
+    "skip": "スキップ",
+    "skipIntro": "イントロをスキップ",
+    "buyButton": "購入",
+    "about": "概要",
+    "tokenomics": "トークノミクス",
+    "illuminati": "イルミナティ",
+    "more": "もっと...",
+    "stage1": {
+      "line1": "ディーファイ",
+      "line2": "夢",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "現状に",
+      "line2": "挑戦する",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "性格が",
+      "line2": "運命なら",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "これが",
+      "line2": "そうかも",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "今は",
+      "line2": "現実",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "あなたの",
+      "line2": "現実"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "全著作権所有",
+    "privacyPolicy": "プライバシーポリシー",
+    "termsOfService": "利用規約"
+  },
+  "buttons": {
+    "buy": "購入"
+  },
+  "navControls": {
+    "eighties": "80s",
+    "mode": "モード",
+    "buy": "購入"
+  },
+  "heading": {
+    "ourLady": "永遠なる利益の",
+    "of": "",
+    "perpetual": "聖母",
+    "profit": ""
+  },
+  "carousel": {
+    "title": "聖像学",
+    "subtitle": "永遠なる利益の聖母の視覚的典範、古代から未来まで。",
+    "captions": [
+      {
+        "year": "紀元前2200年",
+        "location": "肥沃な三日月地帯",
+        "description": "弱気相場を撃退"
+      },
+      {
+        "year": "西暦1982年",
+        "location": "ロサンゼルス",
+        "description": "良き時代の守護者"
+      },
+      {
+        "year": "約1350-1450年",
+        "location": "ヴァルトブルク城、テューリンゲン",
+        "description": "道化師との初期の遭遇が醜くなる"
+      },
+      {
+        "year": "西暦2019年",
+        "location": "東京",
+        "description": "人気マンガシリーズに登場"
+      },
+      {
+        "year": "西暦2081年",
+        "location": "ネオ・マイアミ",
+        "description": "ディーファイ・ビートを刻む"
+      },
+      {
+        "year": "西暦2077年",
+        "location": "ナイトシティ",
+        "description": "サイバーパンク・サイボーグの間で人気"
+      },
+      {
+        "year": "西暦87年",
+        "location": "ペロポネソス半島",
+        "description": "正しい選択についての助言"
+      },
+      {
+        "year": "4世紀",
+        "location": "トランスティベリム、ローマ",
+        "description": "ミーム以前の時代の芸術の後援者"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "彼女の",
+    "watchlistLine2": "監視リストに入れ",
+    "watchlistTitle": "彼女の監視リストに入れ",
+    "lightGreenCandle": "グリーンキャンドルを灯せ！",
+    "stakeTokens": "RL80トークンをステーク",
+    "earnRewards": "ETH報酬を獲得！",
+    "candleTab": "キャンドル",
+    "stakeTab": "ステーク",
+    "lightIt": "点灯",
+    "findMyCandle": "私のキャンドルを探す",
+    "helpAnnotations": {
+      "stats": {
+        "label": "ホルダー専用キャンドル",
+        "description": "センチメントと価格動向をリアルタイムで一目で確認できます。キャンドルは価格変動に応じて動き、色が変わります（統計パネルを参照）。キャンドルをタップして、誰が灯したか、溶けるまでの残り時間を確認しましょう！"
+      },
+      "phone": {
+        "label": "ライブフィード",
+        "description": "RL80信者からのお供えがリアルタイムで届く様子をご覧ください。"
+      },
+      "actions": {
+        "label": "その他のボタン！",
+        "description": "右上のボタンで80年代モード、サインイン/アウト、またはトークンの購入をお試しください。右側の統計パネルを開くとさらに多くのデータを見ることができます！"
+      },
+      "candles": {
+        "label": "アクションボタン",
+        "description": "下のステークまたはマッチアイコンをクリックして、キャンドルを灯すかトークンをステークしてください"
+      }
+    },
+    "stats": {
+      "stats": "統計",
+      "token": "トークン",
+      "stake": "ステーク",
+      "pulse": "パルス",
+      "candles": "キャンドル",
+      "tokensBurned": "バーン済",
+      "totalSupply": "総供給量",
+      "circulatingSupply": "流通量",
+      "totalStaked": "ステーク済",
+      "percentStaked": "% ステーク",
+      "priceTBA": "価格：近日公開"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "I-80のアイコン",
+      "title": "ロードマップ"
+    },
+    "nav01": {
+      "date": "DEFI重力",
+      "title": "RL80について"
+    },
+    "nav02": {
+      "date": "無限ギャラリー",
+      "title": "ギャラリーライド"
+    },
+    "nav03": {
+      "date": "量と質",
+      "title": "トケノミクスとFAQ"
+    },
+    "nav04": {
+      "date": "光の効用",
+      "title": "イルミナティ"
+    },
+    "nav05": {
+      "date": "上品な社会",
+      "title": "チャットルーム"
+    },
+    "nav06": {
+      "date": "倫理と道徳",
+      "title": "聖GR80の巻物"
+    },
+    "nav07": {
+      "date": "希望と慈善",
+      "title": "コイン噴水"
+    },
+    "nav08": {
+      "date": "わぁ!",
+      "title": "奇跡のトリンケット"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "繁栄を",
+      "line2": "すべての",
+      "line3": "人類に!"
+    },
+    "skewedHeading2": {
+      "line1": "デジタル時代の",
+      "line2": "不朽の",
+      "line3": "アイコン"
+    },
+    "skewedHeading3": {
+      "line1": "入れ",
+      "line2": "リミナル",
+      "line3": "ターミナル"
+    }
+  },
+  "buyModal": {
+    "title": "購入_RL80_",
+    "secureTransaction": "<安全な取引プロトコル有効>",
+    "connectWallet": "まずウォレットを接続してください",
+    "connectWalletDescription": "ヘッダーのボタンを使ってウォレットを接続し、Coinbase経由で暗号通貨を購入してください。",
+    "coinbaseDescription": "Coinbase経由でBase上のETHまたはUSDCを購入。資金は接続されたウォレットに直接送信されます。",
+    "buyWithCoinbase": "COINBASEで購入",
+    "loading": "読み込み中...",
+    "tradeOnUniswap": "UNISWAPで取引",
+    "uniswapDescription": "ETHをお持ちですか？Uniswapで直接RL80に交換できます。",
+    "orDivider": "または"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "メッセージを入力...",
+      "typeMessageShort": "メッセージを入力..."
+    },
+    "buttons": {
+      "send": "送信",
+      "signInToChat": "ログインしてチャット",
+      "enableAlerts": "通知を有効にする",
+      "leave": "退出"
+    },
+    "headers": {
+      "spectatorLounge": "観客ラウンジ",
+      "queue": "待ち行列"
+    },
+    "status": {
+      "allRidesFull": "全ての乗り物が満席",
+      "you": "(あなた)",
+      "moreWaiting": "他{count}人が待機中..."
+    },
+    "messages": {
+      "waitlistPrompt": "全てのビーストは使用中です。順番待ちリストに追加しますか？",
+      "waitlistAdded": "順番待ちリストに追加されました。ビーストが利用可能になったら通知します。ムーンルームでお待ちください。",
+      "waitlistError": "順番待ちリストへの追加中にエラーが発生しました。再試行してください。",
+      "alreadyRiding": "既に別のビーストに乗っています。",
+      "beastOccupied": "このビーストは使用中です。他のビーストを選んでください。",
+      "beastOccupiedChoose": "ビーストは既に使用中です。他を選んでください。",
+      "signInToRide": "ビーストに乗るにはログインしてください。",
+      "genericError": "エラーが発生しました。再試行してください。",
+      "enterMessage": "メッセージを入力し、ログインしていることを確認してください。",
+      "rateLimited": "次のメッセージを送る前に少々お待ちください。",
+      "sendFailed": "メッセージの送信に失敗しました。再試行してください。",
+      "quitError": "乗り物を終了中にエラーが発生しました。再試行してください。",
+      "confirmEndRide": "乗り物を終了してもよろしいですか？",
+      "alreadyReported": "既にこのメッセージを報告しています。",
+      "reportSubmitted": "報告が送信されました。コミュニティの安全を守っていただきありがとうございます。",
+      "reportFailed": "報告の送信に失敗しました。再試行してください。",
+      "playMusicFirst": "まず音楽を再生してから共有してください！",
+      "djSessionEnded": "{name}のDJセッションが終了しました",
+      "listenAlong": "{name}の音楽を聴きますか？再生中：{track}"
+    },
+    "notifications": {
+      "beastReady": "あなたのビーストの準備ができました！",
+      "enjoyRide": "10分間のカルーセルをお楽しみください！"
+    },
+    "accessibility": {
+      "rider": "ライダー"
+    },
+    "marquee": {
+      "clickToChat": "利用可能なビーストをクリックしてチャット",
+      "mustLogin": "ログインして乗車・メッセージを解読"
+    },
+    "rideConfirm": {
+      "question": "このビーストに乗りますか？",
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "instructions": {
+      "title": "ガイドライン",
+      "clickBeast": "利用可能なビーストをクリックして<strong>10分間の乗車</strong>を開始します。10分後、別のビーストを選ぶか観客チャットで会話を続けられます。",
+      "signedIn": "乗車するには<strong>ログイン</strong>が必要です",
+      "messages": "乗車中、ビーストに表示されるメッセージを入力して<strong>ログインユーザーに見せましょう。</strong>ログインしていない訪問者には暗号化されたテキストが表示されます。",
+      "charLimit": "メッセージは<strong>80文字</strong>に制限されています",
+      "djMode": "<strong>DJモード</strong>を切り替えて、聴いている曲をユーザーに表示します。ユーザーは曲に同期できます。",
+      "globalChat": "すべてのビーストが使用中の場合、<strong>グローバルチャットサイドバー</strong>が利用可能になります"
+    }
+  },
+  "scroll": {
+    "readCredo": "信条を読む",
+    "tapToClose": "タップして閉じる",
+    "altText": "タップして巻物を読む",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(善行は真の利益なり。)",
+    "attribution": "— 聖GR80",
+    "credo": {
+      "line1": "私たちはトラストレス—",
+      "line2": "しかし私たちは信じる",
+      "line3": "コードと暗号学を",
+      "line4": "回路の純粋さを",
+      "line5": "悪徳に対する美徳を",
+      "line6": "仮想マシンを",
+      "line7": "Mater ex machina",
+      "line8": "腐敗なき誠実さ",
+      "line9": "抵抗のアバター",
+      "line10": "君を壊す市場の中で",
+      "line11": "RL80をウォレットに持て",
+      "line12": "繁栄のロザリオとして"
+    }
+  },
+  "crtScreen": {
+    "establishing": "> 接続を確立中...",
+    "receiving": "> 送信を受信中...",
+    "coreModule": "RL80 コアモジュール:",
+    "holdWallet": "> RL80をウォレットに持て",
+    "rosary": "> 繁栄のロザリオとして",
+    "terminalTitle": "RL80 ターミナル v1.0",
+    "secureConnection": "安全な接続",
+    "buyButton": "RL80を購入",
+    "tapToReturn": "> どこでもタップして戻る"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "西暦67年",
+        "description": "弱気相場を撃退"
+      },
+      {
+        "year": "西暦380年",
+        "description": "ミーム以前の時代の芸術の後援"
+      },
+      {
+        "year": "西暦1100年",
+        "description": "初期カルパチアのステーキングプロトコル"
+      },
+      {
+        "year": "西暦1350年",
+        "description": "道化師との初期の遭遇が醜くなる"
+      },
+      {
+        "year": "1680年",
+        "description": "若き私掠船員のための貨幣理論"
+      },
+      {
+        "year": "1790年",
+        "description": "神話の女傑"
+      },
+      {
+        "year": "2010年",
+        "description": "人気マンガシリーズに登場"
+      },
+      {
+        "year": "2031年",
+        "description": "ディーファイ・ビートを刻む"
+      },
+      {
+        "year": "2077年",
+        "description": "前衛的オートマトンの間で人気の美徳シグナル"
+      }
+    ],
+    "ui": {
+      "paused": "一時停止",
+      "playing": "再生中",
+      "tapImageFocus": "画像をタップしてフォーカス",
+      "clickImageFocus": "画像をクリックしてフォーカス",
+      "tapToPause": "タップして一時停止",
+      "pressSpacePause": "スペースキーで一時停止",
+      "selectImageDetail": "画像を選択して詳細表示",
+      "previous": "前へ",
+      "next": "次へ"
+    }
+  },
+  "lightCandleModal": {
+    "title": "キャンドルを灯す",
+    "candleInfo": {
+      "burnTime": "キャンドルは24時間燃え続けます",
+      "onePerWallet": "ウォレットにつき1本のアクティブなキャンドル。新しいキャンドルは既存のものを置き換えます。"
+    },
+    "steps": {
+      "step1": "意図を選択",
+      "step2": "メッセージを書く",
+      "step3": "供物を捧げる"
+    },
+    "offeringTypes": {
+      "petition": "嘆願",
+      "petitionDesc": "導きや助けを求める",
+      "confession": "告白",
+      "confessionDesc": "心を解放する",
+      "thanks": "感謝",
+      "thanksDesc": "幸運への感謝を表す"
+    },
+    "prayerFor": {
+      "label": "このキャンドルを灯す対象：",
+      "myself": "自分自身",
+      "someoneElse": "他の誰か",
+      "yourName": "あなたの名前",
+      "theirName": "名前を入力"
+    },
+    "message": {
+      "label": "永遠なる利益の聖母へのメッセージ",
+      "placeholderPetition": "任意 - メッセージを書くか、下のテンプレートを選択",
+      "placeholderConfession": "赦しを求めて罪を告白..",
+      "placeholderOther": "任意 - メッセージを書く",
+      "templateLabel": "またはテンプレートを選択：",
+      "selectPrayer": "祈りを選択..."
+    },
+    "tokens": {
+      "label": "燃やすRL80トークン",
+      "placeholder": "最低1 RL80",
+      "balance": "残高：",
+      "loadingBalance": "残高を読み込み中...",
+      "connectWallet": "残高を見るにはウォレットを接続"
+    },
+    "summary": {
+      "for": "のため",
+      "yourself": "あなた自身",
+      "someone": "誰か"
+    },
+    "info": {
+      "minToken": "最低1トークン",
+      "burnTime": "24時間燃焼",
+      "onePerWallet": "ウォレットにつき1つ"
+    },
+    "buttons": {
+      "back": "戻る",
+      "continue": "続ける",
+      "lightCandle": "キャンドルを灯す",
+      "processing": "処理中...",
+      "cancel": "キャンセル",
+      "lightMyCandle": "私のキャンドルを灯す"
+    },
+    "confirmation": {
+      "title": "灯す準備はできましたか？",
+      "burning": "燃やそうとしています",
+      "token": "RL80トークン",
+      "tokens": "RL80トークン",
+      "permanent": "この操作は永続的で元に戻せません"
+    },
+    "processing": {
+      "submitted": "トランザクションが送信されました！",
+      "waiting": "ブロックチェーンの確認を待っています...",
+      "lightingCandle": "キャンドルを灯しています",
+      "burning": "燃焼中",
+      "usuallyTakes": "通常10-30秒かかります"
+    },
+    "wallet": {
+      "signTransaction": "ウォレットでトランザクションに署名してください",
+      "waitingConfirmation": "ウォレットの確認を待っています...",
+      "amount": "金額："
+    },
+    "noTokens": {
+      "message": "キャンドルを灯すにはRL80トークンが必要です。"
+    },
+    "validation": {
+      "enterAmount": "燃やすRL80トークンの量を入力してください",
+      "enterRecipientName": "受取人の名前を入力してください"
+    },
+    "prayerProtocol": "祈りのプロトコル："
+  },
+  "stakeModal": {
+    "title": "RL80トークンをステーク",
+    "dashboard": {
+      "title": "ステーキングダッシュボード",
+      "successTitle": "ステーキング成功！",
+      "updatingBalances": "残高を更新中..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "フェーズ1：報酬前",
+        "description": "あなたのポジションは確保されています。報酬はフェーズ2で有効になります。"
+      },
+      "rewardsActive": {
+        "title": "フェーズ{{phase}}: 報酬アクティブ",
+        "phaseDescription": "{{percent}}の取引税がステーカーに流れます"
+      },
+      "stakingOpen": {
+        "title": "ステーキング開始",
+        "subtitle": "（報酬はフェーズ2で有効化）",
+        "description1": "早めにステークしてポジションを確保しましょう。",
+        "description2": "流動性と取引量のしきい値が達成されると報酬が始まります。"
+      },
+      "whatDoesThisMean": "これはどういう意味ですか？",
+      "tooltipItems": {
+        "locked": "トークンはステーキングルールに従ってロックされます",
+        "noRewards": "フェーズ1では報酬は配布されません",
+        "queued": "フェーズ2以前に蓄積されたすべての報酬はキューに入っています",
+        "firstInLine": "早期ステーカーは報酬が有効になった時最初に並びます"
+      },
+      "zeroTax": {
+        "title": "ゼロ税モード",
+        "description": "プロトコルは自立しています。いつでも引き出せます。"
+      }
+    },
+    "activity": {
+      "title": "ステーキング活動",
+      "stakedAmount": "ステーク額",
+      "lockStatus": "ロック状態",
+      "unlocked": "ロック解除",
+      "rewardsEarned": "獲得報酬",
+      "totalPool": "総プール"
+    },
+    "rewards": {
+      "claimable": "請求可能な報酬：",
+      "readyToClaim": "請求準備完了！"
+    },
+    "buttons": {
+      "stakeMore": "さらにステーク",
+      "locked": "ロック中",
+      "withdrawAll": "すべて引き出す",
+      "claim": "請求",
+      "close": "閉じる"
+    },
+    "viewTransaction": "BaseScanで取引を見る →",
+    "info": {
+      "hideInfo": "非表示",
+      "showInfo": "情報",
+      "lockDays": "7日間ロック",
+      "minStake": "最低1 RL80でステーク",
+      "earnEth": "ETH報酬を獲得",
+      "proRata": "比例配分"
+    },
+    "form": {
+      "amountLabel": "ステーク額",
+      "placeholder": "ステーク額を入力",
+      "available": "利用可能：",
+      "loadingBalance": "残高を読み込み中...",
+      "connectWallet": "残高を見るにはウォレットを接続"
+    },
+    "preview": {
+      "amount": "金額：",
+      "unlock": "ロック解除：",
+      "ethRewards": "ETH報酬は比例して配分されます"
+    },
+    "processing": {
+      "approving": "承認中...",
+      "signingStake": "ステークに署名中...",
+      "confirming": "確認中...",
+      "processing": "処理中..."
+    },
+    "stake": "ステーク",
+    "noTokensMessage": "ステークするにはRL80トークンが必要です。",
+    "walletLoading": {
+      "signTransaction": "ウォレットでトランザクションに署名してください",
+      "stakeRL80": "RL80をステーク",
+      "amount": "金額：",
+      "waitingConfirmation": "ウォレットの確認を待っています..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "引き出し成功！",
+        "message": "トークンが正常に引き出されました。"
+      },
+      "withdrawError": {
+        "title": "引き出し失敗",
+        "message": "トークンの引き出しに失敗しました。再試行してください。"
+      },
+      "claimSuccess": {
+        "title": "報酬を請求しました！",
+        "message": "ETH報酬が正常に請求されました。"
+      },
+      "claimError": {
+        "title": "請求失敗",
+        "message": "報酬の請求に失敗しました。再試行してください。"
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "トークン承認が不足しています。再試行してください。",
+      "stakeFailed": "トークンのステークに失敗しました。再試行してください。"
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "ウォレットを接続",
+    "collectionTab": "コレクション"
+  }
+}

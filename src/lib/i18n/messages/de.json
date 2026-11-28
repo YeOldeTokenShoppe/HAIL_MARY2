@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "deine\nRealität",
+    "skip": "Überspringen",
+    "skipIntro": "Intro überspringen",
+    "buyButton": "Kaufen",
+    "about": "Über",
+    "tokenomics": "Tokenomics",
+    "illuminati": "Illuminati",
+    "more": "Mehr...",
+    "stage1": {
+      "line1": "DeFi",
+      "line2": "Träume",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "trotzt dem",
+      "line2": "Status quo",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "wenn Charakter",
+      "line2": "Schicksal ist",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "das",
+      "line2": "könnte sein",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "ist jetzt",
+      "line2": "REALITÄT",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "deine",
+      "line2": "Realität"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "Alle Rechte vorbehalten",
+    "privacyPolicy": "Datenschutzrichtlinie",
+    "termsOfService": "Nutzungsbedingungen"
+  },
+  "buttons": {
+    "buy": "Kaufen"
+  },
+  "navControls": {
+    "eighties": "80er",
+    "mode": "MODUS",
+    "buy": "KAUF"
+  },
+  "heading": {
+    "ourLady": "Unsere Liebe Frau",
+    "of": "des",
+    "perpetual": "Ewigen",
+    "profit": "Profits"
+  },
+  "carousel": {
+    "title": "Ikonographie",
+    "subtitle": "Ein visueller Kanon Unserer Lieben Frau des Ewigen Profits, von der Antike bis zur Zukunft.",
+    "captions": [
+      {
+        "year": "2200 v. Chr.",
+        "location": "Fruchtbarer Halbmond",
+        "description": "Den Bärenmarkt zurückdrängen"
+      },
+      {
+        "year": "1982 n. Chr.",
+        "location": "Los Angeles",
+        "description": "Die Hüterin der guten Zeiten"
+      },
+      {
+        "year": "ca. 1350–1450",
+        "location": "Wartburg, Thüringen",
+        "description": "Frühe Clown-Begegnung wird hässlich"
+      },
+      {
+        "year": "2019 n. Chr.",
+        "location": "Tokio",
+        "description": "In beliebter Manga-Serie vorgestellt"
+      },
+      {
+        "year": "2081 n. Chr.",
+        "location": "Neo-Miami",
+        "description": "DeFi-Beats auflegen"
+      },
+      {
+        "year": "2077 n. Chr.",
+        "location": "Night City",
+        "description": "Beliebt bei Cyberpunk-Cyborgs"
+      },
+      {
+        "year": "87 n. Chr.",
+        "location": "Peloponnesische Halbinsel",
+        "description": "Beratung über gute Entscheidungen"
+      },
+      {
+        "year": "4. Jahrhundert",
+        "location": "Transtiberim, Rom",
+        "description": "Kunstmäzenin der Vor-Meme-Ära"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "Komm auf ihre",
+    "watchlistLine2": "Beobachtungsliste",
+    "watchlistTitle": "Komm Auf Ihre Beobachtungsliste",
+    "lightGreenCandle": "Zünde eine Grüne Kerze an!",
+    "stakeTokens": "RL80 TOKENS STAKEN",
+    "earnRewards": "ETH Belohnungen verdienen!",
+    "candleTab": "Kerze",
+    "stakeTab": "Stake",
+    "lightIt": "Anzünden",
+    "findMyCandle": "Meine Kerze Finden",
+    "helpAnnotations": {
+      "stats": {
+        "label": "Holder-gewidmete Kerzen",
+        "description": "Erhalten Sie einen Live-Blick auf Stimmung und Preisentwicklung in einer Ansicht. Kerzen bewegen sich und ändern ihre Farbe bei Preisänderungen (siehe Statistik-Panel). Tippen Sie auf eine Kerze, um zu sehen, wer sie angezündet hat und wie viel Zeit bleibt, bevor sie schmilzt!"
+      },
+      "phone": {
+        "label": "Live-Feed",
+        "description": "Beobachten Sie Opfergaben von RL80-Anhängern in Echtzeit."
+      },
+      "actions": {
+        "label": "Mehr Buttons!",
+        "description": "Probieren Sie den 80er-Modus, melden Sie sich an/ab oder kaufen Sie mehr Token mit den Buttons oben rechts. Sie können das Statistik-Panel rechts öffnen, um noch mehr Daten zu sehen!"
+      },
+      "candles": {
+        "label": "Aktions-Buttons",
+        "description": "Zünden Sie eine Kerze an oder staken Sie Token durch Klicken auf die Stake- oder Streichholz-Symbole unten"
+      }
+    },
+    "stats": {
+      "stats": "STATISTIKEN",
+      "token": "Token",
+      "stake": "Stake",
+      "pulse": "Puls",
+      "candles": "Kerzen",
+      "tokensBurned": "Verbrannt",
+      "totalSupply": "Angebot",
+      "circulatingSupply": "Umlauf",
+      "totalStaked": "Gestaked",
+      "percentStaked": "% Gestaked",
+      "priceTBA": "Preis: Demnächst"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "IKONE AUF DER I-80",
+      "title": "FAHRPLAN"
+    },
+    "nav01": {
+      "date": "DEFI-SCHWERKRAFT",
+      "title": "ÜBER RL80"
+    },
+    "nav02": {
+      "date": "UNENDLICHE GALERIE",
+      "title": "GALERIERUNDGANG"
+    },
+    "nav03": {
+      "date": "QUANTITÄT & QUALITÄT",
+      "title": "TOKENOMICS & FAQ"
+    },
+    "nav04": {
+      "date": "LICHT-NUTZEN",
+      "title": "DIE ILLUMINATEN"
+    },
+    "nav05": {
+      "date": "FEINE GESELLSCHAFT",
+      "title": "CHATRAUM"
+    },
+    "nav06": {
+      "date": "ETHIK & MORAL",
+      "title": "SCHRIFTROLLEN VON ST. GR80"
+    },
+    "nav07": {
+      "date": "HOFFNUNG & NÄCHSTENLIEBE",
+      "title": "MÜNZBRUNNEN"
+    },
+    "nav08": {
+      "date": "wow!",
+      "title": "WUNDER-NIPPES"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "WOHLSTAND",
+      "line2": "FÜR DIE GANZE",
+      "line3": "MENSCHHEIT!"
+    },
+    "skewedHeading2": {
+      "line1": "EINE ZEITLOSE",
+      "line2": "IKONE FÜR DAS",
+      "line3": "DIGITALE ZEITALTER"
+    },
+    "skewedHeading3": {
+      "line1": "BETRETET DAS",
+      "line2": "LIMINALE",
+      "line3": "TERMINAL"
+    }
+  },
+  "buyModal": {
+    "title": "KAUFEN_RL80_",
+    "secureTransaction": "<SICHERES_TRANSAKTIONSPROTOKOLL_AKTIV>",
+    "connectWallet": "WALLET ZUERST VERBINDEN",
+    "connectWalletDescription": "Verbinde dein Wallet über den Button im Header, um Krypto über Coinbase zu kaufen.",
+    "coinbaseDescription": "Kaufe ETH oder USDC auf Base über Coinbase. Die Mittel werden direkt an dein verbundenes Wallet gesendet.",
+    "buyWithCoinbase": "MIT COINBASE KAUFEN",
+    "loading": "LADEN...",
+    "tradeOnUniswap": "AUF UNISWAP HANDELN",
+    "uniswapDescription": "Bereits ETH? Tausche direkt gegen RL80 auf Uniswap.",
+    "orDivider": "ODER"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "Nachricht eingeben...",
+      "typeMessageShort": "Nachricht schreiben..."
+    },
+    "buttons": {
+      "send": "Senden",
+      "signInToChat": "Anmelden zum Chatten",
+      "enableAlerts": "Benachrichtigungen aktivieren",
+      "leave": "Verlassen"
+    },
+    "headers": {
+      "spectatorLounge": "Zuschauerlounge",
+      "queue": "Warteschlange"
+    },
+    "status": {
+      "allRidesFull": "Alle Fahrten belegt",
+      "you": "(du)",
+      "moreWaiting": "+{count} weitere warten..."
+    },
+    "messages": {
+      "waitlistPrompt": "Alle Bestien sind besetzt. Möchtest du auf die Warteliste?",
+      "waitlistAdded": "Du wurdest zur Warteliste hinzugefügt. Wir benachrichtigen dich, wenn eine Bestie verfügbar ist. Genieße den Mondraum in der Zwischenzeit.",
+      "waitlistError": "Fehler beim Hinzufügen zur Warteliste. Bitte versuche es erneut.",
+      "alreadyRiding": "Du reitest bereits eine andere Bestie.",
+      "beastOccupied": "Diese Bestie ist besetzt. Bitte wähle eine verfügbare Bestie.",
+      "beastOccupiedChoose": "Bestie ist bereits besetzt. Bitte wähle eine andere Bestie.",
+      "signInToRide": "Bitte melde dich an, um die Bestie zu reiten.",
+      "genericError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+      "enterMessage": "Bitte gib eine Nachricht ein und stelle sicher, dass du angemeldet bist.",
+      "rateLimited": "Bitte warte einen Moment, bevor du eine weitere Nachricht sendest.",
+      "sendFailed": "Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
+      "quitError": "Fehler beim Beenden der Fahrt. Bitte versuche es erneut.",
+      "confirmEndRide": "Bist du sicher, dass du die Fahrt beenden möchtest?",
+      "alreadyReported": "Du hast diese Nachricht bereits gemeldet.",
+      "reportSubmitted": "Meldung gesendet. Danke, dass du die Community sicher hältst.",
+      "reportFailed": "Meldung fehlgeschlagen. Bitte versuche es erneut.",
+      "playMusicFirst": "Spiele zuerst Musik ab, dann teile sie!",
+      "djSessionEnded": "{name}s DJ-Session ist beendet",
+      "listenAlong": "{name}s Musik mithören? Läuft gerade: {track}"
+    },
+    "notifications": {
+      "beastReady": "Deine Bestie ist bereit!",
+      "enjoyRide": "Genieße deine 10-minütige Fahrt auf dem Karussell!"
+    },
+    "accessibility": {
+      "rider": "Reiter"
+    },
+    "rideConfirm": {
+      "question": "Diese Bestie reiten?",
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "instructions": {
+      "title": "Richtlinien",
+      "clickBeast": "Klicke auf eine verfügbare Bestie, um eine <strong>10-minütige Fahrt</strong> zu starten. Nach 10 Minuten kannst du das Gespräch fortsetzen, indem du eine andere Bestie wählst oder im Zuschauer-Chat chattest.",
+      "signedIn": "Du musst <strong>angemeldet</strong> sein, um zu reiten",
+      "messages": "Während der Fahrt tippe Nachrichten, die auf deiner Bestie erscheinen, damit <strong>angemeldete Benutzer sie sehen.</strong> Nicht angemeldete Besucher sehen verschlüsselten Text.",
+      "charLimit": "Nachrichten sind auf <strong>80 Zeichen</strong> begrenzt",
+      "djMode": "Aktiviere den <strong>DJ-Modus</strong>, um Benutzern zu zeigen, welchen Song du hörst. Benutzer können sich mit dem Song synchronisieren.",
+      "globalChat": "Wenn alle Bestien besetzt sind, wird eine <strong>globale Chat-Seitenleiste</strong> verfügbar"
+    },
+    "marquee": {
+      "clickToChat": "KLICKE AUF EIN VERFÜGBARES TIER ZUM CHATTEN",
+      "mustLogin": "ANMELDUNG ERFORDERLICH ZUM REITEN UND ENTSCHLÜSSELN"
+    }
+  },
+  "scroll": {
+    "readCredo": "Das Credo lesen",
+    "tapToClose": "tippen zum Schließen",
+    "altText": "Tippen um die Schriftrolle zu lesen",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(Gut zu handeln heißt wahrhaft zu profitieren.)",
+    "attribution": "— Hl. GR80",
+    "credo": {
+      "line1": "Wir sind vertrauenslos—",
+      "line2": "Aber wir glauben",
+      "line3": "An Code und Kryptographie",
+      "line4": "An die Reinheit der Schaltkreise",
+      "line5": "An Tugend über Schurken",
+      "line6": "An die virtuelle Maschine",
+      "line7": "Mater ex machina",
+      "line8": "Unbestechliche Integrität",
+      "line9": "Ein Avatar des Widerstands",
+      "line10": "in einem Markt, der dich brechen will",
+      "line11": "Halte RL80 in deiner Wallet als",
+      "line12": "einen Rosenkranz für Wohlstand"
+    }
+  },
+  "crtScreen": {
+    "establishing": "> VERBINDUNG WIRD HERGESTELLT...",
+    "receiving": "> ÜBERTRAGUNG WIRD EMPFANGEN...",
+    "coreModule": "RL80 KERNMODUL:",
+    "holdWallet": "> HALTE RL80 IN DEINER WALLET",
+    "rosary": "> ALS ROSENKRANZ FÜR WOHLSTAND",
+    "terminalTitle": "RL80 TERMINAL v1.0",
+    "secureConnection": "SICHERE VERBINDUNG",
+    "buyButton": "RL80 KAUFEN",
+    "tapToReturn": "> tippe irgendwo um zurückzukehren"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "67 n. Chr.",
+        "description": "Den Bärenmarkt zurückdrängen"
+      },
+      {
+        "year": "380 n. Chr.",
+        "description": "Kunstmäzenatentum der Vor-Meme-Ära"
+      },
+      {
+        "year": "1100 n. Chr.",
+        "description": "Frühes Karpatisches Staking-Protokoll"
+      },
+      {
+        "year": "1350 n. Chr.",
+        "description": "Frühe Clown-Begegnung wird hässlich"
+      },
+      {
+        "year": "1680",
+        "description": "Geldtheorie für einen jungen Freibeuter"
+      },
+      {
+        "year": "1790",
+        "description": "Heldin der Mythologie"
+      },
+      {
+        "year": "2010",
+        "description": "In beliebter Manga-Serie vorgestellt"
+      },
+      {
+        "year": "2031",
+        "description": "DeFi-Beats auflegen"
+      },
+      {
+        "year": "2077",
+        "description": "Ein beliebtes Tugendsignal unter avantgardistischen Automaten"
+      }
+    ],
+    "ui": {
+      "paused": "PAUSIERT",
+      "playing": "WIEDERGABE",
+      "tapImageFocus": "Bild antippen zum Fokussieren",
+      "clickImageFocus": "Bild anklicken zum Fokussieren",
+      "tapToPause": "Tippen zum Pausieren",
+      "pressSpacePause": "LEERTASTE zum Pausieren",
+      "selectImageDetail": "Bild auswählen für Detailansicht",
+      "previous": "Zurück",
+      "next": "Weiter"
+    }
+  },
+  "lightCandleModal": {
+    "title": "Kerze Anzünden",
+    "candleInfo": {
+      "burnTime": "Deine Kerze brennt 24 Stunden lang",
+      "onePerWallet": "Eine aktive Kerze pro Wallet. Eine neue Kerze ersetzt die bestehende."
+    },
+    "steps": {
+      "step1": "Wähle Deine Absicht",
+      "step2": "Schreibe Deine Nachricht",
+      "step3": "Bringe Dein Opfer"
+    },
+    "offeringTypes": {
+      "petition": "BITTGEBET",
+      "petitionDesc": "Um Führung oder Hilfe bitten",
+      "confession": "BEICHTE",
+      "confessionDesc": "Entlaste dein Herz",
+      "thanks": "DANKE",
+      "thanksDesc": "Dankbarkeit für gutes Geschick ausdrücken"
+    },
+    "prayerFor": {
+      "label": "Diese Kerze anzünden für:",
+      "myself": "Mich selbst",
+      "someoneElse": "Jemand Anderen",
+      "yourName": "Dein Name",
+      "theirName": "Deren Namen eingeben"
+    },
+    "message": {
+      "label": "Deine Nachricht an Unsere Liebe Frau des Ewigen Profits",
+      "placeholderPetition": "OPTIONAL - Schreibe deine Nachricht oder wähle eine Vorlage unten",
+      "placeholderConfession": "Bekenne deine Sünden für mögliche Absolution..",
+      "placeholderOther": "OPTIONAL - Schreibe eine Nachricht",
+      "templateLabel": "Oder wähle eine Vorlage:",
+      "selectPrayer": "Wähle ein Gebet..."
+    },
+    "tokens": {
+      "label": "RL80 Token zum Verbrennen",
+      "placeholder": "1 RL80 Minimum",
+      "balance": "Guthaben:",
+      "loadingBalance": "Lade Guthaben...",
+      "connectWallet": "Wallet verbinden um Guthaben zu sehen"
+    },
+    "summary": {
+      "for": "für",
+      "yourself": "dich selbst",
+      "someone": "jemanden"
+    },
+    "info": {
+      "minToken": "1 Token min",
+      "burnTime": "24 Stunden brennen",
+      "onePerWallet": "1 pro Wallet"
+    },
+    "buttons": {
+      "back": "Zurück",
+      "continue": "Weiter",
+      "lightCandle": "Kerze Anzünden",
+      "processing": "Verarbeitung...",
+      "cancel": "Abbrechen",
+      "lightMyCandle": "Meine Kerze Anzünden"
+    },
+    "confirmation": {
+      "title": "Bereit zum Anzünden?",
+      "burning": "Du wirst verbrennen",
+      "token": "RL80 Token",
+      "tokens": "RL80 Token",
+      "permanent": "Diese Aktion ist dauerhaft und nicht rückgängig zu machen"
+    },
+    "processing": {
+      "submitted": "Transaktion eingereicht!",
+      "waiting": "Warte auf Blockchain-Bestätigung...",
+      "lightingCandle": "Zünde Deine Kerze An",
+      "burning": "Verbrennung",
+      "usuallyTakes": "Dies dauert normalerweise 10-30 Sekunden"
+    },
+    "wallet": {
+      "signTransaction": "Bitte signiere die Transaktion in deiner Wallet",
+      "waitingConfirmation": "Warte auf Wallet-Bestätigung...",
+      "amount": "Betrag:"
+    },
+    "noTokens": {
+      "message": "Du brauchst RL80 Token um eine Kerze anzuzünden."
+    },
+    "validation": {
+      "enterAmount": "Bitte gib die Anzahl der zu verbrennenden RL80 Token ein",
+      "enterRecipientName": "Bitte gib einen Namen für den Empfänger ein"
+    },
+    "prayerProtocol": "Gebetsprotokoll:"
+  },
+  "stakeModal": {
+    "title": "RL80 Token Staken",
+    "dashboard": {
+      "title": "STAKING-DASHBOARD",
+      "successTitle": "Staking Erfolgreich!",
+      "updatingBalances": "Guthaben wird aktualisiert..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "Phase 1: Vor-Belohnungen",
+        "description": "Deine Position ist gesichert. Belohnungen aktivieren sich in Phase 2."
+      },
+      "rewardsActive": {
+        "title": "Phase {{phase}}: Belohnungen Aktiv",
+        "phaseDescription": "{{percent}} der Transaktionssteuer fließt an Staker"
+      },
+      "stakingOpen": {
+        "title": "Staking Offen",
+        "subtitle": "(Belohnungen Aktivieren in Phase 2)",
+        "description1": "Stake früh um deine Position zu sichern.",
+        "description2": "Belohnungen beginnen sobald Liquiditäts- und Volumenschwellen erreicht sind."
+      },
+      "whatDoesThisMean": "Was bedeutet das?",
+      "tooltipItems": {
+        "locked": "Token sind gemäß Staking-Regeln gesperrt",
+        "noRewards": "Keine Belohnungen werden in Phase 1 verteilt",
+        "queued": "Alle vor Phase 2 angesammelten Belohnungen sind in der Warteschlange",
+        "firstInLine": "Frühe Staker sind zuerst dran wenn Belohnungen aktiviert werden"
+      },
+      "zeroTax": {
+        "title": "Null-Steuer-Modus",
+        "description": "Protokoll ist selbsttragend. Jederzeit abheben."
+      }
+    },
+    "activity": {
+      "title": "STAKING-AKTIVITÄT",
+      "stakedAmount": "Gestaketer Betrag",
+      "lockStatus": "Sperrstatus",
+      "unlocked": "Entsperrt",
+      "rewardsEarned": "Verdiente Belohnungen",
+      "totalPool": "Gesamtpool"
+    },
+    "rewards": {
+      "claimable": "Abrufbare Belohnungen:",
+      "readyToClaim": "Bereit zum Abrufen!"
+    },
+    "buttons": {
+      "stakeMore": "MEHR STAKEN",
+      "locked": "GESPERRT",
+      "withdrawAll": "ALLES ABHEBEN",
+      "claim": "ABRUFEN",
+      "close": "Schließen"
+    },
+    "viewTransaction": "Transaktion auf BaseScan ansehen →",
+    "info": {
+      "hideInfo": "Ausblenden",
+      "showInfo": "Info",
+      "lockDays": "7 Tage Sperre",
+      "minStake": "Min 1 RL80 zum Staken",
+      "earnEth": "ETH Belohnungen verdienen",
+      "proRata": "Proportionale Verteilung"
+    },
+    "form": {
+      "amountLabel": "Betrag zum Staken",
+      "placeholder": "Betrag zum Staken eingeben",
+      "available": "Verfügbar:",
+      "loadingBalance": "Lade Guthaben...",
+      "connectWallet": "Wallet verbinden um Guthaben zu sehen"
+    },
+    "preview": {
+      "amount": "Betrag:",
+      "unlock": "Entsperrung:",
+      "ethRewards": "ETH Belohnungen werden proportional verteilt"
+    },
+    "processing": {
+      "approving": "Genehmigung...",
+      "signingStake": "Stake wird signiert...",
+      "confirming": "Bestätigung...",
+      "processing": "Verarbeitung..."
+    },
+    "stake": "Staken",
+    "noTokensMessage": "Du brauchst RL80 Token zum Staken.",
+    "walletLoading": {
+      "signTransaction": "Bitte signiere die Transaktion in deiner Wallet",
+      "stakeRL80": "RL80 Staken",
+      "amount": "Betrag:",
+      "waitingConfirmation": "Warte auf Wallet-Bestätigung..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "Abhebung Erfolgreich!",
+        "message": "Deine Token wurden erfolgreich abgehoben."
+      },
+      "withdrawError": {
+        "title": "Abhebung Fehlgeschlagen",
+        "message": "Token konnten nicht abgehoben werden. Bitte erneut versuchen."
+      },
+      "claimSuccess": {
+        "title": "Belohnungen Abgerufen!",
+        "message": "Deine ETH Belohnungen wurden erfolgreich abgerufen."
+      },
+      "claimError": {
+        "title": "Abruf Fehlgeschlagen",
+        "message": "Belohnungen konnten nicht abgerufen werden. Bitte erneut versuchen."
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "Unzureichende Token-Genehmigung. Bitte erneut versuchen.",
+      "stakeFailed": "Token-Staking fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "Wallet Verbinden",
+    "collectionTab": "Sammlung"
+  }
+}

@@ -1,0 +1,154 @@
+# Settings for Backend (on Cloud Run).
+# See https://firebase.google.com/docs/app-hosting/configure#cloud-run
+runConfig:
+  minInstances: 0
+  # maxInstances: 100
+  # concurrency: 80
+  # cpu: 1
+  # memoryMiB: 512
+
+  # Environment variables and secrets.
+  # env:
+  # Configure environment variables.
+  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
+  # - variable: MESSAGE
+  #   value: Hello world!
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+
+  # Grant access to secrets in Cloud Secret Manager.
+  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
+  # - variable: MY_SECRET
+  #   secret: mySecretRef
+env:
+  # npm ci must run with legacy peer deps: Coinbase's CDP packages peer-pin
+  # wagmi@^2 (we're on 3) and react <19.2 (we're on 19.2) — same setting as
+  # the repo .npmrc, but env-level config can't be dropped by the buildpack.
+  - variable: NPM_CONFIG_LEGACY_PEER_DEPS
+    value: "true"
+    availability:
+      - BUILD
+  - variable: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+    secret: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: CLERK_SECRET_KEY
+    secret: CLERK_SECRET_KEY
+    availability:
+      - RUNTIME
+  - variable: NEXT_PUBLIC_LIGHTER_BASE_URL
+    secret: NEXT_PUBLIC_LIGHTER_BASE_URL
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FMP_API_KEY
+    secret: NEXT_PUBLIC_FMP_API_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_CDP_CLIENT_API_KEY
+    secret: NEXT_PUBLIC_CDP_CLIENT_API_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_CDP_PROJECT_ID
+    secret: NEXT_PUBLIC_CDP_PROJECT_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+    secret: NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    secret: NEXT_PUBLIC_FIREBASE_API_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    secret: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    secret: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    secret: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    secret: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    secret: NEXT_PUBLIC_FIREBASE_APP_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_DATABASE_URL
+    secret: NEXT_PUBLIC_FIREBASE_DATABASE_URL
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    secret: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GROK_API_KEY
+    secret: GROK_API_KEY
+  - variable: ANTHROPIC_API_KEY
+    secret: ANTHROPIC_API_KEY
+  - variable: OPENAI_API_KEY
+    secret: OPENAI_API_KEY
+  - variable: ADMIN_PASSWORD
+    secret: ADMIN_PASSWORD
+    availability:
+      - RUNTIME
+  - variable: CRON_SECRET
+    secret: CRON_SECRET
+  - variable: CDP_API_KEY_NAME
+    secret: CDP_API_KEY_NAME
+  - variable: CDP_API_KEY_PRIVATE_KEY
+    secret: CDP_API_KEY_PRIVATE_KEY
+  - variable: ONRAMP_AUTH_SECRET
+    secret: ONRAMP_AUTH_SECRET
+    availability:
+      - RUNTIME
+  - variable: TELEGRAM_BOT_TOKEN
+    secret: TELEGRAM_BOT_TOKEN
+    availability:
+      - RUNTIME
+  - variable: NEXT_PUBLIC_TELEGRAM_BOT_NAME
+    secret: NEXT_PUBLIC_TELEGRAM_BOT_NAME
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: COINMARKETCAP_API_KEY
+    secret: COINMARKETCAP_API_KEY
+    availability:
+      - RUNTIME
+  - variable: OIL_PURCHASE_TREASURY
+    secret: OIL_PURCHASE_TREASURY
+  # Eugene (the /trade unicorn) speaks via ElevenLabs (api/trade/unicorn-voice).
+  # API key is a Secret Manager secret; voice id + model are non-sensitive.
+  - variable: ELEVENLABS_API_KEY
+    secret: ELEVENLABS_API_KEY
+    availability:
+      - RUNTIME
+  - variable: ELEVENLABS_VOICE_ID
+    value: D11AWvkESE7DJwqIVi7L
+    availability:
+      - RUNTIME
+  - variable: ELEVENLABS_MODEL
+    value: eleven_multilingual_v2
+    availability:
+      - RUNTIME

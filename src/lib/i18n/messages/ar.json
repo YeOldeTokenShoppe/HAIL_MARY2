@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "واقعك\nالخاص",
+    "skip": "تخطي",
+    "skipIntro": "تخطي المقدمة",
+    "buyButton": "شراء",
+    "about": "حول",
+    "tokenomics": "اقتصاديات الرمز",
+    "illuminati": "المتنورين",
+    "more": "المزيد...",
+    "stage1": {
+      "line1": "ديفاي",
+      "line2": "أحلام",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "يتحدى",
+      "line2": "الوضع الراهن",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "إذا كان الطابع",
+      "line2": "هو القدر",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "هذا",
+      "line2": "قد يكون",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "هو الآن",
+      "line2": "الواقع",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "واقعك",
+      "line2": "الخاص"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "جميع الحقوق محفوظة",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الخدمة"
+  },
+  "buttons": {
+    "buy": "شراء"
+  },
+  "navControls": {
+    "eighties": "80s",
+    "mode": "الوضع",
+    "buy": "شراء"
+  },
+  "heading": {
+    "ourLady": "سيدة",
+    "of": "",
+    "perpetual": "الربح",
+    "profit": "الدائم"
+  },
+  "carousel": {
+    "title": "الأيقونات",
+    "subtitle": "المجموعة المرئية لسيدة الربح الدائم، من العصور القديمة إلى المستقبل.",
+    "captions": [
+      {
+        "year": "2200 ق.م",
+        "location": "الهلال الخصيب",
+        "description": "دفع السوق الهابطة للخلف"
+      },
+      {
+        "year": "1982 م",
+        "location": "لوس أنجلوس",
+        "description": "حارسة الأوقات الجيدة"
+      },
+      {
+        "year": "حوالي 1350-1450 م",
+        "location": "قلعة فارتبورغ، تورينغيا",
+        "description": "لقاء مبكر مع المهرج يصبح قبيحًا"
+      },
+      {
+        "year": "2019 م",
+        "location": "طوكيو",
+        "description": "ظهرت في سلسلة المانجا الشهيرة"
+      },
+      {
+        "year": "2081 م",
+        "location": "نيو ميامي",
+        "description": "وضع إيقاعات ديفاي"
+      },
+      {
+        "year": "2077 م",
+        "location": "مدينة الليل",
+        "description": "شائعة بين سايبربانك-سايبورغ"
+      },
+      {
+        "year": "87 م",
+        "location": "شبه جزيرة البيلوبونيز",
+        "description": "تقديم المشورة حول اتخاذ الخيارات الصحيحة"
+      },
+      {
+        "year": "القرن الرابع",
+        "location": "ترانستيبريم، روما",
+        "description": "راعية الفنون في عصر ما قبل الميمات"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "ادخل في",
+    "watchlistLine2": "قائمة مراقبتها",
+    "watchlistTitle": "ادخل في قائمة مراقبتها",
+    "lightGreenCandle": "أشعل شمعة خضراء!",
+    "stakeTokens": "رهن توكنات RL80",
+    "earnRewards": "اربح مكافآت ETH!",
+    "candleTab": "شمعة",
+    "stakeTab": "رهن",
+    "lightIt": "أشعلها",
+    "findMyCandle": "ابحث عن شمعتي",
+    "helpAnnotations": {
+      "stats": {
+        "label": "شموع مخصصة للحاملين",
+        "description": "احصل على نظرة مباشرة على المشاعر وحركة الأسعار في عرض واحد. تتحرك الشموع وتتغير ألوانها مع تغير الأسعار (انظر لوحة الإحصائيات). اضغط على أي شمعة لترى من أشعلها وكم من الوقت متبقي قبل أن تذوب!"
+      },
+      "phone": {
+        "label": "البث المباشر",
+        "description": "شاهد القرابين تصل في الوقت الفعلي من أتباع RL80."
+      },
+      "actions": {
+        "label": "المزيد من الأزرار!",
+        "description": "جرب وضع الثمانينات، سجل الدخول/الخروج، أو اشترِ المزيد من التوكنات بالأزرار في أعلى اليمين. يمكنك فتح لوحة الإحصائيات على اليمين لرؤية المزيد من البيانات!"
+      },
+      "candles": {
+        "label": "أزرار الإجراءات",
+        "description": "أشعل شمعة أو راهن التوكنات بالنقر على أيقونات الرهن أو عود الثقاب أدناه"
+      }
+    },
+    "stats": {
+      "stats": "إحصائيات",
+      "token": "توكن",
+      "stake": "رهن",
+      "pulse": "نبض",
+      "candles": "الشموع",
+      "tokensBurned": "محروقة",
+      "totalSupply": "العرض",
+      "circulatingSupply": "المتداول",
+      "totalStaked": "مرهونة",
+      "percentStaked": "% مرهون",
+      "priceTBA": "السعر: قريباً"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "أيقونة على I-80",
+      "title": "خارطة الطريق"
+    },
+    "nav01": {
+      "date": "جاذبية DEFI",
+      "title": "شيء عن RL80"
+    },
+    "nav02": {
+      "date": "معرض لانهائي",
+      "title": "جولة المعرض"
+    },
+    "nav03": {
+      "date": "الكمية والجودة",
+      "title": "اقتصاديات الرمز والأسئلة"
+    },
+    "nav04": {
+      "date": "فائدة النور",
+      "title": "المتنورون"
+    },
+    "nav05": {
+      "date": "مجتمع مهذب",
+      "title": "غرفة الدردشة"
+    },
+    "nav06": {
+      "date": "الأخلاق والفضيلة",
+      "title": "مخطوطات القديس GR80"
+    },
+    "nav07": {
+      "date": "الأمل والإحسان",
+      "title": "نافورة العملات"
+    },
+    "nav08": {
+      "date": "واو!",
+      "title": "تُحَف صغيرة معجزة"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "الازدهار",
+      "line2": "للجميع",
+      "line3": "للبشرية!"
+    },
+    "skewedHeading2": {
+      "line1": "رمز خالد",
+      "line2": "للعصر",
+      "line3": "الرقمي"
+    },
+    "skewedHeading3": {
+      "line1": "ادخل",
+      "line2": "المحطة",
+      "line3": "العتبية"
+    }
+  },
+  "buyModal": {
+    "title": "اشتري_RL80_",
+    "secureTransaction": "<بروتوكول_المعاملة_الآمنة_نشط>",
+    "connectWallet": "قم بتوصيل المحفظة أولاً",
+    "connectWalletDescription": "قم بتوصيل محفظتك باستخدام الزر في الرأس لشراء العملات المشفرة عبر Coinbase.",
+    "coinbaseDescription": "اشترِ ETH أو USDC على Base عبر Coinbase. يتم إرسال الأموال مباشرة إلى محفظتك المتصلة.",
+    "buyWithCoinbase": "الشراء عبر COINBASE",
+    "loading": "جاري التحميل...",
+    "tradeOnUniswap": "تداول على UNISWAP",
+    "uniswapDescription": "هل لديك ETH بالفعل؟ قم بالتبديل مباشرة إلى RL80 على Uniswap.",
+    "orDivider": "أو"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "اكتب رسالتك...",
+      "typeMessageShort": "اكتب رسالة..."
+    },
+    "buttons": {
+      "send": "إرسال",
+      "signInToChat": "سجل دخول للدردشة",
+      "enableAlerts": "تفعيل التنبيهات",
+      "leave": "مغادرة"
+    },
+    "headers": {
+      "spectatorLounge": "صالة المتفرجين",
+      "queue": "قائمة الانتظار"
+    },
+    "status": {
+      "allRidesFull": "جميع الجولات ممتلئة",
+      "you": "(أنت)",
+      "moreWaiting": "+{count} آخرون ينتظرون..."
+    },
+    "messages": {
+      "waitlistPrompt": "جميع الوحوش مشغولة. هل تريد الانضمام إلى قائمة الانتظار؟",
+      "waitlistAdded": "تمت إضافتك إلى قائمة الانتظار. سنُعلمك عندما يتوفر وحش. استمتع بغرفة القمر في هذه الأثناء.",
+      "waitlistError": "حدث خطأ أثناء الإضافة إلى قائمة الانتظار. يرجى المحاولة مرة أخرى.",
+      "alreadyRiding": "أنت تركب وحشاً آخر بالفعل.",
+      "beastOccupied": "هذا الوحش مشغول. يرجى اختيار وحش متاح.",
+      "beastOccupiedChoose": "الوحش مشغول بالفعل. يرجى اختيار آخر.",
+      "signInToRide": "يرجى تسجيل الدخول لركوب الوحش.",
+      "genericError": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+      "enterMessage": "يرجى إدخال رسالة والتأكد من تسجيل الدخول.",
+      "rateLimited": "يرجى الانتظار قليلاً قبل إرسال رسالة أخرى.",
+      "sendFailed": "فشل إرسال الرسالة. يرجى المحاولة مرة أخرى.",
+      "quitError": "خطأ في إنهاء الجولة. يرجى المحاولة مرة أخرى.",
+      "confirmEndRide": "هل أنت متأكد أنك تريد إنهاء الجولة؟",
+      "alreadyReported": "لقد أبلغت عن هذه الرسالة بالفعل.",
+      "reportSubmitted": "تم إرسال البلاغ. شكراً لحفاظك على سلامة المجتمع.",
+      "reportFailed": "فشل إرسال البلاغ. يرجى المحاولة مرة أخرى.",
+      "playMusicFirst": "شغّل الموسيقى أولاً، ثم شاركها!",
+      "djSessionEnded": "انتهت جلسة DJ لـ {name}",
+      "listenAlong": "الاستماع لموسيقى {name}؟ قيد التشغيل: {track}"
+    },
+    "notifications": {
+      "beastReady": "وحشك جاهز!",
+      "enjoyRide": "استمتع بجولتك لمدة 10 دقائق على الدوامة!"
+    },
+    "accessibility": {
+      "rider": "راكب"
+    },
+    "marquee": {
+      "clickToChat": "انقر على أي وحش متاح للدردشة",
+      "mustLogin": "سجل الدخول للركوب وفك تشفير الرسائل"
+    },
+    "rideConfirm": {
+      "question": "ركوب هذا الوحش؟",
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "instructions": {
+      "title": "الإرشادات",
+      "clickBeast": "انقر على أي وحش متاح لبدء <strong>جولة 10 دقائق</strong>. بعد 10 دقائق، يمكنك متابعة المحادثة باختيار وحش آخر أو الدردشة في غرفة المتفرجين.",
+      "signedIn": "يجب أن تكون <strong>مسجل الدخول</strong> للركوب",
+      "messages": "أثناء الركوب، اكتب رسائل تظهر على وحشك ليراها <strong>المستخدمون المسجلون.</strong> الزوار غير المسجلين سيرون نصاً مشفراً.",
+      "charLimit": "الرسائل محدودة بـ <strong>80 حرفاً</strong>",
+      "djMode": "فعّل <strong>وضع DJ</strong> لإظهار الأغنية التي تستمع إليها. يمكن للمستخدمين مزامنة الأغنية.",
+      "globalChat": "إذا كانت جميع الوحوش مشغولة، ستتوفر <strong>قائمة الدردشة العالمية</strong>"
+    }
+  },
+  "scroll": {
+    "readCredo": "اقرأ العقيدة",
+    "tapToClose": "انقر للإغلاق",
+    "altText": "انقر لقراءة اللفافة",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(الفعل الحسن هو الربح الحقيقي.)",
+    "attribution": "— القديس GR80",
+    "credo": {
+      "line1": "نحن بلا ثقة—",
+      "line2": "لكننا نؤمن",
+      "line3": "بالكود والتشفير",
+      "line4": "بنقاء الدوائر",
+      "line5": "بالفضيلة على الخسة",
+      "line6": "بالآلة الافتراضية",
+      "line7": "Mater ex machina",
+      "line8": "نزاهة لا تفسد",
+      "line9": "رمز المقاومة",
+      "line10": "في سوق بُني ليكسرك",
+      "line11": "احتفظ بـ RL80 في محفظتك",
+      "line12": "كمسبحة للازدهار"
+    }
+  },
+  "crtScreen": {
+    "establishing": "< جارٍ إنشاء الاتصال...",
+    "receiving": "< جارٍ استقبال الإرسال...",
+    "coreModule": ":RL80 الوحدة الأساسية",
+    "holdWallet": "< احتفظ بـ RL80 في محفظتك",
+    "rosary": "< كمسبحة للازدهار",
+    "terminalTitle": "RL80 محطة v1.0",
+    "secureConnection": "اتصال آمن",
+    "buyButton": "اشتري RL80",
+    "tapToReturn": "< انقر في أي مكان للعودة"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "67 م",
+        "description": "دفع السوق الهابطة للخلف"
+      },
+      {
+        "year": "380 م",
+        "description": "رعاية الفنون في عصر ما قبل الميمات"
+      },
+      {
+        "year": "1100 م",
+        "description": "بروتوكول ستيكينج كارباثي مبكر"
+      },
+      {
+        "year": "1350 م",
+        "description": "لقاء مبكر مع المهرج يصبح قبيحًا"
+      },
+      {
+        "year": "1680",
+        "description": "نظرية نقدية لقرصان شاب"
+      },
+      {
+        "year": "1790",
+        "description": "بطلة الأساطير"
+      },
+      {
+        "year": "2010",
+        "description": "ظهرت في سلسلة مانجا شهيرة"
+      },
+      {
+        "year": "2031",
+        "description": "وضع إيقاعات ديفاي"
+      },
+      {
+        "year": "2077",
+        "description": "إشارة فضيلة شائعة بين الآليين الطليعيين"
+      }
+    ],
+    "ui": {
+      "paused": "متوقف مؤقتاً",
+      "playing": "يعمل",
+      "tapImageFocus": "اضغط على صورة للتركيز",
+      "clickImageFocus": "انقر على صورة للتركيز",
+      "tapToPause": "اضغط للإيقاف المؤقت",
+      "pressSpacePause": "اضغط مسافة للإيقاف المؤقت",
+      "selectImageDetail": "اختر صورة للعرض التفصيلي",
+      "previous": "السابق",
+      "next": "التالي"
+    }
+  },
+  "lightCandleModal": {
+    "title": "إشعال شمعة",
+    "candleInfo": {
+      "burnTime": "ستحترق شمعتك لمدة 24 ساعة",
+      "onePerWallet": "شمعة واحدة نشطة لكل محفظة. إشعال شمعة جديدة يستبدل الحالية."
+    },
+    "steps": {
+      "step1": "اختر نيتك",
+      "step2": "اكتب رسالتك",
+      "step3": "قدّم قربانك"
+    },
+    "offeringTypes": {
+      "petition": "التماس",
+      "petitionDesc": "طلب التوجيه أو المساعدة",
+      "confession": "اعتراف",
+      "confessionDesc": "أفرغ قلبك",
+      "thanks": "شكر",
+      "thanksDesc": "التعبير عن الامتنان للحظ السعيد"
+    },
+    "prayerFor": {
+      "label": "أشعل هذه الشمعة لـ:",
+      "myself": "نفسي",
+      "someoneElse": "شخص آخر",
+      "yourName": "اسمك",
+      "theirName": "أدخل اسمهم"
+    },
+    "message": {
+      "label": "رسالتك إلى سيدة الربح الدائم",
+      "placeholderPetition": "اختياري - اكتب رسالتك أو اختر قالباً أدناه",
+      "placeholderConfession": "اعترف بخطاياك للغفران المحتمل..",
+      "placeholderOther": "اختياري - اكتب رسالة",
+      "templateLabel": "أو اختر قالباً:",
+      "selectPrayer": "اختر صلاة..."
+    },
+    "tokens": {
+      "label": "رموز RL80 للحرق",
+      "placeholder": "الحد الأدنى 1 RL80",
+      "balance": "الرصيد:",
+      "loadingBalance": "جارٍ تحميل الرصيد...",
+      "connectWallet": "اربط المحفظة لرؤية الرصيد"
+    },
+    "summary": {
+      "for": "لـ",
+      "yourself": "نفسك",
+      "someone": "شخص ما"
+    },
+    "info": {
+      "minToken": "الحد الأدنى 1 رمز",
+      "burnTime": "24 ساعة احتراق",
+      "onePerWallet": "1 لكل محفظة"
+    },
+    "buttons": {
+      "back": "رجوع",
+      "continue": "متابعة",
+      "lightCandle": "أشعل الشمعة",
+      "processing": "جارٍ المعالجة...",
+      "cancel": "إلغاء",
+      "lightMyCandle": "أشعل شمعتي"
+    },
+    "confirmation": {
+      "title": "مستعد لإشعالها؟",
+      "burning": "أنت على وشك حرق",
+      "token": "رمز RL80",
+      "tokens": "رموز RL80",
+      "permanent": "هذا الإجراء دائم ولا يمكن التراجع عنه"
+    },
+    "processing": {
+      "submitted": "تم إرسال المعاملة!",
+      "waiting": "في انتظار تأكيد البلوكتشين...",
+      "lightingCandle": "جارٍ إشعال شمعتك",
+      "burning": "جارٍ الحرق",
+      "usuallyTakes": "هذا عادة يستغرق 10-30 ثانية"
+    },
+    "wallet": {
+      "signTransaction": "يرجى توقيع المعاملة في محفظتك",
+      "waitingConfirmation": "في انتظار تأكيد المحفظة...",
+      "amount": "المبلغ:"
+    },
+    "noTokens": {
+      "message": "تحتاج رموز RL80 لإشعال شمعة."
+    },
+    "validation": {
+      "enterAmount": "يرجى إدخال كمية رموز RL80 للحرق",
+      "enterRecipientName": "يرجى إدخال اسم المستلم"
+    },
+    "prayerProtocol": "بروتوكول الصلاة:"
+  },
+  "stakeModal": {
+    "title": "رهن توكنات RL80",
+    "dashboard": {
+      "title": "لوحة الرهن",
+      "successTitle": "الرهن ناجح!",
+      "updatingBalances": "جارٍ تحديث الأرصدة..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "المرحلة 1: ما قبل المكافآت",
+        "description": "موقعك مؤمن. تنشط المكافآت في المرحلة 2."
+      },
+      "rewardsActive": {
+        "title": "المرحلة {{phase}}: المكافآت نشطة",
+        "phaseDescription": "{{percent}} من ضريبة المعاملات تتدفق إلى الراهنين"
+      },
+      "stakingOpen": {
+        "title": "الرهن مفتوح",
+        "subtitle": "(المكافآت تنشط في المرحلة 2)",
+        "description1": "ارهن مبكراً لتأمين موقعك.",
+        "description2": "تبدأ المكافآت عند الوصول إلى عتبات السيولة والحجم."
+      },
+      "whatDoesThisMean": "ماذا يعني هذا؟",
+      "tooltipItems": {
+        "locked": "التوكنات مقفلة حسب قواعد الرهن",
+        "noRewards": "لا توزع مكافآت خلال المرحلة 1",
+        "queued": "جميع المكافآت المتراكمة قبل المرحلة 2 في قائمة الانتظار",
+        "firstInLine": "الراهنون الأوائل هم الأوائل عند تفعيل المكافآت"
+      },
+      "zeroTax": {
+        "title": "وضع بدون ضريبة",
+        "description": "البروتوكول مستدام ذاتياً. اسحب في أي وقت."
+      }
+    },
+    "activity": {
+      "title": "نشاط الرهن",
+      "stakedAmount": "المبلغ المرهون",
+      "lockStatus": "حالة القفل",
+      "unlocked": "مفتوح",
+      "rewardsEarned": "المكافآت المكتسبة",
+      "totalPool": "إجمالي المجمع"
+    },
+    "rewards": {
+      "claimable": "المكافآت القابلة للمطالبة:",
+      "readyToClaim": "جاهزة للمطالبة!"
+    },
+    "buttons": {
+      "stakeMore": "ارهن المزيد",
+      "locked": "مقفل",
+      "withdrawAll": "اسحب الكل",
+      "claim": "طالب",
+      "close": "إغلاق"
+    },
+    "viewTransaction": "عرض المعاملة على BaseScan ←",
+    "info": {
+      "hideInfo": "إخفاء",
+      "showInfo": "معلومات",
+      "lockDays": "7 أيام قفل",
+      "minStake": "الحد الأدنى 1 RL80 للرهن",
+      "earnEth": "اكسب مكافآت ETH",
+      "proRata": "توزيع نسبي"
+    },
+    "form": {
+      "amountLabel": "المبلغ للرهن",
+      "placeholder": "أدخل المبلغ للرهن",
+      "available": "متاح:",
+      "loadingBalance": "جارٍ تحميل الرصيد...",
+      "connectWallet": "اربط المحفظة لرؤية الرصيد"
+    },
+    "preview": {
+      "amount": "المبلغ:",
+      "unlock": "فتح القفل:",
+      "ethRewards": "مكافآت ETH توزع بشكل نسبي"
+    },
+    "processing": {
+      "approving": "جارٍ الموافقة...",
+      "signingStake": "جارٍ توقيع الرهن...",
+      "confirming": "جارٍ التأكيد...",
+      "processing": "جارٍ المعالجة..."
+    },
+    "stake": "رهن",
+    "noTokensMessage": "تحتاج توكنات RL80 للرهن.",
+    "walletLoading": {
+      "signTransaction": "يرجى توقيع المعاملة في محفظتك",
+      "stakeRL80": "رهن RL80",
+      "amount": "المبلغ:",
+      "waitingConfirmation": "في انتظار تأكيد المحفظة..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "السحب ناجح!",
+        "message": "تم سحب توكناتك بنجاح."
+      },
+      "withdrawError": {
+        "title": "فشل السحب",
+        "message": "فشل سحب التوكنات. يرجى المحاولة مرة أخرى."
+      },
+      "claimSuccess": {
+        "title": "تم المطالبة بالمكافآت!",
+        "message": "تم المطالبة بمكافآت ETH الخاصة بك بنجاح."
+      },
+      "claimError": {
+        "title": "فشل المطالبة",
+        "message": "فشل المطالبة بالمكافآت. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "إذن التوكنات غير كافٍ. يرجى المحاولة مرة أخرى.",
+      "stakeFailed": "فشل رهن التوكنات. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "ربط المحفظة",
+    "collectionTab": "المجموعة"
+  }
+}

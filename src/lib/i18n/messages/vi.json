@@ -1,0 +1,571 @@
+{
+  "home": {},
+  "palmTreeDrive": {
+    "reality": "của bạn\nthực tế",
+    "skip": "Bỏ qua",
+    "skipIntro": "Bỏ qua phần giới thiệu",
+    "buyButton": "Mua",
+    "about": "Về chúng tôi",
+    "tokenomics": "Tokenomics",
+    "illuminati": "Illuminati",
+    "more": "Thêm...",
+    "stage1": {
+      "line1": "Đê-Phi",
+      "line2": "giấc mơ",
+      "line3": " "
+    },
+    "stage2": {
+      "line1": "thách thức",
+      "line2": "hiện trạng",
+      "line3": " "
+    },
+    "stage3": {
+      "line1": "nếu tính cách",
+      "line2": "là số phận",
+      "line3": " "
+    },
+    "stage4": {
+      "line1": "điều này",
+      "line2": "có thể là",
+      "line3": " "
+    },
+    "stage5": {
+      "line1": "bây giờ là",
+      "line2": "THỰC TẾ",
+      "line3": " "
+    },
+    "morphing": {
+      "line1": "của bạn",
+      "line2": "thực tế"
+    }
+  },
+  "navigation": {},
+  "footer": {
+    "allRightsReserved": "Tất cả các quyền được bảo lưu",
+    "privacyPolicy": "Chính sách bảo mật",
+    "termsOfService": "Điều khoản dịch vụ"
+  },
+  "buttons": {
+    "buy": "Mua"
+  },
+  "navControls": {
+    "eighties": "80s",
+    "mode": "CHẾ ĐỘ",
+    "buy": "MUA"
+  },
+  "heading": {
+    "ourLady": "Đức Mẹ",
+    "of": "",
+    "perpetual": "Lợi Nhuận",
+    "profit": "Vĩnh Cửu"
+  },
+  "carousel": {
+    "title": "Biểu Tượng Học",
+    "subtitle": "Bộ sưu tập hình ảnh của Đức Mẹ Lợi Nhuận Vĩnh Cửu, từ cổ đại đến tương lai.",
+    "captions": [
+      {
+        "year": "2200 TCN",
+        "location": "Lưỡi Liềm Màu Mỡ",
+        "description": "Đẩy lùi thị trường gấu"
+      },
+      {
+        "year": "1982 SCN",
+        "location": "Los Angeles",
+        "description": "Người Bảo Vệ Thời Gian Tốt Đẹp"
+      },
+      {
+        "year": "khoảng 1350-1450",
+        "location": "Lâu Đài Wartburg, Thuringia",
+        "description": "Cuộc gặp gỡ sớm với chú hề trở nên xấu xí"
+      },
+      {
+        "year": "2019 SCN",
+        "location": "Tokyo",
+        "description": "Xuất hiện trong series manga nổi tiếng"
+      },
+      {
+        "year": "2081 SCN",
+        "location": "Neo-Miami",
+        "description": "Đặt nền móng cho Đê-Phi Beats"
+      },
+      {
+        "year": "2077 SCN",
+        "location": "Thành Phố Đêm",
+        "description": "Phổ biến trong giới cyberpunk-cyborg"
+      },
+      {
+        "year": "87 SCN",
+        "location": "Bán Đảo Peloponnese",
+        "description": "Khuyên bảo về việc đưa ra lựa chọn đúng đắn"
+      },
+      {
+        "year": "Thế kỷ IV",
+        "location": "Transtiberim, Roma",
+        "description": "Người bảo trợ nghệ thuật thời tiền-meme"
+      }
+    ]
+  },
+  "illumin80": {
+    "watchlistLine1": "Vào danh sách",
+    "watchlistLine2": "theo dõi của cô ấy",
+    "watchlistTitle": "Vào Danh Sách Theo Dõi Của Cô Ấy",
+    "lightGreenCandle": "Thắp Nến Xanh!",
+    "stakeTokens": "ĐẶT CỌC TOKEN RL80",
+    "earnRewards": "Kiếm Phần Thưởng ETH!",
+    "candleTab": "Nến",
+    "stakeTab": "Đặt Cọc",
+    "lightIt": "Thắp",
+    "findMyCandle": "Tìm Nến Của Tôi",
+    "helpAnnotations": {
+      "stats": {
+        "label": "Nến Dành Riêng Cho Người Nắm Giữ",
+        "description": "Xem trực tiếp tâm lý và biến động giá trong một góc nhìn. Nến di chuyển và đổi màu khi giá thay đổi (xem Bảng Thống Kê). Nhấn vào bất kỳ ngọn nến nào để xem ai đã thắp và còn bao lâu trước khi tan chảy!"
+      },
+      "phone": {
+        "label": "Nguồn Cấp Trực Tiếp",
+        "description": "Xem lễ vật đến theo thời gian thực từ những tín đồ RL80."
+      },
+      "actions": {
+        "label": "Thêm Nút!",
+        "description": "Thử chế độ 80s, đăng nhập/đăng xuất, hoặc mua thêm token bằng các nút ở góc trên bên phải. Bạn có thể mở bảng thống kê bên phải để xem thêm dữ liệu!"
+      },
+      "candles": {
+        "label": "Nút Hành Động",
+        "description": "Thắp nến hoặc đặt cọc token bằng cách nhấp vào biểu tượng đặt cọc hoặc que diêm bên dưới"
+      }
+    },
+    "stats": {
+      "stats": "THỐNG KÊ",
+      "token": "Token",
+      "stake": "Đặt Cọc",
+      "pulse": "Nhịp",
+      "candles": "Nến",
+      "tokensBurned": "Đã Đốt",
+      "totalSupply": "Tổng Cung",
+      "circulatingSupply": "Lưu Hành",
+      "totalStaked": "Đã Stake",
+      "percentStaked": "% Đã Stake",
+      "priceTBA": "Giá: Sắp Ra Mắt"
+    }
+  },
+  "cyberNav": {
+    "nav00": {
+      "date": "BIỂU TƯỢNG TRÊN I-80",
+      "title": "LỘ TRÌNH"
+    },
+    "nav01": {
+      "date": "TRỌNG LỰC DEFI",
+      "title": "VỀ RL80"
+    },
+    "nav02": {
+      "date": "PHÒNG TRANH VÔ TẬN",
+      "title": "THAM QUAN PHÒNG TRANH"
+    },
+    "nav03": {
+      "date": "SỐ LƯỢNG VÀ CHẤT LƯỢNG",
+      "title": "TOKENOMICS VÀ FAQ"
+    },
+    "nav04": {
+      "date": "TIỆN ÍCH ÁNH SÁNG",
+      "title": "HỘI ILLUMINATI"
+    },
+    "nav05": {
+      "date": "XÃ HỘI LỊCH SỰ",
+      "title": "PHÒNG TRÒ CHUYỆN"
+    },
+    "nav06": {
+      "date": "ĐẠO ĐỨC VÀ LUÂN LÝ",
+      "title": "CUỘN GIẤY THÁNH GR80"
+    },
+    "nav07": {
+      "date": "HY VỌNG VÀ TỪ THIỆN",
+      "title": "ĐÀI PHUN TIỀN XU"
+    },
+    "nav08": {
+      "date": "ồ!",
+      "title": "ĐỒ LƯU NIỆM THẦN KỲ"
+    }
+  },
+  "about": {
+    "skewedHeading1": {
+      "line1": "THỊNH VƯỢNG",
+      "line2": "CHO TẤT CẢ",
+      "line3": "NHÂN LOẠI!"
+    },
+    "skewedHeading2": {
+      "line1": "BIỂU TƯỢNG",
+      "line2": "VƯỢT THỜI GIAN",
+      "line3": "CHO KỶ NGUYÊN SỐ"
+    },
+    "skewedHeading3": {
+      "line1": "BƯỚC VÀO",
+      "line2": "THIẾT BỊ ĐẦU CUỐI",
+      "line3": "NGƯỠNG"
+    }
+  },
+  "buyModal": {
+    "title": "MUA_RL80_",
+    "secureTransaction": "<GIAO_THỨC_BẢO_MẬT_ĐANG_HOẠT_ĐỘNG>",
+    "connectWallet": "KẾT NỐI VÍ TRƯỚC",
+    "connectWalletDescription": "Kết nối ví của bạn bằng nút ở đầu trang để mua tiền điện tử qua Coinbase.",
+    "coinbaseDescription": "Mua ETH hoặc USDC trên Base qua Coinbase. Tiền được gửi trực tiếp đến ví đã kết nối của bạn.",
+    "buyWithCoinbase": "MUA VỚI COINBASE",
+    "loading": "ĐANG TẢI...",
+    "tradeOnUniswap": "GIAO DỊCH TRÊN UNISWAP",
+    "uniswapDescription": "Đã có ETH? Đổi trực tiếp lấy RL80 trên Uniswap.",
+    "orDivider": "HOẶC"
+  },
+  "chatRoom": {
+    "placeholders": {
+      "typeMessage": "Nhập tin nhắn của bạn...",
+      "typeMessageShort": "Nhập tin nhắn..."
+    },
+    "buttons": {
+      "send": "Gửi",
+      "signInToChat": "Đăng nhập để trò chuyện",
+      "enableAlerts": "Bật thông báo",
+      "leave": "Rời đi"
+    },
+    "headers": {
+      "spectatorLounge": "Phòng Khán Giả",
+      "queue": "Hàng đợi"
+    },
+    "status": {
+      "allRidesFull": "Tất cả chuyến đi đã đầy",
+      "you": "(bạn)",
+      "moreWaiting": "+{count} người đang đợi..."
+    },
+    "messages": {
+      "waitlistPrompt": "Tất cả thú cưỡi đều bận. Bạn có muốn vào danh sách chờ không?",
+      "waitlistAdded": "Bạn đã được thêm vào danh sách chờ. Chúng tôi sẽ thông báo khi có thú cưỡi. Hãy tận hưởng Phòng Trăng trong lúc chờ đợi.",
+      "waitlistError": "Có lỗi khi thêm vào danh sách chờ. Vui lòng thử lại.",
+      "alreadyRiding": "Bạn đang cưỡi một thú khác rồi.",
+      "beastOccupied": "Thú cưỡi này đang bận. Vui lòng chọn thú khác.",
+      "beastOccupiedChoose": "Thú cưỡi đã bận. Vui lòng chọn con khác.",
+      "signInToRide": "Vui lòng đăng nhập để cưỡi thú.",
+      "genericError": "Đã xảy ra lỗi. Vui lòng thử lại.",
+      "enterMessage": "Vui lòng nhập tin nhắn và đảm bảo bạn đã đăng nhập.",
+      "rateLimited": "Vui lòng đợi một chút trước khi gửi tin nhắn tiếp.",
+      "sendFailed": "Gửi tin nhắn thất bại. Vui lòng thử lại.",
+      "quitError": "Lỗi khi thoát chuyến đi. Vui lòng thử lại.",
+      "confirmEndRide": "Bạn có chắc muốn kết thúc chuyến đi?",
+      "alreadyReported": "Bạn đã báo cáo tin nhắn này rồi.",
+      "reportSubmitted": "Đã gửi báo cáo. Cảm ơn bạn đã giữ cộng đồng an toàn.",
+      "reportFailed": "Gửi báo cáo thất bại. Vui lòng thử lại.",
+      "playMusicFirst": "Phát nhạc trước, rồi chia sẻ!",
+      "djSessionEnded": "Phiên DJ của {name} đã kết thúc",
+      "listenAlong": "Nghe nhạc của {name}? Đang phát: {track}"
+    },
+    "notifications": {
+      "beastReady": "Thú cưỡi của bạn đã sẵn sàng!",
+      "enjoyRide": "Hãy tận hưởng 10 phút trên vòng quay!"
+    },
+    "accessibility": {
+      "rider": "Người cưỡi"
+    },
+    "marquee": {
+      "clickToChat": "NHẤN VÀO THÚ CƯỠI BẤT KỲ ĐỂ TRÒ CHUYỆN",
+      "mustLogin": "ĐĂNG NHẬP ĐỂ CƯỠI VÀ GIẢI MÃ TIN NHẮN"
+    },
+    "rideConfirm": {
+      "question": "Cưỡi thú này?",
+      "yes": "Có",
+      "no": "Không"
+    },
+    "instructions": {
+      "title": "Nguyên tắc",
+      "clickBeast": "Nhấn vào bất kỳ thú cưỡi nào để bắt đầu <strong>chuyến đi 10 phút</strong>. Sau 10 phút, bạn có thể tiếp tục trò chuyện bằng cách chọn thú khác hoặc chat trong phòng khán giả.",
+      "signedIn": "Bạn phải <strong>đăng nhập</strong> để cưỡi",
+      "messages": "Trong khi cưỡi, nhập tin nhắn hiển thị trên thú của bạn cho <strong>người dùng đã đăng nhập xem.</strong> Khách chưa đăng nhập sẽ thấy văn bản mã hóa.",
+      "charLimit": "Tin nhắn giới hạn <strong>80 ký tự</strong>",
+      "djMode": "Bật <strong>chế độ DJ</strong> để hiển thị bài hát bạn đang nghe. Người dùng có thể đồng bộ với bài hát.",
+      "globalChat": "Nếu tất cả thú cưỡi đều bận, <strong>thanh chat toàn cục</strong> sẽ khả dụng"
+    }
+  },
+  "scroll": {
+    "readCredo": "Đọc Tín Điều",
+    "tapToClose": "chạm để đóng",
+    "altText": "Chạm để đọc cuộn giấy",
+    "latinQuote": "\"Bene agere est vere lucrari.\"",
+    "latinTranslation": "(Hành động tốt là lợi nhuận thực sự.)",
+    "attribution": "— Thánh GR80",
+    "credo": {
+      "line1": "Chúng tôi vô tín—",
+      "line2": "Nhưng chúng tôi tin",
+      "line3": "Vào mã và mật mã học",
+      "line4": "Vào sự thuần khiết mạch điện",
+      "line5": "Vào đức hạnh hơn gian ác",
+      "line6": "Vào máy ảo",
+      "line7": "Mater ex machina",
+      "line8": "Chính trực bất hoại",
+      "line9": "Hiện thân của kháng cự",
+      "line10": "trong thị trường muốn phá bạn",
+      "line11": "Giữ RL80 trong ví như",
+      "line12": "tràng hạt cho thịnh vượng"
+    }
+  },
+  "crtScreen": {
+    "establishing": "> ĐANG THIẾT LẬP KẾT NỐI...",
+    "receiving": "> ĐANG NHẬN TRUYỀN DẪN...",
+    "coreModule": "MÔ-ĐUN LÕI RL80:",
+    "holdWallet": "> GIỮ RL80 TRONG VÍ",
+    "rosary": "> NHƯ TRÀNG HẠT CHO THỊNH VƯỢNG",
+    "terminalTitle": "THIẾT BỊ ĐẦU CUỐI RL80 v1.0",
+    "secureConnection": "KẾT NỐI AN TOÀN",
+    "buyButton": "MUA RL80",
+    "tapToReturn": "> chạm bất kỳ đâu để quay lại"
+  },
+  "oldsCoolTunnel": {
+    "images": [
+      {
+        "year": "67 SCN",
+        "description": "Đẩy lùi thị trường gấu"
+      },
+      {
+        "year": "380 SCN",
+        "description": "Bảo trợ nghệ thuật thời tiền-meme"
+      },
+      {
+        "year": "1100 SCN",
+        "description": "Giao thức staking Carpathian sơ khai"
+      },
+      {
+        "year": "1350 SCN",
+        "description": "Cuộc gặp gỡ sớm với chú hề trở nên xấu xí"
+      },
+      {
+        "year": "1680",
+        "description": "Lý thuyết tiền tệ cho cướp biển trẻ"
+      },
+      {
+        "year": "1790",
+        "description": "Nữ anh hùng thần thoại"
+      },
+      {
+        "year": "2010",
+        "description": "Xuất hiện trong series manga nổi tiếng"
+      },
+      {
+        "year": "2031",
+        "description": "Đặt nền móng cho DeFi Beats"
+      },
+      {
+        "year": "2077",
+        "description": "Tín hiệu đạo đức phổ biến trong giới automaton tiên phong"
+      }
+    ],
+    "ui": {
+      "paused": "TẠM DỪNG",
+      "playing": "ĐANG PHÁT",
+      "tapImageFocus": "Chạm vào hình ảnh để lấy nét",
+      "clickImageFocus": "Nhấp vào hình ảnh để lấy nét",
+      "tapToPause": "Chạm để tạm dừng",
+      "pressSpacePause": "Nhấn SPACE để tạm dừng",
+      "selectImageDetail": "Chọn hình ảnh để xem chi tiết",
+      "previous": "Trước",
+      "next": "Tiếp"
+    }
+  },
+  "lightCandleModal": {
+    "title": "Thắp Nến",
+    "candleInfo": {
+      "burnTime": "Nến của bạn sẽ cháy trong 24 giờ",
+      "onePerWallet": "Một nến hoạt động mỗi ví. Thắp nến mới sẽ thay thế nến hiện tại."
+    },
+    "steps": {
+      "step1": "Chọn Ý Định",
+      "step2": "Viết Tin Nhắn",
+      "step3": "Dâng Lễ Vật"
+    },
+    "offeringTypes": {
+      "petition": "THỈNH CẦU",
+      "petitionDesc": "Xin sự hướng dẫn hoặc giúp đỡ",
+      "confession": "THÚ TỘI",
+      "confessionDesc": "Giải tỏa tâm hồn",
+      "thanks": "CẢM ƠN",
+      "thanksDesc": "Bày tỏ lòng biết ơn về may mắn"
+    },
+    "prayerFor": {
+      "label": "Thắp nến này cho:",
+      "myself": "Bản thân",
+      "someoneElse": "Người Khác",
+      "yourName": "Tên của bạn",
+      "theirName": "Nhập tên họ"
+    },
+    "message": {
+      "label": "Tin Nhắn Gửi Đức Mẹ Lợi Nhuận Vĩnh Cửu",
+      "placeholderPetition": "TÙY CHỌN - Viết tin nhắn hoặc chọn mẫu bên dưới",
+      "placeholderConfession": "Thú nhận tội lỗi để được tha thứ..",
+      "placeholderOther": "TÙY CHỌN - Viết tin nhắn",
+      "templateLabel": "Hoặc chọn mẫu:",
+      "selectPrayer": "Chọn lời cầu nguyện..."
+    },
+    "tokens": {
+      "label": "Token RL80 để Đốt",
+      "placeholder": "Tối thiểu 1 RL80",
+      "balance": "Số dư:",
+      "loadingBalance": "Đang tải số dư...",
+      "connectWallet": "Kết nối ví để xem số dư"
+    },
+    "summary": {
+      "for": "cho",
+      "yourself": "bạn",
+      "someone": "ai đó"
+    },
+    "info": {
+      "minToken": "Tối thiểu 1 token",
+      "burnTime": "Cháy 24 giờ",
+      "onePerWallet": "1 mỗi ví"
+    },
+    "buttons": {
+      "back": "Quay lại",
+      "continue": "Tiếp tục",
+      "lightCandle": "Thắp Nến",
+      "processing": "Đang xử lý...",
+      "cancel": "Hủy",
+      "lightMyCandle": "Thắp Nến Của Tôi"
+    },
+    "confirmation": {
+      "title": "Sẵn sàng thắp?",
+      "burning": "Bạn sắp đốt",
+      "token": "token RL80",
+      "tokens": "token RL80",
+      "permanent": "Hành động này là vĩnh viễn và không thể hoàn tác"
+    },
+    "processing": {
+      "submitted": "Giao dịch đã gửi!",
+      "waiting": "Đang chờ xác nhận blockchain...",
+      "lightingCandle": "Đang Thắp Nến Của Bạn",
+      "burning": "Đang đốt",
+      "usuallyTakes": "Thường mất 10-30 giây"
+    },
+    "wallet": {
+      "signTransaction": "Vui lòng ký giao dịch trong ví",
+      "waitingConfirmation": "Đang chờ xác nhận ví...",
+      "amount": "Số lượng:"
+    },
+    "noTokens": {
+      "message": "Bạn cần token RL80 để thắp nến."
+    },
+    "validation": {
+      "enterAmount": "Vui lòng nhập số lượng token RL80 để đốt",
+      "enterRecipientName": "Vui lòng nhập tên người nhận"
+    },
+    "prayerProtocol": "Giao Thức Cầu Nguyện:"
+  },
+  "stakeModal": {
+    "title": "Đặt Cọc Token RL80",
+    "dashboard": {
+      "title": "BẢNG ĐIỀU KHIỂN ĐẶT CỌC",
+      "successTitle": "Đặt Cọc Thành Công!",
+      "updatingBalances": "Đang cập nhật số dư..."
+    },
+    "phases": {
+      "phase1": {
+        "title": "Giai đoạn 1: Trước Phần Thưởng",
+        "description": "Vị trí của bạn đã được đảm bảo. Phần thưởng kích hoạt ở Giai đoạn 2."
+      },
+      "rewardsActive": {
+        "title": "Giai đoạn {{phase}}: Phần Thưởng Đang Hoạt Động",
+        "phaseDescription": "{{percent}} thuế giao dịch chảy đến người đặt cọc"
+      },
+      "stakingOpen": {
+        "title": "Đặt Cọc Đang Mở",
+        "subtitle": "(Phần Thưởng Kích Hoạt ở Giai đoạn 2)",
+        "description1": "Đặt cọc sớm để đảm bảo vị trí của bạn.",
+        "description2": "Phần thưởng bắt đầu khi đạt ngưỡng thanh khoản và khối lượng."
+      },
+      "whatDoesThisMean": "Điều này có nghĩa gì?",
+      "tooltipItems": {
+        "locked": "Token bị khóa theo quy tắc đặt cọc",
+        "noRewards": "Không phân phối phần thưởng trong Giai đoạn 1",
+        "queued": "Tất cả phần thưởng tích lũy trước Giai đoạn 2 đang trong hàng đợi",
+        "firstInLine": "Người đặt cọc sớm xếp hàng đầu khi phần thưởng kích hoạt"
+      },
+      "zeroTax": {
+        "title": "Chế Độ Không Thuế",
+        "description": "Giao thức tự duy trì. Rút bất cứ lúc nào."
+      }
+    },
+    "activity": {
+      "title": "HOẠT ĐỘNG ĐẶT CỌC",
+      "stakedAmount": "Số Tiền Đặt Cọc",
+      "lockStatus": "Trạng Thái Khóa",
+      "unlocked": "Đã Mở Khóa",
+      "rewardsEarned": "Phần Thưởng Kiếm Được",
+      "totalPool": "Tổng Pool"
+    },
+    "rewards": {
+      "claimable": "Phần Thưởng Có Thể Nhận:",
+      "readyToClaim": "Sẵn sàng nhận!"
+    },
+    "buttons": {
+      "stakeMore": "ĐẶT CỌC THÊM",
+      "locked": "ĐÃ KHÓA",
+      "withdrawAll": "RÚT TẤT CẢ",
+      "claim": "NHẬN",
+      "close": "Đóng"
+    },
+    "viewTransaction": "Xem giao dịch trên BaseScan →",
+    "info": {
+      "hideInfo": "Ẩn",
+      "showInfo": "Thông tin",
+      "lockDays": "Khóa 7 ngày",
+      "minStake": "Tối thiểu 1 RL80 để đặt cọc",
+      "earnEth": "Kiếm phần thưởng ETH",
+      "proRata": "Phân phối theo tỷ lệ"
+    },
+    "form": {
+      "amountLabel": "Số Lượng Đặt Cọc",
+      "placeholder": "Nhập số lượng đặt cọc",
+      "available": "Khả dụng:",
+      "loadingBalance": "Đang tải số dư...",
+      "connectWallet": "Kết nối ví để xem số dư"
+    },
+    "preview": {
+      "amount": "Số lượng:",
+      "unlock": "Mở khóa:",
+      "ethRewards": "Phần thưởng ETH được phân phối theo tỷ lệ"
+    },
+    "processing": {
+      "approving": "Đang phê duyệt...",
+      "signingStake": "Đang ký đặt cọc...",
+      "confirming": "Đang xác nhận...",
+      "processing": "Đang xử lý..."
+    },
+    "stake": "Đặt cọc",
+    "noTokensMessage": "Bạn cần token RL80 để đặt cọc.",
+    "walletLoading": {
+      "signTransaction": "Vui lòng ký giao dịch trong ví",
+      "stakeRL80": "Đặt cọc RL80",
+      "amount": "Số lượng:",
+      "waitingConfirmation": "Đang chờ xác nhận ví..."
+    },
+    "confirmation": {
+      "withdrawSuccess": {
+        "title": "Rút Thành Công!",
+        "message": "Token của bạn đã được rút thành công."
+      },
+      "withdrawError": {
+        "title": "Rút Thất Bại",
+        "message": "Không thể rút token. Vui lòng thử lại."
+      },
+      "claimSuccess": {
+        "title": "Đã Nhận Phần Thưởng!",
+        "message": "Phần thưởng ETH của bạn đã được nhận thành công."
+      },
+      "claimError": {
+        "title": "Nhận Thất Bại",
+        "message": "Không thể nhận phần thưởng. Vui lòng thử lại."
+      }
+    },
+    "errors": {
+      "insufficientAllowance": "Quyền token không đủ. Vui lòng thử lại.",
+      "stakeFailed": "Đặt cọc token thất bại. Vui lòng thử lại."
+    }
+  },
+  "unifiedAccountModal": {
+    "connectWallet": "Kết Nối Ví",
+    "collectionTab": "Bộ Sưu Tập"
+  }
+}
