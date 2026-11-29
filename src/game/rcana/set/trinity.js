@@ -69,7 +69,7 @@ export const TRINITY_TEXT = {
   general: "When a Calamity fails against your Pathos, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $50M.",
-  monje: "When you light a candle, collect $15M.",
+  monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset sells for $50M more.",
   moon: "A bull market: this round, every Asset sells for $50M more.",

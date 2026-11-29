@@ -128,7 +128,9 @@ export const DESIGNS = [
   D('taxman', 'Tax Collector', 'hazard', 2, { text: 'Pay 1 to the bank at the start of each turn' }),
   D('trap', 'Liquidity Trap', 'hazard', 3, { text: 'Trapped: every Liquidity they collect goes under this card instead. Clear it, and the pile is theirs' }),
   D('escandalo', 'Scandal', 'hazard', 2, { text: 'A strike when it lands. While it stays, the Trader cannot return to good standing' }),
-  D('scam', 'Exit Scam', 'hazard', 3, { hit: true, loss: 75, text: 'Your rival loses $75M' }),
+  // needsAsset (2026-11-28): an exit scam needs something to exit from. It can only be played on a rival who holds an Asset
+  // (the Bot played it on Michelle before her first turn, with nothing in her portfolio).
+  D('scam', 'Exit Scam', 'hazard', 3, { hit: true, loss: 75, needsAsset: true, text: 'Your rival loses $75M. Only a rival who holds an Asset can be scammed' }),
   // The Bell left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
   // D('bell', 'The Bell', 'remedy', 1, { clears: 'bear', printName: 'La Campana' }),
   // Not your keys, not your coins: the Keys answer the two Calamities that lock you out of

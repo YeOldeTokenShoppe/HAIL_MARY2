@@ -1252,3 +1252,91 @@ Turned from The Fates, The Black Swan rolled out of sight: the Fate panel read t
 log said what the die showed (six times in eight, "the market shrugs"). Now the engine hands the roll to the table (`swanRoll` →
 `eventResult.swan` in `pt3-sim.js`) and `showSwan()` in `pt3-table.src.html` shows the die tumbling, the number, who lost or
 collected and how much, and waits for Continue. No rule changed.
+
+## Trial: the vending machine as a card, with one effect (2026-11-28; sim only, nothing built)
+
+Michelle's two ideas: a Vending Machine card of its own type in the deck (so the machine survives in a cards-only game), and one
+effect for every drink, differing only in strength. Tried as: the drink stands on your desk and your next Asset sale pays that much
+more (Hopium Hops +$20M, Coffee +$40M, Energy drink +$60M; a stronger drink replaces a weaker one). $20M a go, once a turn, no
+action. d8: 1-3 nothing · 4-5 Hops · 6 Coffee · 7 Energy · 8 jackpot $100M. `pt3-trial-vmcard.mjs`, 4,000 games a row (about
+1.5 points either way), starters unless said; "user" pulls when behind, against a bot that never opens or pulls.
+
+| setup | user wins | machine open (round) | pulls a game | a pull is worth |
+|---|---|---|---|---|
+| no card, machine always there | 51.4% (shuffle 50.2%) | always | 3.2 | +$7M (-$7M cash, +$14M drinks) |
+| card, opening is the Play a card action, 1 a deck | 47.6% | 43% (5.1) | 0.8 | +$6M |
+| the same, 2 a deck | 48.4% | 66% (4.6) | 1.3 | +$5M |
+| the same, 3 a deck | 47.6% | 77% (4.2) | 1.7 | +$6M |
+| 2 a deck, drinks +$30/50/80M | 48.8% | 66% (4.6) | 1.3 | +$10M |
+| card, free to open, 2 a deck | 49.5% (shuffle 51.3%) | 70% (4.3) | 1.5 | +$6M |
+| card, free to open, 3 a deck | 50.7% | 81% (3.9) | 1.9 | +$7M |
+| card, free to open, 2 a deck, +$30/50/80M | 50.4% | 70% (4.3) | 1.5 | +$11M |
+| no card, always there, +$30/50/80M, pulls every turn | 54.7% | always | 7.0 | +$11M |
+
+Opening it for an action is a losing play at every count: the action and the draw cost more than one or two pulls return. Only the
+owner using it (2 a deck, an action to open) 49.0%, so shared or owner-only makes little difference to the numbers. Calamities land
+as often as with no machine (about 2.1 a game). The bots open the drink on their first sale; a person holding it for a bull market
+would do a little better.
+
+## The machine's drinks do one thing; the Coach stays out of it (2026-11-28)
+
+After a game with the first slot machine Michelle kept it always on at $20M (a fun, quick diversion; the card can wait for the
+cards-only game) and asked to try the single effect for comparison. Built into the engine and /playtest3:
+
+- `SLOT` now has `drinks: { hops: 20, coffee: 40, energy: 60 }` and the table 1-3 nothing · 4-5 Hopium Hops · 6 Coffee · 7 Energy
+  drink · 8 jackpot $100M. A drink stands on your desk (`p.drink`, shown on the coaster) and your next Asset sale pays that many
+  $M more (paid in `sell()`, like the Ethos bonus). A stronger drink replaces a weaker one; a weaker or equal one is wasted.
+- The first machine (coffee reads the Fate, an extra action, a beer shield, a candle) is `SLOT_MIXED`: set `slot: SLOT_MIXED` in
+  RULES to go back.
+- Table: the shelf shows only the three drinks, weakest to strongest; the bottom shelf is empty. With a drink on your coaster a
+  tap still goes straight to the machine on your turn.
+- The Coach no longer suggests the machine (it had been recommending it every turn the player was behind). The bots still pull
+  when behind.
+
+Sim (`pt3-trial-slot.mjs`, 4,000 games): pulls when behind, against never, 51.9%; always against never 51.3% (General shuffle
+49.3%); Calamities landing 2.1 a game, the same as with no machine.
+
+## Trial: the Hail Mary burns the candles, and you can pray again (2026-11-28; sim only, nothing built)
+
+Michelle, after a game: once the Hail Mary was used, mid-game, Graces and candles were noise. The sim agrees: a player lights 1.04
+candles a game and only 0.13 of them after their prayer. Tried: the prayer puts your candles out (The Fountain's coin too); light
+new ones and the Hail Mary is yours again. `pt3-trial-rekindle.mjs`, 5,000 games a row (about 1.4 points either way), starters.
+
+| rule | candles lit after the first prayer | players who pray again | Devotion | Saint GR80 opens | rounds |
+|---|---|---|---|---|---|
+| once a game (now) | 0.13 | none | 50.2% | 53% | 7.33 |
+| burn · 1 candle to pray again · $200M | 0.80 | 26% | 53.7% | 60% | 7.07 |
+| burn · 2 candles · $200M | 0.83 | 17% | 53.4% | 60% | 7.15 |
+| burn · 3 candles · $200M | 0.87 | 10% | 51.7% | 57% | 7.23 |
+| burn · 1 candle · later prayers pay $100M | 0.83 | 27% | 51.1% | 57% | 7.19 |
+| burn · 2 candles · later prayers pay $100M | 0.85 | 17% | 51.0% | 58% | 7.24 |
+
+General shuffle (2 candles, $200M): candles after the first prayer 0.12 to 0.75; rounds 6.68 to 6.52; The Octobot opens 69% to 63%.
+Every version brings the candles back (six times as many after the first prayer). A full $200M for later prayers tilts to Devotion;
+$100M does not. Saint GR80 gains in all of them (his Vow pays on every candle, and more are lit): the Vow would need a trim.
+
+## The prayer burns the candles (2026-11-28, built)
+
+Adopted from the trial above: `rekindle: { need: 1, later: 100 }` in RULES (`REKINDLE`; `rekindle: null` is once a game again).
+Praying the Hail Mary, answered or not, puts all your candles out and The Fountain's coin with them. Light one and you may pray
+again. The first prayer pays $200M, any later one $100M (`hailPay()`, `canHail()`, `p.prayers` in `pt3-sim.js`).
+
+Saint GR80's Vow pays **$10M a candle** (it was $15M; `PT3.monje.vow`, and his line in `trinity.js`). With more candles being lit
+he opened at 57% on $15M; at $10M 55%, at $5M 53% (5,000 games each).
+
+As built, 5,000 games: starters 7.20 rounds, Devotion 50.7%, going first 52.9%; a player prays 1.18 times a game (53% answered),
+lights 1.74 candles (1.04 before), and 27% of players pray twice or more. General shuffle: 6.55 rounds, The Octobot opens 65%
+(69% before), Saint GR80 40%.
+
+Table: the desk reads "Light a candle to pray again" once the candles are out, and shows what the next prayer pays; the prompt and
+the result both say the candles burn; a rival's line reads "Hail Mary: candles out". Rules entry rewritten.
+
+## Decluttering, and Exit Scam needs an Asset (2026-11-28)
+
+- The Fates panel: its instruction line shows in round 1 only, and goes when the card is turned.
+- The RL80 NEWS strip is off the table (`NEWS_STRIP` in `pt3-table.src.html` brings it back).
+- The starting-Trader picker shows the card and "View card" only; the name, numbers, pitch and Synergy lines under it are gone.
+- The opening prayer: its instruction goes once the dice roll; the headline is "A tie" or whose prayer is answered, not the rolls.
+- **Exit Scam can only be played on a rival who holds an Asset** (`needsAsset` on the design, read by `canHit()`; cold storage
+  counts). It was a plain $75M cash hit, and the Bot played it on Michelle before her first turn. 5,000 games: Degen 48.8%
+  (49.3% before), 7.18 rounds; about the noise.
