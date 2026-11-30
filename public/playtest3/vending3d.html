@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RL80 vending machine</title>
+<!--
+  THE VENDING MACHINE IN 3D (2026-11-29). Michelle's model, public/models/vendingMachine.glb, shown inside the machine modal on
+  /playtest3 (openSlot() in src/game/playtest3/pt3-table.src.html puts this page in an iframe). This page only draws and animates;
+  the game decides what drops. It is a hand-written static file: pt3:build does not touch it.
+
+  Messages, to the parent:  { type: 'vm-ready' } · { type: 'vm-error', message } · { type: 'vm-press', button }
+            from the parent: { type: 'vm-shake' } the money is in, the machine works on it
+                             { type: 'vm-result', out, kept } out: hops | coffee | energy | liquid80 | jackpot | refund | eat
+                             { type: 'vm-reset' } empty the hopper
+  Opened by itself (no parent) or with ?demo, the buttons cycle through the results so the model can be looked at.
+
+  What the model must keep for this to work (names in the .glb): Button_* (the buttons), Hopper_HopiumHops, Hopper_Coffee,
+  Hopper_Energy, Hopper_Liquidity80 (the drinks lying in the hopper, hidden until one drops), Coin (waiting at the top of the coin
+  tray, COIN-DR0P: it drops into the tray when a coin comes back, and copies of it pour into the hopper on a jackpot).
+  three.js is served from /vendor/three (copied from node_modules/three 0.185), Draco decoder included.
+-->
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+  #msg{position:absolute;inset:0;display:grid;place-items:center;color:#cbd6cc;font:500 .85rem/1.3 system-ui,sans-serif;text-align:center;padding:1rem;pointer-events:none}
+</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Vending machine. Press any button to put your money in."></canvas>
+<div id="msg">Wheeling the machine in…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const DEMO = window.parent === window || new URLSearchParams(location.search).has('demo');
+const tell = (m) => { if (window.parent !== window) window.parent.postMessage(m, location.origin); };
+const canvas = document.getElementById('c'), msg = document.getElementById('msg');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+catch (e) { msg.textContent = 'This browser could not start 3D.'; tell({ type: 'vm-error', message: String(e) }); throw e; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// Lighting is kept low and the tone mapping neutral (2026-11-29): with ACES and a bright room the cans washed out to cream.
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.9;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12;
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1b1430, 0.18); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1d6, 0.6); scene.add(key);
+const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
+const rig = new THREE.Group(); scene.add(rig); // the machine hangs here, so it can be shaken as one
+
+const HOPPER = { hops: 'Hopper_HopiumHops', coffee: 'Hopper_Coffee', energy: 'Hopper_Energy', liquid80: 'Hopper_Liquidity80' };
+const state = { ready: false, buttons: [], hover: null, hopper: {}, coin: null, coinHome: null, coins: [], shake: 0, anims: [], center: new THREE.Vector3(), size: new THREE.Vector3(), front: -1, look: { x: 0, y: 0 }, lookTo: { x: 0, y: 0 } };
+
+const draco = new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/draco/gltf/');
+// The .glb is fetched with cache: 'no-cache' (the browser asks the server whether it has changed), so a re-export from Blender
+// shows on the next open without a hard refresh. LIGHT_SCALE: Blender's lights arrive in candela (36 to 54 on the shelf spots),
+// far too bright for this scene's exposure at ten centimetres from a can; they are kept in proportion and scaled down.
+const LIGHT_SCALE = 0.012;
+const fail = (e) => { msg.textContent = 'The machine would not load.'; tell({ type: 'vm-error', message: String(e && e.message || e) }); };
+fetch('/models/vendingMachine.glb', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('vendingMachine.glb: ' + r.status); return r.arrayBuffer(); }).then((buf) => new GLTFLoader().setDRACOLoader(draco).parse(buf, '/models/', (gltf) => {
+  const root = gltf.scene; rig.add(root);
+  const box = new THREE.Box3().setFromObject(root); box.getCenter(state.center); box.getSize(state.size);
+  root.traverse((o) => {
+    // Every surface is drawn from both sides, as Blender's viewport does: the cabinet's inside walls are seen from behind through
+    // the window, and single-sided they vanished, leaving holes onto the page behind the drinks.
+    if (o.isMesh && o.material) { o.material.side = THREE.DoubleSide; }
+    // The glass (mat24, exported at 40% grey) is made clearer, so the drinks are not seen through a film: the pane most of all.
+    if (o.isMesh && o.material && o.material.transparent && o.material.name === 'mat24') { const b = new THREE.Box3().setFromObject(o), d = b.getSize(new THREE.Vector3());
+      o.material = o.material.clone(); o.material.depthWrite = false; o.material.opacity = d.z < 0.01 && d.x > 0.3 ? 0.05 : 0.1; } // the pane itself, or the rest of the glass (now that solid walls stand behind it)
+    if (/^Button_/.test(o.name)) state.buttons.push(o);
+    for (const [k, n] of Object.entries(HOPPER)) if (o.name === n) { state.hopper[k] = { o, pos: o.position.clone(), quat: o.quaternion.clone() }; o.visible = false; }
+    if (o.name === 'Coin') { state.coin = o; state.coinHome = o.position.clone(); o.visible = false; }
+  });
+  // THE SHELF LIGHTS. Blender's lights only reach here if the .glb was exported with them (glTF export > Include > Punctual Lights);
+  // GLTFLoader then builds them and they are used as they come. Until then, warm lights are hung where the model's own
+  // "Warm Strip" bars are (three to a row, a little in front of the drinks), plus a small one in the hopper, to give the look of
+  // the Blender scene: pools of warm light on each shelf in a dim cabinet.
+  let own = 0; root.traverse((o) => { if (o.isLight) { own++; o.intensity *= LIGHT_SCALE; if (o.isSpotLight) { o.distance = 1.2; o.penumbra = Math.max(o.penumbra, 0.6); } } }); state.ownLights = own;
+  { const f0 = state.buttons.length && new THREE.Box3().setFromObject(state.buttons[0]).getCenter(new THREE.Vector3()).z < state.center.z ? -1 : 1;
+    if (!own) root.traverse((o) => { if (!/^Warm Strip/.test(o.name)) return; const p = o.getWorldPosition(new THREE.Vector3());
+      for (const dx of [-0.2, 0, 0.2]) { const l = new THREE.PointLight(0xffb45c, 0.07, 0.75, 2); l.position.set(p.x + dx, p.y - 0.03, p.z + f0 * 0.05); rig.add(l); } });
+    const ref = state.hopper.hops || state.hopper.coffee; if (ref) { const l = new THREE.PointLight(0xfff0d8, 0.035, 0.6, 2); l.position.set(ref.pos.x, ref.pos.y + 0.12, ref.pos.z + f0 * 0.06); rig.add(l); } }
+  // THE COIN TRAY: the bottom of the coin unit (COIN-DR0P), where a returned coin lands.
+  root.traverse((o) => { if (o.name === 'COIN-DR0P' && state.coinHome) { const b = new THREE.Box3().setFromObject(o); state.trayBox = b; } });
+  // which way the front faces: the buttons stand proud of it
+  if (state.buttons.length) { const b = new THREE.Box3().setFromObject(state.buttons[0]); state.front = b.getCenter(new THREE.Vector3()).z < state.center.z ? -1 : 1; }
+  for (const b of state.buttons) { b.userData.home = b.position.clone(); b.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.userData.glow = m.material.emissiveIntensity ?? 1; } }); }
+  frame(); state.ready = true; msg.remove(); tell({ type: 'vm-ready', buttons: state.buttons.map((b) => b.name) });
+}, fail)).catch(fail);
+
+// Fill the view with the part that matters, a little off the straight-on so it reads as a solid thing. The bottom of the cabinet
+// (CROP of its height, the blank plinth under the hopper) is left out of the fit so the buttons and labels are as large as they
+// can be (2026-11-29: at a full-cabinet fit the buttons were too small to read).
+const CROP = 0.2;
+function frame() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const s = state.size, half = THREE.MathUtils.degToRad(camera.fov / 2), seen = s.y * (1 - CROP); state.aim = new THREE.Vector3(state.center.x, state.center.y + s.y * CROP / 2, state.center.z);
+  const fitH = (seen * 0.503) / Math.tan(half), fitW = (s.x * 0.58) / (Math.tan(half) * camera.aspect);
+  state.dist = Math.max(fitH, fitW) + s.z / 2; camera.updateProjectionMatrix(); }
+new ResizeObserver(frame).observe(canvas);
+
+// ── animation ──
+const ease = (t) => 1 - Math.pow(1 - t, 3), bounce = (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; };
+function tween(ms, step, done) { if (reduced) { step(1); done && done(); return; } state.anims.push({ t0: performance.now(), ms, step, done }); }
+function pressButton(b) { if (!b) return; const home = b.userData.home, dz = -state.front * 0.012; tween(90, (t) => b.position.set(home.x, home.y, home.z + dz * t), () => tween(160, (t) => b.position.set(home.x, home.y, home.z + dz * (1 - t)))); }
+// The Coin waits out of sight at the top of the coin tray (where the model has it) until one comes back.
+function coinIn() { const c = state.coin; if (c) { c.visible = false; c.position.copy(state.coinHome); } }
+function coinBack() { const c = state.coin; if (!c) return; c.position.copy(state.coinHome); c.visible = false; }
+// A coin comes back: it drops from the slot into the coin tray below it.
+function coinToTray() { const c = state.coin, tb = state.trayBox; if (!c) return; if (!tb) return coinBack(); c.visible = true;
+  // it lands on the little ledge at the front of the coin unit: just proud of the black opening, so it can be seen
+  const a = state.coinHome, b = new THREE.Vector3(a.x, tb.min.y + 0.052, 0), z = (state.front < 0 ? tb.min.z : tb.max.z) - state.front * 0.014;
+  tween(480, (t) => { const e = bounce(t); c.position.set(b.x, a.y + (b.y - a.y) * e, a.z + (z - a.z) * ease(t)); }); }
+function clearHopper() { for (const h of Object.values(state.hopper)) h.o.visible = false; for (const c of state.coins) c.parent && c.parent.remove(c); state.coins = []; }
+function drop(k) { const h = state.hopper[k]; if (!h) return; const o = h.o; o.visible = true; o.quaternion.copy(h.quat); const y0 = h.pos.y + state.size.y * 0.12;
+  const spin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.9);
+  tween(620, (t) => { const e = bounce(t); o.position.set(h.pos.x, y0 + (h.pos.y - y0) * e, h.pos.z); o.quaternion.copy(h.quat).multiply(new THREE.Quaternion().slerpQuaternions(spin, new THREE.Quaternion(), ease(t))); }); }
+function jackpot() { const c = state.coin, ref = state.hopper.hops || state.hopper.coffee || state.hopper.energy; if (!c || !ref) return; const base = ref.pos, parent = c.parent;
+  for (let i = 0; i < 12; i++) { const k = c.clone(); k.visible = false; parent.add(k); state.coins.push(k);
+    const x = base.x + (Math.random() - 0.4) * state.size.x * 0.34, y = base.y - 0.02 + Math.random() * 0.05, z = base.z + (Math.random() - 0.5) * 0.05, y0 = y + state.size.y * 0.13, rz = Math.random() * 6.28;
+    setTimeout(() => { k.visible = true; k.rotation.z = rz; tween(520, (t) => { k.position.set(x, y0 + (y - y0) * bounce(t), z); k.rotation.y = (1 - t) * 6; }); }, reduced ? 0 : i * 70); } }
+function result(out) { state.shake = 0; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); clearHopper();
+  if (state.hopper[out]) drop(out); else if (out === 'jackpot') { jackpot(); coinToTray(); } else if (out === 'refund') coinToTray(); }
+
+// ── pointer ──
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function buttonAt(ev) { const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
+  state.lookTo.x = ptr.x; state.lookTo.y = ptr.y;
+  const hit = ray.intersectObjects(state.buttons, true)[0]; if (!hit) return null; let o = hit.object; while (o && !/^Button_/.test(o.name)) o = o.parent; return o; }
+function glow(b, on) { if (!b) return; b.traverse((m) => { if (m.isMesh) m.material.emissiveIntensity = (m.userData.glow || 1) * (on ? 1.9 : 1); }); }
+canvas.addEventListener('pointermove', (ev) => { if (!state.ready) return; const b = buttonAt(ev); if (b !== state.hover) { glow(state.hover, false); glow(b, true); state.hover = b; canvas.style.cursor = b ? 'pointer' : 'default'; } });
+canvas.addEventListener('pointerleave', () => { glow(state.hover, false); state.hover = null; state.lookTo.x = 0; state.lookTo.y = 0; });
+let demoAt = 0; const DEMO_OUTS = ['hops', 'eat', 'coffee', 'jackpot', 'energy', 'liquid80', 'refund'];
+function press(b) { pressButton(b); if (!DEMO) { tell({ type: 'vm-press', button: b ? b.name : null }); return; }
+  coinIn(); clearHopper(); state.shake = 1; setTimeout(() => result(DEMO_OUTS[demoAt++ % DEMO_OUTS.length]), 900); }
+canvas.addEventListener('click', (ev) => { if (!state.ready) return; const b = buttonAt(ev); if (b) press(b); });
+canvas.addEventListener('keydown', (ev) => { if (state.ready && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); press(state.buttons[0]); } });
+window.addEventListener('message', (ev) => { if (ev.origin !== location.origin || !ev.data) return; const m = ev.data;
+  if (m.type === 'vm-shake') { coinIn(); clearHopper(); state.shake = 1; }
+  else if (m.type === 'vm-result') result(m.kept === false && state.hopper[m.out] ? m.out : m.out);
+  else if (m.type === 'vm-reset') { state.shake = 0; clearHopper(); coinBack(); } });
+
+// ── loop ──
+function tick(now) { requestAnimationFrame(tick); if (!state.ready) return;
+  for (let i = state.anims.length - 1; i >= 0; i--) { const a = state.anims[i], t = Math.min(1, (now - a.t0) / a.ms); a.step(t); if (t >= 1) { state.anims.splice(i, 1); a.done && a.done(); } }
+  if (state.shake && !reduced) { rig.rotation.z = Math.sin(now * 0.045) * 0.012; rig.position.x = Math.sin(now * 0.071) * 0.006; }
+  // a slow look-around that follows the pointer: enough to show it is a solid object
+  state.look.x += (state.lookTo.x - state.look.x) * 0.06; state.look.y += (state.lookTo.y - state.look.y) * 0.06;
+  const c = state.aim || state.center, yaw = (reduced ? 0 : state.look.x * 0.16) + 0.1, pitch = (reduced ? 0 : state.look.y * 0.05) + 0.03, f = state.front, d = state.dist;
+  camera.position.set(c.x + f * Math.sin(yaw) * d * -1, c.y + Math.sin(pitch) * d, c.z + f * Math.cos(yaw) * d); camera.lookAt(c);
+  key.position.set(camera.position.x - f * 1.2, c.y + 2.2, camera.position.z);
+  renderer.render(scene, camera); }
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1340,3 +1340,89 @@ the result both say the candles burn; a rival's line reads "Hail Mary: candles o
 - **Exit Scam can only be played on a rival who holds an Asset** (`needsAsset` on the design, read by `canHit()`; cold storage
   counts). It was a plain $75M cash hit, and the Bot played it on Michelle before her first turn. 5,000 games: Degen 48.8%
   (49.3% before), 7.18 rounds; about the noise.
+
+## The final turn is announced (2026-11-29)
+
+The round is always played out before the win is read (`finishRound`), so a player who reaches $1 billion first in the round saw
+nothing happen: they finished their turn, the Bot took its own, and only then was a winner named. The rule stays (6,000 games:
+going first wins 52.0% with the round played out, 58.0% if the game ends with the turn; General shuffle 55.9% and 61.4%), and the
+table now says so (`finalTurn()` in `pt3-table.src.html`): a notice when anyone reaches the goal ("... gets one last turn to catch
+you" / "You get one last turn: finish with more ... to win"), "Final turn" beside the round, the turn line, and the Coach telling
+a player who holds their billion to end the turn.
+
+Also on 2026-11-28: Assets are invested in, not played (Coach and card menu); an Asset cannot be given away (`gift` in
+`legalActionsAll`), and the give button under a card is small; the rules panel was brought up to date (cut cards out, Special
+Offer, Pocket Saint, eleven Traders, selling is its own action, trading, Synergy, the Prediction Market and the Pawn Shop in).
+
+## Trading with the rival is off; the rival's holdings stay in view (2026-11-29)
+
+- **Trading is dropped** (`trade: null` in RULES; `TRADE` is the old setting). Michelle forgot it existed over several games. Two
+  bots traded 0.5 times a game (in four games in ten); with it off, 5,000 games: 7.25 rounds (7.18 with), Devotion 52.1% (51.2%),
+  going first 52.6% both ways. The "Offer a card" button hides itself and the rules no longer mention it. Giving a card (not an
+  Asset) for the halo stays.
+- **With your desk out, the rival's panel shows what they hold**: small cards for their portfolio, Relics and Location under their
+  cash line (`.rival-mini`), cold storage dimmed, a Short outlined; tap one to see it large.
+
+## The Short joins the starter decks (2026-11-29)
+
+The Short was in neither starter deck (one copy in the General shuffle's 88), so Michelle never saw it, and Garth Raider's own
+card was missing from his deck. Now: **Degen two Shorts** where its second Bear Market and second Exit Scam were; **Devotion one**
+where its Tax Collector was. 6,000 games a row:
+
+| | Degen | Devotion | Shorts played a game | Calamities landing | rounds |
+|---|---|---|---|---|---|
+| before | 48.4% | 51.6% | 0 | 1.98 | 7.25 |
+| Degen 2 only | 48.0% | 52.0% | 0.62 | 1.65 | 7.06 |
+| Degen 1 (for a Bear Market) | 47.1% | 52.8% | 0.34 | 1.78 | 7.17 |
+| Degen 2, Devotion 1 for Rug Pull | 49.9% | 50.1% | 0.78 | 1.49 | 6.96 |
+| Degen 2, Devotion 1 for Tax Collector (built) | 49.8% | 50.2% | 0.79 | 1.46 | 6.93 |
+
+About half the Shorts played pay. The cost is fewer Calamities (three fewer in the two decks).
+
+## The vending machine in 3D (2026-11-29)
+
+Michelle's model, `public/models/vendingMachine.glb` (Blender, Draco, 6,230 triangles, 790 KB), is the machine in the modal now.
+
+- `public/playtest3/vending3d.html` draws it with three.js (a hand-written static page; `pt3:build` does not touch it) and
+  `openSlot()` in `pt3-table.src.html` shows that page in an iframe. They talk by postMessage: the page reports `vm-ready` and
+  `vm-press`; the table sends `vm-shake` and `vm-result`. The game still decides what drops.
+- three.js 0.185 is served from `public/vendor/three/` (copied from node_modules: the module build, GLTFLoader, DRACOLoader and
+  its decoder, RoomEnvironment), so the page needs no network.
+- Names the page relies on in the .glb: `Button_*` (pressing any of them puts the money in), `Hopper_HopiumHops`,
+  `Hopper_Coffee`, `Hopper_Energy`, `Hopper_Liquidity80` (hidden until that drink drops into the hopper) and `Coin` (it goes into
+  the slot on a press; twelve copies pour out on a jackpot). The window glass (`mat24`) is made clearer in code.
+- If the page has not reported ready in nine seconds, or WebGL will not start, the drawn machine takes over. `VEND_3D = false`
+  in the table source always shows the drawn one. Opened by itself (`/playtest3/vending3d.html`) the buttons cycle through every
+  result, for looking at the model.
+- Open: the model has a fourth drink, LIQUID80, with its own button and hopper can. The game has three drinks, so nothing drops it yet.
+
+### The 3D machine: size, light, coin (2026-11-29, later)
+
+- **Size:** the view leaves out the bottom fifth of the cabinet (`CROP` in `vending3d.html`), and on a wide window the caption and
+  "Walk away" stand beside the machine so it has the window's whole height (`.vend.is3d` in `pt3-table.src.html`).
+- **Light:** the .glb carries no lights (its extensions are Draco, emissive strength and WebP only; Blender's "Web Shelf Light"
+  objects were not exported). Until it does, `vending3d.html` hangs three warm point lights at each of the model's "Warm Strip"
+  bars and one in the hopper, under low neutral-tone-mapped room light. If a re-exported .glb has lights of its own (glTF export >
+  Include > Punctual Lights), those are used and the code's shelf and hopper lights are skipped.
+- **Coin:** the `Coin` waits hidden at the top of the coin unit (`COIN-DR0P`). When a coin comes back (a jackpot, or a refund in
+  the mixed machine) it drops onto the unit's ledge; on a jackpot twelve copies also pour into the hopper.
+
+## The shrine: candles you can see (2026-11-29)
+
+Candles were a number ("2 candles"). Now each player has a shrine of three votives (`shrineHTML()` and `.shrine` / `.votive` in
+`pt3-table.src.html`; art `public/TCG/rcana/vending/candle.webp`): under your Hail Mary button, and smaller on the rival's panel.
+A lit candle glows with a flickering flame; an unlit one is a dim glass with the painted flame clipped off. A candle flares as it
+catches. When the Hail Mary burns them, they stay lit behind the prayer's panel and let go a wisp of smoke once it closes.
+The Fountain's extra winning face is not shown on the shrine; the odds line under it still counts it.
+
+### The 3D machine: Blender's lights, and the holes behind the drinks (2026-11-29, 22:15)
+
+Michelle re-exported the .glb with Punctual Lights (nine warm spots, "Web Shelf Light", 36 to 54 cd). Three things in `vending3d.html`:
+
+- **The new file was not being fetched.** The browser kept the earlier .glb. It is now fetched with `cache: 'no-cache'` and handed
+  to `GLTFLoader.parse`, so a re-export shows on the next open.
+- **Blender's lights are used, scaled** (`LIGHT_SCALE = 0.012`, range 1.2 m, soft cone edge): at their exported candela they would
+  burn out a can ten centimetres away. With lights in the file, the code's own shelf lights are skipped; its hopper light stays.
+- **Holes behind the drinks.** Most of the model's materials are single-sided, so the cabinet's inside walls, seen from behind
+  through the window, were not drawn and the page showed through. Every material is drawn double-sided now, as Blender's viewport
+  does. With solid walls behind it, the glass material (`mat24`, exported at 40% grey) is thinned to 10%, the window pane to 5%.

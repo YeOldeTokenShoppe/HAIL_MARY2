@@ -101,7 +101,7 @@ export const RECIPES = {
   devotion: [['monje', 2], ['gato', 1], ['celebridad', 1], ['general', 1],
     // THE MARKET (2026-11-24): Bull Run x2 and Short Squeeze x2 became Fates. In their place: a second Tech Stock and Cellar, a
     // Savings Bond and a Stablecoin (modest Assets: with Ethos 4 on every sale, strong ones gave Devotion 58% to 67%).
-    ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['taxman', 1], ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
+    ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['short', 1] /* The Short where the Tax Collector was (2026-11-29): it was in neither starter deck */, ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
     ['bear', 1], ['rug', 1],
     ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['ofrenda', 1], // Saint's Skull where The Press Release was (2026-11-23)
     ['heart', 1], ['pawn', 1], ['talisman', 1], /* Pawn Shop where The Halo was (2026-11-23) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
@@ -113,7 +113,7 @@ export const RECIPES = {
     // the shared deck. In their place: Oil Field Claim, Bull Run, Full Moon, Tax Collector, and a second Bear Market, Rug Pull
     // and Exit Scam. Seven money cards in their place gave Degen 57% to 68%; none at all, 42%; this mix, 51%.
     ['oil', 1], ['taxman', 1],
-    ['bear', 2], ['rug', 2], ['hack', 1], ['scam', 2], ['escandalo', 1], ['infierno', 1], ['trap', 1],
+    ['bear', 1], ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Raider's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['trap', 1],
     ['tortilla', 1],
     ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
@@ -192,7 +192,10 @@ export const SLOT_MIXED = { stake: 2, jackpot: 10, lucky: true, table: ['eat', '
 // (and The Fountain's coin with them); light `need` new ones and you may pray again. The first prayer pays `hailPay($200M)`, any
 // later one `later` $M. null: once a game, as before. (Once it was used, mid-game, Graces and candles were noise.)
 export const REKINDLE = { need: 1, later: 100 };
-export const RULES = { rekindle: REKINDLE, slot: SLOT, bar: true, trade: { min: 50 }, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: { windfall: 20, rest: 10, candles: 2 }, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
+// TRADING IS OFF (2026-11-29): `trade: null`. Against the Bot it never came up (about half a trade a game between two bots, and no
+// measurable effect on length or balance). `trade: TRADE` brings it back.
+export const TRADE = { min: 50 };
+export const RULES = { rekindle: REKINDLE, slot: SLOT, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: { windfall: 20, rest: 10, candles: 2 }, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the

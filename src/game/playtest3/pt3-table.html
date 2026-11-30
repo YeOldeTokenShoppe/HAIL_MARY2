@@ -303,6 +303,19 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes coasterPop{0%{transform:scale(1.25);box-shadow:0 0 1rem #3ff3ff}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.coaster.open,.coaster.popped{animation:none}}
 .vend{position:relative;width:min(40rem,94vw,calc((92dvh - 7.5rem)*1.333));color:#f3e6c4}
+.vend.is3d{width:min(56rem,96vw)}
+.vend-3d{display:block;width:100%;height:calc(100dvh - 10.5rem);min-height:18rem;border:0;background:transparent;color-scheme:normal} /* as tall as the window allows: the buttons have to be readable */
+.vend.is3d .vend-cap{max-width:32rem}
+.overlay.vend-ov:has(.is3d){padding:10px}
+/* On a wide window the caption and the way out stand BESIDE the machine, so the machine has the window's whole height (2026-11-29:
+   on a 630px-tall window the caption underneath was taking a quarter of it). Narrow windows keep them underneath. */
+@media (min-width:52rem) and (min-aspect-ratio:11/10){
+ .vend.is3d{display:grid;grid-template-columns:auto minmax(12rem,17rem);grid-template-rows:1fr auto auto 1fr;align-items:center;column-gap:1.1rem;width:auto;max-width:96vw}
+ .vend.is3d .vend-3d{grid-column:1;grid-row:1 / -1;height:calc(100dvh - 20px);width:auto;aspect-ratio:66/100;max-width:62vw}
+ .vend.is3d .vend-cap{grid-column:2;grid-row:2;margin:0;max-width:none}
+ .vend.is3d .vend-leave{grid-column:2;grid-row:3;margin:.6rem 0 0;justify-self:start}
+ .vend.is3d .vend-m:not([hidden]){grid-column:1;grid-row:1 / -1}
+}
 .vend-m{position:relative;width:100%;aspect-ratio:1448/1086;border-radius:.6rem;background:url("/TCG/rcana/vending/machine.webp") center/100% 100% no-repeat,linear-gradient(160deg,#2a3566,#1b2348 60%,#141a36);filter:drop-shadow(0 1.2rem 2rem #000a)}
 .vend-can{position:absolute;aspect-ratio:1/1;padding:0;border:0;background:none;cursor:pointer;transform:translateX(-50%);transition:transform .18s ease,filter .18s ease,opacity .5s ease;-webkit-tap-highlight-color:transparent}
 .vend-can img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -393,6 +406,24 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .turn-actions{align-items:flex-start}
 .hail-choice{display:grid;gap:.12rem;text-align:center;font-size:.78rem;line-height:1.2;color:var(--ink)}
 #meDeeds{color:var(--gold)}
+/* THE SHRINE: three votives. The picture has a painted flame: an unlit candle is clipped below it and dimmed; a lit one wears a live flame over it. */
+.shrine{display:inline-flex;gap:.3rem;align-items:flex-end;vertical-align:middle}
+.votive{position:relative;width:2.1rem;aspect-ratio:1;flex:none}
+.shrine.small .votive{width:1.45rem}
+.votive img{display:block;width:100%;height:100%;object-fit:contain;clip-path:inset(18% 0 0 0);filter:grayscale(.85) brightness(.4);opacity:.7}
+.votive.lit img{clip-path:none;filter:drop-shadow(0 0 .32rem #ffd27acc) brightness(1.06);opacity:1}
+.votive i{position:absolute;pointer-events:none;opacity:0}
+.votive .flame{left:52%;top:0;width:14%;height:24%;transform:translateX(-50%);transform-origin:50% 100%;border-radius:50% 50% 50% 50%/64% 64% 36% 36%;background:radial-gradient(ellipse at 50% 76%,#fff 0 16%,#fff0a0 36%,#ffb02e 66%,#ff7a1a00 100%)}
+.votive.lit .flame{opacity:1;animation:votiveFlicker 1.7s ease-in-out infinite}
+.votive:nth-child(2) .flame{animation-duration:2.15s}
+.votive:nth-child(3) .flame{animation-duration:1.4s}
+@keyframes votiveFlicker{0%,100%{transform:translateX(-50%) scale(1,1) rotate(-2deg)}30%{transform:translateX(-54%) scale(.88,1.14) rotate(4deg)}55%{transform:translateX(-47%) scale(1.07,.9) rotate(-4deg)}80%{transform:translateX(-50%) scale(.94,1.08) rotate(1deg)}}
+.votive.catch img{animation:votiveCatch 1s ease-out both;animation-delay:var(--el,0ms)}
+@keyframes votiveCatch{0%{filter:grayscale(.85) brightness(.4)}30%{filter:drop-shadow(0 0 .9rem #fff3c4) brightness(1.8)}100%{filter:drop-shadow(0 0 .32rem #ffd27acc) brightness(1.06)}}
+.votive .smoke{left:50%;top:-12%;width:26%;height:46%;border-radius:50%;background:radial-gradient(ellipse,#dcdce6cc,#dcdce600 70%)}
+.votive.out .smoke{animation:votiveSmoke 1.9s ease-out both;animation-delay:var(--el,0ms)}
+@keyframes votiveSmoke{0%{opacity:0;transform:translate(-50%,45%) scale(.5)}18%{opacity:.95}100%{opacity:0;transform:translate(-25%,-160%) scale(1.9)}}
+@media (prefers-reduced-motion:reduce){.votive.lit .flame,.votive.catch img,.votive.out .smoke{animation:none}}
 .turn-actions button{padding:.28rem .5rem}
 #turnNote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #hailBtn:enabled{border-color:var(--gold);color:var(--gold)}
@@ -851,6 +882,17 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
    deck and turn buttons in a column on the left so the hand has the height to be held large. On their turn it
    slides back and both desks stand side by side. render() sets .drawer-open; #drawerPull overrides it for a turn. */
 .drawer-pull{display:none}
+.rival-mini{display:none}
+.rival-mini .rm-group{display:grid;gap:.2rem;justify-items:center}
+.rival-mini small{font:600 .62rem/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d8c08a}
+.rival-mini i{font-size:.72rem;color:#9aa3b5}
+.rival-mini .rm-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}
+.rival-mini .rm-card{width:2.7rem;padding:0;border:0;border-radius:.22rem;background:#1b1430;cursor:zoom-in;overflow:hidden;line-height:0;box-shadow:0 2px 5px #0008}
+.rival-mini .rm-card img{display:block;width:100%;aspect-ratio:1027/1424}
+.rival-mini .rm-card span{display:block;padding:.2rem;font:600 .5rem/1.15 system-ui,sans-serif;color:#e4e7d9}
+.rival-mini .rm-card.cold{opacity:.55}
+.rival-mini .rm-card.shorted{outline:2px solid #e2574c}
+.rival-mini .rm-card:is(:hover,:focus-visible){outline:2px solid #3ff3ff;outline-offset:1px}
 @media(min-width:64rem){
  .board.duel:not(.awaiting-deal){grid-template-columns:1fr 1fr;transition:grid-template-columns .5s cubic-bezier(.3,.9,.3,1)}
  .board.duel:not(.awaiting-deal)>:is(.rivals,.panel.me){min-width:0}
@@ -877,6 +919,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
  .duel.drawer-open .rivals .opponent-stats{align-self:stretch;min-height:0;padding:.45rem .3rem}
  .duel.drawer-open .rivals .minihand{--back-width:2.4rem;padding:.9rem 0 .5rem}
  .duel.drawer-open .rivals .rival-updates{font-size:.8rem}
+ .duel.drawer-open .rivals .rival-mini{display:grid;gap:.4rem;align-self:stretch;padding:.4rem .3rem;border-block:1px solid #ffffff22}
  /* What is in effect for everyone (The Singular80, a God Candle): with the drawer out it has no shared row between the two
     desks to sit in, so it takes a row of its own above them. */
  .board.duel.drawer-open:not(.awaiting-deal)>#sharedEffects{grid-row:1;grid-column:1 / -1;z-index:auto}
@@ -1017,7 +1060,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
     <h3>Your turn</h3>
     <ol>
       <li><strong>Draw two cards.</strong> Tap your deck, twice. Just before you draw, anything standing on your desk acts by itself: a Stablecoin pays, a planted Seed Round blooms, The Nativity gains a figure.</li>
-      <li><strong>Do up to three things, in any order.</strong> <b>Buy</b> one Asset. <b>Sell</b> one Asset (or uncork one for a candle); a sold Asset goes to your discard pile, and comes round again when the deck is reshuffled. And take one <b>main action</b>: play any other card, give your rival a card (any card but an Asset), pay $30M to clear one of your Calamities, or attempt a Hail Mary. Two things cost no action: once a turn you may offer your rival one card at a price you name (an Asset from your portfolio or a card from your hand; they take it or leave it), and once a turn you may put $20M in the vending machine. You may do all three, some, or none; select <b>End turn</b> when you are done. Reading a card is free.</li>
+      <li><strong>Do up to three things, in any order.</strong> <b>Buy</b> one Asset. <b>Sell</b> one Asset (or uncork one for a candle); a sold Asset goes to your discard pile, and comes round again when the deck is reshuffled. And take one <b>main action</b>: play any other card, give your rival a card (any card but an Asset), pay $30M to clear one of your Calamities, or attempt a Hail Mary. One thing costs no action: once a turn you may put $20M in the vending machine. You may do all three, some, or none; select <b>End turn</b> when you are done. Reading a card is free.</li>
       <li><strong>Finish your turn.</strong> If you have more than seven cards in hand, choose cards to discard until you have seven (eight, as The Octobot).</li>
     </ol>
     <p><strong>Winning.</strong> The round is always played out. When it ends, anyone holding $1 billion or more wins; if both players are there, the richer one takes it.</p>
@@ -2537,7 +2580,7 @@ const RECIPES = {
   devotion: [['monje', 2], ['gato', 1], ['celebridad', 1], ['general', 1],
     // THE MARKET (2026-11-24): Bull Run x2 and Short Squeeze x2 became Fates. In their place: a second Tech Stock and Cellar, a
     // Savings Bond and a Stablecoin (modest Assets: with Ethos 4 on every sale, strong ones gave Devotion 58% to 67%).
-    ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['taxman', 1], ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
+    ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['short', 1] /* The Short where the Tax Collector was (2026-11-29): it was in neither starter deck */, ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
     ['bear', 1], ['rug', 1],
     ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['ofrenda', 1], // Saint's Skull where The Press Release was (2026-11-23)
     ['heart', 1], ['pawn', 1], ['talisman', 1], /* Pawn Shop where The Halo was (2026-11-23) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
@@ -2549,7 +2592,7 @@ const RECIPES = {
     // the shared deck. In their place: Oil Field Claim, Bull Run, Full Moon, Tax Collector, and a second Bear Market, Rug Pull
     // and Exit Scam. Seven money cards in their place gave Degen 57% to 68%; none at all, 42%; this mix, 51%.
     ['oil', 1], ['taxman', 1],
-    ['bear', 2], ['rug', 2], ['hack', 1], ['scam', 2], ['escandalo', 1], ['infierno', 1], ['trap', 1],
+    ['bear', 1], ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Raider's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['trap', 1],
     ['tortilla', 1],
     ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
@@ -2628,7 +2671,10 @@ const SLOT_MIXED = { stake: 2, jackpot: 10, lucky: true, table: ['eat', 'eat', '
 // (and The Fountain's coin with them); light `need` new ones and you may pray again. The first prayer pays `hailPay($200M)`, any
 // later one `later` $M. null: once a game, as before. (Once it was used, mid-game, Graces and candles were noise.)
 const REKINDLE = { need: 1, later: 100 };
-const RULES = { rekindle: REKINDLE, slot: SLOT, bar: true, trade: { min: 50 }, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: { windfall: 20, rest: 10, candles: 2 }, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
+// TRADING IS OFF (2026-11-29): `trade: null`. Against the Bot it never came up (about half a trade a game between two bots, and no
+// measurable effect on length or balance). `trade: TRADE` brings it back.
+const TRADE = { min: 50 };
+const RULES = { rekindle: REKINDLE, slot: SLOT, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: { windfall: 20, rest: 10, candles: 2 }, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
 const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -4958,28 +5004,39 @@ const pullSay0 = (g, out) => ({ eat: ['Nothing.', 'It rattles, hums, and keeps y
   coffee: ['A coffee', 'You can read the next Fate until it is turned.'], energy: ['An RL80 Energy', 'One more action this turn.'],
   beer: ['A beer', 'It stands on your coaster and stops the next Calamity played on you.'], candle: ['A votive candle', 'It lights at once: one more winning face on your Hail Mary, and good standing.'],
   jackpot: ['JACKPOT', `${coins(g.rules.slot.jackpot)} in coins pours out.`] })[out] || ['?', ''];
+// THE MACHINE IN 3D (2026-11-29): Michelle's model (public/models/vendingMachine.glb) is drawn by a small page of its own,
+// public/playtest3/vending3d.html, in an iframe here; the two talk by postMessage (the page's header lists the messages). If it
+// has not reported ready in nine seconds, or cannot start (no WebGL), the drawn machine below takes over. VEND_3D false: always drawn.
+const VEND_3D = true;
 function openSlot(g, me) { return new Promise((res) => { const host = $('overlayHost'), s = g.rules.slot, stake = coins(s.stake);
   const whyNot = () => me.pulledTurn === g.turnNo ? 'One go a turn. Come back next turn.' : me.liq < s.stake ? `You need ${stake} to play.` : 'Wait for your turn.';
   const ready = () => !!S.mainResolve && g.canPull(me);
   const can = (it) => `<button type="button" class="vend-can can-${it[0]}" data-art="${it[1]}" title="Put ${stake} in" aria-label="Put ${stake} in" style="left:${it[2]}%;bottom:${it[3]}%;width:${it[4]}%"><i>${esc(it[1])}</i><img src="/TCG/rcana/vending/${it[1]}.webp" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></button>`;
   const desk = me.drink ? ` On your desk: ${esc(DRINK_NAMES[me.drink.k])}, ${usd(me.drink.m)} more on your next sale.` : '';
   const idle = `<span><b>${stake} a go.</b> Once a turn, and it costs no action.</span><span class="after">This machine has a mind of its own.${desk} <span class="go">Press anything.</span></span>`;
-  host.innerHTML = `<div class="overlay vend-ov"><div class="vend" role="dialog" aria-label="Vending machine">
-    <div class="vend-m">${(s.drinks ? VEND_SHELF_ONE : VEND_SHELF).map(can).join('')}<div class="vend-screen">${stake}</div><div class="vend-coins" aria-hidden="true"></div></div>
+  host.innerHTML = `<div class="overlay vend-ov"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="Vending machine">
+    ${VEND_3D ? '<iframe class="vend-3d" src="/playtest3/vending3d.html" title="Vending machine: press any button"></iframe>' : ''}
+    <div class="vend-m"${VEND_3D ? ' hidden' : ''}>${(s.drinks ? VEND_SHELF_ONE : VEND_SHELF).map(can).join('')}<div class="vend-screen">${stake}</div><div class="vend-coins" aria-hidden="true"></div></div>
     <div class="vend-cap" aria-live="polite">${ready() ? idle : `<span class="sold">${esc(whyNot())}</span>`}</div>
     <button type="button" class="vend-leave">Walk away</button></div></div>`;
-  const cap = host.querySelector('.vend-cap'), mach = host.querySelector('.vend-m'), leave = host.querySelector('.vend-leave'); let busy = false, done = false;
-  const close = () => { if (done || busy) return; done = true; host.innerHTML = ''; res(null); setTimeout(render, 30); };
+  const cap = host.querySelector('.vend-cap'), mach = host.querySelector('.vend-m'), leave = host.querySelector('.vend-leave'), frame = host.querySelector('.vend-3d'); let busy = false, done = false, live3d = false; // live3d: false while loading, true once ready, 'off' after falling back
+  const post = (m) => { if (frame && live3d === true && frame.contentWindow) frame.contentWindow.postMessage(m, location.origin); };
+  const flat = () => { if (!frame || live3d === 'off') return; live3d = 'off'; frame.remove(); mach.hidden = false; host.querySelector('.vend')?.classList.remove('is3d'); };
+  const onMsg = (e) => { if (!frame || e.source !== frame.contentWindow || !e.data) return; const m = e.data;
+    if (m.type === 'vm-ready') { if (live3d !== 'off') live3d = true; } else if (m.type === 'vm-error') flat(); else if (m.type === 'vm-press') go(); };
+  window.addEventListener('message', onMsg); const giveUp = frame ? setTimeout(() => { if (live3d !== true) flat(); }, 9000) : 0;
+  const close = () => { if (done || busy) return; done = true; window.removeEventListener('message', onMsg); clearTimeout(giveUp); host.innerHTML = ''; res(null); setTimeout(render, 30); };
   leave.onclick = close; host.querySelector('.vend-ov').onclick = (e) => { if (e.target.classList.contains('vend-ov')) close(); };
-  const show = (lp) => { const out = lp.out, say = pullSay(g, lp), art = PULL_ART[out], b = art && mach.querySelector(`.vend-can[data-art="${art}"]`); mach.classList.remove('shake');
+  const show = (lp) => { const out = lp.out, say = pullSay(g, lp), art = PULL_ART[out], b = live3d !== true && art && mach.querySelector(`.vend-can[data-art="${art}"]`); mach.classList.remove('shake'); post({ type: 'vm-result', out, kept: lp.kept });
     if (b) { const m = mach.getBoundingClientRect(), r = b.getBoundingClientRect(), dx = m.left + m.width * 0.45 - (r.left + r.width / 2), dy = m.top + m.height * 0.815 - (r.top + r.height / 2);
       b.classList.add('drop'); b.style.transform = `translateX(-50%) translate(${dx}px,${dy}px) rotate(80deg) scale(.8)`; }
-    if (out === 'jackpot' || out === 'refund') { const c = mach.querySelector('.vend-coins'); c.textContent = out === 'jackpot' ? '● ● ● ● ● ● ●' : '● ●'; c.classList.add('on', out); }
+    if (live3d !== true && (out === 'jackpot' || out === 'refund')) { const c = mach.querySelector('.vend-coins'); c.textContent = out === 'jackpot' ? '● ● ● ● ● ● ●' : '● ●'; c.classList.add('on', out); }
     cap.innerHTML = `<span><b class="pull-${out}">${esc(say[0])}</b></span><span class="after">${esc(say[1])}</span>`; leave.textContent = 'OK'; busy = false; };
-  host.querySelectorAll('.vend-can').forEach((b) => { b.onclick = () => { if (busy || done) return; if (!ready()) { cap.innerHTML = `<span class="sold">${esc(whyNot())}</span>`; return; }
-    busy = true; const resolve = S.mainResolve, n0 = me.stats.pulls || 0, t0 = Date.now(); S.mainResolve = null; mach.classList.add('shake'); cap.innerHTML = `<span class="after">${stake} in…</span>`;
+  const go = () => { if (busy || done) return; if (!ready()) { cap.innerHTML = `<span class="sold">${esc(whyNot())}</span>`; return; }
+    busy = true; const resolve = S.mainResolve, n0 = me.stats.pulls || 0, t0 = Date.now(); S.mainResolve = null; mach.classList.add('shake'); post({ type: 'vm-shake' }); cap.innerHTML = `<span class="after">${stake} in…</span>`;
     resolve({ t: 'pull' }); // the engine rolls; the modal stays up
-    const iv = setInterval(() => { const dt = Date.now() - t0; if ((me.stats.pulls || 0) > n0 && dt > 900) { clearInterval(iv); show(me.lastPull); } else if (dt > 6000) { clearInterval(iv); busy = false; close(); } }, 80); }; }); }); }
+    const iv = setInterval(() => { const dt = Date.now() - t0; if ((me.stats.pulls || 0) > n0 && dt > 900) { clearInterval(iv); show(me.lastPull); } else if (dt > 6000) { clearInterval(iv); busy = false; close(); } }, 80); };
+  host.querySelectorAll('.vend-can').forEach((b) => { b.onclick = go; }); }); }
 // Resolves { k, art } or null. (`forWhom` is kept for the retired "buy your rival a drink"; it is always null now.)
 function openVending(g, me, robot, forWhom) { if (g.rules.slot) return openSlot(g, me); return new Promise((res) => { const host = $('overlayHost');
   const items = VEND_SHELF.filter((s) => DRINKS[s[0]] || s[0] === 'candle'), thing = robot ? 'charge' : 'can';
@@ -5860,6 +5917,19 @@ function markCoachPick(action) {
     else control.removeAttribute('aria-describedby');
   });
 }
+// THE FINAL TURN: while the round is being played out with someone at the goal. null when nobody is there (or the game is over).
+function finalTurn(g) { if (!S || !S.running || !g || g.over || !g.rules.finishRound) return null;
+  const there = g.players.filter((q) => g.netWorth(q) >= g.winAt); if (!there.length) return null;
+  const top = [...there].sort((x, y) => g.netWorth(y) - g.netWorth(x))[0];
+  return { there, top, rivalOf: (q) => g.players.find((x) => x !== q) }; }
+// THE SHRINE (2026-11-29): a player's candles, shown as three votives. A lit one burns with a flickering flame; an unlit one is a
+// dim glass. When a candle is lit it flares as it catches; when the Hail Mary burns them, each lets go a wisp of smoke. The change
+// is noticed here, on the first render that is not behind a dialog (so the smoke is seen after the prayer's panel closes), and its
+// animation is given the time already elapsed so that re-rendering does not start it again. Art: public/TCG/rcana/vending/candle.webp.
+function shrineHTML(q, cls) { const all = (S.shrine ||= {}), now = Date.now(), behind = !!document.querySelector('dialog[open]'), st = (all[q.idx] ||= { n: q.deeds, fx: null });
+  if (q.deeds !== st.n && !behind) { st.fx = { type: q.deeds > st.n ? 'catch' : 'out', lo: Math.min(q.deeds, st.n), hi: Math.max(q.deeds, st.n), at: now }; st.n = q.deeds; }
+  const fx = st.fx && now - st.fx.at < 2000 ? st.fx : null, shown = st.n;
+  return `<span class="shrine${cls ? ' ' + cls : ''}" role="img" aria-label="${shown} of 3 candles lit">${[0, 1, 2].map((i) => `<span class="votive${i < shown ? ' lit' : ''}${fx && i >= fx.lo && i < fx.hi ? ' ' + fx.type : ''}"${fx ? ` style="--el:-${now - fx.at}ms"` : ''}><img src="/TCG/rcana/vending/candle.webp" alt=""><i class="flame"></i><i class="smoke"></i></span>`).join('')}</span>`; }
 function coachTips() {
   const opening = $('board').classList.contains('awaiting-deal');
   const dealing = S?.running && !S.dealt;
@@ -5877,6 +5947,8 @@ function coachTips() {
     return;
   }
   const g = S.g, me = S.me;
+  { const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) { markCoachPick(null); // you have your billion: nothing more to do
+      $('coachTxt').innerHTML = `<strong id="coachPickText">You hold ${usd(g.netWorth(me))}. End your turn${g.order[g.order.length - 1] === me ? ' to win.' : `: ${esc(FT.rivalOf(me).name)} gets one last turn to catch you.`}</strong>`; return; } }
   const actions = acts();
   const scored = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the vending machine is a temptation, not advice (2026-11-28) */).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
   markCoachPick(scored[0]?.a);
@@ -6060,7 +6132,15 @@ function render() {
     pull.setAttribute('aria-expanded', drawerOpen); pull.setAttribute('aria-label', label); pull.title = label;
     pull.onclick = () => { S.drawerPulled = !drawerOpen; render(); }; }
   $('status').hidden = true;
-  $('roundLabel').textContent = g.turnNo ? `Round ${g.turnNo}${S.running ? '' : ' · Final'}` : 'Opening deal';
+  // THE FINAL TURN (2026-11-29). The round is always played out before the win is read, so a player who reaches the goal first
+  // in the round still has to see it out, and their rival gets one last turn. That used to happen in silence. finalTurn():
+  // who is at the goal, and what is left of the round.
+  const FT = finalTurn(g);
+  $('roundLabel').textContent = g.turnNo ? `Round ${g.turnNo}${S.running ? (FT ? ' · Final turn' : '') : ' · Final'}` : 'Opening deal';
+  if (FT) { const said = (S.goalSaid ||= {}); for (const q of FT.there) if (!said[q.idx]) { said[q.idx] = true;
+      const rival = g.players.find((x) => x !== q), lastToPlay = g.order[g.order.length - 1] === q, goal = g.winAt === 1000 ? '$1 billion' : usd(g.winAt);
+      toast(q === S.me ? (lastToPlay ? `You have reached ${goal}. End your turn to win.` : `You have reached ${goal}. The round is played out: ${rival.name} gets one last turn to catch you.`)
+        : lastToPlay ? `${q.name} has reached ${goal}.` : `${q.name} has reached ${goal}. You get one last turn: finish with more than ${q.name} to win.`); } }
   { const zone = $('fatesZone'); zone.hidden = !g.fates;
     if (g.fates) { const now = g.fateNow && S.fateSeen === g.fateNow ? g.fateNow : null, c = now && now.card, face = c && FACES[c.key]?.face, whom = now ? (g.players[now.for] === me ? 'you' : g.players[now.for].name) : '';
       const m = now && !now.cancelled ? (g.market || 0) + (g.fx.godcandle ? 100 : 0) : 0;
@@ -6107,7 +6187,8 @@ function render() {
       </div></header>
       <figure class="rival-deck"><img src="/TCG/rcana/cardBack.webp" alt=""><figcaption>Deck · ${q.deck.length}</figcaption></figure>
       <div class="phead"><span class="stat"><span class="coinrow"><span class="coin five" aria-hidden="true"></span> <b>${usd(q.cash)}</b></span></span>
-      <span class="stat">Candles <b>${q.deeds}</b></span><span class="stat">${q.hailUsed ? 'Hail Mary: spent' : g.rules.rekindle && (q.prayers || 0) > 0 && q.deeds < g.rules.rekindle.need ? 'Hail Mary: candles out' : `Hail Mary: ${g.odds(q)}/${HAIL_DIE_SIDES}`}</span></div>
+      <span class="stat" title="${q.deeds} of 3 candles lit">${shrineHTML(q, 'small')}</span><span class="stat">${q.hailUsed ? 'Hail Mary: spent' : g.rules.rekindle && (q.prayers || 0) > 0 && q.deeds < g.rules.rekindle.need ? 'Hail Mary: candles out' : `Hail Mary: ${g.odds(q)}/${HAIL_DIE_SIDES}`}</span></div>
+      <div class="rival-mini" aria-label="${esc(q.name)}’s portfolio and Relics"></div>
       <section class="trader-seat" aria-label="${esc(q.name)}’s Trader seat"><h3>Trader seat</h3>
         <div class="seat-layout"><div class="trader-card"></div><div><div class="trader-stats"></div><div class="seat-hazards" hidden></div></div><div class="coaster-spot"><button type="button" class="coaster"></button><span class="coaster-tag"></span></div></div></section>
       <div class="rival-updates">${(S.known || []).filter((k) => k.idx === q.idx && q.hand.includes(k.c)).map((k) => `<span class="chip eye" title="seen through the X-Ray Glasses">\uD83D\uDC41 ${esc(k.c.name)} in hand</span>`).join(' ')}
@@ -6123,6 +6204,13 @@ function render() {
     renderTraderSeat(d.querySelector('.trader-seat'), q, g);
     renderCoaster(d.querySelector('.coaster'), d.querySelector('.coaster-tag'), q, g, A);
     renderRelics(d.querySelector('.relic-tray'), q, g);
+    // WHAT THE RIVAL HOLDS, WITH YOUR DESK OUT (2026-11-29): the drawer hides their portfolio and Relics just when you might play a
+    // card against them. A strip of small cards stands in their narrow panel then; tap one to see it large.
+    { const mini = d.querySelector('.rival-mini'), groups = [['Portfolio', q.invest], ['Relics', q.artifacts], ...(q.location ? [['Location', [q.location]]] : [])];
+      mini.innerHTML = groups.map(([title, cards], gi) => `<div class="rm-group"><small>${title} · ${cards.length}</small><div class="rm-cards">${cards.length ? cards.map((c, i) => {
+        const cold = gi === 0 && g.isCold(q, c), short = gi === 0 && c.shortBy != null, face = FACES[c.key]?.face, tip = c.name + (cold ? ' · in cold storage' : '') + (short ? ' · shorted' : '');
+        return `<button type="button" class="rm-card${cold ? ' cold' : ''}${short ? ' shorted' : ''}" data-g="${gi}" data-i="${i}" title="${esc(tip)}" aria-label="${esc(tip)}">${face ? `<img src="${esc(face)}" alt="">` : `<span>${esc(c.name)}</span>`}</button>`; }).join('') : '<i>none</i>'}</div></div>`).join('');
+      mini.querySelectorAll('.rm-card').forEach((b) => { b.onclick = () => { const c = groups[+b.dataset.g][1][+b.dataset.i]; showFace(FACES[c.key], c); }; }); }
     d.querySelectorAll('.folio .card.mini').forEach((el) => {
       const c = q.invest[Number(el.dataset.i)]; if (g.isCold(q, c)) { el.classList.add('cold'); el.title = 'In cold storage'; }
       if (c.shortBy != null) { el.classList.add('shorted'); el.title = `${g.players[c.shortBy] === S.me ? 'Your Short is' : 'A Short is'} on this Asset`; }
@@ -6154,7 +6242,7 @@ function render() {
   // me
   $('myPortrait').innerHTML = portraitHTML(me.trader, '/TCG/rcana/cardBack.webp');
   $('meWho').textContent = 'YOU · ' + deckName(me.recipe); $('meWho').classList.toggle('active', mine && S.running);
-  $('meDeeds').textContent = `${me.deeds} candle${me.deeds === 1 ? '' : 's'}`;
+  $('meDeeds').innerHTML = shrineHTML(me); $('meDeeds').title = `${me.deeds} of 3 candles lit`;
   const winningFaces = g.odds(me); const kindle = g.rules.rekindle, candlesOut = (q) => !!kindle && (q.prayers || 0) > 0 && q.deeds < kindle.need; // THE PRAYER BURNS THE CANDLES (2026-11-28)
   $('meHail').textContent = me.hailUsed ? 'Attempt spent' : candlesOut(me) ? 'Light a candle to pray again' : `${winningFaces}/${HAIL_DIE_SIDES} to collect ${usd(g.hailPay(me))}`;
   $('meHaz').textContent = me.trader && !g.abilityOn(me) ? 'TRADER HACKED' : '';
@@ -6281,7 +6369,9 @@ function render() {
   const drawPrompt = S.hasDrawn ? 'Your turn · draw from your deck' :
     `You hold ${usd(me.cash)}. Draw a card.`;
   const turnNote = S.drawResolve ? drawPrompt : mine ? (g.armsOnly ? 'Eight Arms · you may also buy or sell one Asset, or pass' : g.bonusAction ? 'An apparition · you have one more action of any kind, or end your turn' : g.speedAction ? 'Speed · The Octobot takes a second main action, or pass' : g.secondAction ? 'The Singular80 · choose a second main action, or pass' : g.slots ? 'Your turn · you may still ' + [['buy', 'buy an Asset'], ['sell', 'sell an Asset'], ['main', 'play a card']].filter(([k]) => !g.slots[k]).map(([, t]) => t).join(', ') + ', or end your turn' : g.accelerated ? 'Your turn · choose the first of two main actions' : 'Your turn · choose one main action') : S.running ? (g.active && g.active !== me ? 'Turn over · ' + g.active.name + ' is playing…' : '') : '';
-  if ($('turnNote').textContent !== turnNote) $('turnNote').textContent = turnNote;
+  const ftNote = FT && !S.drawResolve && g.active === me ? (FT.there.includes(me) && FT.top === me ? `You hold ${usd(g.netWorth(me))} · end your turn${g.order[g.order.length - 1] === me ? ' to win' : `, then ${FT.rivalOf(me).name} has one last turn`}`
+    : `Final turn · ${FT.top.name} holds ${usd(g.netWorth(FT.top))}: finish with more to win`) : '';
+  if ($('turnNote').textContent !== (ftNote || turnNote)) $('turnNote').textContent = ftNote || turnNote;
   const hailAct = A.find((x) => x.t === 'hail');
   $('hailBtn').disabled = !mine || !hailAct;
   $('hailBtn').onclick = async () => {
