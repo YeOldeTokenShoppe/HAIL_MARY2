@@ -1,4 +1,28 @@
-export const metadata = { title: "RL80 Trading Card Game · Playtest 3" };
+const title = "RL80 Trading Card Game · Playtest 3";
+const description = "One Money: a single currency in $M, cash only, first to $1 billion. Two players, one d8, the earned halo.";
+
+// The share preview (iMessage, Slack, X, Farcaster): the card back as the thumbnail.
+// `metadataBase` in app/layout.js resolves the path to https://rl80.com/TCG/rcana/cardBack.webp.
+// A portrait image, so the Twitter card is `summary` (a square thumbnail beside the
+// title) rather than `summary_large_image`, which would crop it to a banner.
+export const metadata = {
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/playtest3",
+    siteName: "Our Lady of Perpetual Profit",
+    type: "website",
+    images: [{ url: "/TCG/rcana/cardBack.webp", width: 1064, height: 1478, alt: "RL80 Trading Card Game — card back" }],
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+    images: ["/TCG/rcana/cardBack.webp"],
+  },
+};
 
 // Playtest 3 — One Money: a single currency in $M, cash only, first to $1 billion, two players,
 // two-state Credibility, one d8, the earned halo. The cards wear the code-drawn frame.
