@@ -1796,3 +1796,6 @@ Later the same night: the chip's thumbnail is Michelle's `public/TCG/rcana/vendi
 
 ### Applied (2026-12-01, night): the table introduces the vending machine
 Once a game, on your second turn or later, the first time you could have a go (drawn, $5M in hand, no pull yet), a window asks "Have you tried the vending machine?" with one paragraph on what it does, and "Try it" (opens the machine) or "Not now". It never asks twice in a game, and not at all if you have already used the machine (`HumanPolicy.main`, `S.vendAskedFor`). Nothing is stored between games.
+
+### Rules panel audit (2026-12-01, night)
+Checked against the evening's changes. Fixed: "Take a seat" is "Start Game"; "Tap your deck, twice" is "Tap your deck" (one tap draws both); Locations are visited and left, not opened and closed; "Traders and the trinity" is "Traders and their traits"; the picker says "hover over a trait". Already current: Market Report, opening roll and candles, the market's offer, Influence's two jobs, Nerve, good deeds, Limit Order, Stop Loss, the vending machine ($5M, $80M, drink per trait, where to find it).
