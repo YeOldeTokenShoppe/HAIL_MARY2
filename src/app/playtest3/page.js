@@ -1,4 +1,4 @@
-export const metadata = { title: "R-cana Playtest 3" };
+export const metadata = { title: "RL80 Trading Card Game · Playtest 3" };
 
 // Playtest 3 — One Money: a single currency in $M, cash only, first to $1 billion, two players,
 // two-state Credibility, one d8, the earned halo. The cards wear the code-drawn frame.
@@ -8,7 +8,7 @@ export default function Playtest3Page() {
     <main style={{ height: "100vh", margin: 0, background: "#1b1430" }}>
       <iframe
         src="/playtest3/table.html"
-        title="R-cana Playtest 3"
+        title="RL80 Trading Card Game · Playtest 3"
         style={{ width: "100%", height: "100%", border: 0, display: "block" }}
         allow="clipboard-read; clipboard-write"
       />

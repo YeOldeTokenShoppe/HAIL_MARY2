@@ -919,7 +919,7 @@ export const FACES = [
     number: 65,
     rarity: "Uncommon",
     // A Remedy's line names what it clears; this one clears four of the money Calamities.
-    ability: "Clear a Bear Market, a Tax Collector,\na Liquidity Trap or Paper Hands.",
+    ability: "Collect $50M. Clear a Bear Market, a Tax\nCollector or a Liquidity Trap if you have one.",
     // A Remedy narrates; the line follows the rule.
     flavor: "Fresh off the press. The trouble is papered over.",
     printed: {},
@@ -1066,16 +1066,15 @@ export const FACES = [
     printed: {},
   },
   {
-    id: "the-offering",
-    design: "ofrenda", // prints as "The Offering" — ENGLISH_TITLES (the design is La Ofrenda)
-    gloss: "The Offering",
+    id: "limit-order",
+    design: "limit", // Limit Order: in The Offering's place since 2026-12-01 (art landed 2026-12-01)
+    gloss: "Limit Order",
     // Number per set/numbers.js; rarity PROVISIONAL (Uncommon until tiers are set).
     number: 75,
     rarity: "Uncommon",
-    // A Grace goes to the shrine; the line is the candle. The plainest Grace in the set. DRAFT line.
-    ability: "Light a candle.", // the tab already says where it goes
-    // The man in the picture, in his own words: a fat purse, one coin. The card is free to play.
-    flavor: "A small token of my enormous devotion.",
+    // Played when the market offers less than the price on a sale: the sale fills at the price. DRAFT lines.
+    ability: "When the market offers less than\nthe printed price, sell at the printed price.",
+    flavor: "I can wait. The market cannot.",
     printed: {},
   },
   {
@@ -1163,7 +1162,7 @@ export const FACES = [
     rarity: "Uncommon",
     // FULL ART (art/chart-cathedral.js: fullArt). A Location builds, then pays on every candle at the table
     // (pt3-sim: bank 25, anyone's candle). DRAFT line.
-    ability: "Green candles: whenever any player\nlights a candle, collect $25M.",
+    ability: "The market makes you two offers: take the\nbetter. Any candle lit: collect $25M.",
     // A Location narrates; the line follows the rule. DRAFT.
     flavor: "Every window is a chart. Every chart, a prayer.",
     printed: {},
@@ -1209,16 +1208,16 @@ export const FACES = [
     printed: {},
   },
   {
-    id: "pocket-saint",
-    design: "talisman", // prints as "Pocket Saint" (ENGLISH_TITLES) — The Talisman until 2026-11-25
-    gloss: "Pocket Saint",
+    id: "stop-loss",
+    design: "stoploss", // Stop Loss: in Pocket Saint's place since 2026-12-01 (art landed 2026-12-01)
+    gloss: "Stop Loss",
     // Number per set/numbers.js; rarity PROVISIONAL (Uncommon until tiers are set).
     number: 63,
     rarity: "Uncommon",
     // A Relic equips; the line is the design's: wards the three frauds and lends a point of Pathos. DRAFT line.
-    ability: "Rug Pull, Quantum Hack and Exit Scam\ncannot touch you. One more Pathos.",
+    ability: "The market's offer is never worse\nthan $25M under the price.",
     // A Relic narrates; the line follows the rule. DRAFT.
-    flavor: "The other kind of pocket protector.",
+    flavor: "Decide how much you can lose before you lose it.",
     printed: {},
   },
   {
@@ -1260,7 +1259,7 @@ export const FACES = [
   },
   {
     id: "garth-raider",
-    design: "garth", // prints as "Garth Raider" — the design's name
+    design: "garth", // prints as "Garth Gila" — the design's name
     // Number per set/numbers.js; rarity PROVISIONAL (Common until tiers are set, like the other Traders).
     number: 82,
     rarity: "Common",

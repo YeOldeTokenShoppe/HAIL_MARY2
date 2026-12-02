@@ -28,7 +28,7 @@ export const RESERVED_NUMBERS = {
   stablecoin: 43,
   bluechip: 45,
   plata: 80, // Quicksilver (La Plata): card 80 for element 80, mercury (2026-11-23; it traded numbers with Coin-op Confession)
-  garth: 82, // Garth Raider (2026-11-26; Diamond Hands's old number)
+  garth: 82, // Garth Gila (2026-11-26; Diamond Hands's old number)
   predict: 83, // The Prediction Market (took El Aguacate's number, 2026-11-21; the first printed Location)
   bono: 84, // The Savings Bond — unfaced
   cava: 3, // La Cava — unfaced (took El Ángel's number when the Angel and Shady Lady were cut, 2026-11-15)
@@ -71,7 +71,8 @@ export const RESERVED_NUMBERS = {
   // Remedies
   goldbar: 17, // Gold Bar (2026-11-26; The Bell's old number)
   catacumbas: 62, // Las Catacumbas (faced 2026-11-25; was Quantum Resistance)
-  talisman: 63, // Pocket Saint, The Talisman until 2026-11-25 (2026-11-21: The Keys and The Audit merged; it has The Keys' number)
+  stoploss: 63, // Stop Loss (2026-12-01), in the place of
+  // talisman: 63, // Pocket Saint, The Talisman until 2026-11-25 (2026-11-21: The Keys and The Audit merged; it has The Keys' number)
   tortilla: 16,
   short: 42, // The Short (2026-11-26; The Whistleblower's old number, La Horchata's before her)
   stimulus: 65, // The Stimulus (took The Burro's number, 2026-11-20)
@@ -96,7 +97,7 @@ export const RESERVED_NUMBERS = {
   eighties: 88, // Back to the 80s — the portal, card 88 of 88 (added 2026-11-22)
   motherboard: 5, // La Placa Madre (a Relic since 2026-11-12)
   // Graces
-  ofrenda: 75, // La Ofrenda
+  limit: 75, // Limit Order (an Opportunity in The Offering's old place, 2026-12-01; La Ofrenda is off the list)
   cherub: 76, // El Exvoto
   ponzi: 78, // The Ponzi (was La Pirámide, before that Divine Intervention)
   anima: 79, // Ánima Sola — unfaced

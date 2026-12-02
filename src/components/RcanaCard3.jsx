@@ -51,11 +51,14 @@ export const rcana3MetalFor = (data, chosen, fallback = "flat") =>
 // bottom left, Logos bottom right, the numerals on the corners. The filled shape reaches toward each
 // corner by that attribute (1-4), so a Trader's lean shows before a number is read. Drawn for parchment.
 // What each attribute means, in plain words, for the corner's tooltip. ONE GLOSSARY everywhere (card, table,
-// rules): Logos is insight, Ethos is character, Pathos is nerve.
+// rules). LIQUIDITY · INSIGHT · NERVE since 2026-12-01 (the keys are still ethos, logos, pathos): Liquidity is the money you
+// open with ($100M and $25M a point), Insight the cards you see when you draw, Nerve the roll that makes a Calamity fail.
+// INSIGHT · INFLUENCE · NERVE since the evening of 2026-12-01: Influence (key ethos) carries a Calamity past a rival's Nerve.
+export const ATTR_NAME = { ethos: "Influence", logos: "Insight", pathos: "Nerve" };
 export const attrTip = (k, n) => ({
-  logos: ["Insight", n > 1 ? `When you draw for your turn, look at ${n} cards and keep one.` : "You draw the top card of the deck, unseen."],
-  ethos: ["Character", TRADER_INCOME ? `In good standing, you make $${n * ETHOS_UNIT}M more each turn.` : `In good standing, each Asset you sell pays $${n * ETHOS_UNIT}M more.`],
-  pathos: ["Nerve", `A Calamity played on you fails on a d8 roll of ${n} or lower.`],
+  logos: ["See clearly", (n > 1 ? `Each turn, look at the top ${n} cards of your deck and keep one.` : "Each turn you draw the top card of your deck, unseen.") + (n >= 4 ? " You also read the next Market Report before it turns." : "")],
+  ethos: ["Create a buzz", `When the market makes you an offer, roll the die: on ${n} or lower you talk it up $25M. A Calamity you play gets past a rival’s Nerve on the same roll.`],
+  pathos: ["Keep your cool", `When a Calamity is played on you, roll the die: on ${n} or lower it fails. A market offer that rolls under ${n} is rolled again.`],
 }[k]);
 // Hover, focus or tap a corner: its circle inverts (gold with an ink numeral) and `tipBox`, a rectangle in
 // card units beside the triangle, shows what that attribute is and does. A still render shows neither.
@@ -66,13 +69,57 @@ function Trinity({ at, color, style, tipBox }) {
   const P = (list) => list.map((p) => p.join(",")).join(" ");
   const name = { fontFamily: CAPS, fontSize: 10.5, letterSpacing: "0.16em", fill: "#4a3520", textAnchor: "middle" };
   const keys = ["ethos", "pathos", "logos"];
-  const label = (k) => k[0].toUpperCase() + k.slice(1);
+  const label = (k) => ATTR_NAME[k];
+  // THE THREE ICONS (2026-12-01, Michelle's drawing): the numerals stay in their circles, and each corner wears its sign just
+  // above it, in its own colour: a deep blue megaphone for Influence (a drop for Liquidity until that evening), a ruby heart for Nerve, an emerald eye for Insight. (Tried the
+  // same afternoon and set aside: the number inside the icon, and pips in or beside it.)
+  const ICON_INK = { ethos: "#1c3f9e", pathos: "#b0123c", logos: "#0c7f58" };
+  const RADAR = false;
+  // TRIAL (2026-12-01, Michelle's second drawing): ?trait=discs on the preview page draws the traits as three enamel discs, the
+  // icon in gilt inside each, and the number in a coloured badge at its shoulder. Without it, the card is as it was.
+  const [discs, setDiscs] = useState(true);
+  useEffect(() => { try { setDiscs(!/[?&]trait=classic/.test(window.location.search)); } catch {} }, []);
+  if (discs) {
+    const D = { ethos: [64, 32], pathos: [26, 98], logos: [100, 98] }, R = 21, BADGE = { ethos: "#1f55d6", pathos: "#dc2a3c", logos: "#0e8f4f" };
+    return (
+      <>
+        <svg role="group" aria-label={`Influence ${at.ethos}, Nerve ${at.pathos}, Insight ${at.logos}`} viewBox="0 0 130 130" style={style}>
+          <polygon points={P(keys.map((k) => D[k]))} fill="none" stroke="#b9892f" strokeWidth="1.5" strokeLinejoin="round" />
+          {keys.map((k) => { const on = tip === k, [x, y] = D[k], ink = on ? INK : GILT; return (
+            <g key={k} role="button" tabIndex={0} aria-label={`${label(k)} ${at[k]}: ${attrTip(k, at[k]).join(". ")}`} style={{ cursor: "help", outline: "none" }}
+              onMouseEnter={() => setTip(k)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(k)} onBlur={() => setTip(null)}
+              onClick={(e) => { e.stopPropagation(); setTip(on ? null : k); }} onPointerDown={(e) => e.stopPropagation()}>
+              <circle cx={x} cy={y} r={R} fill={on ? GILT : INK} stroke="#b9892f" strokeWidth="2" style={{ transition: "fill 120ms" }} />
+              {k === "ethos" && <g transform={`translate(${x - 11.6} ${y - 11.9}) scale(0.98)`} fill={ink} stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+                <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /></g>}
+              {k === "pathos" && <path transform={`translate(${x} ${y + 0.5}) scale(2.15)`} fill={ink} d="M0,5.6 C-6.2,1.2 -6.7,-2.3 -4.7,-4.3 C-3.1,-5.9 -0.8,-5.3 0,-3.4 C0.8,-5.3 3.1,-5.9 4.7,-4.3 C6.7,-2.3 6.2,1.2 0,5.6 Z" />}
+              {k === "logos" && <g transform={`translate(${x} ${y}) scale(1.65)`} fill="none" stroke={ink} strokeWidth="1.5" strokeLinejoin="round">
+                <path d="M-8,0 C-4.8,-5.2 4.8,-5.2 8,0 C4.8,5.2 -4.8,5.2 -8,0 Z" /><circle r="2.7" /><circle r="0.9" fill={ink} stroke="none" /></g>}
+              <circle cx={x + 16} cy={y - 16} r="10.5" fill={BADGE[k]} stroke={INK} strokeWidth="1.8" />
+              <text x={x + 16} y={y - 10.6} style={{ fontFamily: NUM, fontSize: 15.5, fill: "#fff", textAnchor: "middle", pointerEvents: "none" }}>{at[k]}</text>
+            </g>
+          ); })}
+        </svg>
+        {tip && tipBox && (
+          <div role="tooltip" style={{ position: "absolute", margin: 0, ...tipBox, boxSizing: "border-box", padding: "10px 14px", borderRadius: 8, background: INK, border: `1.5px solid ${GOLD}`, display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, textAlign: "center", pointerEvents: "none" }}>
+            <p style={{ margin: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: CAPS, fontSize: 23, letterSpacing: "0.16em", lineHeight: 1, color: GILT, textTransform: "uppercase" }}>{label(tip)}<span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, borderRadius: "50%", background: BADGE[tip], color: "#fff", fontFamily: NUM, fontSize: 16, letterSpacing: 0 }}>{at[tip]}</span></p>
+            <p style={{ margin: 0, fontFamily: BODY, fontStyle: "italic", fontSize: 14, lineHeight: 1, color: GILT, opacity: 0.85 }}>{attrTip(tip, at[tip])[0]}</p>
+            <p style={{ margin: 0, fontFamily: BODY, fontSize: 14.5, lineHeight: 1.3, color: "#f6e7b8" }}>{attrTip(tip, at[tip])[1]}</p>
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <>
-      <svg role="group" aria-label={`Ethos ${at.ethos}, Pathos ${at.pathos}, Logos ${at.logos}`} viewBox="0 0 130 130" style={style}>
-        <polygon points={P(keys.map((k) => V[k]))} fill="#ecdba6" stroke="#b9892f" strokeWidth="2" strokeLinejoin="round" />
-        {keys.map((k) => <line key={k} x1={C[0]} y1={C[1]} x2={V[k][0]} y2={V[k][1]} stroke="#b9892f" strokeWidth="1" strokeOpacity=".55" />)}
-        <polygon points={P(keys.map(reach))} fill={color} fillOpacity=".8" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+      <svg role="group" aria-label={`Influence ${at.ethos}, Nerve ${at.pathos}, Insight ${at.logos}`} viewBox="0 0 130 130" style={style}>
+        {/* THE RADAR IS OFF (2026-12-01, Michelle): the shaded shape that reached toward each corner is not drawn, and the triangle
+            is a plain gold outline, as in her drawing. The numerals say it, and a player's Insight and Nerve move in play (the
+            vending machine). RADAR true brings the shape and its spokes back. */}
+        <polygon points={P(keys.map((k) => V[k]))} fill={RADAR ? "#ecdba6" : "none"} stroke="#b9892f" strokeWidth="2" strokeLinejoin="round" />
+        {RADAR && keys.map((k) => <line key={k} x1={C[0]} y1={C[1]} x2={V[k][0]} y2={V[k][1]} stroke="#b9892f" strokeWidth="1" strokeOpacity=".55" />)}
+        {RADAR && <polygon points={P(keys.map(reach))} fill={color} fillOpacity=".8" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />}
         {keys.map((k) => { const on = tip === k; return (
           <g key={k} role="button" tabIndex={0} aria-label={`${label(k)} ${at[k]}: ${attrTip(k, at[k]).join(". ")}`} style={{ cursor: "help", outline: "none" }}
             onMouseEnter={() => setTip(k)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(k)} onBlur={() => setTip(null)}
@@ -82,7 +129,18 @@ function Trinity({ at, color, style, tipBox }) {
             <text x={V[k][0]} y={V[k][1] + 6.5} style={{ fontFamily: NUM, fontSize: 18, fill: on ? INK : GILT, textAnchor: "middle", transition: "fill 120ms", pointerEvents: "none" }}>{at[k]}</text>
           </g>
         ); })}
-        <text x={V.ethos[0]} y="15" style={name}>ETHOS</text><text x={V.pathos[0] + 4} y="128" style={name}>PATHOS</text><text x={V.logos[0] - 2} y="128" style={name}>LOGOS</text>
+        <g aria-hidden="true" style={{ pointerEvents: "none" }}>
+          {/* Influence: the megaphone (Lucide's, ISC licence, filled in to sit with the heart and the eye) */}
+          <g transform={`translate(${V.ethos[0] - 8.4} 1.2) scale(0.7)`} fill={ICON_INK.ethos} stroke={ICON_INK.ethos} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+            <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />
+          </g>
+          <path transform={`translate(${V.pathos[0] - 3} ${V.pathos[1] - 22}) scale(1.2)`} fill={ICON_INK.pathos} d="M0,5.6 C-6.2,1.2 -6.7,-2.3 -4.7,-4.3 C-3.1,-5.9 -0.8,-5.3 0,-3.4 C0.8,-5.3 3.1,-5.9 4.7,-4.3 C6.7,-2.3 6.2,1.2 0,5.6 Z" />
+          <g transform={`translate(${V.logos[0] + 3} ${V.logos[1] - 21.5}) scale(1.2)`}>
+            <path fill={ICON_INK.logos} d="M-8,0 C-4.8,-5.2 4.8,-5.2 8,0 C4.8,5.2 -4.8,5.2 -8,0 Z" />
+            <circle r="3" fill="#f3e2ae" /><circle r="1.45" fill={ICON_INK.logos} />
+          </g>
+        </g>
       </svg>
       {tip && tipBox && (
         <div role="tooltip" style={{ position: "absolute", margin: 0, ...tipBox, boxSizing: "border-box", padding: "10px 14px", borderRadius: 8, background: INK, border: `1.5px solid ${GOLD}`, display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, textAlign: "center", pointerEvents: "none" }}>
@@ -141,7 +199,7 @@ export function rcana3Model(data) {
     color: cls === "Trader" ? CLASS_COLOR.Trader : data.keywordColor || CLASS_COLOR[cls] || CLASS_COLOR.Artifact,
     name: data.name || "",
     typeLabel: cls === "Trader" || cls === "Asset" ? cls : data.subClass || cls,
-    tab: cls === "Trader" ? data.abilityName || "Trader" : firesOnDraw ? "Fate" : data.keyword || data.subClass || cls,
+    tab: cls === "Trader" ? data.abilityName || "Trader" : firesOnDraw ? "Market" : data.keyword || data.subClass || cls,
     text: TRINITY_TEXT[key] || oneMoney(data.ability, cls),
     flavor: data.flavor ? (data.flavorQuoted ? `“${data.flavor}”` : data.flavor) : null,
     collector: data.collector ? `${data.collector.number} / ${data.collector.of}` : null,
@@ -827,7 +885,14 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   const shapes = plate ? plateShapes(plate.w) : null;
   const nameSize = nameSizeFor(m.name);
   // Rules and flavor are set in spaced capitals, so they run wide: size by length to hold three or four lines.
-  const textSize = (m.text.length <= 60 ? 17 : m.text.length <= 100 ? 14 : 12.5) * (tri ? 0.9 : 1);
+  const textSize0 = (m.text.length <= 60 ? 17 : m.text.length <= 100 ? 14 : 12.5) * (tri ? 0.9 : 1);
+  // ROOM FOR THE RULES (2026-12-01): a Trader's text column is narrow, and a keyword line (Synergy, Epiphany) and a flavor line
+  // each take some of its height. Where the rules would not fit (Eugene's four lines ran up under his Synergy line), the leading
+  // is tightened first and then the size comes down, half a point at a time. A card whose text already fits is unchanged.
+  const textRoom = (m.flavor ? 74 : 118) - (m.keyword ? 13 : 0);
+  const linesAt = (size) => Math.ceil((m.text.length * size * 0.82) / (rw * 0.94));
+  let textSize = textSize0, textLead = 1.45;
+  if (!fullArt && linesAt(textSize) * textSize * textLead > textRoom) { textLead = 1.3; while (textSize > 10 && linesAt(textSize) * textSize * textLead > textRoom) textSize -= 0.5; }
   const giltText = metal === "rainbow" ? { color: "transparent", backgroundImage: RAINBOW_TEXT, WebkitBackgroundClip: "text", backgroundClip: "text" }
     : mirror ? { color: "transparent", backgroundImage: MIRROR_TEXT, backgroundSize: "260% 100%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.6) 50%", WebkitBackgroundClip: "text", backgroundClip: "text" }
     : { color: GILT };
@@ -1413,7 +1478,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           </div>
         )}
         <div style={{ ...abs, left: tx + (tw - rw) / 2, top: m.keyword ? 476 : 462, width: rw, height: (m.flavor ? 74 : 118) - (m.keyword ? 13 : 0), display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <p style={{ margin: 0, textAlign: "center", fontFamily: BODY, fontSize: textSize, lineHeight: 1.45, letterSpacing: "0.14em", textTransform: "uppercase", color: "#24160a", textWrap: "balance" /* lines of even length: no word left alone at a line's end */, ...(fullArt ? { color: "#fff", fontWeight: 700, ...ON_ART } : null) }}><RulesText text={m.text} /></p>
+          <p style={{ margin: 0, textAlign: "center", fontFamily: BODY, fontSize: textSize, lineHeight: textLead, letterSpacing: "0.14em", textTransform: "uppercase", color: "#24160a", textWrap: "balance" /* lines of even length: no word left alone at a line's end */, ...(fullArt ? { color: "#fff", fontWeight: 700, ...ON_ART } : null) }}><RulesText text={m.text} /></p>
         </div>
         {m.flavor && (
           <>

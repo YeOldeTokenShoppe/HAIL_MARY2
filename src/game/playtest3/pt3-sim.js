@@ -103,21 +103,21 @@ export const RECIPES = {
     // Savings Bond and a Stablecoin (modest Assets: with Ethos 4 on every sale, strong ones gave Devotion 58% to 67%).
     ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['short', 1] /* The Short where the Tax Collector was (2026-11-29): it was in neither starter deck */, ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
     ['bear', 1], ['rug', 1],
-    ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['ofrenda', 1], // Saint's Skull where The Press Release was (2026-11-23)
-    ['heart', 1], ['pawn', 1], ['talisman', 1], /* Pawn Shop where The Halo was (2026-11-23) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
+    ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['limit', 1] /* The Offering's place (2026-12-01) */, // Saint's Skull where The Press Release was (2026-11-23)
+    ['heart', 1], ['pawn', 1], ['stoploss', 1] /* Pocket Saint's place (2026-12-01) */, /* Pawn Shop where The Halo was (2026-11-23) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
     ['cherub', 1], ['fountain', 1], ['confession', 1], ['anima', 1], ['visitor', 1]], // The Visitor where The Tears was (2026-11-23); // Coin-op Confession where The Cleansing was (2026-11-22)
-  degen: [['diablito', 2], ['unicornio', 1], ['prospector', 1], ['abuela', 1], ['garth', 1] /* Garth Raider for the second Gambler (2026-11-26) */, ['bot', 1], // one Eugene and a second Gambler since 2026-11-24
+  degen: [['diablito', 2], ['unicornio', 1], ['prospector', 1], ['abuela', 1], ['garth', 1] /* Garth Gila for the second Gambler (2026-11-26) */, ['bot', 1], // one Eugene and a second Gambler since 2026-11-24
     // THE MARKET: Bull Run, Full Moon and Token Unlock became Fates. In their place: Real Estate, a second Blue Chip, a third Tech Stock.
     ['meme', 1], ['tech', 3], ['racehorse', 1] /* Paper Hands' place (2026-11-26) */, ['predict', 1], ['perp', 1], ['bluechip', 2], ['realestate', 1], ['jardin', 1], ['ponzi', 1], ['catacumbas', 1],
     // THE FATES (2026-11-24): The Whale, The Wheel, Mardi Gras, God Candle, Fire Horse, The Illumin80 and Fall From Grace left for
     // the shared deck. In their place: Oil Field Claim, Bull Run, Full Moon, Tax Collector, and a second Bear Market, Rug Pull
     // and Exit Scam. Seven money cards in their place gave Degen 57% to 68%; none at all, 42%; this mix, 51%.
     ['oil', 1], ['taxman', 1],
-    ['bear', 1], ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Raider's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['trap', 1],
+    ['bear', 1], ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
     ['tortilla', 1],
     ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
-    ['ofrenda', 1]],
+    ['limit', 1]],
 };
 // THE GENERAL SHUFFLE (2026-11-20, a third mode for testing): no starter decks. Every card in the set, one
 // copy each, in ONE deck that both players draw from, with one shared discard pile. When every player's
@@ -185,8 +185,24 @@ export const MIRACLE_MAX = 3; // Miracles a player may hold at once
 // next Asset sale pays that many $M more (p.drink; paid in sell()). A stronger drink replaces a weaker one; a weaker or equal one
 // is wasted. SLOT_MIXED is the first machine (a coffee that reads the Fate, an extra action, a beer shield, a candle): put it in
 // RULES.slot to compare.
-export const DRINK_NAMES = { hops: 'Hopium Hops', coffee: 'Coffee', energy: 'Energy drink' };
-export const SLOT = { stake: 2, jackpot: 10, lucky: true, drinks: { hops: 20, coffee: 40, energy: 60 }, table: ['eat', 'eat', 'eat', 'hops', 'hops', 'coffee', 'energy', 'jackpot'] };
+// YOUR PICK (2026-11-30): the machine has three buttons, and the one pressed matters. `table` entries: 'pick' it works, and the
+// drink you pressed drops; 'other' it drops one of the other two (you may do better than you asked); 'eat', 'jackpot' as before.
+// The stake is $5M (half a coin; the tags on the model's shelves say 5). `price` is there for a price for each drink, in coins
+// (e.g. { liquid80: 0.5, coffee: 1, energy: 1.5 }); null: every drink costs the stake. Hopium Hops is Liquid80 now (the can in
+// the model); 'hops' is kept in DRINK_NAMES so a game saved before the change still reads.
+// THE THREE DRINKS AND THE THREE TRAITS (Michelle, 2026-12-01, the evening): Coffee, see clearly (Insight) · Fluid80 Tea, keep your
+// cool (Nerve) · Hopium Hops, create a buzz (Influence). The keys are the model's cans until its art changes: `liquid80` is the
+// tea and `energy` is the hops.
+export const DRINK_NAMES = { liquid80: 'Fluid80 Tea', coffee: 'Coffee', energy: 'Hopium Hops', hops: 'Hopium Hops' };
+export const SLOT = { stake: 0.5, price: null, jackpot: 10, lucky: true, drinks: { liquid80: 20, coffee: 40, energy: 60 }, table: ['eat', 'eat', 'eat', 'other', 'other', 'pick', 'pick', 'jackpot'] };
+// A DRINK FOR EACH ATTRIBUTE (trial, 2026-11-30; not the rule): with `attr` set, a drink does not pay on a sale. It stands on the
+// desk and lends `boost` points of its attribute (Liquid80 Ethos, Coffee Logos, Energy Pathos) until the end of the drinker's
+// next turn (`lasts` rounds on; 99: until another drink replaces it). A new drink replaces the old one. `stack: n`: instead, every
+// drink is a point for the rest of the game, up to n points from drinks on one attribute. Game.sip(p, attr) is the points on loan.
+// THE RULE SINCE 2026-11-30 (late), for Michelle to play: every drink is one point for the rest of the game, up to three on an attribute.
+export const SLOT_ATTR = { ...SLOT, jackpot: 8 /* $80M since 2026-12-01 (night): with no cash drink, $50M left the machine worth nothing */, table: ['eat', 'eat', 'eat', 'pick', 'pick', 'pick', 'pick', 'jackpot'] /* never the wrong drink (Michelle): it eats the coin, gives what you pressed, or pays out */, attr: { liquid80: 'ethos', coffee: 'logos', energy: 'pathos' }, boost: 1, lasts: 1, stack: 3 };
+SLOT_ATTR.attr = { liquid80: 'pathos', coffee: 'logos', energy: 'ethos' }; // tea Nerve, coffee Insight, hops Influence
+export const SLOT_BLIND = { stake: 2, jackpot: 10, lucky: true, drinks: { liquid80: 20, coffee: 40, energy: 60 }, table: ['eat', 'eat', 'eat', 'liquid80', 'liquid80', 'coffee', 'energy', 'jackpot'] }; // until 2026-11-30: $20M, and the button did not matter
 export const SLOT_MIXED = { stake: 2, jackpot: 10, lucky: true, table: ['eat', 'eat', 'refund', 'coffee', 'energy', 'beer', 'candle', 'jackpot'] };
 // THE PRAYER BURNS THE CANDLES (rules.rekindle, 2026-11-28): the Hail Mary is no longer once a game. Praying puts your candles out
 // (and The Fountain's coin with them); light `need` new ones and you may pray again. The first prayer pays `hailPay($200M)`, any
@@ -195,7 +211,32 @@ export const REKINDLE = { need: 1, later: 100 };
 // TRADING IS OFF (2026-11-29): `trade: null`. Against the Bot it never came up (about half a trade a game between two bots, and no
 // measurable effect on length or balance). `trade: TRADE` brings it back.
 export const TRADE = { min: 50 };
-export const RULES = { rekindle: REKINDLE, slot: SLOT, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: { windfall: 20, rest: 10, candles: 2 }, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
+// THE MARKET'S OFFER (the rule since 2026-11-30, late, for Michelle to play; sellRoll: null brings the printed price back). When you
+// go to sell an Asset the d8 is rolled: the face adds to or takes from its price ($M, `flat`). That is the offer. Take it, or hold:
+// the Asset stays, and (`shop`) the turn's sale is not spent, so you may ask about another Asset; one offer an Asset a turn.
+// The gamble cards (Meme Coin, Racehorse, Oil Field Claim) keep their own roll. Trials: pt3-trial-selldie.mjs, pt3-trial-offer.mjs.
+export const SELL_OFFER = { flat: [-100, -50, -25, 0, 0, 25, 50, 100], offer: true, shop: true };
+// THE OPENING ROLL AND LIQUIDITY (the rule since 2026-12-01, for Michelle to play). Roll the d8: the highest goes first, and whoever
+// does not starts with `candles` lit. Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
+// point of their opening Trader's Liquidity (the attribute called Ethos until today; the key is still `ethos`): $125M to $200M.
+// `liquidity: true`: the attribute no longer adds to a sale (only an earned halo does, $10M), and a Liquid80 from the machine is
+// cash at once, d8 x $10M. PRAYER_WINDFALL is the opening before ($200M to the higher roll, $100M and two candles to the other),
+// with `liquidity: false`. Trials: pt3-trial-liquidity.mjs, pt3-trial-attr.mjs.
+// STRONGER EFFECTS FOR THE WEAK CARDS (trial, 2026-12-01; rules.buff, all off): Michelle would sooner strengthen them than cut them.
+//   rosary     when you pray the Hail Mary, one candle stays lit (and it still draws a card for each candle lit)
+//   catedral   'offer': The Chart Cathedral's holder rolls the market's offer twice and keeps the better, and it no longer pays on a
+//              candle; 'both': it does both
+//   stimulus   The Stimulus pays $50M when played, and clears a Bear Market, Tax Collector or Liquidity Trap if one is there
+//   infierno   The Inferno is debt as well: its victim pays $20M at the start of each turn
+//   stoploss   Pocket Saint is STOP LOSS instead: no wards and no Nerve; the market's offer is never worse than $25M under the price
+export const BUFF_ALL = { rosary: true, catedral: 'offer', stimulus: true, infierno: true };
+// THE RULE SINCE 2026-12-01 (later): The Rosary keeps every candle through a prayer, The Chart Cathedral does both, The Stimulus pays.
+// The Inferno is as it was. Stop Loss is a card of its own now (designs.js: `stop`), in Pocket Saint's place.
+export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
+export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
+export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
+export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
+export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ATTR, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: true, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -242,7 +283,7 @@ export class Game {
       const key = choices.some((d) => d.key === cfg.starter) ? cfg.starter : choices[Math.floor(this.rng() * choices.length)].key;
       const t = p.deck.find((c) => c.key === key); p.deck.splice(p.deck.indexOf(t), 1);
       t.credNow = t.cred; p.trader = t; p.starter = t.key; this.order = null;
-      this.log(`${p.name} opens with ${t.name} at the desk (income ${this.m(t.liq)} · in good standing · ${this.rules.attrs ? 'Pathos' : 'Equanimity'} ${t.eq || 0})`);
+      this.log(`${p.name} opens with ${t.name} at the desk (income ${this.m(t.liq)} · in good standing · ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${t.eq || 0})`);
     });
     for (const p of this.players) for (let i = 0; i < ((p.trader && p.trader.opens) || 5); i++) this.draw(p, true); // EIGHT ARMS: The Octobot opens with eight
     this.dealing = false;
@@ -292,6 +333,12 @@ export class Game {
   // A Relic with `wards` (The Keys, The Audit): the listed Calamities cannot be played on its holder.
   // The Octobot cannot pray: its Graces go unheard (`prays` on the design lifts that, for testing).
   soulless(p) { return this.is(p, 'bot') && !p.trader.prays; }
+  buff(k) { return (this.rules.buff && this.rules.buff[k]) || false; }
+  // THE THIRD TRAIT (trial, 2026-12-01; rules.trait3, off): with everyone starting on the same money (prayer.liq 0) the number that
+  // was Liquidity is free to mean something else. 'prob' PROBABILITY: when the market's offer die shows less than it, the die is
+  // rolled again and the second roll stands. 'infl' INFLUENCE: see where a Calamity meets Nerve. `rules.third`: { traderKey: n }
+  // re-deals the number; without it the Trader's old Liquidity number is used.
+  third(p) { const t = p.trader; if (!t) return 0; const T = this.rules.third; return (T && T[t.key] != null ? T[t.key] : t.ethos || 0) + this.sip(p, 'ethos'); }
   warded(p, key) { return p.artifacts.some((a) => a.wards && a.wards.includes(key)); }
   // Can this Calamity be played on t? A condition, if t does not already have it; a hit (a fraud), if there
   // is something for it to take. Never through a Relic that wards it.
@@ -360,6 +407,7 @@ export class Game {
     if (c.key === 'crash') for (const q of this.players) {
       if (q.invest.some((a) => a.silver)) { this.log(`${q.name} holds ${U('plata')} — flight to safety`); this.bank(q, 25, N('plata')); continue; }
       if (q.liq >= 8) { const lost = Math.floor(q.liq * this.rules.crash); q.liq -= lost; this.log(`${q.name} loses ${this.m(lost)} in the crash`); } }
+    if (c.key === 'ballena' || c.key === 'rueda') this.fateMoves = []; // for the table: which Assets changed hands (onEvent: result.moves)
     if (c.key === 'ballena') {
       const worth = (q) => this.hot(q).reduce((s2, a2) => s2 + this.prosOf(a2), 0); // what the Whale can reach: cold storage is not
       const sorted = [...this.players].sort((a2, b2) => worth(b2) - worth(a2));
@@ -368,7 +416,7 @@ export class Game {
       const rich = givers[0], poor = sorted[sorted.length - 1];
       if (rich && rich !== poor && this.hot(rich).length && worth(rich) > worth(poor)) {
         const best = this.hot(rich).sort((a2, b2) => this.prosOf(b2) - this.prosOf(a2))[0];
-        rich.invest.splice(rich.invest.indexOf(best), 1); poor.invest.push(best);
+        rich.invest.splice(rich.invest.indexOf(best), 1); poor.invest.push(best); this.fateMoves.push({ card: best, from: rich.idx, to: poor.idx });
         this.log(`THE WHALE moves ${best.name} from ${rich.name} to ${poor.name}`);
       }
     }
@@ -380,7 +428,7 @@ export class Game {
     if (c.key === 'rueda') {
       const seats = this.players.filter((q) => !this.rideOrDie(q)); const held = this.players.filter((q) => this.rideOrDie(q));
       const n = seats.length; const invs = seats.map((q) => this.hot(q)); const kept = seats.map((q) => q.invest.filter((a) => this.isCold(q, a))); // cold storage stays where it is
-      for (let i = 0; i < n; i++) seats[i].invest = [...kept[i], ...invs[(i + n - 1) % n]];
+      for (let i = 0; i < n; i++) { if (n > 1) for (const a of invs[(i + n - 1) % n]) this.fateMoves.push({ card: a, from: seats[(i + n - 1) % n].idx, to: seats[i].idx }); seats[i].invest = [...kept[i], ...invs[(i + n - 1) % n]]; }
       this.log(n > 1 ? (n === 2 ? 'THE WHEEL turns — the two players swap portfolios' : 'THE WHEEL turns — every portfolio rotates one seat') : 'THE WHEEL turns — but nobody\'s portfolio moves');
       for (const q of held) this.log(`RIDE OR DIE: THE WHEEL passes ${q.name}'s portfolio by`);
     }
@@ -400,7 +448,7 @@ export class Game {
     if (c.key === 'moneda') { // THE AIRDROP (2026-11-25): it goes to holders. Every player with at least one Asset (cold storage counts) collects $20M.
       const got = this.players.filter((q) => q.invest.length); for (const q of got) this.collect(q, 2);
       this.log(got.length ? `THE AIRDROP — ${got.map((q) => q.name).join(' and ')} hold${got.length === 1 ? 's' : ''} an Asset and collect${got.length === 1 ? 's' : ''} ${this.m(2)}` : 'THE AIRDROP — nobody holds an Asset: it falls on no one'); }
-    const eventResult = {}; if (c.key === 'swan' && this.swanRoll) { eventResult.swan = this.swanRoll; this.swanRoll = null; }
+    const eventResult = {}; if (this.fateMoves) { eventResult.moves = this.fateMoves; this.fateMoves = null; } if (c.key === 'swan' && this.swanRoll) { eventResult.swan = this.swanRoll; this.swanRoll = null; }
     if (c.key === 'mardigras') {
       eventResult.rolls = this.players.map(player => {
         const roll = Math.min(this.rules.die, this.roll() + this.lucky(player)); // Lucky Streak: one more point
@@ -442,18 +490,18 @@ export class Game {
     if (this.soulless(p)) { this.log(`${p.trader.name} has no religious observances — the candle (${why}) goes unlit`); return false; }
     if (p.deeds >= 3) return false;
     p.deeds += 1; p.stats.candles++;
-    if (this.rules.candleHalo && p.deeds === 1) this.earnHalo(p, 'candle');
+    if (this.rules.candleHalo && p.deeds === 1 && !this.rules.deedCandle) await this.earnHalo(p, 'candle');
     if (this.is(p, 'monje')) this.bank(p, p.trader.vow ?? 25, N('monje'));
     this.restoreStanding(p, 'the candlelight');
     if (p.artifacts.some((a) => a.key === 'rosary')) await this.draw(p);
     this.log(`🕯 ${p.name} lights a candle (${why}) → ${p.deeds} of 3`);
-    for (const q of this.players) if (q.location && q.location.key === 'catedral') { this.log(`a green candle in ${U('catedral')}`); this.bank(q, 25, N('catedral')); }
+    for (const q of this.players) if (q.location && q.location.key === 'catedral' && this.buff('catedral') !== 'offer') { this.log(`a green candle in ${U('catedral')}`); this.bank(q, 25, N('catedral')); }
     return true;
   }
   // A gift cuts both ways: the taker gets a card, the giver gets a halo. These two estimates let a bot weigh one
   // against the other — as taker (is the card worth more to me than the halo is to them?) and as giver.
   roundsLeft() { const top = Math.max(...this.players.map((q) => this.netWorth(q))); return Math.max(1, Math.min(6, Math.ceil((this.winAt - top) / 90))); }
-  haloWorth(p) { const good = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred); return good && !p.trader.earned ? this.rules.rate * Math.max(0, this.roundsLeft() - 1) * (this.rules.income ? 0.75 : 0.25) : 0; } // trade only: a halo is one more point of Ethos, paid on a sale, about one turn in four
+  haloWorth(p) { if (this.rules.deedCandle) return this.canDeed(p) ? DEED_WORTH : 0; const good = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred); return good && !p.trader.earned ? this.rules.rate * Math.max(0, this.roundsLeft() - 1) * (this.rules.income ? 0.75 : 0.25) : 0; } // trade only: a halo is one more point of Ethos, paid on a sale, about one turn in four
   giftValue(to, c) {
     const R = this.rules.rate, price = this.costOf(to, c) * R;
     if (c.type === 'event') return this.hasHaz(to, 'scam') ? 0 : Math.max(0, this.eventPayout(to, c) * (c.bloom ? 0.6 : 1) - price);
@@ -465,7 +513,11 @@ export class Game {
     return this.relicsHeld(to).length >= this.relicSlots(to) ? 5 : 18; // a Relic
   }
   // THE EARNED HALO: a good deed puts a halo marker on your seated Trader. One at most.
-  earnHalo(p, why) {
+  // A GOOD DEED LIGHTS A CANDLE (rules.deedCandle, the rule since 2026-12-01): there is no halo any more. Giving your rival a card
+  // they accept, or clearing a Calamity from their desk, lights one of your candles: once a turn, and only while one can be lit.
+  canDeed(p) { return !!this.rules.deedCandle && !!p.trader && !this.soulless(p) && p.deeds < 3 && p.deedTurn !== this.turnNo; }
+  async earnHalo(p, why) {
+    if (this.rules.deedCandle) { if (!this.rules.earnedHalo || !this.canDeed(p)) return false; p.deedTurn = this.turnNo; p.stats.deedCandles = (p.stats.deedCandles || 0) + 1; p.stats['deed_' + why] = (p.stats['deed_' + why] || 0) + 1; this.log(`${p.name}'s good deed (${why}) lights a candle`); return this.lightCandle(p, 'a good deed'); }
     if (!this.rules.earnedHalo || !p.trader || p.trader.earned) return false;
     p.trader.earned = true; p.stats.halos = (p.stats.halos || 0) + 1; p.stats['halo_' + why] = (p.stats['halo_' + why] || 0) + 1;
     this.log(`◯ ${p.trader.name} earns a HALO (${why}) — +${this.m(1)} a turn while in good standing`); return true;
@@ -491,7 +543,7 @@ export class Game {
         const saviours = p.hand.filter((c) => c.savingGrace);
         const pick = saviours.length ? await p.policy.useSavingGrace(this, p, saviours) : null;
         if (pick && saviours.includes(pick)) { p.hand.splice(p.hand.indexOf(pick), 1); p.discard.push(pick); p.trader.credNow = 1; p.stats.savingGrace = (p.stats.savingGrace || 0) + 1; this.log(`✝ SAVING FACE — ${p.name} gives up ${pick.name}: ${p.trader.name} stays at the desk, still in scandal`); }
-        else if (this.rules.disgrace === 'stay') { if (!p.trader.disgraced) { p.trader.disgraced = true; p.stats.disgraces++; this.log(`☠ ${p.trader.name} is DISGRACED (${why}): no ability, no Ethos, no Pathos until back in good standing`); } p.trader.credNow = 0; }
+        else if (this.rules.disgrace === 'stay') { if (!p.trader.disgraced) { p.trader.disgraced = true; p.stats.disgraces++; this.log(`☠ ${p.trader.name} is DISGRACED (${why}): no ability, no Nerve until back in good standing`); } p.trader.credNow = 0; }
         else { this.log(`☠ ${p.trader.name} is DISCREDITED and leaves ${p.name}'s desk`); p.discard.push(p.trader); p.trader = null; p.stats.disgraces++;
           const cult = p.artifacts.find((x) => x.cult); if (cult) { p.artifacts.splice(p.artifacts.indexOf(cult), 1); p.discard.push(cult); this.log(`the CULT OF PERSONAL80 disbands: it goes to ${p.name}'s discard pile`); } }
       }
@@ -501,13 +553,13 @@ export class Game {
   saleBonus() { return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + (this.market || 0); } // what the round adds to (or takes off) every sale
   saleLabel() { const m = this.market || 0; return (this.fx.godcandle ? ` · GOD CANDLE +${GOD_CANDLE_BONUS}` : '') + (m ? ` · ${m > 0 ? 'BULL MARKET +' : 'BEAR MARKET -'}${Math.abs(m)}` : ''); }
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
-  // everything Garth Raider sells (`bearish` on the Trader), by the amount it lowers everyone else's.
-  saleBonusFor(p, a) { let m = this.market || 0; if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + m; }
+  // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
+  saleBonusFor(p, a) { let m = this.market || 0; if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + m; }
   saleValue(a) { const o = this.players.find((q) => q.invest.includes(a)); return Math.max(0, this.prosOf(a) + this.saleBonusFor(o, a)); }
   // THE NEXT FATE lies face down on the deck. A Trader with Logos 4, in good standing, reads it (insight is knowing what is
   // coming): Marisol and The Octobot. sellTiming is what waiting a round for it is worth to a sale, for the bots.
   nextFate() { return this.fates && this.fates.length ? this.fates[0] : null; }
-  foresees(p) { const t = p.trader; if (p.tip && this.fates) return true; /* a coffee from the machine */ return !!this.fates && !!t && this.abilityOn(p) && (t.credNow == null || t.credNow >= t.cred) && (!!t.reads || (t.logos || 1) >= (this.rules.foresight ?? 4)); }
+  foresees(p) { const t = p.trader; if (p.tip && this.fates) return true; /* a coffee from the machine */ return !!this.fates && !!t && this.abilityOn(p) && (t.credNow == null || t.credNow >= t.cred) && (!!t.reads || (t.logos || 1) + this.sip(p, 'logos') >= (this.rules.foresight ?? 4)); }
   sellTiming(p) { const n = this.foresees(p) && this.nextFate(); return n ? (this.market || 0) - (n.market || 0) - (n.key === 'godcandle' ? GOD_CANDLE_BONUS : 0) : 0; }
   eventPayout(p, c) { return c.pros + (c.perHaz ? c.perHaz * p.hazards.length : 0) + (c.perRivalAsset ? c.perRivalAsset * this.rivals(p).reduce((s, q) => s + q.invest.length, 0) : 0) + (p.artifacts.some((a) => a.key === 'geometry') ? 25 : 0); }
   rideOrDie(q) { return q.invest.some((x) => x.key === 'rideordie'); }
@@ -575,7 +627,7 @@ export class Game {
   // La Investigadora's open book: the card her player can see, and the once-a-turn burial.
   // LOGOS: insight. With the attributes on, a Trader in good standing looks at the top Logos cards of the
   // deck and draws one of them; the rest stay on top in their order. A Trader in scandal draws blind.
-  logos(p) { const far = (p.location && p.location.foresight) || 0; /* BACK TO THE 80s: one more card, whoever is at the desk */ const t = p.trader; if (!this.rules.attrs || !t) return 1 + far; const good = t.credNow == null || t.credNow >= t.cred; return (good ? t.logos || 1 : 1) + far; }
+  logos(p) { const far = (p.location && p.location.foresight) || 0; /* BACK TO THE 80s: one more card, whoever is at the desk */ const t = p.trader; if (!this.rules.attrs || !t) return 1 + far; const good = t.credNow == null || t.credNow >= t.cred; return (good ? t.logos || 1 : 1) + far + this.sip(p, 'logos'); }
   async turnDraw(p) {
     const n = Math.min(this.logos(p), p.deck.length);
     if (n > 1) { const seen = p.deck.slice(0, n); const pick = p.policy.pickDraw ? await p.policy.pickDraw(this, p, seen) : seen[0];
@@ -630,7 +682,7 @@ export class Game {
         if (c.short) { // THE SHORT (2026-11-26): a position against one Asset a rival holds. It waits with its player (p.shorts) until that Asset leaves their portfolio: settleShorts()
           const list = this.shortable(p); const pick = choice.asset || (p.policy.shortPick ? await p.policy.shortPick(this, p, list) : list.length ? list[list.length - 1].a : null); const on = list.find((x) => x.a === pick);
           if (!on) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
-          c.on = on.a; c.onPlayer = on.q; c.bornTurn = this.turnNo; on.a.shortBy = p.idx; c.pays = c.short + ((this.comp(p, c.key) || {}).more || 0); /* Garth Raider's companion: his Shorts pay more */ p.shorts.push(c); p.stats.shorts = (p.stats.shorts || 0) + 1;
+          c.on = on.a; c.onPlayer = on.q; c.bornTurn = this.turnNo; on.a.shortBy = p.idx; c.pays = c.short + ((this.comp(p, c.key) || {}).more || 0); /* Garth Gila's companion: his Shorts pay more */ p.shorts.push(c); p.stats.shorts = (p.stats.shorts || 0) + 1;
           this.log(`${p.name} plays ${c.name} on ${on.q.name}'s ${on.a.name}`); break; }
         if (c.bloom) { c.bornTurn = this.turnNo - ((this.comp(p, c.key) || {}).sooner || 0); /* Eugene's companion: his Seed Round is that many rounds along already */ p.seeds.push(c); this.log(`${p.name} plants ${c.name} — it blooms in ${c.bloom} rounds`); break; }
         if (c.choice && choice.cash) { this.collect(p, c.cash); p.discard.push(c); p.stats.inheritCash = (p.stats.inheritCash || 0) + 1; this.log(`${p.name} cashes ${c.name} for ${this.m(c.cash)}`); }
@@ -645,12 +697,15 @@ export class Game {
         const heart = t.artifacts.find((a) => a.key === 'heart');
         if (heart && await t.policy.useHeart(this, t, c, p)) { t.artifacts.splice(t.artifacts.indexOf(heart), 1); t.discard.push(heart); p.discard.push(c); this.log(`${t.name} spent ${heart.name} to block ${c.name}. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); return true; }
         // EQUANIMITY: a seated Trader's composure. The Calamity fails on a roll of eq or lower — a stat, so a Quantum Hack does not switch it off.
-        const eq = t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) : 0; // THE TALISMAN: one more Pathos
+        const eq = t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) + this.sip(t, 'pathos') : 0; // THE TALISMAN: one more Pathos
         if (eq > 0) { let roll = this.roll();
           if (roll > eq && await this.miracle(t, { kind: 'pathos', name: `${t.trader.name}'s roll against ${c.name}`, roll })) roll = this.roll();
-          if (roll <= eq) { p.discard.push(c); this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Pathos' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
+          // INFLUENCE (trial, rules.trait3 'infl'): the attacker's third trait. A Calamity that Nerve would turn away lands all the
+          // same on a d8 roll of the attacker's Influence or lower.
+          if (roll <= eq && this.rules.trait3 === 'infl' && p.trader && !p.trader.disgraced) { const inf = this.third(p), r2 = this.roll(); if (r2 <= inf) { p.stats.inflWins = (p.stats.inflWins || 0) + 1; this.log(`${t.name}'s Nerve holds (${roll}), but ${p.name}'s INFLUENCE ${inf} carries it (${r2}): ${c.name} lands`); roll = 99; } }
+          if (roll <= eq) { p.discard.push(c); this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
             if (this.is(t, 'general')) { this.collect(t, 1); this.log(`FAULT TOLERANCE — ${t.name} collects ${this.m(1)}`); } return true; }
-          this.log(`the die shows ${roll} against ${this.rules.attrs ? 'PATHOS' : 'EQUANIMITY'} ${eq} — ${c.name} lands`); }
+          this.log(`the die shows ${roll} against ${this.rules.attrs ? 'NERVE' : 'EQUANIMITY'} ${eq} — ${c.name} lands`); }
         if (await this.canStops(t, c, p)) { p.discard.push(c); return true; } // A CAN ON THE DESK: it stops the next Calamity
         if (c.hit) { // a fraud: it happens once and is over — nothing stays on the table
           p.stats.hazPlayed++; c.landed = true; c.hitLine = this.resolveHit(p, t, c); this.log(`${p.name} plays ${c.name} on ${t.name}: ${c.hitLine}`); p.discard.push(c);
@@ -663,6 +718,7 @@ export class Game {
         else if (this.rules.calamityStrikes) await this.strike(t, c.name); // any Calamity that lands is a strike
         break; }
       case 'remedy': {
+        if (c.key === 'stimulus' && this.buff('stimulus')) { this.collect(p, 5); p.stats.stimulus = (p.stats.stimulus || 0) + 1; this.log(`${p.name} plays THE STIMULUS: ${this.m(5)}`); if (!choice.hazard) { p.discard.push(c); break; } }
         if (choice.refresh) { // Horchata: discard up to c.refresh, draw that many plus one
           const picked = (choice.discards || []).filter((x) => x !== c && p.hand.includes(x)).slice(0, c.refresh);
           for (const x of picked) { p.hand.splice(p.hand.indexOf(x), 1); p.discard.push(x); }
@@ -694,12 +750,12 @@ export class Game {
         if (c.whistle && h.owner && h.owner !== p) { p.stats.whistles = (p.stats.whistles || 0) + 1; await this.strike(h.owner, 'THE WHISTLEBLOWER'); }
         if (c.key === 'publicista' && h.key === 'escandalo') this.restoreStanding(t, 'THE PRESS RELEASE');
         p.discard.push(c);
-        if (t !== p) { p.stats.remedyRival++; this.earnHalo(p, 'remedy'); }
+        if (t !== p) { p.stats.remedyRival++; await this.earnHalo(p, 'remedy'); }
         break; }
       case 'location': {
         if (p.location) { p.discard.push(p.location); this.log(`${p.name} tears down ${p.location.name}`); }
         for (const a of p.invest) delete a.cold; // a new place: nothing is in cold storage yet
-        c.figures = 0; p.location = c; this.log(`${p.name} builds ${c.name}`); break; }
+        c.figures = 0; p.location = c; this.log(`${p.name} visits ${c.name}`); break; }
       case 'artifact': {
         if (!c.slots && this.relicsHeld(p).length >= this.relicSlots(p)) { const drop = choice.drop || this.relicsHeld(p)[0]; p.artifacts.splice(p.artifacts.indexOf(drop), 1); p.discard.push(drop); this.log(`${p.name} unequips ${drop.name}`); }
         p.artifacts.push(c); this.log(`${p.name} equips ${c.name}`); if ((this.comp(p, c.key) || {}).candle) await this.lightCandle(p, `${c.name}, in his own hands`); /* Saint GR80's companion */ break; }
@@ -711,7 +767,7 @@ export class Game {
         c.credNow ??= c.cred;
         p.trader = c;
         p.stats.hires++;
-        this.log(`${p.name} seats ${c.name} at the desk (income ${this.m(c.liq)} · ${standing(c)} · ${this.rules.attrs ? 'Pathos' : 'Equanimity'} ${c.eq || 0})`);
+        this.log(`${p.name} seats ${c.name} at the desk (income ${this.m(c.liq)} · ${standing(c)} · ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${c.eq || 0})`);
         if (c.key === 'gato' && p.hazards.length && this.abilityOn(p)) {
           this.clearHazard(p, choice.hazard || p.hazards[0], p, `${U('gato')} knocks it off the table`);
         }
@@ -748,16 +804,32 @@ export class Game {
   }
   // ETHOS, trade only: a better price. Each point of the seated Trader's Ethos (and an earned halo, which is one more point)
   // adds ETHOS_UNIT $M to an Asset they sell while in good standing. A forced sale (Paper Hands) is not theirs, and pays none.
-  ethosBonus(p) { const t = p.trader; if (this.rules.income || !t || !this.abilityOn(p) || !(t.credNow == null || t.credNow >= t.cred)) return 0; return ((t.ethos || 0) + (t.earned ? 1 : 0)) * (this.rules.ethosSale ?? ETHOS_UNIT); }
+  ethosBonus(p) { const t = p.trader; if (this.rules.income || !t || !this.abilityOn(p) || !(t.credNow == null || t.credNow >= t.cred)) return 0;
+    if (this.rules.liquidity) return t.earned ? ETHOS_UNIT : 0; /* LIQUIDITY (rules.liquidity): the attribute is the money you start with, not a better price. Only an earned halo still adds to a sale. */
+    return ((t.ethos || 0) + (t.earned ? 1 : 0) + this.sip(p, 'ethos')) * (this.rules.ethosSale ?? ETHOS_UNIT); }
   async sell(p, a, wantPros) {
     const held = p.invest.includes(a), bonus = this.ethosBonus(p); const ok = await this.sellAsset(p, a, wantPros);
     if (held && !p.invest.includes(a) && bonus) { this.collect(p, bonus / this.rules.rate); p.stats.ethosPaid = (p.stats.ethosPaid || 0) + bonus; this.log(`${p.trader.name}'s good name: ${p.name} collects $${bonus}M more on the sale`); }
-    if (held && !p.invest.includes(a) && p.drink) { const d = p.drink; p.drink = null; this.collect(p, d.m / this.rules.rate); p.stats.drinks = (p.stats.drinks || 0) + 1; p.stats.drinkM = (p.stats.drinkM || 0) + d.m; this.log(`${p.name} drinks the ${DRINK_NAMES[d.k] || d.k}: $${d.m}M more on the sale`); } // THE VENDING MACHINE: the drink on the desk
+    if (held && !p.invest.includes(a) && p.drink && p.drink.m) { const d = p.drink; p.drink = null; this.collect(p, d.m / this.rules.rate); p.stats.drinks = (p.stats.drinks || 0) + 1; p.stats.drinkM = (p.stats.drinkM || 0) + d.m; this.log(`${p.name} drinks the ${DRINK_NAMES[d.k] || d.k}: $${d.m}M more on the sale`); } // THE VENDING MACHINE: the drink on the desk
     return ok;
   }
   async sellAsset(p, a, wantPros) {
     if (this.hasHaz(p, 'rug')) return false; if (a.bornTurn === this.turnNo && !this.quick(p, a)) return false; if (this.isCold(p, a)) return false; if (a.bullOnly && !(this.saleBonus() > 0)) return false; // FINE ART: a bull market only
     const base = this.prosOf(a), diamond = this.diamondOf(a);
+    // THE OFFER (trial, rules.sellRoll.offer): the die is the market's offer for this Asset, this turn. The seller sees the price and
+    // takes it, or holds: the Asset stays, and the turn's sale is spent. `twice`: a Trader with that much Logos rolls two and keeps the better.
+    if (wantPros && !a.gamble && this.rules.sellRoll && this.rules.sellRoll.offer) { const T = this.rules.sellRoll, one = () => { const r = this.roll(); let dice = T.flat ? T.flat[r - 1] : Math.round((T.mult[r - 1] - 1) * base / 5) * 5; const sl = p.artifacts.find((x) => x.stop); let stopped = false; if (sl && dice < -sl.stop) { dice = -sl.stop; stopped = true; p.stats.stops = (p.stats.stops || 0) + 1; } /* STOP LOSS */ return { r, dice, stopped }; };
+      let o = one(); if ((T.twice && this.logos(p) >= T.twice) || (this.buff('catedral') && p.location && p.location.key === 'catedral')) { const o2 = one(), pair = [o.r, o2.r]; if (o2.dice > o.dice) o = o2; o = { ...o, pair }; } // THE CHART CATHEDRAL: two offers, the better stands
+      const quote = (x) => ({ ...x, price: Math.max(0, base + this.saleBonusFor(p, a) + x.dice), par: base + this.saleBonusFor(p, a) }); p.stats.offers = (p.stats.offers || 0) + 1;
+      // LIMIT ORDER (as a sell limit works, 2026-12-01; it was a second roll for an afternoon): when the offer is under the Asset's
+      // price, its holder may discard it and the sale fills at the price: the die is ignored. No taking or holding: it is sold.
+      if (this.rules.nerveOffer && p.trader && !p.trader.disgraced && o.r < (p.trader.eq || 0) + this.sip(p, 'pathos')) { const o2 = one(); p.stats.probRolls = (p.stats.probRolls || 0) + 1; p.stats.probGain = (p.stats.probGain || 0) + o2.dice - o.dice; o = { ...o2, again: o.r }; } // NERVE HOLDS OUT (trial, rules.nerveOffer): an offer die showing less than your Nerve is rolled again
+      if (this.rules.trait3 === 'prob' && p.trader && !p.trader.disgraced && o.r < this.third(p)) { const o2 = one(); p.stats.probRolls = (p.stats.probRolls || 0) + 1; p.stats.probGain = (p.stats.probGain || 0) + o2.dice - o.dice; o = { ...o2, again: o.r }; } // PROBABILITY: a low die is rolled again
+      if (this.rules.inflOffer && p.trader && !p.trader.disgraced) { const t = this.roll(); p.stats.talkRolls = (p.stats.talkRolls || 0) + 1; if (t <= this.third(p)) { o = { ...o, dice: o.dice + this.rules.inflOffer, talk: t }; p.stats.talks = (p.stats.talks || 0) + 1; this.log(`${p.name} talks ${a.name} up (Influence, a ${t}): the offer is $${this.rules.inflOffer}M better`); } } // TALK IT UP (built 2026-12-01 night; rules.inflOffer, $M): on a d8 roll of your Influence or lower the market's offer is that much better
+      const lim = o.dice < 0 && p.hand.find((x) => x.limit); let filled = false; if (lim && p.policy.useLimit && await p.policy.useLimit(this, p, a, quote(o))) { p.hand.splice(p.hand.indexOf(lim), 1); p.discard.push(lim); p.stats.limits = (p.stats.limits || 0) + 1; p.stats.limitGain = (p.stats.limitGain || 0) - o.dice; this.log(`${p.name} plays LIMIT ORDER on ${a.name}: the die showed ${o.r}, and the sale fills at its price all the same`); o = { r: o.r, dice: 0, limit: true }; filled = true; }
+      const price = quote(o).price;
+      if (!filled && p.policy.takeOffer && !(await p.policy.takeOffer(this, p, a, quote(o)))) { p.stats.offersHeld = (p.stats.offersHeld || 0) + 1; a.heldTurn = this.turnNo; this.log(`${p.name} is offered $${price}M for ${a.name} (the die shows ${o.r}) and holds`); return false; }
+      a.offer = o; }
     p.invest.splice(p.invest.indexOf(a), 1); p.stats.sells++; a.soldAt = { turn: this.turnNo, bull: this.saleBonus() > 0 }; // The Short reads how it was sold
     // SAINT'S SKULL: its holder takes a cut of each sale (`cut`, in old coins); of a rival's only, or of their own too (`cutAll`).
     for (const q of this.players) { const sk = q.artifacts.find((x) => x.key === 'skull'); if (sk && (q !== p || sk.cutAll)) { const n = sk.cut ?? 1; this.collect(q, n); q.stats.skullCut = (q.stats.skullCut || 0) + n * this.rules.rate; this.log(`${q.name} holds the SAINT’S SKULL: +${this.m(n)} from ${q === p ? 'their own' : p.name + "'s"} sale`); } }
@@ -771,7 +843,10 @@ export class Game {
       this.recycle(p, a); await this.mapDraw(p);
       return true;
     }
-    if (wantPros) { const bonus = this.saleBonusFor(p, a); const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel(), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
+    // THE SALE DIE (trial, rules.sellRoll; off): every ordinary sale rolls the d8. `flat`: $M added for each face; `mult`: the
+    // price is multiplied (rounded to $5M). The gamble cards keep their own roll.
+    let dice = 0; if (wantPros && this.rules.sellRoll) { const T = this.rules.sellRoll, r = a.offer ? a.offer.r : this.roll(); dice = a.offer ? a.offer.dice : T.flat ? T.flat[r - 1] : Math.round((T.mult[r - 1] - 1) * base / 5) * 5; a.offer = null; dice = Math.max(dice, -(base + this.saleBonusFor(p, a))); p.stats.sellLuck = (p.stats.sellLuck || 0) + dice; p.stats.sellRolls = (p.stats.sellRolls || 0) + 1; p.stats.sellSwing = (p.stats.sellSwing || 0) + Math.abs(dice); this.log(`${p.name} rolls ${r} on the sale of ${a.name}: ${dice >= 0 ? '+' : '-'}$${Math.abs(dice)}M`); }
+    if (wantPros) { const bonus = this.saleBonusFor(p, a) + dice; const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel(), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
     else { this.collect(p, a.cash); p.discard.push(a); p.stats.sellCash++; this.log(`${p.name} sells ${a.name} for ${this.m(a.cash)}`); }
     this.recycle(p, a); await this.mapDraw(p);
     return true;
@@ -787,7 +862,7 @@ export class Game {
   async treat(p, q, k) { if (!this.canTreat(p, q, k)) return false; p.stats.treatOffers = (p.stats.treatOffers || 0) + 1;
     this.log(`${p.name} offers to buy ${q.name} a drink`);
     if (q.policy.acceptCan && !(await q.policy.acceptCan(this, q, k, p))) { this.log(`${q.name} says no thanks`); return true; }
-    (p.cansHad ||= {})[k] = (p.cansHad[k] || 0) + 1; q.can = k; q.canFrom = p.idx; p.stats.treats = (p.stats.treats || 0) + 1; this.log(`${q.name} takes it`); this.earnHalo(p, 'drink'); return true; }
+    (p.cansHad ||= {})[k] = (p.cansHad[k] || 0) + 1; q.can = k; q.canFrom = p.idx; p.stats.treats = (p.stats.treats || 0) + 1; this.log(`${q.name} takes it`); await this.earnHalo(p, 'drink'); return true; }
   // A Calamity is about to land on t (the Sacred Heart and the Pathos roll have had their chance): the can opens by itself. No prompt.
   async canStops(t, c, by) { const k = t.can; if (!k || !this.rules.bar || !this.canCovers(k, c)) return false;
     this.openCan(t, k); this.log(`${t.name} opens ${this.aCan(t, k)}: ${c.name} fails. ${c.name} went to ${by.policy.human ? 'your' : by.name + "’s"} discard pile.`); return true; }
@@ -803,23 +878,31 @@ export class Game {
     if (!this.soulless(p)) return this.lightCandle(p, 'bought from the vending machine');
     p.deeds += 1; p.stats.candles++; this.restoreStanding(p, 'the candle it bought'); this.log(`🕯 ${p.name}’s bought candle burns → ${p.deeds} of 3`); return true; }
   // THE SLOT MACHINE (rules.slot): once a turn, for the stake, no action. See SLOT, above.
-  canPull(p) { const s = this.rules.slot; return !!this.rules.bar && !!s && this.active === p && !this.over && p.pulledTurn !== this.turnNo && p.liq >= s.stake; }
-  async pull(p) { if (!this.canPull(p)) return false; const s = this.rules.slot, st = p.stats; p.liq -= s.stake; p.pulledTurn = this.turnNo; st.pulls = (st.pulls || 0) + 1;
+  sip(p, attr) { const d = p && p.drink; return ((p && p.sips && p.sips[attr]) || 0) + (d && d.attr === attr && this.turnNo <= d.exp ? d.n : 0); } // p.sips: `stack`, drinks that are drunk for good
+  pullCost(pick) { const s = this.rules.slot; return (s.price && s.price[pick]) ?? s.stake; }
+  canPull(p, pick) { const s = this.rules.slot; return !!this.rules.bar && !!s && this.active === p && !this.over && p.pulledTurn !== this.turnNo && p.liq >= (pick ? this.pullCost(pick) : Math.min(s.stake, ...Object.values(s.price || {}))); }
+  async pull(p, pick) { const s = this.rules.slot; if (s && s.drinks && !s.drinks[pick]) pick = p.policy && p.policy.picks ? p.policy.picks(this, p) : s.botPick || 'energy';
+    if (!this.canPull(p, pick)) return false; const st = p.stats, stake = this.pullCost(pick); p.liq -= stake; p.pulledTurn = this.turnNo; st.pulls = (st.pulls || 0) + 1;
     const raw = this.roll(), roll = Math.min(this.rules.die, raw + (s.lucky ? this.lucky(p) : 0)); let out = s.table[Math.min(s.table.length, roll) - 1];
+    if (out === 'pick') out = pick; else if (out === 'other') { const rest = Object.keys(s.drinks).filter((k) => k !== pick); out = rest[Math.floor(this.rng() * rest.length)]; }
     if ((out === 'beer' && p.can) || (out === 'candle' && p.deeds >= 3)) out = 'refund'; // nowhere to put it: the coins come back
-    const who = `${p.name} puts ${this.m(s.stake)} in the vending machine`; let net = -s.stake;
+    const who = `${p.name} puts ${this.m(stake)} in the vending machine${pick ? ' and presses ' + (DRINK_NAMES[pick] || pick) : ''}`; let net = -stake;
     const dm = s.drinks && s.drinks[out]; let kept = true;
-    if (dm) { const name = DRINK_NAMES[out] || out; if (dm > ((p.drink || {}).m || 0)) { p.drink = { k: out, m: dm }; this.log(`${who}. ${name} drops: ${p.name}'s next Asset sale pays $${dm}M more.`); }
+    if (dm && s.attr && this.rules.liquidity && !this.rules.trait3 && s.attr[out] === 'ethos') { const r = this.roll(), got = this.collect(p, r) ? r : 0; net += got; p.cashDrink = { r, m: r * this.rules.rate }; st.sip_cash = (st.sip_cash || 0) + 1; st.sipCashM = (st.sipCashM || 0) + r * this.rules.rate; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: a cash infusion. The die shows ${r}: ${this.m(r)}.`); } // LIQUID80 IS CASH (2026-12-01): d8 x $10M, at once
+    else if (dm && s.attr && s.stack && ((p.sips || {})[s.attr[out]] || 0) >= s.stack) { kept = false; this.log(`${who}. ${DRINK_NAMES[out] || out} drops, but ${p.name} has had all the ${s.attr[out]} the machine can give.`); }
+    else if (dm && s.attr) { if (s.drinkCash) { net += this.collect(p, s.drinkCash) ? s.drinkCash : 0; } /* a drink also pays (trial knob: coins) */ if (s.stack) { (p.sips ||= {})[s.attr[out]] = Math.min(s.stack, (p.sips[s.attr[out]] || 0) + s.boost); p.drink = { k: out, attr: s.attr[out], n: 0, exp: this.turnNo }; } else p.drink = { k: out, attr: s.attr[out], n: s.boost, exp: this.turnNo + s.lasts }; st['sip_' + s.attr[out]] = (st['sip_' + s.attr[out]] || 0) + 1; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: ${s.attr[out]} +${s.boost}${s.stack ? ' for the rest of the game' : ` until the end of ${p.name}'s next turn`}.`); }
+    else if (dm) { const name = DRINK_NAMES[out] || out; if (dm > ((p.drink || {}).m || 0)) { p.drink = { k: out, m: dm }; this.log(`${who}. ${name} drops: ${p.name}'s next Asset sale pays $${dm}M more.`); }
       else { kept = false; this.log(`${who}. ${name} drops, but there is something stronger on the desk: it rolls away.`); } }
     else if (out === 'eat') this.log(`${who}. It rattles, and nothing comes out.`);
-    else if (out === 'refund') { p.liq += s.stake; net = 0; this.log(`${who}. The coins drop straight back into the tray.`); }
-    else if (out === 'coffee') { p.tip = true; this.log(`${who}. A coffee drops: ${p.name} reads the next Fate.`); }
+    else if (out === 'refund') { p.liq += stake; net = 0; this.log(`${who}. The coins drop straight back into the tray.`); }
+    else if (out === 'coffee') { p.tip = true; this.log(`${who}. A coffee drops: ${p.name} reads the next Market Report.`); }
     else if (out === 'energy') { p.extraActions = (p.extraActions || 0) + 1; this.log(`${who}. An RL80 Energy drops: one more action this turn.`); }
     else if (out === 'beer') { p.can = 'alcohol'; this.log(`${who}. A beer drops: it stops the next Calamity played on ${p.name}.`); }
     else if (out === 'candle') { this.log(`${who}. A votive candle drops.`);
       if (!this.soulless(p)) await this.lightCandle(p, 'from the vending machine'); else { p.deeds += 1; st.candles++; this.restoreStanding(p, 'the candle from the machine'); this.log(`🕯 ${p.name}’s candle burns → ${p.deeds} of 3`); } }
     else if (out === 'jackpot') { net += this.collect(p, s.jackpot) ? s.jackpot : 0; this.log(`${who}. JACKPOT: ${this.m(s.jackpot)} in coins pours out.`); }
-    st['pull_' + out] = (st['pull_' + out] || 0) + 1; st.pullNet = (st.pullNet || 0) + net * this.rules.rate; p.lastPull = { roll, raw, out, kept, m: dm || 0, n: st.pulls }; return true; }
+    st['pull_' + out] = (st['pull_' + out] || 0) + 1; st.pullNet = (st.pullNet || 0) + net * this.rules.rate; p.lastPull = { roll, raw, out, kept, pick, m: dm || 0, n: st.pulls, cash: p.cashDrink && dm && s.attr && this.rules.liquidity && !this.rules.trait3 && s.attr[out] === 'ethos' ? p.cashDrink : null, attr: (dm && s.attr && s.attr[out]) || null, sips: dm && s.attr ? ((p.sips || {})[s.attr[out]] || 0) : 0 };
+    await this.hooks?.onPull?.(p, p.lastPull); return true; } // the table holds the game here until the player has seen what dropped
   async barStep() {} // the bar's drink step (until 2026-11-27): a can is an action now, taken in the turn itself
   // ── TRADING WITH THE RIVAL (rules.trade) ──
   // What an Asset would fetch for q if q held it and sold it, in $M: its price, q's companion and set bonuses, q's Ethos, a gamble at q's odds.
@@ -905,8 +988,8 @@ export class Game {
     this.log(`✝ ${p.name} attempts the HAIL MARY at ${winningFaces}/${HAIL_DIE_SIDES} with ${p.deeds} candle${p.deeds === 1 ? '' : 's'}… the die shows ${roll}: ${ok ? 'ANSWERED' : 'unanswered'}`);
     if (ok) { for (const h of [...p.hazards]) this.clearHazard(p, h, p, 'grace'); p.stats.hailWon++; this.bank(p, pay, 'hail'); }
     const burned = this.rules.rekindle ? p.deeds : 0;
-    if (this.rules.rekindle) { p.deeds = 0; p.fountain = 0; p.hailUsed = false; this.log(`${p.name}'s candles burn out${burned ? '' : ' (there were none)'}: light ${this.rules.rekindle.need === 1 ? 'one' : this.rules.rekindle.need} and the Hail Mary may be prayed again, for $${this.rules.rekindle.later}M`); }
-    await this.hooks?.onHailResult?.(p, { rolls, winningFaces, ok, banked: p.pros - before, cleared, burned, again: !!this.rules.rekindle });
+    let kept = 0; if (this.rules.rekindle) { kept = this.buff('rosary') && p.deeds > 0 && p.artifacts.some((x) => x.key === 'rosary') ? (this.buff('rosary') === 'all' ? p.deeds : this.buff('rosary') === 2 ? Math.min(2, p.deeds) : 1) : 0; if (kept) { p.stats.rosaryKept = (p.stats.rosaryKept || 0) + 1; this.log(`${p.name}'s ROSARY keeps ${kept === 1 ? 'the candle' : 'all ' + kept + ' candles'} lit: the Hail Mary may be prayed again, for $${this.rules.rekindle.later}M`); } p.deeds = kept; p.fountain = 0; p.hailUsed = false; if (!kept) this.log(`${p.name}'s candles burn out${burned ? '' : ' (there were none)'}: light ${this.rules.rekindle.need === 1 ? 'one' : this.rules.rekindle.need} and the Hail Mary may be prayed again, for $${this.rules.rekindle.later}M`); }
+    await this.hooks?.onHailResult?.(p, { rolls, winningFaces, ok, banked: p.pros - before, cleared, burned, kept, again: !!this.rules.rekindle });
     return ok;
   }
 
@@ -920,16 +1003,17 @@ export class Game {
       if (c.type === 'trader' && this.cultBound(p)) continue; // CULT OF PERSONAL80: no other Trader may take the seat
       if (c.type === 'asset' || c.type === 'artifact' || c.type === 'location' || c.type === 'trader') A.push({ t: 'play', c });
       else if (c.short) { if (this.shortable(p).length) A.push({ t: 'play', c }); } // THE SHORT needs a rival's Asset within reach
-      else if (c.type === 'event' && c.played) { if (this.hasHaz(p, 'scam')) continue; if (!c.choice) { if (c.bearProof || c.bloom || !(this.hasHaz(p, 'bear') && this.eventPayout(p, c) > 75)) A.push({ t: 'play', c }); } else { A.push({ t: 'play', c, choice: { cash: true } }); if (!(this.hasHaz(p, 'bear') && c.pros > 75)) A.push({ t: 'play', c, choice: {} }); } }
+      else if (c.type === 'event' && c.played) { if (c.limit) continue; /* Limit Order is played on an offer, not as an action */ if (this.hasHaz(p, 'scam')) continue; if (!c.choice) { if (c.bearProof || c.bloom || !(this.hasHaz(p, 'bear') && this.eventPayout(p, c) > 75)) A.push({ t: 'play', c }); } else { A.push({ t: 'play', c, choice: { cash: true } }); if (!(this.hasHaz(p, 'bear') && c.pros > 75)) A.push({ t: 'play', c, choice: {} }); } }
       else if (c.type === 'hazard') { for (const r of this.rivals(p)) if (this.canHit(r, c)) A.push({ t: 'play', c, choice: { target: r } }); }
-      else if (c.type === 'remedy') { for (const q of this.players) for (const h of q.hazards) if (clearsHaz(c, h) && !(c.whistle && q !== p)) A.push({ t: 'play', c, choice: { target: q, hazard: h } }); /* The Whistleblower answers only what was played on her own player */ if (c.key === 'publicista' && p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) A.push({ t: 'play', c, choice: { polish: true } }); if (c.refresh) A.push({ t: 'play', c, choice: { refresh: true } }); if (c.whistle && p.lastFraud) A.push({ t: 'play', c, choice: { whistle: true, target: p } }); if (c.rewind && this.rewindable(p)) A.push({ t: 'play', c, choice: { rewind: this.rewindable(p), target: p } }); }
+      else if (c.type === 'remedy') { if (c.key === 'stimulus' && this.buff('stimulus') && !p.hazards.some((h) => clearsHaz(c, h))) A.push({ t: 'play', c, choice: { target: p, hazard: null } }); for (const q of this.players) for (const h of q.hazards) if (clearsHaz(c, h) && !(c.whistle && q !== p)) A.push({ t: 'play', c, choice: { target: q, hazard: h } }); /* The Whistleblower answers only what was played on her own player */ if (c.key === 'publicista' && p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) A.push({ t: 'play', c, choice: { polish: true } }); if (c.refresh) A.push({ t: 'play', c, choice: { refresh: true } }); if (c.whistle && p.lastFraud) A.push({ t: 'play', c, choice: { whistle: true, target: p } }); if (c.rewind && this.rewindable(p)) A.push({ t: 'play', c, choice: { rewind: this.rewindable(p), target: p } }); }
       else if (c.type === 'grace' && this.soulless(p) && p.trader.graceSale) A.push({ t: 'sellgrace', c }); // no religious observances: it sells them
       else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
     }
     for (const a of p.invest) if (a.uncork && !this.isCold(p, a) && p.deeds < 3 && !this.soulless(p)) A.push({ t: 'uncork', a });
     for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !(this.saleBonus() > 0))) continue;
+      if (a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) continue; // an offer already turned down this turn (`shop`: holding does not spend the sale; each Asset gets one offer a turn)
       if (a.gamble) A.push({ t: 'sell', a, pros: false }); if (a.bearProof || !(this.hasHaz(p, 'bear') && this.saleValue(a) > 75)) A.push({ t: 'sell', a, pros: true }); }
-    if (this.rules.earnedHalo && p.trader && !p.trader.earned) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset') A.push({ t: 'gift', c }); /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
+    if (this.rules.earnedHalo && p.trader && (this.rules.deedCandle ? this.canDeed(p) : !p.trader.earned)) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset' && !(c.type === 'event' && c.played)) A.push({ t: 'gift', c }); /* nor an Opportunity (Seed Round, The Short, The Inheritance, The Ponzi...): 2026-12-01 */ /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
     if (p.liq >= 3) for (const h of p.hazards) A.push({ t: 'payclear', h });
     if (this.canHail(p)) A.push({ t: 'hail' });
     if (this.rules.bar) for (const k of Object.keys(DRINKS)) { if (this.canTake(p, k)) A.push({ t: 'can', k }); for (const q of this.rivals(p)) if (this.canTreat(p, q, k)) A.push({ t: 'treat', k, target: q }); } // THE VENDING MACHINE
@@ -952,9 +1036,9 @@ export class Game {
         this.log(`${p.name} offers ${to.policy.human || p.policy.human ? c.name : 'a card'} to ${to.name}`); p.stats.offers = (p.stats.offers || 0) + 1;
         if (!blind && to.policy.acceptGift && !(await to.policy.acceptGift(this, to, c, p))) { this.log(`${to.name} declines the gift`); return true; }
         p.hand.splice(p.hand.indexOf(c), 1); if (c.type === 'trader') { delete c.credNow; delete c.earned; } to.hand.push(c); p.stats.gifts = (p.stats.gifts || 0) + 1;
-        this.earnHalo(p, 'gift'); return true; }
+        await this.earnHalo(p, 'gift'); return true; }
       case 'candle': return this.buyCandle(p);
-      case 'pull': return this.pull(p);
+      case 'pull': return this.pull(p, a.pick);
       case 'can': return this.takeCan(p, a.k);
       case 'treat': return this.treat(p, a.target, a.k);
       case 'payclear': return this.payClear(p, a.h);
@@ -1040,6 +1124,7 @@ export class Game {
     if (halo && faithful) { p.stats.cultPaid = (p.stats.cultPaid || 0) + 1; this.log(`${p.trader.name} is in scandal, and the CULT OF PERSONAL80 pays anyway — ${p.name} collects +${this.m(halo)}`); }
     else if (halo && this.rules.income) this.log(`${p.trader.name} is in good standing — ${p.name} collects +${this.m(halo)}`);
     if (!employed && this.rules.income) this.log(`${p.name} is between Traders — collects only ${this.m(1)}`);
+    if (this.buff('infierno') && this.hasHaz(p, 'infierno') && p.liq > 0) { const n = Math.min(typeof this.buff('infierno') === 'number' ? this.buff('infierno') : 2, p.liq); p.liq -= n; p.stats.infernoPaid = (p.stats.infernoPaid || 0) + n * this.rules.rate; this.log(`${p.name} pays ${this.m(n)} on the debt of THE INFERNO`); }
     if (this.hasHaz(p, 'taxman') && p.liq > 0) { p.liq -= 1; this.log(`${p.name} pays ${this.m(1)} to the TAX COLLECTOR`); }
     // PAPER HANDS: the Asset bought most recently is sold at its cash price. Diamond Hands, equipped since, holds.
     if (this.hasHaz(p, 'paperhands') && this.hot(p).length) {
@@ -1064,6 +1149,7 @@ export class Game {
     if (!this.over) await this.pawnShop(p);
     if (!this.over) await this.coldStorage(p); // THE CATACOMBS
     // One main action; two once THE SINGULAR80 has fired (this.accelerated). The second is a full main action, and is skipped when there is nothing to do with it.
+    this.soldNow = 0; // SELLS A TURN (trial, rules.sells; 1 is the rule): how many Assets may be sold in one turn's Sell
     const S0 = this.rules.slots || 0; // the fuller turn: S0 kinds of action, then the free ones (The Singular80, Speed, an apparition)
     for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) && !this.over; n++) {
       this.slots = S0 && n < S0 ? (this.slots || {}) : null;
@@ -1073,7 +1159,7 @@ export class Game {
       const action = await p.policy.main(this, p) || { t: 'pass' };
       const before = this.hooks?.beforeAction?.();
       const result = await this.act(p, action); if (action.t !== 'pass') p.stats.acts = (p.stats.acts || 0) + 1;
-      if (this.slots) { if (action.t === 'pass') { n = S0 - 1; this.slots = null; } else if (action.t !== 'pull') this.slots[this.catOf(action)] = true; } // a pass ends the three; free actions may follow
+      if (this.slots) { if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
       if ((S0 ? n >= S0 : n > 0) && action.t !== 'pass') p.stats.secondActions = (p.stats.secondActions || 0) + 1;
       await this.hooks?.onAction?.(p, action, before, result);
       if (action.t === 'pull' && result) n--; // the slot machine takes no action
@@ -1096,9 +1182,9 @@ export class Game {
   // THE FATES: turn the top card of the shared deck for player d, and let it happen to the table.
   async flipFate(d) { await this.flipFate0(d); this.settleShorts(); }
   async flipFate0(d) {
-    if (!this.fates.length) { this.fates = this.shuffle(this.fatesGone.splice(0)); if (!this.fates.length) return; this.log('THE FATES are shuffled again'); }
+    if (!this.fates.length) { this.fates = this.shuffle(this.fatesGone.splice(0)); if (!this.fates.length) return; this.log('THE MARKET DECK is shuffled again'); }
     const c = this.fates.shift(); for (const q of this.players) q.tip = false; this.fatesGone.push(c); this.fateCount = (this.fateCount || 0) + 1; this.fateNow = { card: c, for: d.idx }; this.market = 0; this.sale = 0; this.saleRate = 0; // last round's market, and any sale, is over
-    this.log(`THE FATES turn ${c.name.toUpperCase()} for ${d.name}`);
+    this.log(`MARKET REPORT, round ${this.turnNo}: ${c.name.toUpperCase()}, turned by ${d.name}`);
     if (this.hooks && this.hooks.onFate) await this.hooks.onFate(this.fateNow, d); // the table turns the card over before anything happens
     const machine = d.artifacts.find((a) => a.key === 'enigma'); // Intercept: the Machine can cancel the Fate turned for its owner
     if (machine && await d.policy.useEnigma(this, d, c)) { d.artifacts.splice(d.artifacts.indexOf(machine), 1); d.discard.push(machine); this.fateNow.cancelled = true; this.log(`✦ the ENIGMA MACHINE intercepts ${c.name}: the message never goes out`); if (this.hooks && this.hooks.render) await this.hooks.render(); return; }
@@ -1111,8 +1197,13 @@ export class Game {
     const P = this.rules.prayer, rounds = []; let praying = [...this.players];
     while (praying.length > 1) { const rolls = praying.map((q) => ({ idx: q.idx, roll: this.roll() })); rounds.push(rolls); const top = Math.max(...rolls.map((r) => r.roll)); praying = praying.filter((q) => rolls.find((r) => r.idx === q.idx).roll === top); }
     const blessed = praying[0];
-    for (const q of this.players) { if (q === blessed) q.cash = P.windfall * this.rules.rate; else { q.cash = P.rest * this.rules.rate; q.deeds = Math.min(3, P.candles || 0); } }
-    this.prayed = { rounds, blessed: blessed.idx, windfall: P.windfall * this.rules.rate, rest: P.rest * this.rules.rate, candles: P.candles || 0 };
+    // LIQUIDITY AS A HEAD START (trial, 2026-12-01; prayer.liq): the roll only decides who goes first (the highest), and each player
+    // starts with `base` + `liq` coins for each point of their Trader's Ethos (to be called Liquidity). `candles`: lit for those who do not go first.
+    const fast = this.players.filter((q) => q.trader && q.trader.first), lead = P.liq != null && fast.length === 1 ? fast[0] : blessed; // The Octobot's Eight Arms still take the first turn, whatever the dice say
+    if (P.liq != null) { this.order = [lead, ...this.order.filter((q) => q !== lead)]; for (const q of this.players) { q.cash = ((P.base || 0) + P.liq * ((q.trader && q.trader.ethos) || 0)) * this.rules.rate; if (q !== lead) q.deeds = Math.min(3, P.candles || 0); } }
+    else for (const q of this.players) { if (q === blessed) q.cash = P.windfall * this.rules.rate; else { q.cash = P.rest * this.rules.rate; q.deeds = Math.min(3, P.candles || 0); } }
+    this.prayed = { rounds, blessed: blessed.idx, windfall: P.windfall * this.rules.rate, rest: P.rest * this.rules.rate, candles: P.candles || 0, first: P.liq != null ? lead.idx : null, quick: lead !== blessed, cash: this.players.map((q) => q.cash) };
+    if (P.liq != null) this.log(`THE OPENING ROLL — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${lead.name} goes first${lead !== blessed ? ' (quicker, whatever the dice say)' : ''}. ${this.players.map((q) => `${q.name} starts with $${q.cash}M`).join('; ')}; ${this.players.filter((q) => q !== lead).map((q) => q.name).join(' and ')} with ${P.candles || 0} candles lit`); else
     this.log(`THE OPENING PRAYER — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${blessed.name}'s prayer is answered: $${this.prayed.windfall}M. The rest begin with $${this.prayed.rest}M and ${this.prayed.candles} candles lit`);
     if (this.hooks && this.hooks.onPrayer) await this.hooks.onPrayer(this.prayed);
     if (this.hooks && this.hooks.render) await this.hooks.render();
@@ -1194,6 +1285,9 @@ export class GreedyBot {
   }
   // Intercepts the weather that is not a plain windfall: Calamities and shake-ups.
   useEnigma(g, p, c) { return c.subtype === 'Calamity' || c.subtype === 'Ambiguity'; }
+  // The market's offer: the bots turn down only the worst face (the full discount), and never an offer that wins the game.
+  useLimit(g, p, a, o) { return o.dice < 0 && p.cash + o.price < g.winAt; } // the bots play it on any offer under the price (unless the offer wins the game anyway)
+  takeOffer(g, p, a, o) { const T = g.rules.sellRoll; return p.cash + o.price >= g.winAt || !T.flat || o.dice > Math.min(...T.flat); }
   // Always saves the Trader, with the card that leaves the most Credibility.
   // The Catacombs. Brings an Asset up on the turn selling it beats everything else on offer; otherwise sends down the
   // most valuable Asset it is not about to sell.
@@ -1238,12 +1332,13 @@ export class GreedyBot {
     else if (c.key === 'lottery') w = 150 * (1 - Math.pow(1 - 1 / g.rules.die, left));
     else if (c.key === 'geometry') w = 25 * hand((x) => x.type === 'event' && x.played) + 6 * left;
     else if (c.diamond) w = 25 * p.invest.length * (left >= 3 ? 1 : 0.4) + 10 * hand((x) => x.type === 'asset') * (left >= 4 ? 1 : 0) + 2;
-    else if (c.key === 'rosary') w = p.deeds < 3 ? 12 * hand((x) => x.type === 'grace') + 6 : 0;
+    else if (c.key === 'rosary') w = (p.deeds < 3 ? 12 * hand((x) => x.type === 'grace') + 6 : 0) + (g.buff('rosary') && !g.soulless(p) ? 8 * Math.min(left, 5) : 0); // buffed: a candle kept is most of another prayer
     else if (c.key === 'map') w = 12 * (p.invest.length + hand((x) => x.type === 'asset') * 0.5);
     else if (c.key === 'tattoo') w = inScandal && !g.hasHaz(p, 'escandalo') ? pay * left : 0.08 * left * pay * 2;
     else if (c.noStrikes) w = t ? 0.08 * left * (pay * 2 + (inScandal ? keep * 3 : 0)) : 0;
     else if (c.key === 'shroud') w = t ? (inScandal ? 0.08 : 0.02) * left * keep * 3 : 0;
     else if (c.key === 'heart') w = 0.06 * left * 70;
+    else if (c.stop) w = 9 * left * (p.invest.length || hand((x) => x.type === 'asset') ? 1 : 0.5); // Stop Loss: about $12M a sale, most rounds
     else if (c.wards) w = 0.02 * left * 70 * c.wards.length * (c.wards.includes('rug') && !p.invest.length ? 0.7 : 1) + (c.pathos && t ? 0.06 * left * 70 * c.pathos / g.rules.die : 0);
     else if (c.key === 'enigma') w = 3 * left;
     else if (c.slots) { const waiting = p.hand.filter((x) => x.type === 'artifact' && !x.slots && !x.noSlot && x !== c); w = g.relicsHeld(p).length >= 2 && waiting.length ? Math.max(...waiting.map((x) => this.relicWorth(g, p, x, left, earns))) : 2; }
@@ -1296,7 +1391,7 @@ export class GreedyBot {
     if (a.t === 'play' && a.c.key === 'rug') { const hot = g.exposed(a.choice.target), x = hot[hot.length - 1], mine = x && p.shorts.find((c) => c.on === x); if (mine) s += mine.short * R; } // short it, then pull the rug
     if (a.t === 'sell' && a.a.shortBy != null && s < 9000 && !(g.saleBonus() > 0)) s -= 60; // a shorted Asset: selling outside a bull market pays the rival
     const inGood = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred);
-    const haloWorth = g.rules.earnedHalo && inGood && !p.trader.earned && left >= 3 ? R * (left - 1) * (g.rules.income ? 0.75 : 0.25) : 0; // what an earned halo will pay
+    const haloWorth = g.rules.deedCandle ? (g.rules.earnedHalo ? g.haloWorth(p) : 0) : g.rules.earnedHalo && inGood && !p.trader.earned && left >= 3 ? R * (left - 1) * (g.rules.income ? 0.75 : 0.25) : 0; // what an earned halo will pay (or, with deedCandle, what the candle is worth)
     if (a.t === 'play' && a.c.type === 'remedy') { const mine = a.choice.target === p; s = (mine ? 80 : 8 + (haloWorth ? haloWorth - 30 : 0)) - spend; }
     if (a.t === 'play' && a.c.rewind) { const b = a.choice.rewind; // worth what the card it brings back is worth to play again
       s = (b.type === 'event' ? 70 : b.type === 'asset' ? 45 : b.type === 'trader' ? (p.trader ? 5 : 40) : b.type === 'hazard' ? 35 : 20) - spend - g.costOf(p, b) * R * 0.5; }

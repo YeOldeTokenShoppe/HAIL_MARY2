@@ -910,7 +910,7 @@ moved little: the card is still as good as Exit Scam. The printed face shows 20 
 A rename: a crypto term gave way to a general trading one. The same bear Fate ($50M less a sale for the round); the design key
 stays `unlock`, and the face id and art folder keep `token-unlock`. Its line reads "Everyone heads for the exit."
 
-## Seven out, seven in: more Assets, and Garth Raider (2026-11-26)
+## Seven out, seven in: more Assets, and Garth Gila (2026-11-26)
 
 `pt3-card-report.mjs` (20,000 General Shuffle games, every card one copy) showed what was weak and what the groups were short
 of: Assets were one card in six and holding them is what wins; Relics, Locations and Traders mostly sat in the hand.
@@ -922,7 +922,7 @@ Mission (Location), Paper Hands (Calamity), The Bell (Remedy; played by 5% of th
 
 | card | | rule |
 |---|---|---|
-| Garth Raider (82) | Trader, Logos 4 Ethos 2 Pathos 2 | in a bear market his Assets sell for more instead of less (`bearish`) |
+| Garth Gila (82) | Trader, Logos 4 Ethos 2 Pathos 2 | in a bear market his Assets sell for more instead of less (`bearish`) |
 | Gold Bar (17) | Asset $40M, sells $100M | a bear market raises its price instead of lowering it (`haven`) |
 | Index Fund (33) | Asset $30M, sells $75M | Rug Pull and Tech Rekt cannot take it (`diversified`; `exposed()`) |
 | Junk Bond (60) | Asset $20M, sells $25M | $20M a turn, but first the die: on a 1 it defaults (`junk`) |
@@ -960,7 +960,7 @@ trade. On the designs: `companion` on each Trader, `set` on eight Assets; in the
 | Trader | companion | together |
 |---|---|---|
 | Brent Crude | Oil Field Claim | gushes on one more face |
-| Garth Raider | The Short | pays $150M |
+| Garth Gila | The Short | pays $150M |
 | Saint GR80 | Pocket Saint | equipping it lights a candle |
 | Eugene | Seed Round | blooms in two rounds |
 | The Gambler | Racehorse | wins on one more face |
@@ -1024,7 +1024,7 @@ RULES, `DRINKS`, `drink()`, `canDrink()`, `barStep()`; --nobar.
 | Whiskey | no Calamity can be played on you until your next turn | next turn: ability off |
 | Sugar Rush | draw two cards | discard one at the end of the turn |
 
-Their own: espresso Garth Raider, Marisol · energy drink The Influencer · champagne The Gambler, Eugene · whiskey Brent Crude,
+Their own: espresso Garth Gila, Marisol · energy drink The Influencer · champagne The Gambler, Eugene · whiskey Brent Crude,
 Byzantine General, Connor · sugar rush Virgil, Saint GR80.
 
 Trials (`pt3-trial-fuel.mjs`, 8,000 games each; "drinker" is a bot that drinks against one that never does, General Shuffle):
@@ -1073,7 +1073,7 @@ the kick, then what comes after), under a one-line rule.
 Coffee, an Energy Drink, or a Stiff Drink. Coffee is the Espresso renamed (the key is still `espresso`). The Stiff Drink is
 Champagne and Whiskey in one glass: this turn your gambles win on two more faces, and no Calamity can be played on you until
 your next turn; next turn the Trader's ability is off. Champagne's own comedown ($50M off the next sale) went with it.
-The usual: Coffee for Garth Raider, Marisol, Saint GR80 · Energy Drink for The Influencer, Connor, Eugene · Stiff Drink for
+The usual: Coffee for Garth Gila, Marisol, Saint GR80 · Energy Drink for The Influencer, Connor, Eugene · Stiff Drink for
 The Gambler, Brent Crude, Byzantine General, Virgil.
 
 ## Synergy marks: portraits and four glyphs (2026-11-26)
@@ -1365,7 +1365,7 @@ Offer, Pocket Saint, eleven Traders, selling is its own action, trading, Synergy
 
 ## The Short joins the starter decks (2026-11-29)
 
-The Short was in neither starter deck (one copy in the General shuffle's 88), so Michelle never saw it, and Garth Raider's own
+The Short was in neither starter deck (one copy in the General shuffle's 88), so Michelle never saw it, and Garth Gila's own
 card was missing from his deck. Now: **Degen two Shorts** where its second Bear Market and second Exit Scam were; **Devotion one**
 where its Tax Collector was. 6,000 games a row:
 
@@ -1426,3 +1426,370 @@ Michelle re-exported the .glb with Punctual Lights (nine warm spots, "Web Shelf 
 - **Holes behind the drinks.** Most of the model's materials are single-sided, so the cabinet's inside walls, seen from behind
   through the window, were not drawn and the page showed through. Every material is drawn double-sided now, as Blender's viewport
   does. With solid walls behind it, the glass material (`mat24`, exported at 40% grey) is thinned to 10%, the window pane to 5%.
+
+### A simpler cabinet (2026-11-30)
+
+Michelle replaced `vendingMachine.glb` with a simpler machine: a cream cabinet, three drinks (RL80 Energy, Liquid80, RL80 Coffee),
+three buttons, no coin unit, and no lights in the file (the emissive tubes and "Warm Strip" bars only). In `vending3d.html`:
+
+- **The view is fixed**: no turning with the pointer (`VIEW_YAW`, `VIEW_PITCH`).
+- **Light:** with no lights in the file, each "Warm Strip" gets four warm lights below and in front of its row (so labels are lit
+  from the front) and one at the strip; the strip in the hopper lights the hopper. Sized from each strip's own width.
+- **Glass** is found by what it is (any see-through sheet the size of a pane, and `mat24`), not by name, and thinned to 6%: the new
+  cabinet's glass (33% and 26%) had brought the film back.
+- **No Hopium Hops can in this model.** A drink with no `Hopper_` can falls as the nearest one there is: Liquid80 for Hopium Hops.
+  The game still calls its weakest drink Hopium Hops. Open: rename it Liquid80?
+- No `COIN-DR0P` in this model, so no coin lands in a tray; a jackpot still pours the coins into the hopper.
+
+## Machine: dials, effects, sounds, neon sign, and a file that mends itself (2026-11-30)
+
+- **Tuning page**: `/playtest3/vending3d.html?tune`. Dials (exposure, shelf, room, glass, glow, neon) save in the browser
+  (`rl80.vending3d.tune.v2`); the Effects buttons play every outcome (drop per can, eats the coin, jackpot, coin back, shake).
+- **Shelf lights**: when the .glb carries no lights, four small spotlights per `Warm Strip` are aimed at the products. They were
+  missing for a while because GLTFLoader renames `Warm Strip` to `Warm_Strip`; the match now accepts both.
+- **Sounds**: `public/playtest3/vm-{coin,rattle,drop,nothing,jackpot}.mp3`. Coin on the press, rattle during the wait, then
+  drop / nothing / jackpot (coin again for a refund). The wait is 1.4s (`VEND_WAIT` in the table, `WAIT` in vending3d.html).
+- **Neon signs** (any strong emissive that is not a Warm Strip, e.g. `Sad_Happy_Faces`): three.js has no bloom here, so each tube
+  gets soft additive halo shells and a small coloured light, and a glass sleeve around it is thinned so the core shows. The
+  `neon` dial is separate from `glow` (the strips), so dimming the strips no longer dims the sign.
+- **Mending**: an export whose texture has no image used to stop the whole model loading (the game then fell back to the drawn
+  machine). `mendGLB()` borrows the image from a sibling material of the same name, or drops the texture, and lists what it did
+  on the tuning page and in the console. Fix at source in Blender: the `VendingMachine_Albedo` material has an image missing.
+
+## The button matters, $5M a go, Liquid80, and the tray lights up (2026-11-30, late)
+
+- **Your pick**: the machine's three buttons are the three drinks. The d8 now reads eat ×3 · other ×2 · pick ×2 · jackpot
+  (`SLOT.table`): on `pick` the drink you pressed drops, on `other` one of the other two. `{ t: 'pull', pick }`; a bot presses
+  `SLOT.botPick` (Energy). The model's names say which is which (`Button_Coffee/Liquid80/Energy`, `Hopper_*`): nothing to rename.
+- **Price**: $5M (`stake: 0.5` coins), to match the tags on the shelves. `SLOT.price` takes a price per drink, in coins.
+  `SLOT_BLIND` is the machine before ($20M, button ignored).
+- **Hopium Hops is Liquid80** (+$20M). Its lid on the coaster still borrows the old can's picture (`PULL_ART.liquid80`).
+- **Tray flare** (vending3d.html, `FLARE`): a lamp in the hopper, dark until a drink or a jackpot lands; it flares, then settles.
+- **Sim** (`pt3-trial-pick.mjs`, 3,000 games, B always plays the machine, A never):
+  before ($20M) B wins 52.8% · $5M flat: Liquid80 60.5%, Coffee 61.9%, Energy 62.9% · $5/10/15M: 60.5 / 58.6 / 56.7% ·
+  $5/15/30M: 60.5 / 55.3 / 47.2%. At $5M the $100M jackpot alone pays for the go ($8M profit in coins a go, before any drink).
+  With the jackpot at $50M: Energy 59.7%, Liquid80 57.2%; at $25M: 57.8% / 54.5%. NOT YET DECIDED: jackpot size and prices.
+
+## Trial: a drink for each attribute (2026-11-30, late; not the rule)
+
+Michelle's idea: tie each drink to one of the Trader's three attributes (perhaps renamed Liquidity · Insight · Nerve or Heart).
+`SLOT_ATTR` in pt3-sim.js (off; `RULES.slot` is still `SLOT`): Liquid80 lends Ethos, Coffee Logos, Energy Pathos. Trial script
+`pt3-trial-attr.mjs`; $5M a go, jackpot $50M, 2,000 to 2,500 games a line (so ±2 points is noise). A never plays the machine.
+- Machine with no drink effect at all: B wins about 49%.
+- +1 until the end of your next turn: 49.4 to 49.7%. +2: 50.1 to 50.6%. +3: Liquid80 53.1, Coffee 52.3, Energy 50.7.
+- Kept until the next drink replaces it: +1 about 51%; +2 Liquid80 52.6, Coffee 52.0, Energy 53.2.
+- For good, +1 a drink, up to +3 on an attribute: Liquid80 54.1, Coffee 54.2, Energy 53.7.
+- One drink against another: 48.6 to 50.6% in every version. No button is the right one every time.
+A go drops a drink half the time, so about 3.4 drinks a game: a boost that lasts one turn is too small to notice.
+
+## Built for play: a drink is a point of an attribute, for good (2026-11-30, late)
+
+`RULES.slot` is `SLOT_ATTR` now (`SLOT` brings the sale-bonus drinks back): Liquid80 Ethos +1, Coffee Logos +1, Energy Pathos +1,
+for the rest of the game, at most +3 on one attribute from drinks (`p.sips`; `Game.sip(p, attr)`). The points belong to the
+player, not the Trader at the desk; the Ethos point still needs good standing to pay. $5M a go; jackpot $50M (as in the trial).
+The coaster's tag lists the points ("Ethos +2 · Logos +1"). The Trader faces still print the base numbers and the old names:
+renaming the attributes (Liquidity · Insight · Nerve/Heart) waits on Michelle's playtest.
+
+- **The game waits at the machine** (2026-11-30): `hooks.onPull` holds the engine until the machine window is closed, so a pull made as the last thing in a turn no longer lets the next Fate turn over it.
+
+- **Black Swan roll, again** (2026-11-30): in `showSwan` the two statements that put the die and the outcome line into the notice had ended up inside a comment, so the notice opened empty. Restored.
+
+## Trial: a market that moves every round, and volatility (2026-11-30, late; not the rule)
+
+Michelle's question: should an Asset's sale price be printed and certain? Today 8 of the 20 Fates move every sale price for the
+round (bull, moon, squeeze +$50M; Fire Horse +$75M; God Candle +$100M; Sell-Off, Flash Crash -$50M; Holy Roller either way) and
+12 say nothing. `pt3-trial-market.mjs` gives the 12 an arrow too (7 down, 3 up, 2 flat) and, with `rules.vol` (new, off: how much
+of the market an Asset feels), makes Savings Bond, Stablecoin, Dividend Stock, Real Estate ignore it and Meme Coin, Tech Stock,
+Perpetuals, Oil Field Claim feel it twice. 1,500 games a line.
+- Today: 6.98 rounds · 1.28 lead changes · behind at round 4 yet wins 38% · first player 53.0% · 60% of sales in a flat market.
+- Every round moves (new arrows ±$25M, ±$50M, ±$100M): rounds 6.8 to 6.9, lead changes 1.3, comebacks 37 to 38%: nothing breaks.
+  Only 13 to 14% of sales are in a flat market.
+- All market Fates at ±$100M with volatility: 6.31 rounds, comebacks 37%.
+- A bot that will not sell into a falling market beats the ordinary bot 46 to 51% in every version: WAITING DOES NOT PAY.
+  One sale a turn in a seven-round race: a turn spent holding costs more than the swing it avoids.
+- **Second run: more than one sale a turn** (`rules.sells`, new, 1 is the rule). The patient bot against the ordinary one:
+  today's Fates: 50.1% (1 sale) · 49.9% (2) · 50.4% (any number). Every round moves ±$50M: 48.5% (1) · **53.2% (2)** ·
+  54.4% (any) · 54.9% (any, with volatility). Rounds 6.75 (6.98 today); lead changes 1.24 to 1.26; comebacks 35%.
+  WAITING PAYS once a held Asset can be sold alongside another next turn. Two sales a turn gets nearly all of it.
+
+## Trial: a die on every sale (2026-11-30, late; not the rule)
+
+Michelle: "When the trader is ready to sell, they roll the d8 to determine profit or loss and by how much." `rules.sellRoll`
+(new, off) and `pt3-trial-selldie.mjs`, 2,000 games a line; about 8 sale rolls a game (4 a player). The gamble cards keep their roll.
+- mild (-50 -25 0 0 0 0 +25 +50): swing $19M a sale · the luckier player wins 55% · rounds 6.94 · comebacks 40%.
+- wide (-100 -50 -25 0 0 +25 +50 +100): $42M · 62% · 6.88 · 37%.
+- share (x0.5 x0.75 x1 x1 x1 x1 x1.25 x1.5): $24M · 60% · 6.92 · 39%.
+- boom or bust (x0 x0.5 x1 x1 x1 x1 x1.5 x2): $47M · 66% · 6.87 · 36%.
+Nothing breaks. The die adds chance, not a decision: there is nothing for the seller to do about it.
+
+## Trial: the sale die as an offer (2026-11-30, late; not the rule)
+
+Michelle: the roll should be an offer, leaving the Trader the option to hold. `rules.sellRoll.offer` (take it, or hold: the Asset
+stays), `.shop` (holding does not spend the turn's sale: ask about another Asset; one offer an Asset a turn), `.twice` (Logos that
+high rolls two and keeps the better); `policy.takeOffer`. `pt3-trial-offer.mjs [--shop]`, 1,500 games a line. A bot with a holding
+habit against one that always takes the offer (two that always take: 48.2 to 48.7%, the seat's own lean):
+- mild (±$25/50M): holding never pays (46.1 to 47.7%; with shop 47.4 to 48.5%).
+- wide (to ±$100M): hold only the -$100M face 50.5% (shop 50.9%) · hold every offer under the printed price 47.6% (shop 51.2%).
+- boom or bust (x0 to x2): 50.7 to 50.9% (shop 51.8 to 52.0%); with Logos 4 rolling two, 52.1% (shop 53.0%).
+Rounds 6.5 to 6.9; comebacks 36 to 40%; the luckier roller wins 55% (mild), 62% (wide), 67% (boom or bust).
+
+## Built for play: the market's offer (2026-11-30, late)
+
+`RULES.sellRoll = SELL_OFFER` (`null` brings the printed price back): faces -100 -50 -25 0 0 +25 +50 +100 ($M), `offer`, `shop`.
+Selling an Asset rolls the d8 and opens "The market's offer" (`showOffer` in the table; `policy.takeOffer`): Take, or Hold. A held
+Asset stays, cannot be offered again that turn (`a.heldTurn`), and the turn's sale is not spent. The bots hold only on the -$100M
+face. Ethos, the round's market and a drink still add on top; the gamble cards keep their own roll. Menus read "Get an offer:
+about $X". The Asset faces still print the price as before: it is now the price the offer moves around.
+
+## Machine motion dials (2026-12-01)
+
+On `/playtest3/vending3d.html?tune`, with the lighting dials (saved in the browser the same way): `shake` 0.4 (1 was the first
+shake) · `energyFrom` 0.085 (the Energy bottle's drop starts lower; 0.12 poked through the hopper's top) · `coinY` -0.05 m (the
+jackpot coins rest lower, and no longer pile at random heights) · `door` 90 degrees: the model's `Door` swings inward about its
+top edge 0.7s after a drink lands (1.45s after a jackpot) and shuts when the next coin goes in. Defaults are in `TUNE_DEFAULTS`.
+
+- 2026-12-01: defaults now exposure 1.4, coinY -0.075 (Michelle); new dial `shakeRate` 0.5 (the shake is half as fast).
+- 2026-12-01: shake 0.25, shakeRate 0.7; the jackpot pours 24 coins (was 12), 40ms apart so it takes about as long.
+
+- **Attributes beside the machine** (2026-12-01): `.vend-attrs` in `openSlot` lists the Trader's three numbers as they stand (own + drinks), what each is worth now, and which drink raises it ("1 of 3 drunk"; red when the machine can give no more). It updates when a drink lands. Played through in the browser: pressed Energy, Liquid80 dropped, Ethos 4 to 5.
+- 2026-12-01: the idle caption at the machine is gone; "Walk away" is "Never mind"; the machine frame is 80/100 (was 66/100), so the cabinet draws about 20% larger; the Ethos row says when a scandal stops it paying.
+- 2026-12-01: **the attribute rows are buttons** (`li[data-pick]` in `.vend-attrs`): a tap presses that drink, for phones where the cabinet's own buttons are small. They dim once the turn's go is spent. Under a narrow window the machine frame is `100dvh - 21rem` tall (was 10.5rem) so the panel and "Never mind" fit beneath it.
+- 2026-12-01: the panel beside the machine is **the triangle from the Trader's face** (Ethos top, Pathos lower left, Logos lower right), each corner the number as it stands (a cyan "+n" badge for drinks) and a button for its drink; what the number is worth is the tooltip. (The list of rows it replaces is in git history / PLAYTEST3 above.)
+
+## The Fates, simplified (2026-12-01)
+
+Michelle asked whether the Fates should go back into the players' decks, for less complexity. Kept as a shared deck (a market that
+lasts a round, reading the next Fate, one a round, and no "fires when drawn" all depend on it); the handling was cut down instead:
+- **The Fate turns itself** (`showFate`): the window opens, the card flips, Continue. No "Turn the card", no "turned by", no count.
+- **Dice Fates roll in the same window**: The Black Swan and The Holy Roller (whose roll was never shown before) tumble the d8
+  under the card's text and say what came of it (`S.fateOpen`, `finishFate` from `onEvent`). `showSwan` remains for the case where
+  the Enigma Machine could intercept, when the window closes before the engine decides.
+- **The Fates band is one line**: the card, its name, a small Bull/Bear/offer tag, its text. The deck, the count and "next round,
+  face down" are gone; the next Fate shows only to a player who can read it. The band is hidden until the first Fate.
+For the cards-only game: "At the start of each round, flip the top Fate; it applies to everyone."
+- (The Enigma Machine is out of the set, so that fallback never happens in play; the check is only there in case the card returns.)
+
+- 2026-12-01: **no giving away Opportunities** either (a played Event: Seed Round, The Short, The Inheritance, The Ponzi). Gifts are Relics, Graces, Remedies, Traders and Locations now.
+
+## Trial: Liquidity as a head start; the roll decides who goes first (2026-12-01; not the rule)
+
+Michelle: "Roll the die - highest number goes first"; rename the attributes Liquidity · Insight · Nerve; Liquidity is the money a
+Trader starts with ($50M a point, say), aiming at even odds for every Trader. `prayer.liq` / `.base` / `.candles` in pt3-sim.js
+(off), `pt3-trial-liquidity.mjs`, 5,000 games a line; win rate of each opening Trader (about ±3 points each).
+- Today (prayer $200M / $100M + 2 candles): Traders 45 to 54% · first player 52.6% · 6.69 rounds.
+- $50M a point, sale bonus kept: 36 to 64% (GR80 64, Influencer 61; Connor 37, Octobot 36). Liquidity counted twice.
+- $100M each, no head start, sale bonus kept: 40 to 58%; first player 55.1%.
+- $50M a point, NO sale bonus: 40 to 59%. $50M + $25M a point, no sale bonus: 41 to 54%, first player 55.7%, 7.78 rounds.
+- **$100M + $25M a point, no sale bonus, 2 candles to the player who goes second: 46 to 56%** (Eugene 56, the rest 46 to 52) ·
+  first player 51.6% · 7.33 rounds. With $50M + $25M: 47 to 56%, 7.62 rounds. With one candle: first player 54.2%.
+Open: with no sale bonus the Liquid80 drink needs a new job (a point of Liquidity as cash, $25M?). Not simulated.
+
+## Built for play: the opening roll, Liquidity · Insight · Nerve, Liquid80 is cash (2026-12-01)
+
+- **The opening roll** (`PRAYER = { liq: 2.5, base: 10, candles: 2 }`, `RULES.liquidity: true`; `PRAYER_WINDFALL` + `liquidity:
+  false` is the opening before). "Roll the die. Highest number goes first." The other player starts with two candles lit. Each
+  player starts with $100M + $25M a point of their opening Trader's Liquidity ($125M to $200M). The Octobot still goes first.
+- **The attributes are Liquidity · Insight · Nerve** at the table and on the cards (keys still `ethos`, `logos`, `pathos`;
+  `ATTR_NAME` in the table and in RcanaCard3.jsx). Liquidity no longer adds to a sale. An earned halo still pays $10M a sale.
+- **Liquid80 is a cash infusion**: d8 x $10M at once (`lastPull.cash`). Coffee and Energy still give a point (Insight, Nerve), up to 3.
+- Sim, 5,000 games: Traders 44 to 55% (Eugene 55, Influencer 53 ... Octobot 47, Connor 44; before: 45 to 54%) · first player 50.7%
+  · 7.21 rounds (6.69). Machine, 2,500 games a line, against a rival who never plays it: Liquid80 55.9%, Coffee 54.4%, Energy 54.4%;
+  Liquid80 beats Coffee 51.5 / 48.5 and Energy 53.2 / 46.8.
+- **Card text changed** (re-render needed): the triangle's labels on every Trader face (LIQUIDITY / NERVE / INSIGHT), Byzantine
+  General ("...fails against your Nerve"), Pocket Saint ("One more Nerve").
+  `npm run rcana:faces -- --frame 3 el-unicornio el-gato la-investigadora el-monje el-diablito the-celebrity abuela garth-raider brent-crude byzantine-general octobot pocket-saint` then `npm run pt3:build`.
+
+## A good deed lights a candle; the halo is gone (2026-12-01)
+
+Michelle: the earned halo is not shown anywhere on the table, and nobody knows what it means without the rules. `RULES.deedCandle:
+true` (`false` brings the halo back): giving your rival a card they accept, or clearing a Calamity from their desk, lights one of
+your candles (`earnHalo()` now lights it; `canDeed()`: once a turn, a Trader that prays, fewer than three lit). Nothing adds to a
+sale price any more. Button: "Give to BOT · lights a candle if they accept"; the Trader seat prompts it while a deed would count.
+`pt3-trial-deed.mjs`, 5,000 games: halo / no reward / candle are the same to a decimal (7.2 rounds, Devotion 51%, Traders 44 to
+55%, 1.8 candles a player) because the bots give a gift once in 25 games. THE SIM CANNOT SAY what a person who gives often does to
+the Hail Mary: the bot accepts a gift only when the card is worth $25M or more to it, which is the brake.
+
+## Limit Order replaces The Offering (2026-12-01)
+
+Michelle asked which category most needs a card (Opportunities: four of eight became Fates; Remedies next) and picked Limit Order.
+`D('limit', 'Limit Order', 'event', 0, { played: true, limit: true })`, number 75, face id `limit-order` (art landed 2026-12-01; the table
+draws it in the code frame until a face is rendered). One in each starter deck where The Offering was; La Ofrenda is kept on
+file in designs.js. It is not played as an action: when the market's offer is on the table for an Asset you are selling, the
+offer window has a third button, "Play Limit Order: roll again, keep the better" (`policy.useLimit`; the bots play it on any
+offer under the printed price). You may still hold afterwards. Free. Degen now has no Grace.
+Sim, 5,000 games: Devotion 52.1% (51.0%), 7.21 rounds, Traders 44 to 55%, candles 1.55 a player (1.86).
+- **Limit Order works as a sell limit** (2026-12-01, later; Michelle: "Isn't a limit order automatically fulfilled at a specified
+  price?"). No second roll: when the offer is under the Asset's price, play it and the sale fills at the price (the die is
+  ignored; the round's market still applies). The offer window's third button reads "Play Limit Order: sell at $X" and shows only
+  for an offer under the price. 0.35 played a player a game, $59M recovered on average; Devotion 52.3%, 7.23 rounds, Traders 43 to 54%.
+  Face text: "When the market offers less than the printed price, sell at the printed price." (re-render `limit-order`).
+
+## Survey: which cards pull their weight (2026-12-01)
+
+`pt3-trial-cards.mjs` (3,000 games, starter decks): of the times a card is drawn, how often the bots then use it. Least used:
+The Rosary 12% · Miracle Tortilla 24% · Sacred Heart 33% · Exit Scam 33% · Pocket Saint 38% · The Nativity 42% · The Chart
+Cathedral 43% · Dashboard Mary 46%. Devotion carries six Relics for two slots. Lowest Asset: Meme Coin 61%. (Limit Order shows
+0% only because it is not played as an action.) "Wins when used" is confounded for Calamities: trailing bots play them.
+
+## Trial: stronger effects for the weak cards (2026-12-01; rules.buff, all off)
+
+Michelle would sooner strengthen The Rosary, The Chart Cathedral, The Stimulus (and perhaps The Inferno) than cut them; Pocket
+Saint can go (Stop Loss proposed in its place: a Relic, the market's offer is never worse than $25M under the price).
+`pt3-trial-buff.mjs`, 3,000 games (starter decks), with the bots taught to value the new effects:
+- As it is: 7.19 rounds · Devotion 52.6% · Hail Marys 1.15 a player.
+- The Rosary keeps one candle through a prayer: used 48% of the times drawn (12%) · Devotion 52.4% · Hail Marys 1.17.
+- The Chart Cathedral rolls two offers: its users win 54% (51%) · Devotion 53.1%; with the candle pay as well, 57% and 53.8%.
+- Stop Loss for Pocket Saint: used 55% (37%) · Devotion 52.9%.
+- The Inferno as debt ($20M a turn): no change to speak of.
+- The Stimulus pays $50M (General shuffle): used 83% (11%).
+- All five: 7.24 rounds · Devotion 52.6%. Nothing breaks; nothing becomes a must-have.
+
+## Built: The Rosary, The Chart Cathedral, The Stimulus strengthened; Stop Loss for Pocket Saint (2026-12-01)
+
+`RULES.buff = BUFF = { rosary: 'all', catedral: 'both', stimulus: true }` (`{}` is the cards as they were).
+- **The Rosary**: your candles do not burn when you pray the Hail Mary (it still draws a card for each candle lit).
+- **The Chart Cathedral**: while open, the market makes you two offers and the better stands (the window says both rolls); it still
+  pays $25M on anyone's candle.
+- **The Stimulus**: collect $50M (`pays: 5`); clears a Bear Market, Tax Collector or Liquidity Trap if one is on your desk. Always playable.
+- **Stop Loss** (`D('stoploss', ..., { stop: 25 })`, number 63, face id `stop-loss`, art landed 2026-12-01): a Relic; the offer is never worse
+  than $25M under the price. One in Devotion where Pocket Saint was (Pocket Saint is kept on file).
+- **Saint GR80's Synergy moved to The Rosary** (it was Pocket Saint): equipping it lights a candle.
+- The Inferno is unchanged (`buff.infierno` debt is there to try: $20M or $50M a turn moved nothing).
+- **Balance, 3,000 to 4,000 games: Devotion 55 to 56% (52.6% before today's cards), Traders 41 to 57% (GR80 57, Connor 41).**
+  One swap brings it back: The Stimulus for Liquidity Trap in the Degen deck gives Devotion 53.2%, Traders 41 to 54%. NOT APPLIED.
+- Re-render: `npm run rcana:faces -- --frame 3 rosario chart-cathedral the-stimulus stop-loss el-monje limit-order` then `npm run pt3:build`.
+- **Applied (2026-12-01)**: The Stimulus is in the Degen deck where Liquidity Trap was (the Trap stays in the set and the General shuffle).
+- **Saint GR80's Synergy tested** (2026-12-01, 5,000 games a line): with The Rosary (as built) Devotion 53.2- **Saint GR80's Synergy tested** (2026-12-01, 5,000 games a line): with The Rosary (as built) Devotion 53.2%, GR80 54%; moved to
+  Stop Loss 53.0%, GR80 53%; no Synergy at all 53.2%, GR80 54%; The Rosary keeping two candles 53.1%. No measurable difference, so
+  nothing was changed. His 57% in the earlier run was sampling noise (about 900 games an opener, +-3 points).
+
+## The extra action is announced as one (2026-12-01)
+
+With The Singular80 in effect the bot did its three things, "passed", then acted again. The pass only ends the usual three
+(`action.endsThree`, set by the engine when an extra action follows and there is something to do with it). The table no longer
+shows "BOT passed" for it: it shows "The Singular80: BOT takes one more action.", and the action that follows is headed "The
+Singular80, one more action: ...". Your own End turn at that point gets a toast saying you still have one more action. The same
+wording covers an apparition's extra action and The Octobot's Speed.
+
+## What changed hands is shown both ways (2026-12-01)
+
+The Wheel (portfolios swap) and The Whale (the richest portfolio's best Asset moves to the poorest player) said nothing at the
+table about which cards moved. The engine now reports them (`eventResult.moves: [{ card, from, to }]`) and the Fate's own window
+stays open to list "You gave BOT: ..." and "BOT gave you: ...", each Asset by name with its picture, or "No Asset changed hands."
+(The Illumin80 already names the card passed, in its own notice.)
+- 2026-12-01: rules panel audited against the engine and brought up to date (opening roll, the Fate turning itself, $5M machine, the market's offer under Assets, good deeds among the ways to light a candle, The Stimulus, Limit Order, Stop Loss, The Singular80).
+- 2026-12-01: rules panel audited against the engine and brought up to date (opening roll, the Fate turning itself, the $5M machine,
+  the market's offer under Assets, good deeds among the ways to light a candle, The Stimulus, Limit Order, Stop Loss, The Singular80).
+- 2026-12-01: **icons for the three attributes**: a drop (Liquidity), a heart (Nerve), an eye (Insight). On the Trader's face they
+  stand where the words were (RcanaCard3.jsx, `Trinity`; the words stay in each corner's tooltip). The table uses the same three
+  (`ATTR_ICON`) beside the names in the Trader seat and in the machine's triangle. Re-render the eleven Trader faces.
+- 2026-12-01 (later): on the Trader's face **the icon holds the number**: a drop (Liquidity), a heart (Nerve), an almond eye with a
+  ring (Insight) in the place of the three circles (`SHAPE` in `Trinity`, RcanaCard3.jsx). The small icons beside them are gone.
+- 2026-12-01 (later still): **pips in the icons**, for Michelle to look at (`PIPS = true` in `Trinity`, RcanaCard3.jsx; `false` puts
+  the numerals back): one to four gold dots, laid out as on a die, inside the drop, the heart and the eye. Not yet decided.
+- 2026-12-01: the pips moved OUTSIDE the icons (a row over the drop, under the heart and the eye) because inside the eye they sat
+  where the pupil should be. The eye has a gold iris and a dark pupil now; the drop and the heart are plain. Still to be decided.
+- 2026-12-01: **rules text that ran under the Synergy line** (Eugene: four lines in a Trader's narrow column). RcanaCard3.jsx now
+  checks the room the rules have (less with a keyword line and a flavor line), tightens the leading and then brings the size down
+  half a point at a time until they fit. Cards whose text already fitted are unchanged.
+- 2026-12-01 (decided, from Michelle's drawing): **the trait triangle keeps its numerals in circles, and each corner wears a small
+  coloured icon above it**: a deep blue drop (Liquidity), a ruby heart (Nerve), an emerald eye (Insight). `ICON_INK` in `Trinity`,
+  RcanaCard3.jsx. The number-in-icon and pips versions are set aside. The table's inline icons carry the same three colours, lighter.
+- 2026-12-01: **the radar shape is off** the Trader's face (`RADAR = false` in `Trinity`): a plain gold triangle joins the three
+  circles, as in Michelle's drawing. The anatomy note in the picker that explains "the red shape leans toward..." needs its line removed.
+
+## Trial: the same starting money for everyone (2026-12-01; not the rule)
+
+Michelle, weighing other sets of three traits: with Liquidity out of the traits, every player could start with the same capital.
+6,000 games a line, the rest as built: as it is ($100M + $25M a point) Traders 42 to 57%, 7.10 rounds · $150M each 46 to 56%,
+7.22 rounds (Connor and The Octobot 46%, from 42%) · $160M each 45 to 55% · $200M each 46 to 55%, 6.89 rounds. First player 50%.
+Equal money is at least as even as Liquidity. Open: what the third trait is, and what Liquid80 means without Liquidity.
+
+## Trial: a different third trait, Probability or Influence (2026-12-01; rules.trait3, off)
+
+Everyone starts with $150M; the number that was Liquidity becomes the third trait. `pt3-trial-trait3.mjs`, 5,000 games a line.
+- As built (Liquidity): Traders 41 to 57% · Devotion 54.1% · 7.11 rounds. Equal $150M and two traits: 45 to 55% · 52.6% · 7.23.
+- **PROBABILITY** (a market's offer die showing less than your Probability is rolled again; the second roll stands):
+  with the old numbers 43 to 59%, Devotion 55.0% (the high numbers sit with Devotion's Traders); **re-dealt to fit** (Gambler 4;
+  Connor, Octobot, Garth, Brent 3; Eugene, Marisol, General, Virgil 2; Influencer, GR80 1) **47 to 53%, Devotion 49.6%, 7.03
+  rounds**; an offer is rolled again 0.57 times a player a game, worth $77M each time.
+- **INFLUENCE** (a Calamity that Nerve would turn away lands anyway on a d8 roll of the attacker's Influence or lower):
+  old numbers 47 to 53%, Devotion 50.9%, 7.38 rounds; re-dealt (Influencer 4; Connor, Garth, GR80, General, Eugene 3; Marisol,
+  Brent, Gambler 2; Octobot, Virgil 1) 48 to 53%, 50.7%, 7.37 rounds. It decides a Calamity 0.19 times a player a game.
+Both balance. Probability is felt every other game; Influence once in five.
+- **Insight · Influence · Nerve, with Nerve holding out for a second offer** (2026-12-01; `rules.nerveOffer`, off; 5,000 games):
+  Michelle likes Insight and Influence and is not convinced by "Timing". Nerve keeps the third place and takes over the second
+  quote: an offer die showing less than your Nerve is rolled again. Traders 47 to 55% · Devotion 50.5% · 7.06 rounds · an offer
+  rolled again 1.16 times a player a game, worth $56M each; Influence carries a Calamity past Nerve 0.19 times a player a game.
+  (Without the second offer: 48 to 53%, 7.37 rounds. Insight · Nerve · Timing re-dealt: 47 to 53%, 7.03 rounds.)
+
+## Built: Insight · Influence · Nerve; $150M each; the drinks follow the traits (2026-12-01, the evening)
+
+Michelle's choice after weighing Liquidity, Probability ("what does it mean as a trait?"), Timing and Influence.
+- **Traits** (keys logos · ethos · pathos; `ATTRS` in trinity.js): Insight as before. **Influence** (`trait3: 'infl'`, `Game.third()`):
+  a Calamity you play that the rival's Nerve would turn away lands anyway on a d8 roll of your Influence or lower. **Nerve**: a
+  Calamity played on you fails on its roll, and (`nerveOffer: true`) a market offer die showing less than your Nerve is rolled
+  again, the second roll standing (the offer window says so).
+- **Influence numbers, dealt afresh**: The Influencer 4 · Connor, Garth Gila, Saint GR80, Byzantine General, Eugene 3 · Marisol,
+  Brent Crude, The Gambler 2 · The Octobot, Virgil 1. A Trader's three no longer add up to eight.
+- **Money**: everyone starts with $150M (`PRAYER = { liq: 0, base: 15, candles: 2 }`). Nothing adds to a sale price.
+- **Drinks** (Michelle's mapping): Coffee, see clearly (Insight) · Fluid80 Tea, keep your cool (Nerve) · Hopium Hops, create a buzz
+  (Influence). Each is +1 for the rest of the game, three at most of any one. No cash drink any more. In the code and on the 3D
+  model the tea is still the `liquid80` can and the hops the `energy` bottle, until the model's labels change.
+- **Icons**: Influence is a filled megaphone (Lucide's, ISC) in deep blue where the drop was; ruby heart, emerald eye unchanged.
+- **Sim**: Traders 47 to 54% (6,000 games), first player 51.6%, 7.4 rounds. The machine alone is worth little now: a player who
+  uses it wins 50 to 52% against one who never does (it was 54 to 56% with the cash drink).
+- Not built: a second job for Influence (gifts harder to refuse). Re-render the eleven Trader faces.
+
+## The model's new drinks wired; what would make the machine worth a visit again (2026-12-01, night)
+
+- Michelle's new export: `Button_Hops`, `Button_Coffee`, `Button_Fluid80`; `Hopper_Hopium`, `Hopper_Fluid80`, and the coffee can in
+  the hopper still named `Hopper_Liquidity80` (espresso label). vending3d.html and the table now read those names (tea = key
+  `liquid80`, hops = key `energy`); the lowered drop start (`energyFrom`) follows the bottle, which is the tea now. No Door object
+  in this export, so nothing swings.
+- Trial (3,000 games a line; a player who plays the machine every turn against one who never does; `SLOT_ATTR` knobs, not applied):
+  as built (jackpot $50M) 50.8% · jackpot $80M 52.8% · jackpot $100M 53.7% · one lost coin a refund 51.2% · your pick on 3 faces of
+  8 and the coin lost on 2 (jackpot $50M) 50.3 to 51.4% · the same with jackpot $80M 53.5% · every drink also pays $20M 56.5%
+  (`drinkCash`) · four points a trait 51.0%. The trait points are worth almost nothing to the bots: the coins decide it.
+- **Applied (2026-12-01, night)**: jackpot $80M, and the machine never gives the wrong drink: the d8 reads coin lost ×3, your
+  pick ×4, jackpot ×1 (`SLOT_ATTR.table`). A player who plays it every turn wins 52.7% against one who never does (3,000 games).
+  Jackpot coin position dials on the tuning page: `coinX` (left/right) and `coinZ` (toward you/back), beside `coinY`.
+  The model's hopper cans are `Hopper_Fluid80`, `Hopper_Coffee`, `Hopper_Hopium` now.
+
+### Applied (2026-12-01, late): opening roll says why the candles are lit
+The opening-roll window now reads "You each start with $150M. To make up for going second, BOT starts with two candles lit." (or "...you start with two candles lit."). Rule unchanged: highest roll goes first, the other player starts with 2 lit candles.
+
+### Applied (2026-12-01, late): The Fates are now the "Market Report"
+Wording only; no rule changed. The round's shared card is "Round N Market Report" (turn-up window title, the band under the scores, notices, log lines, card chips, class labels, rules panel). The shared deck is "the Market deck". Insight 4 / Coffee "read the next Market Report". Code names are unchanged (`rules.fates`, `flipFate`, `fateNow`, `.fates-zone`). Card frame: the tab on these faces reads MARKET instead of FATE (`RcanaCard3.jsx`), so the 20 faces need re-rendering:
+`npm run rcana:faces -- --frame 3 flash-crash airdrop el-toro black-swan holy-roller virtual-mary feast short-squeeze god-candle the-whale wheel-of-fortune the-sell-off the-illumin80 mardi-gras full-moon moral-hazard special-offer tech-wreck fall-from-grace fire-horse` then `npm run pt3:build`.
+
+### Applied (2026-12-01, late): the game is "RL80 Trading Card Game" on screen
+"R-cana" is dropped from what a player sees: the welcome brand line, the table's top bar, and the page title (table and `src/app/playtest3/page.js`). Folder names, file names, URLs (`/rcana-print`, `/TCG/rcana/`) and the sound setting's storage key keep the old name.
+
+### Applied (2026-12-01, late): the start page shows three Traders
+The three fanned cards on the welcome screen are now three different Traders, picked at random on every load from all Traders with a rendered face (`showSampleHand`). Tapping one still opens it. The start button reads "Start Game".
+
+### Applied (2026-12-01, night): trait discs on the Trader card
+From Michelle's drawing: the three traits are navy discs with a gilt icon (megaphone, heart, eye) and the number in a coloured badge (blue Influence, red Nerve, green Insight) at each disc's shoulder; thin gold triangle behind. Now the default in `RcanaCard3.jsx` (`Trinity`); `?trait=classic` on `/rcana-print` shows the earlier numerals-in-circles version. Hover box rewritten: trait name with its number badge, a tagline ("See clearly" / "Create a buzz" / "Keep your cool", the drink phrases), then one sentence of rule. Trader faces need re-rendering. Not yet matched on the table (vending-machine triangle, Trader seat rows).
+Open: Influence only helps your Calamities land, so it reads as a dark art; a second, brighter job is under discussion.
+
+### Trial (2026-12-01, night): "talk it up", a second job for Influence (sim only, not applied)
+`rules.inflOffer` ($M, off in RULES): when the market makes an offer, roll the d8; on your Influence or lower the offer is that much better. `node pt3-trial-talk.mjs --games 6000`:
+- as built: Traders 45 to 55%, Devotion 47.5%, first 52.3%, 7.35 rounds; Influence acts 0.24 times a player a game. Influencer 46, GR80 45.
+- +$25M: Traders 46 to 54%, Devotion 48.4%, first 52.2%, 7.06 rounds; talked up 1.92 times a player a game. Influencer 50, GR80 46.
+- +$50M: Traders 47 to 55%, Devotion 50.6%, first 50.4%, 6.80 rounds; talked up 1.83. Influencer 53, General 55, Garth 47.
+About 1,000 games a Trader, so each Trader figure is good to about 3 points.
+
+### Applied (2026-12-01, night): Influence talks the offer up
+`RULES.inflOffer = 25`. When the market makes an offer (after any Nerve second roll, before Limit Order and take/hold), the seller rolls the d8: on their Influence or lower (drinks count) the offer is $25M better. The offer window says so ("Influence: you rolled a 2 and talked it up"), and the log records it. Influence still carries a Calamity past Nerve. Updated: card hover text (`attrTip`), Trader picker and seat lines, drink line, rules panel. `pt3-trial-talk.mjs` now compares "without it" against the built rule.
+
+### Applied (2026-12-01, night): a Location is "visited", not "built"
+The notice for playing a Location reads "BOT visits The Catacombs for $20M." (and ", leaving <old place>" when one is replaced); it used to fall through to the engine's log line "BOT builds The Catacombs". The log line and the Locations class label follow. The Nativity's own card text still says "Build it", which fits that card.
+
+### Applied (2026-12-01, night): your desk's left column
+On a wide screen, on your turn: the three candles lead the column at 3.6rem (they were 2.1rem), the Hail Mary odds under them, then Hail Mary and End turn side by side. Beneath, the deck and the Trader card stand next to each other at the same size (each half the column; the deck was 4.8rem wide). The Trader's lines, coaster and rules note follow. The "Trader seat" box and heading are not drawn in this view. CSS only (one block before the reduced-motion rule); the phone layout and the BOT's-turn layout are unchanged.
+
+### Applied (2026-12-01, night): the vending machine sits beside the Market Report; the coaster is gone
+A chip at the right end of the Market Report band (`#vendChip`: thumbnail `/TCG/rcana/vending/machine.webp`, "Vending Machine", and "$5M a go · no action" or your drinks so far, e.g. "Nerve +1"). It glows while you may have a go and opens the machine; otherwise a tap says why (wait for your turn, draw first, already had a go, not enough cash). Under the slot rules both coasters (yours and the rival's seat) are hidden; `renderCoaster` still serves the older can rules. Rules panel and coach line updated.
+To do: the thumbnail is the old flat shelf picture, not the 3D machine. Seen while checking: in the machine's trait panel the icons sit on top of the trait names.
+Later the same night: the chip's thumbnail is Michelle's `public/TCG/rcana/vending/neonFaces.png` (the machine's neon sign, transparent background). It pulses purple while the machine is available and dims otherwise. The file is 1426x1103 and 1.8 MB for a thumbnail about 60px wide: worth a smaller copy. Done: the chip now uses `neonFaces.webp` (300px wide).

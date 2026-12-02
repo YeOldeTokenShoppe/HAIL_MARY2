@@ -23,6 +23,17 @@
 <style>
   html,body{margin:0;height:100%;background:transparent;overflow:hidden}
   canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+  #tune{position:fixed;left:.6rem;top:.6rem;z-index:5;display:grid;gap:.35rem;width:15.5rem;padding:.6rem .7rem;border-radius:.5rem;background:#0d1230ee;border:1px solid #3ff3ff55;color:#e9eede;font:500 .78rem/1.3 system-ui,sans-serif}
+  #tune b{font-size:.85rem;color:#ffe39b}
+  #tune label{display:grid;grid-template-columns:4.2rem 1fr 2.4rem;align-items:center;gap:.4rem}
+  #tune output{text-align:right;font-variant-numeric:tabular-nums}
+  #tune div{display:flex;align-items:center;gap:.5rem}
+  #tune small{color:#9aa3b5}
+  #tune code{font-size:.66rem;color:#9fe;word-break:break-all}
+  #tune .fx{display:flex;flex-wrap:wrap;gap:.3rem}
+  #tune .fx button{font:inherit;padding:.2rem .5rem;border-radius:.35rem;border:1px solid #3ff3ff66;background:#1b2348;color:#e9eede;cursor:pointer}
+  #tune .fx button:hover{border-color:#ffe39b;color:#fff}
+  #tune label.chk{display:flex;grid-template-columns:none;gap:.35rem;align-items:center;color:#cbd6cc}
   #msg{position:absolute;inset:0;display:grid;place-items:center;color:#cbd6cc;font:500 .85rem/1.3 system-ui,sans-serif;text-align:center;padding:1rem;pointer-events:none}
 </style>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
@@ -36,17 +47,38 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+// WAIT: how long the machine works on it before the result lands, in the game and here (ms). The table uses the same figure
+// (VEND_WAIT in pt3-table.src.html): long enough for the coin and the rattle to be heard.
+const WAIT = 1400;
 const DEMO = window.parent === window || new URLSearchParams(location.search).has('demo');
 const tell = (m) => { if (window.parent !== window) window.parent.postMessage(m, location.origin); };
 const canvas = document.getElementById('c'), msg = document.getElementById('msg');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── THE DIALS ──
+// Open  /playtest3/vending3d.html?tune  to get sliders for the lighting. What you set is saved in this browser (localStorage) and
+// is what the machine in the game then uses; "Reset" goes back to the defaults below. To make a setting the default for everyone,
+// change the number here.
+//   exposure  the whole picture, brighter or darker          shelf   the lights on the drinks (the file's own, or the stand-ins)
+//   room      the light on the outside of the cabinet         glass   how much of a film the window puts over the drinks (0 = none)
+//   glow      the shelf strips (the bars above each row)       neon    the neon: tubes and signs, their halo and the light they cast
+// MOTION dials (2026-12-01), on the same panel: shake (1 was the first, rougher shake) · energyFrom, how far above its resting place the
+// Energy bottle starts its drop, as a share of the cabinet's height (0.12 had it poking through the top of the hopper) · coinY, the
+// jackpot coins' resting height against the hopper drinks', in metres (lower is negative) · door, how far the hopper Door swings
+// open after something lands, in degrees (0: it stays shut; negative: the other way).
+const TUNE_DEFAULTS = { exposure: 1.4, shelf: 1, room: 1, glass: 0.06, glow: 1, neon: 1, shake: 0.25, shakeRate: 0.7, energyFrom: 0.085, coinY: -0.1, coinX: -0.14, coinZ: 0.07, door: 90 }; // coinX, coinZ (2026-12-01): the jackpot coins, in metres: right (+) or left (-) as you look at it, and toward you (+) or back (-). // shakeRate: how fast it shakes (1 was the first, buzzing rate)
+const TUNE_RANGE = { exposure: [0.4, 2, 0.02], shelf: [0, 5, 0.05], room: [0, 4, 0.05], glass: [0, 0.5, 0.01], glow: [0, 3, 0.05], neon: [0, 3, 0.05], shake: [0, 1.5, 0.05], shakeRate: [0.1, 1.5, 0.05], energyFrom: [0, 0.2, 0.005], coinY: [-0.15, 0.1, 0.005], coinX: [-0.2, 0.2, 0.005], coinZ: [-0.2, 0.2, 0.005], door: [-120, 120, 5] };
+const TUNE_KEY = 'rl80.vending3d.tune.v2'; // v2: the shelf dial did nothing before 2026-11-30 11:50, so settings saved then are not carried over
+const tune = { ...TUNE_DEFAULTS };
+try { const saved = JSON.parse(localStorage.getItem(TUNE_KEY) || 'null'); if (saved) for (const k of Object.keys(TUNE_DEFAULTS)) if (typeof saved[k] === 'number') tune[k] = saved[k]; } catch (e) { /* no storage here: the defaults stand */ }
+const lit = { shelf: [], glass: [], glow: [], neon: [], halo: [], neonLights: [] }; // what each dial moves: [thing, its base value]
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
 catch (e) { msg.textContent = 'This browser could not start 3D.'; tell({ type: 'vm-error', message: String(e) }); throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 // Lighting is kept low and the tone mapping neutral (2026-11-29): with ACES and a bright room the cans washed out to cream.
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = tune.exposure;
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.12;
 const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1b1430, 0.18); scene.add(hemi);
@@ -54,7 +86,10 @@ const key = new THREE.DirectionalLight(0xfff1d6, 0.6); scene.add(key);
 const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 50);
 const rig = new THREE.Group(); scene.add(rig); // the machine hangs here, so it can be shaken as one
 
-const HOPPER = { hops: 'Hopper_HopiumHops', coffee: 'Hopper_Coffee', energy: 'Hopper_Energy', liquid80: 'Hopper_Liquidity80' };
+// 2026-12-01 (evening): the model's drinks are Coffee, Fluid80 Tea and Hopium Hops now. The game's keys are still coffee, liquid80
+// (the tea) and energy (the hops). Each key lists the object names it may have, newest first (the coffee can in the hopper is
+// still called Hopper_Liquidity80 in this export: its label is the espresso one).
+const HOPPER = { liquid80: ['Hopper_Fluid80', 'Hopper_Tea'], coffee: ['Hopper_Coffee', 'Hopper_Liquidity80'], energy: ['Hopper_Hopium', 'Hopper_Hops', 'Hopper_HopiumHops', 'Hopper_Energy'] };
 const state = { ready: false, buttons: [], hover: null, hopper: {}, coin: null, coinHome: null, coins: [], shake: 0, anims: [], center: new THREE.Vector3(), size: new THREE.Vector3(), front: -1, look: { x: 0, y: 0 }, lookTo: { x: 0, y: 0 } };
 
 const draco = new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/draco/gltf/');
@@ -62,42 +97,128 @@ const draco = new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/
 // shows on the next open without a hard refresh. LIGHT_SCALE: Blender's lights arrive in candela (36 to 54 on the shelf spots),
 // far too bright for this scene's exposure at ten centimetres from a can; they are kept in proportion and scaled down.
 const LIGHT_SCALE = 0.012;
-const fail = (e) => { msg.textContent = 'The machine would not load.'; tell({ type: 'vm-error', message: String(e && e.message || e) }); };
-fetch('/models/vendingMachine.glb', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('vendingMachine.glb: ' + r.status); return r.arrayBuffer(); }).then((buf) => new GLTFLoader().setDRACOLoader(draco).parse(buf, '/models/', (gltf) => {
+const fail = (e) => { console.error('[vending3d]', e); msg.textContent = 'The machine would not load.' + (DEMO && e ? ' (' + (e.message || e) + ')' : ''); tell({ type: 'vm-error', message: String(e && e.message || e) }); };
+// MENDING THE FILE. An export can come out with a texture that has no picture behind it (Blender could not write the image: a
+// missing or unsaved file, usually). One such texture stops three.js loading the whole model. So the .glb's description is read
+// first: a texture with no picture borrows the picture a sibling material uses (same material name, different .001 suffix: the
+// same cabinet skin), and if there is no sibling the material simply goes without that texture. What was mended is kept in
+// `mended`, shown on the tuning page and in the console, so it can be put right in Blender.
+const mended = [];
+function mendGLB(buf) { try { const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546C67 || dv.getUint32(16, true) !== 0x4E4F534A) return buf;
+    const jl = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl))), T = json.textures || [];
+    const srcOf = (t) => t && (t.source !== undefined ? ['source', t.source] : Object.entries(t.extensions || {}).map(([e, v]) => v && v.source !== undefined ? [e, v.source] : null).find(Boolean));
+    const bad = new Set(T.map((t, i) => srcOf(t) ? -1 : i).filter((i) => i >= 0)); if (!bad.size) return buf;
+    const refs = (m) => { const out = []; const walk = (o) => { for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') { if (/Texture$/.test(k) && typeof v.index === 'number') out.push([o, k, v.index]); else walk(v); } } }; walk(m); return out; };
+    const stem = (n) => String(n || '').replace(/\.\d+$/, '');
+    for (const m of json.materials || []) for (const [o, k, idx] of refs(m)) { if (!bad.has(idx)) continue;
+      const votes = {}; for (const sib of json.materials) { if (sib === m || stem(sib.name) !== stem(m.name)) continue; for (const [, , j] of refs(sib)) { const s = srcOf(T[j]); if (s) votes[s.join(':')] = (votes[s.join(':')] || 0) + 1; } }
+      const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+      if (best) { const [where, src] = best[0].split(':'); if (where === 'source') T[idx].source = +src; else (T[idx].extensions ||= {})[where] = { source: +src }; mended.push(`${m.name}: ${k} had no image; borrowed the one its sibling materials use`); bad.delete(idx); }
+      else { delete o[k]; if (k === 'emissiveTexture') m.emissiveFactor = [0, 0, 0]; mended.push(`${m.name}: ${k} had no image; left plain`); } }
+    const enc = new TextEncoder().encode(JSON.stringify(json)), pad = (4 - enc.length % 4) % 4, rest = new Uint8Array(buf, 20 + jl), out = new Uint8Array(20 + enc.length + pad + rest.length), odv = new DataView(out.buffer);
+    odv.setUint32(0, 0x46546C67, true); odv.setUint32(4, 2, true); odv.setUint32(8, out.length, true); odv.setUint32(12, enc.length + pad, true); odv.setUint32(16, 0x4E4F534A, true);
+    out.set(enc, 20); out.fill(0x20, 20 + enc.length, 20 + enc.length + pad); out.set(rest, 20 + enc.length + pad);
+    if (mended.length) console.warn('[vending3d] vendingMachine.glb was mended on loading:', mended); return out.buffer; } catch (e) { console.warn('[vending3d] could not check the .glb', e); return buf; } }
+fetch('/models/vendingMachine.glb', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('vendingMachine.glb: ' + r.status); return r.arrayBuffer(); }).then((buf) => new GLTFLoader().setDRACOLoader(draco).parse(mendGLB(buf), '/models/', (gltf) => {
   const root = gltf.scene; rig.add(root);
   const box = new THREE.Box3().setFromObject(root); box.getCenter(state.center); box.getSize(state.size);
+  const neons = [];
   root.traverse((o) => {
     // Every surface is drawn from both sides, as Blender's viewport does: the cabinet's inside walls are seen from behind through
     // the window, and single-sided they vanished, leaving holes onto the page behind the drinks.
     if (o.isMesh && o.material) { o.material.side = THREE.DoubleSide; }
-    // The glass (mat24, exported at 40% grey) is made clearer, so the drinks are not seen through a film: the pane most of all.
-    if (o.isMesh && o.material && o.material.transparent && o.material.name === 'mat24') { const b = new THREE.Box3().setFromObject(o), d = b.getSize(new THREE.Vector3());
-      o.material = o.material.clone(); o.material.depthWrite = false; o.material.opacity = d.z < 0.01 && d.x > 0.3 ? 0.05 : 0.1; } // the pane itself, or the rest of the glass (now that solid walls stand behind it)
+    // GLASS is made clearer, so the drinks are not seen through a film. It is found by what it is, not by a name (the cabinet was
+    // replaced on 2026-11-30 and its glass came with new names): any see-through surface as large as a window pane, and the old
+    // shelf glass `mat24`. A bottle's clear shell is far too small to count.
+    if (o.isMesh && o.material && o.material.transparent) { const d = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()), sheet = Math.max(d.x, d.y) > 0.5 && Math.min(d.x, d.y) > 0.3;
+      if (sheet || o.material.name === 'mat24') { o.material = o.material.clone(); o.material.depthWrite = false; o.material.opacity = Math.min(o.material.opacity, sheet ? 0.06 : 0.1); if (sheet) lit.glass.push(o.material); } }
+    // Strongly emissive things: the shelf strips answer to the `glow` dial, everything else (neon tubes, a neon sign) to `neon`.
+    if (o.isMesh && o.material && !/^Button_/.test(o.name) && o.material.emissive && (o.material.emissive.r + o.material.emissive.g + o.material.emissive.b) > 0 && (o.material.emissiveIntensity || 1) > 1.5) {
+      if (/^Warm[ _]Strip/i.test(o.name)) lit.glow.push([o.material, o.material.emissiveIntensity]); else { lit.neon.push([o.material, o.material.emissiveIntensity]); neons.push(o); } }
     if (/^Button_/.test(o.name)) state.buttons.push(o);
-    for (const [k, n] of Object.entries(HOPPER)) if (o.name === n) { state.hopper[k] = { o, pos: o.position.clone(), quat: o.quaternion.clone() }; o.visible = false; }
+    for (const [k, names] of Object.entries(HOPPER)) if (names.includes(o.name) && (!state.hopper[k] || names.indexOf(o.name) < names.indexOf(state.hopper[k].o.name))) { if (state.hopper[k]) state.hopper[k].o.visible = false; state.hopper[k] = { o, pos: o.position.clone(), quat: o.quaternion.clone() }; o.visible = false; }
     if (o.name === 'Coin') { state.coin = o; state.coinHome = o.position.clone(); o.visible = false; }
   });
+  // NEON. An emissive surface is only bright here: a browser adds no bloom, so nothing spreads around it as it does in Blender.
+  // Three things make it read as neon: (1) a neon sign's tube is usually an emissive core inside a glass shell, and exported glass
+  // (40% white, metallic) sits over the core like frosted metal, so see-through parts of the same object are thinned; (2) a soft
+  // halo, drawn as three see-through shells of the tube itself, each pushed a little further out along its surface and added to
+  // what is behind; (3) a faint light of the neon's own colour, so it tints what it hangs on.
+  for (const o of neons) { let top = o; while (top.parent && top.parent !== root) top = top.parent;
+    if (top !== o) top.traverse((m) => { if (m.isMesh && m.material && m.material.transparent && !m.userData.halo) { m.material = m.material.clone(); m.material.opacity = Math.min(m.material.opacity, 0.1); m.material.metalness = 0; m.material.depthWrite = false; } });
+    const col = o.material.emissive.clone(), ws = o.getWorldScale(new THREE.Vector3()).x || 1;
+    for (const [t, a] of [[0.003, 0.3], [0.008, 0.16], [0.018, 0.08]]) { const mat = new THREE.ShaderMaterial({ uniforms: { c: { value: col }, a: { value: a }, t: { value: t / ws }, k: { value: 1 } },
+        vertexShader: 'uniform float t; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normalize(normal) * t, 1.0); }',
+        fragmentShader: 'uniform vec3 c; uniform float a; uniform float k; void main(){ gl_FragColor = vec4(c, a * k); }', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      const shell = new THREE.Mesh(o.geometry, mat); shell.userData.halo = true; shell.renderOrder = 5; o.add(shell); lit.halo.push(mat); }
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), l = new THREE.PointLight(col, 0.05, 0.9, 2); l.position.copy(c); rig.add(l); lit.neonLights.push([l, 0.05]); }
   // THE SHELF LIGHTS. Blender's lights only reach here if the .glb was exported with them (glTF export > Include > Punctual Lights);
   // GLTFLoader then builds them and they are used as they come. Until then, warm lights are hung where the model's own
   // "Warm Strip" bars are (three to a row, a little in front of the drinks), plus a small one in the hopper, to give the look of
   // the Blender scene: pools of warm light on each shelf in a dim cabinet.
-  let own = 0; root.traverse((o) => { if (o.isLight) { own++; o.intensity *= LIGHT_SCALE; if (o.isSpotLight) { o.distance = 1.2; o.penumbra = Math.max(o.penumbra, 0.6); } } }); state.ownLights = own;
+  let own = 0; root.traverse((o) => { if (o.isLight) { own++; o.intensity *= LIGHT_SCALE; lit.shelf.push([o, o.intensity]); if (o.isSpotLight) { o.distance = 1.2; o.penumbra = Math.max(o.penumbra, 0.6); } } }); state.ownLights = own;
   { const f0 = state.buttons.length && new THREE.Box3().setFromObject(state.buttons[0]).getCenter(new THREE.Vector3()).z < state.center.z ? -1 : 1;
-    if (!own) root.traverse((o) => { if (!/^Warm Strip/.test(o.name)) return; const p = o.getWorldPosition(new THREE.Vector3());
-      for (const dx of [-0.2, 0, 0.2]) { const l = new THREE.PointLight(0xffb45c, 0.07, 0.75, 2); l.position.set(p.x + dx, p.y - 0.03, p.z + f0 * 0.05); rig.add(l); } });
-    const ref = state.hopper.hops || state.hopper.coffee; if (ref) { const l = new THREE.PointLight(0xfff0d8, 0.035, 0.6, 2); l.position.set(ref.pos.x, ref.pos.y + 0.12, ref.pos.z + f0 * 0.06); rig.add(l); } }
+    // For each strip: four warm SPOTLIGHTS across its width (one to a product, as the rows hold four), hung just under the strip
+    // and a little in front of the drinks, each aimed down and back at its product. A spot lights the product and its label and
+    // leaves the cabinet's face alone (point lights out in front of the glass, tried first, lit the whole front panel as well).
+    // Sized from the strip, so a wider or narrower cabinet is lit the same way. The `shelf` dial multiplies SPOT.
+    const SPOT = 0.16;
+    // (GLTFLoader turns the spaces in a node's name into underscores: "Warm_Strip_-_Top_Row". Until 2026-11-30 this looked for
+    // "Warm Strip" with a space, found nothing, and hung no lights at all.)
+    if (!own) root.traverse((o) => { if (!/^Warm[ _]Strip/i.test(o.name)) return; const b = new THREE.Box3().setFromObject(o), p = b.getCenter(new THREE.Vector3()), w = b.max.x - b.min.x;
+      for (let i = 0; i < 4; i++) { const x = b.min.x + w * (0.125 + i * 0.25), l = new THREE.SpotLight(0xffc27a, SPOT, 1.1, 0.62, 0.75, 2);
+        l.position.set(x, p.y - 0.01, p.z + f0 * 0.15); l.target.position.set(x, p.y - 0.24, p.z - f0 * 0.01); rig.add(l, l.target); lit.shelf.push([l, SPOT]); } });
+    const ref = state.hopper.liquid80 || state.hopper.hops || state.hopper.coffee || state.hopper.energy;
+    // THE TRAY FLARE: a lamp in the hopper, dark until something lands; then it flares and settles, so the eye goes to what dropped.
+    if (ref) { const l = new THREE.PointLight(0xffe6bd, 0, 1.0, 2); l.position.set(state.center.x, ref.pos.y + 0.13, ref.pos.z + f0 * 0.1); rig.add(l); state.trayLamp = l; }
+    if (ref && own) { const l = new THREE.PointLight(0xfff0d8, 0.035, 0.6, 2); l.position.set(ref.pos.x, ref.pos.y + 0.12, ref.pos.z + f0 * 0.06); rig.add(l); } }
   // THE COIN TRAY: the bottom of the coin unit (COIN-DR0P), where a returned coin lands.
   root.traverse((o) => { if (o.name === 'COIN-DR0P' && state.coinHome) { const b = new THREE.Box3().setFromObject(o); state.trayBox = b; } });
+  // A drink the model has no hopper can for falls as the nearest one it does have (the 2026-11-30 cabinet has no Hopium Hops:
+  // Liquid80 stands in for it), so the hopper is never empty after a win.
+  for (const [k, alt] of [['hops', 'energy']]) if (!state.hopper[k] && state.hopper[alt]) state.hopper[k] = state.hopper[alt];
   // which way the front faces: the buttons stand proud of it
   if (state.buttons.length) { const b = new THREE.Box3().setFromObject(state.buttons[0]); state.front = b.getCenter(new THREE.Vector3()).z < state.center.z ? -1 : 1; }
   for (const b of state.buttons) { b.userData.home = b.position.clone(); b.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.userData.glow = m.material.emissiveIntensity ?? 1; } }); }
+  applyTune(); if (new URLSearchParams(location.search).has('tune')) tunePanel();
+  // THE DOOR of the hopper: it swings open (tune.door degrees, about its top edge) once a drink or the jackpot has landed, and
+  // shuts when the next coin goes in. A pivot at the hinge carries it, so the model's own origin for Door does not matter.
+  { const d = root.getObjectByName('Door'); if (d) { rig.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(d), piv = new THREE.Group(); piv.position.set((b.min.x + b.max.x) / 2, DOOR_HINGE === 'top' ? b.max.y : b.min.y, (b.min.z + b.max.z) / 2); rig.add(piv); piv.attach(d); state.door = piv; state.doorBox = b; } }
   frame(); state.ready = true; msg.remove(); tell({ type: 'vm-ready', buttons: state.buttons.map((b) => b.name) });
 }, fail)).catch(fail);
+
+// The dials, applied. Room light: the three general lights keep their proportions.
+const ROOM = { env: 0.12, hemi: 0.18, key: 0.6 };
+function applyTune() { renderer.toneMappingExposure = tune.exposure; scene.environmentIntensity = ROOM.env * tune.room; hemi.intensity = ROOM.hemi * tune.room; key.intensity = ROOM.key * tune.room;
+  for (const [l, base] of lit.shelf) l.intensity = base * tune.shelf; for (const m of lit.glass) m.opacity = tune.glass; for (const [m, base] of lit.glow) m.emissiveIntensity = base * tune.glow;
+  for (const [m, base] of lit.neon) m.emissiveIntensity = base * tune.neon; for (const m of lit.halo) m.uniforms.k.value = tune.neon; for (const [l, base] of lit.neonLights) l.intensity = base * tune.neon; }
+function tunePanel() { const box = document.createElement('form'); box.id = 'tune';
+  const row = (k) => `<label>${k}<input type="range" name="${k}" min="${TUNE_RANGE[k][0]}" max="${TUNE_RANGE[k][1]}" step="${TUNE_RANGE[k][2]}" value="${tune[k]}"><output>${tune[k]}</output></label>`;
+  // EFFECTS: every result the game can send, played here on demand (for looking at the animations, and for timing sounds to them).
+  // "as in the game" plays the coin, the shake and then the result, with the game's wait (WAIT) and its sounds; untick it to see the result alone.
+  const NAMES = { energy: 'Hopium Hops', coffee: 'Coffee', liquid80: 'Fluid80 Tea', hops: 'Hopium Hops' }, seenCans = new Set(), drops = [];
+  for (const k of ['energy', 'liquid80', 'coffee', 'hops']) { const h = state.hopper[k]; if (h && !seenCans.has(h.o)) { seenCans.add(h.o); drops.push(k); } }
+  const fx = [...drops.map((k) => [k, 'Drop: ' + NAMES[k]]), ['eat', 'Eats the coin'], ['jackpot', 'Jackpot'], ['refund', 'Coin back'], ['shake', 'Shake only'], ['clear', 'Empty the hopper']];
+  box.innerHTML = `<b>Lighting and motion</b>${Object.keys(TUNE_DEFAULTS).map(row).join('')}<div><button type="button" name="reset">Reset</button><small>saved in this browser as you move them</small></div><code></code>
+    <b>Effects</b><div class="fx">${fx.map(([k, label]) => `<button type="button" data-fx="${k}">${label}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" name="full" checked> as in the game (coin, shake, then the result)</label>${mended.length ? `<b style="color:#ff9a8f">Mended on loading</b><small>${mended.join('<br>')}</small>` : ''}`;
+  let pending = 0;
+  box.querySelector('.fx').addEventListener('click', (ev) => { const k = ev.target.dataset && ev.target.dataset.fx; if (!k) return; clearTimeout(pending);
+    if (k === 'clear') { state.shake = 0; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); clearHopper(); coinBack(); return; }
+    if (k === 'shake') { clearHopper(); state.shake = 1; sfx('rattle'); pending = setTimeout(() => result('eat'), 1500); return; }
+    if (!box.elements.full.checked) { result(k); sfx(sfxFor(k)); return; }
+    coinIn(); clearHopper(); state.shake = 1; sfx('coin'); setTimeout(() => sfx('rattle'), 300); pending = setTimeout(() => { sfxStop('rattle'); result(k); sfx(sfxFor(k)); }, WAIT); });
+  const show = () => { box.querySelector('code').textContent = JSON.stringify(tune); for (const k of Object.keys(tune)) { box.elements[k].value = tune[k]; box.elements[k].nextElementSibling.textContent = tune[k]; } };
+  const save = () => { try { localStorage.setItem(TUNE_KEY, JSON.stringify(tune)); } catch (e) { /* cannot save here */ } };
+  box.addEventListener('input', (ev) => { const k = ev.target.name; if (!(k in tune) || ev.target.type !== 'range') return; tune[k] = +ev.target.value; applyTune(); show(); save(); });
+  box.elements.reset.onclick = () => { Object.assign(tune, TUNE_DEFAULTS); try { localStorage.removeItem(TUNE_KEY); } catch (e) { /* nothing to clear */ } applyTune(); show(); };
+  document.body.appendChild(box); show(); }
 
 // Fill the view with the part that matters, a little off the straight-on so it reads as a solid thing. The bottom of the cabinet
 // (CROP of its height, the blank plinth under the hopper) is left out of the fit so the buttons and labels are as large as they
 // can be (2026-11-29: at a full-cabinet fit the buttons were too small to read).
 const CROP = 0.2;
+const VIEW_YAW = 0.1, VIEW_PITCH = 0.03; // radians: a little off straight-on, so the cabinet has some depth
 function frame() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h;
   const s = state.size, half = THREE.MathUtils.degToRad(camera.fov / 2), seen = s.y * (1 - CROP); state.aim = new THREE.Vector3(state.center.x, state.center.y + s.y * CROP / 2, state.center.z);
   const fitH = (seen * 0.503) / Math.tan(half), fitW = (s.x * 0.58) / (Math.tan(half) * camera.aspect);
@@ -116,28 +237,41 @@ function coinToTray() { const c = state.coin, tb = state.trayBox; if (!c) return
   // it lands on the little ledge at the front of the coin unit: just proud of the black opening, so it can be seen
   const a = state.coinHome, b = new THREE.Vector3(a.x, tb.min.y + 0.052, 0), z = (state.front < 0 ? tb.min.z : tb.max.z) - state.front * 0.014;
   tween(480, (t) => { const e = bounce(t); c.position.set(b.x, a.y + (b.y - a.y) * e, a.z + (z - a.z) * ease(t)); }); }
-function clearHopper() { for (const h of Object.values(state.hopper)) h.o.visible = false; for (const c of state.coins) c.parent && c.parent.remove(c); state.coins = []; }
-function drop(k) { const h = state.hopper[k]; if (!h) return; const o = h.o; o.visible = true; o.quaternion.copy(h.quat); const y0 = h.pos.y + state.size.y * 0.12;
+const DOOR_HINGE = 'top';
+function doorOpen(after) { const p = state.door; if (!p || !tune.door) return; const to = THREE.MathUtils.degToRad(tune.door) * (state.front < 0 ? -1 : 1), id = (state.doorRun = (state.doorRun || 0) + 1);
+  setTimeout(() => { if (state.doorRun === id) tween(520, (t) => { if (state.doorRun === id) p.rotation.x = to * ease(t); }); }, reduced ? 0 : after); }
+function doorShut() { state.doorRun = (state.doorRun || 0) + 1; if (state.door) state.door.rotation.x = 0; }
+const FLARE = { peak: 2.2, rest: 0.6 }; // the tray lamp: its brightest, and what it settles to while the drink lies there
+function flare(big) { const l = state.trayLamp; if (!l) return; const pk = FLARE.peak * (big ? 1.5 : 1); tween(1300, (t) => { l.intensity = t < 0.1 ? pk * t / 0.1 : FLARE.rest + (pk - FLARE.rest) * (1 - ease((t - 0.1) / 0.9)); }); }
+function clearHopper() { doorShut(); if (state.trayLamp) state.trayLamp.intensity = 0; for (const h of Object.values(state.hopper)) h.o.visible = false; for (const c of state.coins) c.parent && c.parent.remove(c); state.coins = []; }
+function drop(k) { const h = state.hopper[k]; if (!h) return; const o = h.o; o.visible = true; o.quaternion.copy(h.quat); const y0 = h.pos.y + state.size.y * (k === 'liquid80' ? tune.energyFrom : 0.12) /* the bottle (the tea now) starts lower: the `energyFrom` dial */;
   const spin = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.9);
   tween(620, (t) => { const e = bounce(t); o.position.set(h.pos.x, y0 + (h.pos.y - y0) * e, h.pos.z); o.quaternion.copy(h.quat).multiply(new THREE.Quaternion().slerpQuaternions(spin, new THREE.Quaternion(), ease(t))); }); }
 function jackpot() { const c = state.coin, ref = state.hopper.hops || state.hopper.coffee || state.hopper.energy; if (!c || !ref) return; const base = ref.pos, parent = c.parent;
-  for (let i = 0; i < 12; i++) { const k = c.clone(); k.visible = false; parent.add(k); state.coins.push(k);
-    const x = base.x + (Math.random() - 0.4) * state.size.x * 0.34, y = base.y - 0.02 + Math.random() * 0.05, z = base.z + (Math.random() - 0.5) * 0.05, y0 = y + state.size.y * 0.13, rz = Math.random() * 6.28;
-    setTimeout(() => { k.visible = true; k.rotation.z = rz; tween(520, (t) => { k.position.set(x, y0 + (y - y0) * bounce(t), z); k.rotation.y = (1 - t) * 6; }); }, reduced ? 0 : i * 70); } }
+  for (let i = 0; i < 24; i++) { const k = c.clone(); k.visible = false; parent.add(k); state.coins.push(k);
+    const x = base.x + tune.coinX * state.front + (Math.random() - 0.4) * state.size.x * 0.34, y = base.y + tune.coinY + Math.random() * 0.012, z = base.z + tune.coinZ * state.front + (Math.random() - 0.5) * 0.05, y0 = y + state.size.y * 0.13, rz = Math.random() * 6.28;
+    setTimeout(() => { k.visible = true; k.rotation.z = rz; tween(520, (t) => { k.position.set(x, y0 + (y - y0) * bounce(t), z); k.rotation.y = (1 - t) * 6; }); }, reduced ? 0 : i * 40); } }
 function result(out) { state.shake = 0; rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); clearHopper();
-  if (state.hopper[out]) drop(out); else if (out === 'jackpot') { jackpot(); coinToTray(); } else if (out === 'refund') coinToTray(); }
+  if (state.hopper[out]) { drop(out); flare(); doorOpen(700); } else if (out === 'jackpot') { jackpot(); coinToTray(); flare(true); doorOpen(1450); } else if (out === 'refund') coinToTray(); }
 
 // ── pointer ──
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function buttonAt(ev) { const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
-  state.lookTo.x = ptr.x; state.lookTo.y = ptr.y;
   const hit = ray.intersectObjects(state.buttons, true)[0]; if (!hit) return null; let o = hit.object; while (o && !/^Button_/.test(o.name)) o = o.parent; return o; }
 function glow(b, on) { if (!b) return; b.traverse((m) => { if (m.isMesh) m.material.emissiveIntensity = (m.userData.glow || 1) * (on ? 1.9 : 1); }); }
 canvas.addEventListener('pointermove', (ev) => { if (!state.ready) return; const b = buttonAt(ev); if (b !== state.hover) { glow(state.hover, false); glow(b, true); state.hover = b; canvas.style.cursor = b ? 'pointer' : 'default'; } });
-canvas.addEventListener('pointerleave', () => { glow(state.hover, false); state.hover = null; state.lookTo.x = 0; state.lookTo.y = 0; });
-let demoAt = 0; const DEMO_OUTS = ['hops', 'eat', 'coffee', 'jackpot', 'energy', 'liquid80', 'refund'];
+canvas.addEventListener('pointerleave', () => { glow(state.hover, false); state.hover = null; });
+// SOUND, here only when the page is opened by itself (the tuning page): in the game the table plays the same files through its own
+// sound system and its mute button. coin and rattle as the money goes in; drop, nothing or jackpot as the result lands.
+const SFX = DEMO ? Object.fromEntries(['coin', 'rattle', 'drop', 'nothing', 'jackpot'].map((k) => { const a = new Audio('/playtest3/vm-' + k + '.mp3'); a.preload = 'auto'; a.volume = 0.5; return [k, a]; })) : null;
+function sfx(k) { const a = SFX && SFX[k]; if (!a) return; try { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no sound: carry on */ } }
+function sfxStop(k) { const a = SFX && SFX[k]; if (a) { try { a.pause(); } catch (e) { /* nothing playing */ } } }
+const sfxFor = (out) => state.hopper[out] ? 'drop' : out === 'jackpot' ? 'jackpot' : out === 'refund' ? 'coin' : 'nothing';
+// On the tuning page a pressed button mostly delivers its own drink, as it does in the game when the machine works.
+let demoAt = 0; const DEMO_OUTS = ['pick', 'eat', 'pick', 'jackpot', 'pick', 'refund'];
+const pickOf = (b) => { const n = (b && b.name) || ''; return /fluid|liquid|tea/i.test(n) ? 'liquid80' : /coffee/i.test(n) ? 'coffee' : /hop|energy/i.test(n) ? 'energy' : 'coffee'; };
 function press(b) { pressButton(b); if (!DEMO) { tell({ type: 'vm-press', button: b ? b.name : null }); return; }
-  coinIn(); clearHopper(); state.shake = 1; setTimeout(() => result(DEMO_OUTS[demoAt++ % DEMO_OUTS.length]), 900); }
+  coinIn(); clearHopper(); state.shake = 1; sfx('coin'); setTimeout(() => sfx('rattle'), 300); setTimeout(() => { let out = DEMO_OUTS[demoAt++ % DEMO_OUTS.length]; if (out === 'pick') out = pickOf(b); sfxStop('rattle'); result(out); sfx(sfxFor(out)); }, WAIT); }
 canvas.addEventListener('click', (ev) => { if (!state.ready) return; const b = buttonAt(ev); if (b) press(b); });
 canvas.addEventListener('keydown', (ev) => { if (state.ready && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); press(state.buttons[0]); } });
 window.addEventListener('message', (ev) => { if (ev.origin !== location.origin || !ev.data) return; const m = ev.data;
@@ -148,10 +282,10 @@ window.addEventListener('message', (ev) => { if (ev.origin !== location.origin |
 // ── loop ──
 function tick(now) { requestAnimationFrame(tick); if (!state.ready) return;
   for (let i = state.anims.length - 1; i >= 0; i--) { const a = state.anims[i], t = Math.min(1, (now - a.t0) / a.ms); a.step(t); if (t >= 1) { state.anims.splice(i, 1); a.done && a.done(); } }
-  if (state.shake && !reduced) { rig.rotation.z = Math.sin(now * 0.045) * 0.012; rig.position.x = Math.sin(now * 0.071) * 0.006; }
-  // a slow look-around that follows the pointer: enough to show it is a solid object
-  state.look.x += (state.lookTo.x - state.look.x) * 0.06; state.look.y += (state.lookTo.y - state.look.y) * 0.06;
-  const c = state.aim || state.center, yaw = (reduced ? 0 : state.look.x * 0.16) + 0.1, pitch = (reduced ? 0 : state.look.y * 0.05) + 0.03, f = state.front, d = state.dist;
+  if (state.shake && !reduced) { rig.rotation.z = Math.sin(now * 0.045 * tune.shakeRate) * 0.012 * tune.shake; rig.position.x = Math.sin(now * 0.071 * tune.shakeRate) * 0.006 * tune.shake; }
+  // The view is fixed (2026-11-30): the machine does not turn, and does not follow the pointer. VIEW_YAW and VIEW_PITCH set the
+  // one angle it is seen from (0 and 0 for dead straight on).
+  const c = state.aim || state.center, yaw = VIEW_YAW, pitch = VIEW_PITCH, f = state.front, d = state.dist;
   camera.position.set(c.x + f * Math.sin(yaw) * d * -1, c.y + Math.sin(pitch) * d, c.z + f * Math.cos(yaw) * d); camera.lookAt(c);
   key.position.set(camera.position.x - f * 1.2, c.y + 2.2, camera.position.z);
   renderer.render(scene, camera); }

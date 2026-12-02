@@ -13,7 +13,7 @@ const ARGV = process.argv.slice(2); const arg = (k, d) => { const i = ARGV.index
 const GAMES = +arg('games', 8000), SEED = +arg('seed', 424200), MODE = arg('mode', 'shuffle'), PAIRS = !!arg('pairs', null), SETS = !!arg('sets', null), TRADE = !!arg('trade', null), MIN = +arg('min', 20), BONUS = +arg('bonus', 50);
 export const COMPANION = { // Trader -> [card, kind, amount]
   prospector: ['oil', 'gamble', 1],        // Brent Crude · Oil Field Claim: his wells gush on one more face
-  garth: ['short', 'special'],             // Garth Raider · The Short: his Shorts pay $150M
+  garth: ['short', 'special'],             // Garth Gila · The Short: his Shorts pay $150M
   monje: ['talisman', 'special'],          // Saint GR80 · Pocket Saint: equipping it lights a candle
   unicornio: ['semilla', 'special'],       // Eugene · Seed Round: it blooms in two rounds, not four
   abuela: ['racehorse', 'gamble', 1],      // The Gambler · Racehorse: her horse wins on one more face (on top of Lucky Streak)

@@ -19,7 +19,7 @@ export const TRINITY = {
   general:       { liq: 3, cred: 1, eq: 3 }, // the rock
   diablito:      { liq: 2.5, cred: 0, eq: 0 }, // no halo, no composure: he lives on his wager
   prospector:    { liq: 2.5, cred: 1, eq: 1 },
-  garth:         { liq: 2.5, cred: 1, eq: 2 }, // Garth Raider (2026-11-26)
+  garth:         { liq: 2.5, cred: 1, eq: 2 }, // Garth Gila (2026-11-26)
   abuela:        { liq: 2.5, cred: 2, eq: 2 }, // respected, unflappable
   unicornio:     { liq: 2.5, cred: 1, eq: 1 },
   celebridad:    { liq: 2, cred: 2, eq: 0 }, // pays well, falls at the first Calamity
@@ -33,18 +33,25 @@ export const TRINITY = {
 //   logos   INSIGHT    when you draw for your turn, look at this many cards and keep one
 //   ethos   CHARACTER  what good standing pays, $5M a point
 //   pathos  NERVE      a Calamity played on you fails on a d8 roll of this or lower
+// INSIGHT · INFLUENCE · NERVE (2026-12-01, the evening): the three traits. The keys are still logos, ethos, pathos.
+//   logos   INSIGHT    when you draw for your turn, look at this many cards and keep one (at 4, read the next Fate)
+//   ethos   INFLUENCE  a Calamity you play that your rival's Nerve would turn away lands anyway on a d8 roll of this or lower
+//   pathos  NERVE      a Calamity played on you fails on a d8 roll of this or lower; and when the market's offer die shows
+//                      less than this, it is rolled again (you hold out for a second offer)
+// Liquidity is gone from the traits: every player starts with the same money. The Influence numbers were dealt afresh to suit
+// (pt3-trial-trait3.mjs: FIT_INFL), so a Trader's three no longer add up to eight.
 export const ATTRS = {
-  investigadora: { logos: 4, ethos: 3, pathos: 1 }, // Marisol: she reads everything
+  investigadora: { logos: 4, ethos: 2, pathos: 1 }, // Marisol: she reads everything
   bot:           { logos: 4, ethos: 1, pathos: 3 }, // The Octobot: all calculation, no name to lose
   celebridad:    { logos: 3, ethos: 4, pathos: 1 }, // The Influencer: her name is the product
   unicornio:     { logos: 3, ethos: 3, pathos: 2 }, // Eugene
-  general:       { logos: 3, ethos: 2, pathos: 3 }, // Byzantine General
-  diablito:      { logos: 3, ethos: 1, pathos: 4 }, // Connor: clever, shameless, all appetite
-  prospector:    { logos: 2, ethos: 3, pathos: 3 }, // Brent Crude (The Prospector until 2026-11-26)
-  garth:         { logos: 4, ethos: 2, pathos: 2 }, // Garth Raider: he knows exactly what he is doing, has a name to spend, and is not brave
-  gato:          { logos: 2, ethos: 2, pathos: 4 }, // Virgil: nothing rattles a cat
-  monje:         { logos: 1, ethos: 4, pathos: 3 }, // Saint GR80: faith over analysis
-  abuela:        { logos: 1, ethos: 3, pathos: 4 }, // The Gambler: respected, and all heart
+  general:       { logos: 3, ethos: 3, pathos: 3 }, // Byzantine General
+  diablito:      { logos: 3, ethos: 3, pathos: 4 }, // Connor: clever, shameless, all appetite
+  prospector:    { logos: 2, ethos: 2, pathos: 3 }, // Brent Crude (The Prospector until 2026-11-26)
+  garth:         { logos: 4, ethos: 3, pathos: 2 }, // Garth Gila: he knows exactly what he is doing, has a name to spend, and is not brave
+  gato:          { logos: 2, ethos: 1, pathos: 4 }, // Virgil: nothing rattles a cat
+  monje:         { logos: 1, ethos: 3, pathos: 3 }, // Saint GR80: faith over analysis
+  abuela:        { logos: 1, ethos: 2, pathos: 4 }, // The Gambler: respected, and all heart
 };
 // TRADE ONLY (2026-11-24, later the same day as free Traders): a Trader earns nothing for sitting at the desk. Money comes
 // from trading, and Ethos is a better price: each point adds ETHOS_UNIT $M to every Asset sold in good standing.
@@ -66,7 +73,7 @@ export const TRINITY_TEXT = {
   abuela: "Every die you roll counts one in your favor.", // Lucky Streak, widened on 2026-11-24 (it was gambles only)
   prospector: "Assets you buy cost $20M less.",
   garth: "In a bear market, your Assets sell for more instead of less.",
-  general: "When a Calamity fails against your Pathos, collect $10M.",
+  general: "When a Calamity fails against your Nerve, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $50M.",
   monje: "When you light a candle, collect $10M.",

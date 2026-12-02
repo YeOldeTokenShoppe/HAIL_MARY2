@@ -38,7 +38,7 @@ export const DESIGNS = [
   // turn's draw she peeks at the top card and may send it to the bottom —
   // the one Trader who can dodge the weather instead of weathering it.
   D('investigadora', 'La Investigadora', 'trader', 3, { prefers: 'espresso', companion: { card: 'bluechip', short: 'Blue Chip costs $20M less', kind: 'cost', off: 2, text: 'costs $20M less to buy' }, liq: 3, cred: 14, eq: 1, abilityName: 'Due Diligence', text: 'The top card of your deck is face up to you. Once on your turn, you may put it on the bottom' }),
-  D('monje', 'El Monje', 'trader', 1, { prefers: 'espresso', companion: { card: 'talisman', short: 'Pocket Saint lights a candle', kind: 'special', candle: true, text: 'lights a candle when he equips it' }, liq: 1, cred: 22, eq: 2, abilityName: 'Vow of Prosperity', text: 'When you light a candle, bank 25 Prosperity' }),
+  D('monje', 'El Monje', 'trader', 1, { prefers: 'espresso', companion: { card: 'rosary', short: 'The Rosary lights a candle', kind: 'special', candle: true, text: 'lights a candle when he equips it' }, liq: 1, cred: 22, eq: 2, abilityName: 'Vow of Prosperity', text: 'When you light a candle, bank 25 Prosperity' }),
   D('diablito', 'El Diablito', 'trader', 2, { prefers: 'energy', companion: { card: 'perp', short: 'Perpetuals double his wager', kind: 'special', wager: 2, text: 'doubles his wager while he holds it' }, liq: 2, cred: 10, eq: 0, abilityName: 'Devil’s Wager', text: 'At the start of your turn, flip a coin: heads, collect 1 Liquidity; tails, El Diablito loses 1 CRED' }),
   D('celebridad', 'The Influencer', 'trader', 3, { prefers: 'energy', companion: { card: 'meme', short: 'Meme Coin: +2 winning faces', kind: 'gamble', n: 2, text: 'moons on two more faces of the die' }, liq: 3, cred: 8, eq: 0, abilityName: 'Star Power', text: 'The influencer: pay 1 when banking from a card, +25 Prosperity', printName: 'La Influencer' }),
   D('abuela', 'La Abuela', 'trader', 2, { prefers: 'alcohol', companion: { card: 'racehorse', short: 'Racehorse: +1 winning face', kind: 'gamble', n: 1, text: 'wins on one more face of the die' }, liq: 2, cred: 18, eq: 1, abilityName: 'Lucky Streak', text: 'The gambling grandmother: your gambles moon on 4+ instead of 5+' }),
@@ -52,14 +52,14 @@ export const DESIGNS = [
   // Tech Stock the turn it buys it · `wager` Connor's wager is multiplied while he holds Perpetuals · `rent` Virgil collects that many
   // coins a turn from Real Estate · kind 'cost', `off` Marisol pays that many coins less for a Blue Chip · `growth` Byzantine
   // General's Savings Bond grows that many times as fast.
-  // GARTH RAIDER (2026-11-26): the 80s corporate raider. He makes money when the market falls: in a bear market his Assets sell
+  // Garth Gila (2026-11-26): the 80s corporate raider. He makes money when the market falls: in a bear market his Assets sell
   // for more instead of less (`bearish`; saleBonusFor() in the engine). Logos 4, Ethos 2, Pathos 2 (trinity.js).
-  D('garth', 'Garth Raider', 'trader', 2, { prefers: 'espresso', companion: { card: 'short', short: 'The Short pays $150M', kind: 'special', more: 5, text: 'pays $150M instead of $100M' }, abilityName: 'Avarice', bearish: true, text: 'In a bear market, your Assets sell for more instead of less' }),
+  D('garth', 'Garth Gila', 'trader', 2, { prefers: 'espresso', companion: { card: 'short', short: 'The Short pays $150M', kind: 'special', more: 5, text: 'pays $150M instead of $100M' }, abilityName: 'Avarice is Awesome', bearish: true, text: 'In a bear market, your Assets sell for more instead of less' }),
   D('prospector', 'El Gambusino', 'trader', 2, { prefers: 'alcohol', companion: { card: 'oil', short: 'Oil Field Claim: +1 winning face', kind: 'gamble', n: 1, text: 'gushes on one more face of the die' }, liq: 2, cred: 15, eq: 1, abilityName: 'Prospector’s Eye', text: 'Assets you buy cost 1 less' }),
   // The Byzantine Generals: a Calamity has to reach consensus before it lands.
   D('general', 'Byzantine General', 'trader', 2, { prefers: 'alcohol', companion: { card: 'bono', short: 'Savings Bond grows double', kind: 'special', growth: 2, text: 'grows twice as fast' }, liq: 2, cred: 14, eq: 3, abilityName: 'Fault Tolerance', text: 'When a Calamity fails against your Equanimity, collect 1 Liquidity', printName: 'El General' }),
   // The trading bot: fat income, no soul. Scandal has nothing to grip; the shrine hears nothing.
-  D('bot', 'The Bot', 'trader', 3, { companion: { card: 'tech', short: 'Tech Stock sells same turn', kind: 'special', fast: true, text: 'can be sold on the turn it is bought' }, liq: 3, cred: 6, eq: 3, abilityName: 'Eight Arms', armsBuy: true, text: 'After your main action, you may also buy or sell one Asset. It cannot pray: while it sits, your Graces go unheard', printName: 'El Octobot' }),
+  D('bot', 'The Bot', 'trader', 3, { companion: { card: 'tech', short: 'Tech Stock sells same turn', kind: 'special', fast: true, text: 'can be sold on the turn it is bought' }, liq: 3, cred: 6, eq: 3, abilityName: 'Eight Arms, No Soul', armsBuy: true, text: 'After your main action, you may also buy or sell one Asset. It cannot pray: while it sits, your Graces go unheard', printName: 'El Octobot' }),
   D('tech', 'Tech Stock', 'asset', 3, { cash: 5, pros: 100, tech: true }),
   // The degen asset, and the only gamble: sell safe for cash, or roll the die for
   // Prosperity. (Was two cards — Meme Coin's body with Shitcoin's upside.)
@@ -94,6 +94,10 @@ export const DESIGNS = [
   // until that Asset leaves the rival's portfolio by any road (sold, rugged, wrecked, panic-sold, moved), and then pays `short`
   // coins: unless the rival sold it in a round when the market adds to sale prices. An Event played from the hand, like Seed Round.
   D('short', 'The Short', 'event', 2, { played: true, short: 10, text: 'Play on an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }),
+  // LIMIT ORDER (2026-12-01, Michelle's pick for The Offering's place): the first card that plays with the market's offer. It is not
+  // played as an action: when the die offers less than an Asset's price, discard this from your hand and the sale fills
+  // at the price: the die is ignored (`limit`; sellAsset() in the engine). As a sell limit works. Free.
+  D('limit', 'Limit Order', 'event', 0, { played: true, limit: true, text: 'When the market offers less than an Asset’s price, play this: sell at the price instead' }),
   D('inherit', 'The Inheritance', 'event', 0, { cash: 5, pros: 100, trust: 5, choice: true, played: true, text: 'Take 5 Liquidity now — or put it in trust: five rounds on, bank 100' }),
   // The two that replaced Rocket (2026-11-10). Called Events that care what is on
   // your table: suffering pays for Devotion, the Degen windfall leaks to the room.
@@ -123,7 +127,7 @@ export const DESIGNS = [
   // Paper Hands (2026-11-21): a condition. Each turn it stays, its victim sells the Asset they bought most
   // recently (the same Asset a Rug Pull would take) at its cash price, the lower of its two. Cleared by
   // The Stimulus or The Miracle Tortilla; Diamond Hands turns it away.
-  // Paper Hands left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // Paper Hands left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('paperhands', 'Paper Hands', 'hazard', 3, { text: 'At the start of each turn, they sell the Asset they bought most recently, for its cash price' }),
   D('taxman', 'Tax Collector', 'hazard', 2, { text: 'Pay 1 to the bank at the start of each turn' }),
   D('trap', 'Liquidity Trap', 'hazard', 3, { text: 'Trapped: every Liquidity they collect goes under this card instead. Clear it, and the pile is theirs' }),
@@ -131,14 +135,14 @@ export const DESIGNS = [
   // needsAsset (2026-11-28): an exit scam needs something to exit from. It can only be played on a rival who holds an Asset
   // (the Bot played it on Michelle before her first turn, with nothing in her portfolio).
   D('scam', 'Exit Scam', 'hazard', 3, { hit: true, loss: 75, needsAsset: true, text: 'Your rival loses $75M. Only a rival who holds an Asset can be scammed' }),
-  // The Bell left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // The Bell left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('bell', 'The Bell', 'remedy', 1, { clears: 'bear', printName: 'La Campana' }),
   // Not your keys, not your coins: the Keys answer the two Calamities that lock you out of
   // what is yours — the exchange that shuts (Exit Scam) and the lock that is broken (Quantum Hack).
   // `clears` may be one design key, a list of them, or 'any'. (They cleared Rug Pull until 2026-11-20.)
   // `clears` on a Remedy may be one design key, a list of them, or 'any'.
   // The market cure (2026-11-20, in The Burro's place): one Remedy for the three market conditions.
-  D('stimulus', 'The Stimulus', 'remedy', 2, { clears: ['bear', 'taxman', 'trap', 'paperhands'], text: 'Clear a Bear Market, a Tax Collector, a Liquidity Trap or Paper Hands' }),
+  D('stimulus', 'The Stimulus', 'remedy', 2, { clears: ['bear', 'taxman', 'trap', 'paperhands'], pays: 5, text: 'Collect $50M. If a Bear Market, a Tax Collector or a Liquidity Trap is on your desk, clear it too' }),
   // The Whistleblower (2026-11-21): the answer to a fraud after the fact. The three frauds are hits: once
   // one has landed there is nothing on the table to clear, so until now they could only be prevented (The
   // Keys, The Audit). She undoes the last one played on you, and its player takes a strike. (whistle: the
@@ -169,9 +173,9 @@ export const DESIGNS = [
   // Not your keys, not your coins: self-custody. (A Remedy until 2026-11-20; it cleared Rug Pull.)
   // The Keys left the set on 2026-11-21, merged with The Audit into The Talisman (below). Design, face and art kept.
   // D('keys', 'The Keys', 'artifact', 2, { wards: ['hack', 'scam'], text: 'Quantum Hack and Exit Scam cannot be played on you', printName: 'Las Llaves' }),
-  D('rosary', 'The Rosary Beads', 'artifact', 2, { text: 'When you light a candle, draw a card', printName: 'El Rosario' }),
+  D('rosary', 'The Rosary Beads', 'artifact', 2, { text: 'Your candles do not burn when you pray the Hail Mary. When you light a candle, draw a card', printName: 'El Rosario' }),
   // Intercepted traffic: the market's message is decoded before it is sent.
-  // Enigma Machine left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // Enigma Machine left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('enigma', 'Enigma Machine', 'artifact', 2, { text: 'Intercept: when an Event fires on your draw, discard the Machine — the Event is cancelled for everyone', printName: 'El Enigma' }),
   // Exit liquidity, held rather than fired: the Skull's owner is the one every
   // seller pays.
@@ -186,7 +190,7 @@ export const DESIGNS = [
   // lets it land and pays anyway. (cult: the engine's flag.)
   // Diamond Hands (2026-11-21): patience, paid. An Asset held three rounds or more sells for $25M more
   // (diamond, in $M), and Paper Hands cannot be played on its holder.
-  // Diamond Hands left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // Diamond Hands left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('diamond', 'Diamond Hands', 'artifact', 2, { diamond: 25, wards: ['paperhands'], text: 'Each Asset you have held three rounds or more sells for $25M more. Paper Hands cannot be played on you' }),
   // CUT on 2026-11-21, the day it was added: a card that pays a Trader for staying in scandal works against
   // what the game is about (Ethos, character, is the strongest attribute). Kept here as a record.
@@ -201,11 +205,11 @@ export const DESIGNS = [
   D('lottery', 'Lottery Ticket', 'artifact', 1, { text: 'Scratch it at the start of each turn: roll the die — a 6 wins 150 Prosperity, and the Ticket is spent', printName: 'El Boleto' }),
   // Ink of devotion: a slow, permanent heal for whoever sits at the desk.
   // Everything aligns: the called Events (Bull Run, Full Moon…) pay a little more.
-  // Sacred Geom8ry left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // Sacred Geom8ry left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('geometry', 'Sacred Geom8ry', 'artifact', 2, { text: 'Everything aligns: your called Events bank 25 more', printName: 'La Geometría' }),
   // The board that holds it all: the one card that touches the two-slot limit.
   D('motherboard', 'The Motherboard', 'artifact', 2, { apparition: true, slots: true, text: 'Expansion slots: the board takes no Relic slot, and you may hold a third Relic', printName: 'La Placa Madre' }),
-  // Treasure Map left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // Treasure Map left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('map', 'Treasure Map', 'artifact', 2, { text: 'X marks the spot: whenever you sell an Asset, draw a card', printName: 'El Mapa' }),
   D('tattoo', 'The Tattoo', 'artifact', 2, { apparition: true, text: 'Inked devotion: at the start of your turn, your seated Trader returns to good standing', printName: 'El Tatuaje' }),
   // Due diligence, done beforehand: prevention, not cure.
@@ -215,9 +219,15 @@ export const DESIGNS = [
   // the third; frauds are rare, so each was usually a dead card. The Talisman stops all three, and it does
   // something every game besides: its wearer's Trader counts one more Pathos against any Calamity (pathos).
   // Printed as POCKET SAINT since 2026-11-25 (ENGLISH_TITLES): the little monk in his capsule, art/pocket-saint.js.
-  D('talisman', 'The Talisman', 'artifact', 2, { wards: ['rug', 'hack', 'scam'], pathos: 1, text: 'Rug Pull, Quantum Hack and Exit Scam cannot be played on you. Your seated Trader counts one more Pathos against Calamities' }),
+  // Pocket Saint (The Talisman) left the set on 2026-12-01; STOP LOSS has its place and its number (63). Kept on file:
+  // D('talisman', 'The Talisman', 'artifact', 2, { wards: ['rug', 'hack', 'scam'], pathos: 1, text: 'Rug Pull, Quantum Hack and Exit Scam cannot be played on you. Your seated Trader counts one more Nerve against Calamities' }),
+  // STOP LOSS (2026-12-01): standing protection against the market's offer, the thing every player meets each turn. A Relic: while it
+  // is equipped the die's offer for your Assets is never worse than `stop` $M under the price (the -$50M and -$100M faces read -$25M).
+  D('stoploss', 'Stop Loss', 'artifact', 2, { stop: 25, text: 'The market’s offer for your Assets is never worse than $25M under the price' }),
   D('dashboard', 'Dashboard Mary', 'artifact', 2, { apparition: true, noSlot: true, text: 'Our Lady of the Dashboard: an apparition for the road. She takes no Relic slot', printName: 'La Virgencita' }),
-  D('ofrenda', 'La Ofrenda', 'grace', 0, { savingGrace: 2, text: 'Offer this card to Our Lady: it goes to the shrine and lights a candle' }),
+  // The Offering (La Ofrenda) left the set on 2026-12-01: a free candle and nothing else, once a good deed lights one too. Limit
+  // Order has its place and its number (75). Kept on file.
+  // D('ofrenda', 'La Ofrenda', 'grace', 0, { savingGrace: 2, text: 'Offer this card to Our Lady: it goes to the shrine and lights a candle' }),
   // SAVING GRACE N (keyword): discard this from your hand when your seated
   // Trader would be discredited — they stay, with N Credibility. Printed as a line
   // under the card's own text; the engine reads `savingGrace`. It gives a
@@ -246,7 +256,7 @@ export const DESIGNS = [
   D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Offer it to a rival: if they accept, they keep it (worth 50 Prosperity) and you light a candle — your Hail Mary odds rise', printName: 'La Rosa' }),
   // Locations — places you build. One stands per player, takes no Relic slot, is never sold.
   D('nacimiento', 'The Nativity', 'location', 2, { text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
-  D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'Green candles: whenever any player lights a candle, bank 25', printName: 'La Catedral' }),
+  D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', printName: 'La Catedral' }),
   // The Prediction Market (2026-11-21): a place where you bet. First built as an Asset sold on a roll; a
   // market is a venue, so the same day it became the first Location of the Degen kind. Once on its
   // owner's turn, before the main action, they may stake `stake` coins and name their odds: market is
@@ -266,7 +276,7 @@ export const DESIGNS = [
   // turn, before the main action, discard a card for $20M. It gives a use to the cards with nothing to do (a Remedy
   // with no trouble to clear, a Grace after the third candle) and a question every turn. (pawn: what it pays, in coins.)
   D('pawn', 'Pawn Shop', 'location', 2, { pawn: 2, text: 'Once on your turn, before your main action, you may discard a card from your hand: collect 2 Liquidity' }),
-  // The Mission left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Raider; PLAYTEST3.md). Kept on file.
+  // The Mission left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('mission', 'The Mission', 'location', 2, { alms: 2, text: 'At the start of your turn, if you have less cash than every rival, collect $20M' }),
   D('catacumbas', 'The Catacombs', 'location', 2, { vault: true, /* cold storage since 2026-11-24; it buried a Trader for cash before */ text: 'Cold storage: once a turn, move one Asset down or up. Below, nothing can touch it, and it cannot be sold', printName: 'Las Catacumbas' }),
   D('moneda', 'The Airdrop', 'event', 0, { text: 'Free money falls on holders: every player with at least one Asset collects 2 Liquidity' }), // holders only since 2026-11-25 (it paid everyone; 12,000 games each way: no change in balance)

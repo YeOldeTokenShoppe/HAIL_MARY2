@@ -1,4 +1,4 @@
-// Garth Raider — the corporate raider in his armchair, a Trader. Four planes
+// Garth Gila — the corporate raider in his armchair, a Trader. Four planes
 // behind the plate: the office and the storm over the skyline on the scene
 // rung; the golden-parachute lamp (subject.webp) standing behind the chair,
 // on a rung of its own between the scene and the window; Garth in the chair

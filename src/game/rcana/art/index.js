@@ -104,6 +104,8 @@ import moralHazard from "./moral-hazard.js";
 import airdrop from "./airdrop.js";
 import theShort from "./the-short.js";
 import garthRaider from "./garth-raider.js";
+import limitOrder from "./limit-order.js";
+import stopLoss from "./stop-loss.js";
 
 export const RCANA_ART = {
   "el-diablito": elDiablito,
@@ -208,4 +210,6 @@ export const RCANA_ART = {
   "airdrop": airdrop,
   "the-short": theShort,
   "garth-raider": garthRaider,
+  "limit-order": limitOrder,
+  "stop-loss": stopLoss,
 };
