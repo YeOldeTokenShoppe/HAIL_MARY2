@@ -49,8 +49,6 @@ button:disabled{opacity:.4;cursor:default}
 .seat-layout figcaption{font-weight:600;font-size:.8rem;color:#cbf3eb;margin:.3rem 0}
 #meTrader>.card{width:100%;box-sizing:border-box}
 .trader-stats{font-size:.85rem;line-height:1.4}
-.trader-stats dl{display:grid;grid-template-columns:auto auto;gap:0 .5rem;margin:.3rem 0}
-.trader-stats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .trader-stats small{color:var(--gold)}
 .crew{display:flex;gap:1.2rem;flex-wrap:wrap}
 .board{display:grid;gap:1rem}
@@ -705,7 +703,7 @@ button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transpar
    --x:calc(var(--o)*var(--step));
    --a:calc(var(--o)*var(--arc)/max(var(--n,1) - 1,1));
    transform-origin:50% 130%;z-index:var(--i,1);
-   translate:var(--x) calc(var(--o)*var(--o)*var(--cw)*.012);rotate:var(--a);scale:1;
+   translate:var(--x) calc(var(--o)*var(--o)*var(--cw)*var(--fan-drop,.012));rotate:var(--a);scale:1;
    transition:translate .34s cubic-bezier(.3,1.35,.5,1),rotate .34s cubic-bezier(.3,1.35,.5,1),scale .34s cubic-bezier(.3,1.35,.5,1),
      outline-color .15s,filter .2s,box-shadow .2s,transform .15s}
  .duel #meHand>.card.dim{opacity:1;filter:brightness(.6) saturate(.75)}
@@ -715,8 +713,8 @@ button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transpar
  .duel #meHand>.card:is(:hover,:focus-visible,:focus-within){z-index:99;translate:var(--x) calc(var(--cw)*.058);
    rotate:calc(var(--a)*.35);scale:1.14;box-shadow:0 .9rem 1.6rem #0b0714cc}
  .duel #meHand>.card.dim:is(:hover,:focus-visible,:focus-within){filter:brightness(.88)}
- .duel #meHand>.card:has(~.card:is(:hover,:focus-visible,:focus-within)){translate:calc(var(--x) - var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*.012);rotate:calc(var(--a) - 3deg)}
- .duel #meHand>.card:is(:hover,:focus-visible,:focus-within)~.card{translate:calc(var(--x) + var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*.012);rotate:calc(var(--a) + 3deg)}
+ .duel #meHand>.card:has(~.card:is(:hover,:focus-visible,:focus-within)){translate:calc(var(--x) - var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*var(--fan-drop,.012));rotate:calc(var(--a) - 3deg)}
+ .duel #meHand>.card:is(:hover,:focus-visible,:focus-within)~.card{translate:calc(var(--x) + var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*var(--fan-drop,.012));rotate:calc(var(--a) + 3deg)}
 }
 @media(min-width:64rem) and (prefers-reduced-motion:reduce){.duel #meHand>.card{transition:none}}
 @media(min-width:64rem) and (max-height:58rem){
@@ -1016,6 +1014,330 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
  .holdings-row :is(.folio-page .cards,.relic-cards){min-height:0;display:flex;flex-wrap:nowrap;overflow:auto;align-items:flex-start;gap:.4rem}
  .holdings-row .card{--cw:4.6rem;flex:0 0 var(--cw);width:var(--cw);min-height:0;box-sizing:border-box}
 }
+/* ONE SCREEN (2026-12-02): your turn fits the window. It stood about 1,130px tall in a 723px one, with the hand cut off
+   and the portfolio below the fold. Three changes:
+   1. THE SCOREBOARD is two rows, not three. A seat shows one money figure, its Cash; "To $1 billion" was the same figure
+      taken from a billion, and is now a bar along the seat's foot (its label is the bar's tooltip). The round and the Bank
+      are a pill over the seam between the two seats, as on the opening matchup.
+   2. THE TRAITS are three chips, the name and the number in force. What a number does is the chip's tooltip (hover,
+      keyboard focus, or a tap), in the words the Trader picker already used (attrMeaning). renderTraderSeat() writes them.
+   3. THE HAND IS DOCKED at the foot of the window on your turn. The coach, what is in effect, and the portfolio and Relics
+      stand above it; dockHand() measures the room that is left and the cards take their size from it (--hand-room).
+   Later the same day: BOT's turn takes the same order (trays above hands) and a lower Trader seat, and the toast moves from
+   the foot of the window to your desk's news line. Both are at the end of this block. */
+.score-race{position:absolute;inset:auto 0 0 0;height:.22rem;background:#00000059}
+.score-race i{display:block;height:100%;min-width:2px;border-radius:0 .2rem .2rem 0;background:linear-gradient(90deg,#b9892f,#ffd84a);transition:width .6s ease-out}
+.scoreboard:not(.matchup){margin-bottom:.4rem}
+.scoreboard:not(.matchup) .score-seat{position:relative;padding:.26rem .8rem .44rem}
+.scoreboard:not(.matchup) .score-seat dl{align-items:baseline;flex-wrap:wrap;justify-content:flex-end;gap:0 clamp(.5rem,1.5vw,1.4rem)}
+.scoreboard:not(.matchup) .score-seat dl>div{display:flex;align-items:baseline;gap:.4rem}
+.scoreboard:not(.matchup) .score-seat dd{font-size:clamp(1.3rem,2vw,1.75rem);line-height:1.1}
+.score-seat dd small{font:600 .75rem/1.2 var(--body);color:var(--paper)}
+.report-row .fates-zone{padding-block:.2rem}
+.fates-zone :is(.fates-now,.fates-next) button{width:1.6rem}
+.vend-chip{padding-block:.15rem}
+.vend-chip img{height:2.15rem}
+@media(min-width:55.001rem){
+ .scoreboard:not(.matchup){display:grid;grid-template-columns:minmax(0,1fr)}
+ .scoreboard:not(.matchup)>header{grid-area:1/1;place-self:center;z-index:1;gap:.7rem;padding:.16rem .75rem;border:1px solid #876c49;border-radius:2rem;background:#241c31;white-space:nowrap}
+ .scoreboard:not(.matchup)>.score-seats{grid-area:1/1}
+ .scoreboard:not(.matchup)>.report-row{grid-row:2}
+ /* each seat keeps clear of its half of the pill; --pill is the pill's width, kept by the observer beside the scoreboard's own */
+ .scoreboard:not(.matchup) .score-seat:first-child{padding-right:calc(var(--pill,20rem)/2 + .7rem)}
+ .scoreboard:not(.matchup) .score-seat:last-child{padding-left:calc(var(--pill,20rem)/2 + .7rem)}
+}
+@media(prefers-reduced-motion:reduce){.score-race i{transition:none}}
+.trader-stats .traits{position:relative;display:flex;flex-wrap:wrap;gap:.2rem;margin:.25rem 0}
+.trait{display:inline-flex;align-items:center;padding:.08rem .32rem;border:1px solid #ffffff30;border-radius:999px;background:#0d12306b;color:var(--paper);font:600 .7rem/1.35 var(--body);white-space:nowrap;cursor:help}
+.trait .attr-ico{margin-right:.2em}
+.trait b{margin-left:.26rem;color:#ffe19b;font:400 .9rem/1 var(--display)}
+.trait.warn{border-color:#e0707f;color:#ffc9cf}
+.trait.warn b{color:#ff9a9a}
+.trait::after{content:attr(data-tip);position:absolute;left:0;right:0;bottom:calc(100% + .4rem);z-index:20;padding:.5rem .65rem;border:1px solid var(--gold);border-radius:.5rem;
+ background:#120d22;color:var(--ink);font:400 .84rem/1.35 var(--body);text-align:left;white-space:normal;box-shadow:0 .5rem 1.2rem #000b;
+ opacity:0;visibility:hidden;transform:translateY(.25rem);transition:opacity .12s,transform .12s,visibility 0s .12s;pointer-events:none}
+.trait:is(:hover,:focus-visible,.open){border-color:var(--gold)}
+.trait:is(:hover,:focus-visible,.open)::after{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.slot-note i{font-style:normal}
+@media(min-width:64rem){
+ /* THE DOCKED HAND. The hand's height is the room dockHand() found, within bounds, and a card is as wide as that height allows. */
+ .board.duel.drawer-open:not(.awaiting-deal){--hand-h:clamp(10rem,var(--hand-room,18rem),23.5rem);--hand-width:clamp(6rem,calc(var(--hand-h)/1.58),15rem)}
+ /* Your desk's rows: who you are and the latest action; the coach; what is in effect; the portfolio and Relics (and, beside
+    them, any Calamity on your desk); the hand; and a last row that takes up the slack when the left column is the taller.
+    Each part carries its own gap beneath it, so an empty row leaves none. */
+ .board.duel.drawer-open:not(.awaiting-deal)>.panel.me{grid-template-columns:clamp(14rem,22%,19rem) minmax(0,1fr) auto;
+   grid-template-rows:auto auto auto auto var(--hand-h) minmax(0,1fr);row-gap:0;--tray-height:clamp(9.2rem,calc(40vh - 9.5rem),13rem)}
+ /* The coach's row keeps its height while the coach is silent (between turns), so the hand below does not change size as the coach
+    comes and goes. With the coach switched off in the table settings the row is given up. */
+ body:has(#coachMode:checked) .board.duel.drawer-open:not(.awaiting-deal)>.panel.me{grid-template-rows:auto minmax(calc(1.7rem + 4px),auto) auto auto var(--hand-h) minmax(0,1fr)}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me>.phead{grid-column:1;margin-bottom:.3rem}
+ /* TRADER HACKED, beside your name, has no room in the left column; the line under the Trader's traits says the same (Disgraced, or Disabled by Quantum Hack) */
+ .board.duel.drawer-open:not(.awaiting-deal) #meHaz{display:none}
+ .board.duel.drawer-open:not(.awaiting-deal) #feed{grid-column:2 / -1;grid-row:1;align-self:center;margin-bottom:.3rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me>.active-seat{grid-row:2 / -1;align-self:start;gap:.3rem .7rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me .hand-zone{display:contents}
+ .board.duel.drawer-open:not(.awaiting-deal) #coach{grid-column:2 / -1;grid-row:2;min-width:0;margin:0 0 .3rem;padding:.05rem .45rem;align-items:center}
+ .board.duel.drawer-open:not(.awaiting-deal) #coach .coach-id{grid-auto-flow:column;align-items:center;gap:.35rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #coach .coach-portrait{width:1.3rem;height:1.3rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #coachTxt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .8rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #coachTxt details{margin-left:auto}
+ .board.duel.drawer-open:not(.awaiting-deal) #coachTxt details[open]{flex-basis:100%}
+ .board.duel.drawer-open:not(.awaiting-deal) #myEffects{grid-column:2 / -1;grid-row:3;min-width:0}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me>.holdings-row{grid-column:2 / -1;grid-row:4;align-self:start;margin:0 0 .3rem;--tray-height:inherit}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me:has(#hazardZone:not([hidden]))>.holdings-row{grid-column:2}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me>#deskEffects{grid-column:3;grid-row:4;align-self:start;margin:0 0 .3rem;height:var(--tray-height);box-sizing:border-box;grid-template-rows:minmax(0,1fr)}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me .hand-mat{grid-column:2 / -1;grid-row:2 / -1;align-self:end;min-width:0;min-height:0;height:var(--hand-h);box-sizing:border-box;
+   position:sticky;bottom:0;z-index:3;border-radius:.45rem .45rem 0 0;background:linear-gradient(#1b143000,var(--felt) 3.2rem)}
+ /* the fan, held flatter, so that the outer cards of a full hand still end above the window's edge */
+ .board.duel.drawer-open:not(.awaiting-deal) #meHand{height:100%;box-sizing:border-box;align-content:start;padding:calc(var(--cw)*.05) 0 0;--arc:min(22deg,calc(var(--n,1)*3.4deg));--fan-drop:.0025}
+ /* What is in effect, one line to an entry: its card, its name, what it does (cut short; the whole of it is the entry's tooltip) and
+    how long. On your desk and, on BOT's turn, on BOT's; for everyone, the row above the desks with your desk out. */
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects){display:flex;flex-wrap:wrap;gap:.3rem}
+ .board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects{margin:0 0 .3rem}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect{flex:1 1 17rem;min-width:0;margin:0;padding:.08rem .55rem .08rem .2rem;gap:.45rem;border-left-width:.18rem;grid-template-columns:auto minmax(0,1fr)}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect button{width:1.25rem;height:1.73rem;padding:0;border:0;background:none}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect>div{display:flex;align-items:baseline;gap:.55rem;min-width:0;white-space:nowrap}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect h3{flex:none;font-size:.84rem}
+ :is(.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect h3 small{display:none}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect p{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;font-size:.8rem}
+ :is(.board.duel.drawer-open:not(.awaiting-deal) #sharedEffects,.board.duel:not(.awaiting-deal) #myEffects,.board.duel:not(.drawer-open,.awaiting-deal) .rival-effects) .table-effect .duration{flex:none;margin-left:auto;font-size:.74rem}
+ /* The same for what is in effect on your rival's desk, in their strip: its card, its name and two lines of what it does. At their
+    full size two of them filled the strip and pushed the rival's cash, portfolio and Relics off the screen. */
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect{margin:0 0 .3rem;padding:.2rem .4rem .2rem .25rem;gap:.4rem;border-left-width:.18rem;align-items:start;text-align:left}
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect:last-child{margin-bottom:0}
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect button{width:1.25rem;height:1.73rem;padding:0;border:0;background:none}
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect h3{font-size:.8rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect h3 small,.board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect .duration{display:none}
+ .board.duel.drawer-open:not(.awaiting-deal) .rivals .rival-effects .table-effect p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.72rem;line-height:1.2}
+ /* a Calamity on your desk stands beside your Relics, as a third tray of the same height */
+ .board.duel.drawer-open:not(.awaiting-deal) #hazardZone{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;box-sizing:border-box;padding:.3rem .5rem;border:1px solid #a8607a;border-radius:.55rem;background:#3a1f2c}
+ .board.duel.drawer-open:not(.awaiting-deal) #hazardZone h2{margin:0;color:#ffc9cf;font-size:.76rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #meHazards{display:flex;align-items:flex-start;gap:.4rem;min-height:0;padding:.3rem .1rem;overflow:auto;scrollbar-width:thin}
+ .board.duel.drawer-open:not(.awaiting-deal) #meHazards figure{margin:0}
+ .board.duel.drawer-open:not(.awaiting-deal) #meHazards .card{--cw:clamp(4.6rem,10.8vh,7.2rem)}
+ .board.duel.drawer-open:not(.awaiting-deal) #meHazards figcaption{display:none}
+ /* the trays, a little lower when the window is short */
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me .folio header{padding:0 .3rem .1rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me :is(.folio h3,.relic-tray h3){font-size:.76rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me .folio .holding-count{font-size:.74rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #meInvest{min-height:0}
+ .board.duel.drawer-open:not(.awaiting-deal) .panel.me .relic-tray{padding:.3rem .5rem}
+ /* the drawer's handle stays on the screen when the rival's strip makes the desks tall (it sits halfway down your desk) */
+ .board.duel.drawer-open:not(.awaiting-deal) .drawer-pull{top:min(calc(50% - 2.5rem),15rem)}
+ /* THE LEFT COLUMN. The discard pile is a small card at the foot of the Trader card's column, with its count. It stood under the deck at the
+    deck's own size, which pushed the Trader's lines and rules off the screen as soon as one card had been discarded. The
+    deck's and the pile's figures are placed in the left column's own grid here (their two wrappers are dissolved). */
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .piles-zone,.board.duel.drawer-open:not(.awaiting-deal) #mePiles{display:contents}
+ .board.duel.drawer-open:not(.awaiting-deal) #mePiles figure{grid-column:1;grid-row:2;min-width:0}
+ .board.duel.drawer-open:not(.awaiting-deal) #mePiles figure+figure{grid-column:2;align-self:end;justify-self:end;display:flex;flex-direction:row-reverse;align-items:center;gap:.35rem;width:auto}
+ .board.duel.drawer-open:not(.awaiting-deal) #mePiles figure+figure figcaption{margin:0}
+ .board.duel.drawer-open:not(.awaiting-deal) #mePiles figure+figure .card{--cw:1.3rem;width:1.3rem;min-height:0;border-radius:.15rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #mePiles figure+figure .zoom{inset:0;width:auto;height:auto;border:0;border-radius:inherit;background:none;color:transparent}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat:has(#mePiles figure+figure) .trader-card{margin-bottom:calc(1.3rem*1.39 + .35rem)}
+ /* the three things a turn may still do stand on one line (the rest of each is left to screen readers), and the Trader's name is left to the card */
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat #slotNote{display:flex;justify-content:center;gap:.2rem .9rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat #slotNote i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .trader-stats>strong{display:none}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .trader-stats .traits{justify-content:center;margin:0 0 .2rem}
+ /* A Calamity at the Trader seat is one line here, its name and the button that clears it, so the button stays on the screen;
+    what it does is on its own line among what is in effect, at the top of the right column, and on its card. */
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards{width:auto;margin:0;padding:0;border-top:0}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards>div{display:flex;align-items:center;gap:.4rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards>div+div{margin-top:.25rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards .hazard-inspect{flex:1 1 auto;min-width:0}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards .hazard-inspect img{width:1.3rem}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards small{display:none}
+ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .seat-hazards .hazard-clear{flex:none;margin:0}
+ /* BOT'S TURN (2026-12-02), the two desks side by side. The same order as with your desk out: the portfolios and Relics stand above
+    the hands, so what both players hold is on the screen while BOT plays, and your hand waits at the foot (a short window cuts
+    the hand, not the trays). A Trader seat reads across: the card, and beside it the name, the three chips, a Calamity at the
+    seat (its name; what it does is among what is in effect) and the rules. The seat is a third lower for it. */
+ .board.duel:not(.drawer-open,.awaiting-deal) .panel.me>.holdings-row,.board.duel:not(.drawer-open,.awaiting-deal) .rivals .holdings-row{grid-row:5}
+ .board.duel:not(.drawer-open,.awaiting-deal) .hand-zone,.board.duel:not(.drawer-open,.awaiting-deal) .opponent-stats{grid-row:8}
+ .board.duel:not(.drawer-open,.awaiting-deal) .hand-mat{z-index:2}
+ .board.duel:not(.drawer-open,.awaiting-deal) #meHand{padding-top:calc(var(--cw)*.08)}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;align-content:start;column-gap:.6rem}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat>h3{grid-column:1 / -1}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat .seat-layout{display:contents}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat .trader-card{grid-column:1;grid-row:2 / 5}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat .seat-layout>:nth-child(2){grid-column:2;grid-row:2;min-width:0}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat .coaster-spot{grid-column:2;grid-row:3;justify-self:start}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-seat>details{grid-column:2;grid-row:4;align-self:end;margin:0}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-stats .traits{flex-direction:column;align-items:flex-start}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trader-stats small.how{display:none}
+ .board.duel:not(.drawer-open,.awaiting-deal) .trait::after{right:auto;width:max(100%,15rem)}
+ .board.duel:not(.drawer-open,.awaiting-deal) .seat-hazards{width:auto;margin:.2rem 0 0;padding:0;border-top:0}
+ .board.duel:not(.drawer-open,.awaiting-deal) .seat-hazards>div{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .4rem}
+ .board.duel:not(.drawer-open,.awaiting-deal) .seat-hazards .hazard-inspect img{width:1.3rem}
+ .board.duel:not(.drawer-open,.awaiting-deal) .seat-hazards small{display:none}
+ .board.duel:not(.drawer-open,.awaiting-deal) .seat-hazards .hazard-clear{margin:0}
+ /* THE TOAST ON THE NEWS LINE (2026-12-02). A toast stays until it is dismissed, and at the foot of the window it lay across the
+    docked hand. With the desks dealt it is a small gold note at the top right of your desk: at the right-hand end of the news
+    line (the latest action) with your desk out, beside your name on BOT's turn, over nothing you play with. On the opening table and on a narrow screen it is at the foot of the window as before. The
+    toast is a child of the board for this: placed absolutely, the child of a positioned grid container takes the grid area it names as its
+    box (both lines of each axis named: for such a child an end left to auto is the container's edge, not one track on). */
+ .board.duel:not(.awaiting-deal){position:relative}
+ .board.duel:not(.awaiting-deal)>.toast{position:absolute;grid-column:2 / 3;grid-row:1 / 2;inset:50% .5rem auto auto;transform:translateY(-50%);max-width:min(42rem,70%);padding:.18rem .5rem .18rem .7rem;border-radius:.4rem;font-size:.84rem;line-height:1.25;box-shadow:0 .2rem .6rem #0008}
+ .board.duel.drawer-open:not(.awaiting-deal)>.toast{top:.6rem;transform:none}
+ .board.duel.drawer-open:not(.awaiting-deal):has(>#sharedEffects:not([hidden]))>.toast{grid-row:2 / 3}
+ .board.duel:not(.awaiting-deal)>.toast .tx{font-size:1.05rem}
+}
+/* How to light a candle is the line under your Trader's chips when the Trader is in no other state (renderTraderSeat). With your
+   desk out it is given up on a short window, where it would push the Trader's rules off the screen; it is always the candles' tooltip. */
+@media(min-width:64rem) and (max-height:44rem){ .board.duel.drawer-open:not(.awaiting-deal) .active-seat .trader-stats small.how{display:none} }
+/* THE START PAGE ON ONE SCREEN (2026-12-02; Michelle: everything in the window, nothing to scroll for). "Choose your mode & Trader"
+   was one column: in a 1549 by 723 window the page was 1,326px tall with Devotion's five Traders and 1,953px with the General
+   shuffle's eleven, so "Deal opening hand" stood below the foot of the window in every mode. From 64rem wide it is two columns.
+   On the left: the title, the mode, and the deck with its Deal button. On the right: the Traders, one row for up to six and two
+   rows above that. Along the foot: the coach's line. A Trader card takes the size that fits: as wide as its row allows, and no
+   taller than the room the window leaves, which fitOpening() measures and hands over as --pick-room (and --fan-room, for the fan
+   of card backs over the Deal button). "How to read a Trader card" opens as a sheet over the Traders instead of pushing the page
+   down, and "Deck lists" and "All cards in this playtest" share one line under the table. A narrower window keeps the one column
+   it had: .starter-col, the box round the right-hand column, is display:contents there. The welcome panel before it had the same
+   fault in a small way (its frame ran 50px past the foot of that window, and the drawers were under it): it gives up some of its
+   own margin on a short window, and the drawers share their line there too. */
+.starter-col{display:contents}
+body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with the table, as "All cards in this playtest" already did */
+@media(min-width:64rem){
+ body:has(.awaiting-deal) :is(#gameBar,#scoreboard,#board,#decksD,#galleryD){max-width:80rem}
+ /* What stands above the table gives up height on a short window and keeps what it had on a tall one. */
+ body:has(.awaiting-deal) #gameBar{padding-block:clamp(.15rem,calc(2vh - .6rem),.5rem)}
+ .matchup .score-seat{padding-block:clamp(.4rem,calc(4vh - 1.2rem),1rem)}
+ .matchup .identity-portrait{width:clamp(2.4rem,min(4vw,7vh),3.7rem);height:clamp(2.4rem,min(4vw,7vh),3.7rem)}
+ /* The two drawers under the table (and under the welcome panel) share a line while they are shut, at the left edge of what is
+    above them. Floats, so that the line is no taller than they are (an inline-block would stand in a line box as tall as the
+    page's own text); an open drawer is a block again, under the other. */
+ body:has(.awaiting-deal,#welcome:not([hidden])) details.history:not([open]){float:left;margin:.35rem 1.6rem 0 0}
+ body:has(.awaiting-deal,#welcome:not([hidden])) details.history>summary{font-size:.85rem}
+ body:has(.awaiting-deal,#welcome:not([hidden])) details.history[open]{clear:both}
+ body:has(.awaiting-deal) :is(#decksD:not([open]),#decksD[open] + #galleryD:not([open])){margin-left:max(0px,calc((100% - 80rem)/2))}
+ body:has(#welcome:not([hidden])) :is(#decksD:not([open]),#decksD[open] + #galleryD:not([open])){margin-left:max(0px,calc((100% - 92rem)/2))}
+ /* The welcome panel: less of its own margin, outside and inside, on a short window; what it had on a tall one. */
+ .welcome{margin:clamp(0rem,calc(6vh - 2rem),2rem) auto .4rem;padding-block:clamp(1.25rem,min(5vw,calc(22vh - 7rem)),5rem)}
+ /* The table: the left column's three rows (title, mode, Deal), the right column across all three, the coach's line under both.
+    The third row is the flexible one, so when the Traders need more height than the left column, the Deal button takes the slack.
+    The coach's row is not in the template: it is there (with the gap above it) only while the coach has a line to say. */
+ #board.awaiting-deal .opening-table{grid-template-columns:clamp(15rem,23%,18.5rem) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+  gap:.6rem clamp(1rem,2vw,1.8rem);justify-items:stretch;align-items:start;
+  padding:clamp(.7rem,calc(4vh - 1rem),2rem) 1.2rem clamp(.6rem,calc(3vh - .7rem),1.3rem)}
+ #board.awaiting-deal .opening-table>h2{grid-area:1 / 1;font-size:clamp(1.3rem,1.9vw,1.6rem);text-wrap:balance}
+ #board.awaiting-deal .opening-table>.deck-choices{grid-area:2 / 1;width:auto;margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem}
+ #board.awaiting-deal .deck-choices legend{font-size:.95rem;margin-bottom:.25rem}
+ #board.awaiting-deal .deck-choices label{padding:.38rem .6rem}
+ #board.awaiting-deal .deck-choices strong{font-size:1.02rem}
+ #board.awaiting-deal .deck-choices small{font-size:.8rem}
+ #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:3 / 1;place-self:center;gap:.7rem;padding:.3rem .5rem .25rem}
+ #board.awaiting-deal .opening-fan{height:clamp(0px,min(var(--fan-room,4.5rem),13vh),8rem);width:min(11rem,100%)}
+ #board.awaiting-deal .opening-deck .deal-label{padding:.55rem 1.2rem}
+ #board.awaiting-deal .opening-table>#coach{grid-area:4 / 1 / 5 / 3;justify-self:center;max-width:100%;margin:0;padding:.4rem .5rem 0}
+ #board.awaiting-deal .opening-table>#coach .coach-id{grid-auto-flow:column;align-items:center;gap:.35rem}
+ #board.awaiting-deal .opening-table>#coach .coach-portrait{width:1.3rem;height:1.3rem}
+ /* The Traders. --n is how many stand in a row and --rows how many rows, from how many there are; --by-w is the card width that
+    fills the row, --by-h the width of a card as tall as the room allows (its picture is 1027 by 1424; 1.6rem + 4px is the rest of
+    its height, .6rem + 4px the rest of its width), and the card takes the smaller. The column is a size container so that the row's
+    width can be read (100cqi), and the picker is no wider than its rows, so that eleven stand six and five, not seven and four. */
+ #board.awaiting-deal .starter-col{grid-area:1 / 2 / 4 / 3;display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;container-type:inline-size}
+ #board.awaiting-deal #starterHeading{margin:0;font-size:1.15rem;line-height:1.3}
+ #board.awaiting-deal .starter-note{max-width:none;margin:.15rem 0 0;font-size:.9rem;line-height:1.3}
+ #board.awaiting-deal .starter-pick{--n:1;--rows:1;--gap:clamp(.35rem,.8vw,.6rem);--room:var(--pick-room,calc(100svh - 21rem));
+  --by-h:calc(((var(--room) - (var(--rows) - 1)*var(--gap))/var(--rows) - 1.6rem - 4px)*1027/1424 + .6rem + 4px);
+  --by-w:calc((100cqi - (var(--n) - 1)*var(--gap))/var(--n) - .5px);
+  --tile:clamp(5rem,min(var(--by-h),var(--by-w)),15rem);
+  gap:var(--gap);margin:.5rem 0 0;align-self:center;width:100%;max-width:calc(var(--n)*var(--tile) + (var(--n) - 1)*var(--gap) + 1px)}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(2)){--n:2}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(3)){--n:3}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(4)){--n:4}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(5)){--n:5}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(6)){--n:6}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(7)){--n:4;--rows:2}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(9)){--n:5}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(11)){--n:6}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(13)){--n:7}
+ #board.awaiting-deal .starter-pick:has(.starter:nth-child(15)){--n:8}
+ #board.awaiting-deal .starter-pick .starter{width:var(--tile);padding:.3rem;gap:.12rem}
+ #board.awaiting-deal .starter-pick .starter .view{font-size:.72rem;line-height:1.2}
+ /* "How to read a Trader card": a sheet that opens upward over the Traders, so the page keeps its height. The table lets it out
+    past its own edge while it is open (nothing else in the table reaches the edge), and a click anywhere else shuts it (script). */
+ #board.awaiting-deal .opening-table:has(.anatomy[open]){overflow:visible}
+ #board.awaiting-deal .starter-col>.anatomy{position:relative;width:min(46rem,100%);max-width:none;margin:.45rem auto 0}
+ #board.awaiting-deal .anatomy[open]>#anatomy{position:absolute;z-index:4;inset:auto 0 calc(100% + .35rem);margin:0;padding:.8rem 1rem;max-height:min(34rem,70svh);overflow:auto;
+  background:#14262b;border:1px solid #886943;border-radius:.6rem;box-shadow:0 10px 28px #000b}
+}
+/* THE BINDER AND AWARDS (2026-12-02): the Binder buttons, the binder (a dialog of pockets and awards), an award's note, the bell's lines */
+:root{--foil:linear-gradient(115deg,#ff7ac8 0%,#ffc46b 17%,#f6ff8a 33%,#7dffb0 50%,#6fd8ff 67%,#b596ff 83%,#ff7ac8 100%)}
+[data-binder] .n{margin-left:.25em;color:var(--gold);font-variant-numeric:tabular-nums}
+[data-binder].pulse{animation:binderPulse .9s ease-out}
+@keyframes binderPulse{from{box-shadow:0 0 0 0 #e8b84bd9}to{box-shadow:0 0 0 1rem #e8b84b00}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.foil-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--foil);box-shadow:0 0 0 1px #0006}
+#binder{box-sizing:border-box;width:min(74rem,96vw);height:min(92dvh,64rem);max-width:none;max-height:none;padding:0;color:var(--ink);background:var(--felt);border:1px solid var(--gold);border-radius:.75rem;overflow:hidden}
+#binder[open]{display:flex;flex-direction:column}
+#binder::backdrop{background:#110b1cd9}
+#binder>header{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.7rem 1rem;background:var(--felt2);border-bottom:1px solid var(--line)}
+#binder h2{font:400 1.15rem var(--display);color:var(--gold);margin:0}
+#binder h3{font:400 1rem var(--display);color:var(--gold);margin:1.2rem 0 .5rem}
+.binder-tabs{display:flex;gap:.4rem;margin-right:auto}
+.binder-tabs button[aria-selected="true"]{background:var(--gold);color:#2a2040;border-color:var(--gold);font-weight:600}
+.binder-body{flex:1;min-height:0;overflow:auto;padding:.9rem 1rem 1.3rem;overscroll-behavior:contain}
+.binder-note{color:var(--muted);font-size:.9rem;line-height:1.4;margin:0 0 .7rem;max-width:64rem}
+.binder-foot{margin-top:1.2rem}
+.binder-foot button{font-size:.84rem;padding:.2rem .7rem;margin-left:.4rem}
+.binder-filter{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem}
+.binder-filter button{font-size:.84rem;padding:.25rem .75rem;border-radius:999px}
+.binder-filter button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.pockets{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.9rem .7rem;list-style:none;margin:0;padding:0}
+.pocket{display:grid;gap:.12rem;align-content:start;width:100%;min-width:0;margin:0;padding:0;border:0;border-radius:.5rem;background:none;color:var(--ink);font:inherit;text-align:left}
+button.pocket{cursor:zoom-in}
+.pocket .sleeve{position:relative;display:grid;place-items:center;aspect-ratio:1027/1424;margin-bottom:.2rem;border-radius:.5rem;background:#130d24;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.pocket .sleeve img{display:block;width:100%;height:100%;object-fit:cover}
+.pocket .sleeve b{padding:.4rem;font:400 .8rem var(--display);text-align:center}
+.pocket.missing{color:var(--muted)}
+.pocket.missing .sleeve img{filter:grayscale(.75) brightness(.36)}
+.pocket .no{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pocket .nm{font-size:.84rem;line-height:1.15;overflow-wrap:anywhere}
+.pocket .wh{font-size:.7rem;line-height:1.2;color:#8f81b0}
+button.pocket:is(:hover,:focus-visible) .sleeve{box-shadow:0 0 0 2px var(--gold)}
+.pocket.foil .sleeve{box-shadow:0 0 0 1px #fff4,0 0 .9rem #b596ff73}
+.pocket.foil .sleeve::after{content:"";position:absolute;inset:0;padding:3.4%;border-radius:inherit;background:var(--foil);mix-blend-mode:hue;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.award-rec{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--felt2);color:var(--muted);font-size:.92rem}
+.award-rec b{font:400 1.2rem var(--display);color:var(--gold);margin-right:.25em}
+.awards,.trader-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(18.5rem,1fr));gap:.5rem;list-style:none;margin:0;padding:0}
+.award{display:grid;grid-template-columns:1.4rem 1fr;gap:.05rem .6rem;align-content:start;padding:.5rem .7rem .55rem;border:1px solid var(--line);border-radius:.6rem}
+.award>*{grid-column:2}
+.award .mark,.trader-award .mark{width:1.3rem;height:1.3rem;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.78rem;font-weight:700;color:#2a2040}
+.award .mark{grid-column:1;grid-row:1 / span 4;margin-top:.1rem}
+.award b{font:400 1rem var(--display);color:var(--paper)}
+.award small{color:var(--muted);font-size:.86rem;line-height:1.3}
+.award .prog{color:var(--ink);font-variant-numeric:tabular-nums}
+.award .when{font-size:.74rem}
+.award.won,.trader-award.won{border-color:#8a7a4a;background:var(--felt2)}
+.award.won b{color:var(--gold)}
+.award.won .mark,.trader-award li.won .mark{border-color:var(--gold);background:var(--gold)}
+.trader-award{display:grid;grid-template-columns:3.3rem 1fr;gap:.7rem;align-items:start;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.6rem}
+.trader-award>img{display:block;width:100%;border-radius:.28rem}
+.trader-award b{font:400 1rem var(--display);color:var(--paper)}
+.trader-award b+small{color:var(--muted);font-size:.84rem}
+.trader-award ul{list-style:none;margin:.35rem 0 0;padding:0;display:grid;gap:.3rem}
+.trader-award li{display:grid;grid-template-columns:1.3rem 1fr;gap:.5rem;align-items:start;font-size:.86rem;line-height:1.3;color:var(--muted)}
+.trader-award li.won{color:var(--ink)}
+.trader-award li small{font-size:inherit;color:var(--muted)}
+#awardNotes{display:none;position:fixed;inset:.75rem auto auto .75rem;z-index:70;width:min(22rem,calc(100vw - 1.5rem));height:auto;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:visible;gap:.5rem}
+#awardNotes.show{display:grid}
+.award-note{display:grid;grid-template-columns:auto 1fr;gap:.05rem .6rem;text-align:left;padding:.55rem .8rem .6rem;border:1px solid var(--gold);border-radius:.6rem;background:var(--felt2);box-shadow:0 .5rem 1.5rem #000b;animation:awardIn .35s ease-out}
+.award-note .medal{grid-row:1 / span 2;font-size:1.5rem;line-height:1.15}
+.award-note b{font:400 1rem var(--display);color:var(--gold)}
+.award-note small{color:var(--ink);font-size:.86rem;line-height:1.3}
+.award-note i,.bell-awards i{color:var(--muted);font-style:normal}
+@keyframes awardIn{from{opacity:0;transform:translateY(-.5rem)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[data-binder].pulse,.award-note{animation:none}}
+.bell-binder{display:grid;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.bell-binder>button{justify-self:start;font-size:.9rem;padding:.3rem .8rem}
+.bell-new{display:flex;flex-wrap:wrap;gap:.3rem}
+.bell-card{width:2.4rem;padding:0;border:0;border-radius:.22rem;background:none;cursor:zoom-in}
+.bell-card img{display:block;width:100%;border-radius:.22rem}
+.bell-awards{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;font-size:.92rem;line-height:1.3}
+.bell-awards b{font:400 .95rem var(--display);color:var(--gold);margin-right:.35em}
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
@@ -1026,6 +1348,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
     <div class="welcome-actions">
       <button class="primary" id="enterTable" type="button">Start Game</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
+      <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
     </div>
     <details><summary>Table settings</summary><div class="welcome-options" id="welcomeOptions"></div></details>
   </div>
@@ -1043,6 +1366,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
   </div></details>
   <button class="primary" id="deal">Deal</button>
   <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
+  <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
   <button type="button" id="tableSound" aria-label="Table sounds" aria-pressed="false">Sound off</button>
   <span class="note" id="status">Press Deal. You earn only by trading; keep your Trader in good standing for their Insight. First to $1 billion in cash.</span>
 </div>
@@ -1063,10 +1387,10 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
       <label><input type="radio" name="starter" value="shuffle">
         <span><strong>General shuffle</strong><small>No starter decks: you and BOT draw from one deck of every card.</small></span></label>
     </fieldset>
-    <h3 id="starterHeading">Starting Trader</h3>
+    <div class="starter-col"><h3 id="starterHeading">Starting Trader</h3>
     <p class="starter-note">Open as any Trader in your deck. You can become another later by playing them from your hand.</p>
     <div class="starter-pick" id="starterPick" role="group" aria-labelledby="starterHeading"></div>
-    <details class="note anatomy"><summary>How to read a Trader card</summary><div id="anatomy"></div></details>
+    <details class="note anatomy"><summary>How to read a Trader card</summary><div id="anatomy"></div></details></div>
   </section>
   <section id="sharedEffects" aria-label="Events affecting everyone" hidden></section>
   <section class="rivals" id="rivals"></section>
@@ -1112,6 +1436,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
       <section id="hazardZone" hidden><h2>Calamities on you</h2><div id="meHazards"></div></section>
     </section>
   </section>
+  <div class="toast" id="toast"></div>
 </div>
 <details class="history" id="hist" hidden><summary>Table history</summary><div class="log" id="log"></div></details>
 <details class="history" id="decksD"><summary>Deck lists</summary><div id="decks" class="decklists"></div></details>
@@ -1131,7 +1456,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
       <li><strong>Finish your turn.</strong> If you have more than seven cards in hand, choose cards to discard until you have seven (eight, as The Octobot).</li>
     </ol>
     <p><strong>Winning.</strong> The round is always played out. When it ends, anyone holding $1 billion or more wins; if both players are there, the richer one takes it.</p>
-    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever opens the game as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights while it is at your desk (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, market bets, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. And when your rival’s Nerve would turn away a Calamity you played, roll the d8; on your Trader’s Influence or lower, it lands all the same. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails. Nerve also holds out for a better price: when the market’s offer die shows less than your Nerve, it is rolled again, and the second roll stands.</p>
+    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever opens the game as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights while it is at your desk (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, market bets, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. And when your rival’s Nerve would turn away a Calamity you played, roll the d8; on your Trader’s Influence or lower, it lands all the same. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails. Nerve also holds out for a better price: when the market’s offer die shows less than your Nerve, it is rolled again, and the second roll stands.</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike: the first puts your Trader in scandal, which makes them draw blind; a second, while still in scandal, <strong>disgraces</strong> them, unless a card with <strong>Saving Face</strong> is spent from your hand. A disgraced Trader stays at your desk, because they are who you play as, but with no ability and no Nerve, and they draw blind. Lighting a candle returns a Trader to good standing from scandal or from disgrace, but not while a Scandal sits on your desk. You can also simply become another Trader.</p>
     <p><strong>A good deed lights a candle.</strong> Give your rival a card from your hand, any card but an Asset or an Opportunity, as your main action: if they accept, one of your candles is lit. They may refuse. Clearing a Calamity from your rival’s desk lights one too. One good deed a turn counts, and only while you have a candle left to light.</p></details>
     <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash: one sale a turn, which is not your main action. Its price is where the market’s offer starts (see Your turn); inspect the holding to see the price today: some grow each round, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A Bear Market caps what one card can pay at $75M, and liquidates a leveraged Perp. The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Stablecoin) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
@@ -1141,9 +1466,22 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. Put <strong>$5M</strong> in and press the drink you want, once a turn; it costs no action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out $80M in coins. Each drink raises one of your three traits by a point, for the rest of the game, whoever sits at your desk: <strong>Coffee</strong>, see clearly (Insight); <strong>Fluid80 Tea</strong>, keep your cool (Nerve); <strong>Hopium Hops</strong>, create a buzz (Influence). The machine gives at most three points of any one. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Fire Horse, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you two things. First, <strong>one more action of any kind</strong> on your next turn if she came from the Market deck, or this turn if you played her. Second, a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble, the Hail Mary, or your Trader’s Nerve), you may spend a Miracle to roll it again.</p></details>
     <details><summary>Candles and the Hail Mary</summary><p>Candles are lit by Graces, a good deed (a card your rival accepts, or clearing their Calamity), the Feast, the Nativity and The Cellar, up to three. You may spend your main action to attempt a Hail Mary. <strong>The prayer burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may pray again. (While The Rosary is equipped your candles do not burn.) Your first prayer pays $200M if it is answered; any later one pays $100M. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. The Gambler’s Lucky Streak adds one more. Your desk shows the odds after card effects. An answered prayer also clears your Calamities. On a miss you may spend a Miracle to roll again.</p></details>
+    <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play. Filling it takes all three ways of playing: six cards are only in the General shuffle. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Most awards turn one card to <strong>foil</strong>, in your binder and whenever you enlarge it. Foil is a finish: it never changes what the card does. Your binder is kept in this browser.</p></details>
   </article>
 </dialog>
-<div id="overlayHost"></div><div class="toast" id="toast"></div>
+<dialog id="binder" aria-labelledby="binderTitle">
+  <header>
+    <h2 id="binderTitle">Your binder</h2>
+    <div class="binder-tabs" role="tablist" aria-label="Binder pages">
+      <button type="button" role="tab" id="binderTabCards" data-tab="cards" aria-controls="binderBody">Cards</button>
+      <button type="button" role="tab" id="binderTabAwards" data-tab="awards" aria-controls="binderBody">Awards</button>
+    </div>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </header>
+  <div class="binder-body" id="binderBody" role="tabpanel" tabindex="-1"></div>
+</dialog>
+<div id="awardNotes" popover="manual" role="status" aria-live="polite"></div>
+<div id="overlayHost"></div>
 
 <script type="module">
 /*__CONFETTI__*/
@@ -1156,6 +1494,29 @@ const $ = (id) => document.getElementById(id);
 new ResizeObserver(() => {
   $('board').style.setProperty('--score-height', $('scoreboard').offsetHeight + 'px');
 }).observe($('scoreboard'));
+{ // The scoreboard's pill (the round and the Bank) lies over the seam between the two seats, and each seat keeps clear of half of
+  // it: --pill is its width (2026-12-02). Set a frame later, not in the observer's own callback, because it can change the
+  // scoreboard's height, which the observer above is watching.
+  const scores = $('scoreboard'), pill = scores.querySelector('header');
+  new ResizeObserver(() => requestAnimationFrame(() => { const wide = pill.offsetWidth + 'px'; if (scores.style.getPropertyValue('--pill') !== wide) scores.style.setProperty('--pill', wide); })).observe(pill);
+}
+// THE DOCKED HAND (2026-12-02; Michelle: your turn on one screen). With your desk out, your hand stands at the foot of the window
+// and the rest of the desk stands above it. The room that leaves is measured, not computed, because what stands above changes
+// through a game: the coach's line wraps, an Event comes into effect, the window is resized. dockHand() finds the lowest of
+// those parts and gives the CSS the room beneath it as --hand-room (the hand's height, and so its cards' size, come from it). It
+// runs in render() and whenever the window or one of those parts changes size. With the drawer shut, on the opening table and
+// on a narrow screen the hand is not docked (its mat is not sticky there) and nothing is set.
+function dockHand() {
+  const board = $('board'), desk = board.querySelector('.panel.me'), mat = desk.querySelector('.hand-mat');
+  if (board.hidden || !board.classList.contains('drawer-open') || board.classList.contains('awaiting-deal') || getComputedStyle(mat).position !== 'sticky') return;
+  const above = [desk.querySelector(':scope>.phead'), $('feed'), $('coach'), $('myEffects'), desk.querySelector(':scope>.holdings-row'), $('deskEffects')]; // each carries the gap beneath it as its margin
+  const top = Math.max(...above.map((el) => { const box = el.getBoundingClientRect(); return box.height ? box.bottom + scrollY + parseFloat(getComputedStyle(el).marginBottom) : 0; })); // on the page, not in the window: the same wherever the page is scrolled to
+  const room = Math.max(0, Math.floor(innerHeight - top)) + 'px';
+  if (board.style.getPropertyValue('--hand-room') !== room) board.style.setProperty('--hand-room', room);
+}
+addEventListener('resize', dockHand);
+{ const watch = new ResizeObserver(dockHand); // everything whose size moves the hand's row: what is above the board, and what is above the hand on your desk
+  for (const el of [$('gameBar'), $('scoreboard'), $('sharedEffects'), $('feed'), $('coach'), $('myEffects'), $('deskEffects'), ...document.querySelectorAll('.panel.me>.phead,.panel.me>.holdings-row')]) watch.observe(el); }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const soundFiles = {
   opening: ['/audio/churchBell.mp3'],
@@ -1608,10 +1969,11 @@ function showFace(face, c) {
   // app route has loaded — same size, so the swap is invisible. The live card
   // is the real component on /rcana-print, in an iframe, so it tilts, sways
   // and catches touch exactly as it does on the table.
-  const liveSrc = `/rcana-print?id=${encodeURIComponent(face.id)}&live=1&scale=1${face.frame === 3 ? '&frame=3' + (face.metal ? '&metal=' + face.metal : '') : ''}`;
+  const foil = binderFoil(c.key) && !binderTheirs(c); // THE BINDER (2026-12-02): an award has turned your copy of this card to foil, so the live card wears BINDER_FOIL
+  const liveSrc = `/rcana-print?id=${encodeURIComponent(face.id)}&live=1&scale=1${face.frame === 3 ? '&frame=3' + (foil ? '&metal=' + BINDER_FOIL : face.metal ? '&metal=' + face.metal : '') : ''}`;
   lb.innerHTML = `<div class="lightbox" role="dialog" aria-label="${esc(c.name)}">
     <div class="lbcard"><img src="${face.face}" alt="${esc(c.name)}"><iframe src="${liveSrc}" title="${esc(c.name)}" loading="eager" scrolling="no"></iframe></div>
-    <div class="cap">${esc(title)}<small>${esc(sub)} · tilt it · tap to flip</small></div>
+    <div class="cap">${esc(title)}<small>${esc(sub)}${foil ? ' · foil' : ''} · tilt it · tap to flip</small></div>
     <button class="lbx" type="button" aria-label="Close">×</button></div>`;
   const close = () => { lb.innerHTML = ''; document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -1702,7 +2064,41 @@ function openingMatchup() {
     return `<section class="score-seat${mine ? ' mine' : ''}">${portrait}<div><h2>${seat.name}</h2><small>${deckName(seat.recipe)}</small></div></section>`;
   }).join('');
   coachTips();
+  fitOpening(); // the coach's line is in place: measure the room for the Traders
 }
+// THE START PAGE ON ONE SCREEN (2026-12-02; Michelle: everything in the window, nothing to scroll for). From 64rem wide the opening
+// table is two columns (CSS, under the same heading), and the Trader cards are as large as the window allows. What it allows is
+// measured, not computed, because what stands around them changes: the bar wraps or Table settings opens, the coach's line runs to
+// two lines, the coach is switched off. fitOpening() takes the window's height, takes off everything that must stay in view with
+// the Traders (down to the two drawers' line under the table), and gives the CSS what is left as --pick-room. The same sum down
+// the left column gives the fan of card backs over the Deal button its height (--fan-room), or puts the fan away when there is
+// no room for one. Nothing it measures depends on what it sets. On a narrow window (one column) it sets nothing.
+function fitOpening() {
+  const board = $('board'), pick = $('starterPick'), col = pick.parentElement, table = col.parentElement, deal = $('deal'), coach = $('coach');
+  if (board.hidden || !board.classList.contains('awaiting-deal')) return;
+  const fan = deal.parentElement === table ? deal.querySelector('.opening-fan') : null;
+  if (getComputedStyle(col).display === 'contents') { board.style.removeProperty('--pick-room'); board.style.removeProperty('--fan-room'); if (fan) fan.hidden = false; return; }
+  const px = (el, ...props) => { const style = getComputedStyle(el); return props.reduce((sum, prop) => sum + (parseFloat(style[prop]) || 0), 0); };
+  const tall = (el) => el.getBoundingClientRect().height + px(el, 'marginTop', 'marginBottom');
+  const give = (name, value) => { if (board.style.getPropertyValue(name) !== value) board.style.setProperty(name, value); };
+  const gap = px(table, 'rowGap'), drawer = [$('decksD'), $('galleryD')].find((d) => !d.open); // shut, the two drawers share one line
+  let room = innerHeight - px(document.body, 'paddingBottom') - (drawer ? tall(drawer) : 0) - (table.getBoundingClientRect().top + scrollY) // on the page, not in the window
+    - px(table, 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth');
+  if (coach.parentElement === table && !coach.hidden) room -= tall(coach) + gap;
+  let traders = room - px(pick, 'marginTop', 'marginBottom');
+  for (const el of col.children) if (el !== pick) traders -= tall(el); // the heading, the note, and the shut "How to read a Trader card"
+  let forFan = 0;
+  if (fan) { const dealGap = px(deal, 'rowGap'), rest = tall(deal) - (fan.hidden ? 0 : fan.offsetHeight + dealGap); // the Deal button without its fan
+    forFan = Math.floor(room - tall(table.querySelector('h2')) - tall(table.querySelector('.deck-choices')) - 2 * gap - rest - dealGap); }
+  give('--pick-room', Math.max(0, Math.floor(traders)) + 'px');
+  if (fan) { fan.hidden = forFan < 44; give('--fan-room', Math.max(0, forFan) + 'px'); }
+}
+addEventListener('resize', fitOpening);
+{ const watch = new ResizeObserver(fitOpening); // whatever stands above, beside or under the Traders and can change its height
+  for (const el of [$('gameBar'), $('scoreboard'), $('coach'), $('decksD'), $('galleryD'), ...document.querySelectorAll('.opening-table>h2,.opening-table>.deck-choices,.starter-col>:not(.starter-pick)')]) watch.observe(el); }
+// "How to read a Trader card" is a sheet over the Traders on the two-column table (CSS); a click anywhere else puts it away.
+document.addEventListener('click', (e) => { const help = document.querySelector('.starter-col>.anatomy[open]');
+  if (help && !help.contains(e.target) && getComputedStyle($('anatomy')).position === 'absolute') help.open = false; });
 $('enterTable').onclick = () => {
   prepareSounds().then(() => playSound('opening'));
   for (const [control, marker] of setupPositions) marker.replaceWith(control);
@@ -1719,6 +2115,7 @@ $('enterTable').onclick = () => {
   table.append($('deal'), $('coach'));
   $('deal').classList.add('opening-deck');
   $('deal').innerHTML = '<span class="opening-fan" aria-hidden="true">' + '<img src="/TCG/rcana/cardBack.webp" alt="">'.repeat(3) + '</span><span class="deal-label">Deal opening hand</span>';
+  fitOpening(); // THE START PAGE ON ONE SCREEN (2026-12-02): the Deal button and the coach's line are on the table now
   window.scrollTo(0, 0);
   document.querySelector('.deck-choices input:checked').focus({preventScroll:true});
 };
@@ -1744,13 +2141,16 @@ $('deal').onclick = async () => {
   const players = tableSeats().map((seat, i) => ({...seat, starter:i ? null : $('meStarter').value, policy:i ? new GreedyBot() : new HumanPolicy()}));
   const g = new Game({ players, seed, verbose: true });
   S = { g, me: g.players[0], startingLiquidity: g.players[0].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null };
+  S.binder = binderWatch(g, S.me); // THE BINDER AND AWARDS (2026-12-02): this game, watched from your seat
   const seats = [g.players[1], S.me];
+  // ONE MONEY FIGURE A SEAT (2026-12-02): its Cash. "To $1 billion" was the same figure taken from a billion; the race is now a
+  // bar along the seat's foot, and what is left to go is the bar's tooltip (render() keeps both).
   $('scoreSeats').innerHTML = seats.map(q => `<section id="score-seat-${q.idx}" class="score-seat${q === S.me ? ' mine' : ''}">
     <div><h2>${esc(q.name)}${q === S.me ? ' · ' + esc(deckName(q.recipe)) : ''}</h2>
     <span class="score-turn">${q === S.me ? 'Your turn' : 'Playing'}</span></div>
     <dl><div><dt>Cash</dt><dd id="score-pros-${q.idx}"></dd></div>
-    <div><dt>Miracles</dt><dd class="miracles" id="score-mir-${q.idx}"></dd></div>
-    <div><dt><span class="coin five" aria-hidden="true"></span> To $1 billion</dt><dd data-stat="liq" id="score-liq-${q.idx}"></dd></div></dl></section>`).join('');
+    <div><dt>Miracles</dt><dd class="miracles" id="score-mir-${q.idx}"></dd></div></dl>
+    <div class="score-race" id="score-liq-${q.idx}" role="img"><i></i></div></section>`).join('');
   g.hooks = {
     onDraw: (p, card) => { if (p === S.me) S.drawnCards.add(card); },
     onMiracle: (p, card) => { playSound('collect'); toast(p === S.me ? `✦ You witnessed an apparition: ${card.name}. Miracle +1.` : `✦ ${p.name} witnessed an apparition: ${card.name}.`); },
@@ -1787,6 +2187,9 @@ $('deal').onclick = async () => {
     },
     onEvent: (p, c, result) => { if (S.fateOpen && S.fateOpen.now.card === c) return finishFate(c, result); render(); tick('MARKET WIRE · ' + (c.name + ': ' + fxText(c)).toUpperCase()); return showEvent(p, c, result); },
   };
+  // The binder listens after the table has shown each thing, so an award is never announced before the play that earned it.
+  for (const [hook, tell] of [['onAction', S.binder.action], ['onHailResult', S.binder.hail], ['onFate', (now) => S.binder.report(now && now.card)]]) {
+    const shown = g.hooks[hook]; g.hooks[hook] = async (...args) => { try { return await shown(...args); } finally { tell(...args); } }; }
   $('board').hidden = false; $('hist').hidden = false; S.dealt = false;
   render();
   $('scoreboard').hidden = false;
@@ -1795,7 +2198,7 @@ $('deal').onclick = async () => {
     $('scoreboard').animate([{clipPath:'inset(0 0 0 0 round .8rem)', transform:'translateY(3px)'},{transform:'none'}], 350);
   }
   await Promise.all([Promise.race([audioReady, sleep(1500)]), dealFlights()]); S.dealt = true;
-  const r = await g.run(); S.running = false; $('deal').hidden = false; $('deal').disabled = false; render(); bell(r);
+  const r = await g.run(); S.running = false; $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
 };
 async function dealFlights() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2199,10 +2602,14 @@ async function showPlay(g, p, a, line) {
   await presentNotice(p.name, line, card, false, a.t === 'pass' ? 1100 : 2600);
 }
 function bell(r) { const host = $('overlayHost'); const rows = S.g.players.map((q) => `<div>${esc(q.name)}${q.trader ? ' · ' + esc(q.trader.name) : ''} — <b>${usd(q.cash)}${S.g.netWorth(q) > q.cash ? ' + ' + usd(S.g.netWorth(q) - q.cash) + ' on paper' : ''}</b>, ${q.deeds} candle${q.deeds === 1 ? '' : 's'}${q.hailUsed ? ', Hail Mary spent' : ''}</div>`).join('');
-  host.innerHTML = `<div class="overlay"><div class="box"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div>${rows}<button class="primary" id="again">Deal again</button><button id="review">Review the table</button></div></div>`;
+  host.innerHTML = `<div class="overlay"><div class="box"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div>${rows}<button class="primary" id="again">Deal again</button><button id="review">Review the table</button>${binderBell()}</div></div>`;
   host.querySelector('#again').onclick = () => { host.innerHTML = ''; $('deal').click(); };
   host.querySelector('#review').onclick = () => { host.innerHTML = ''; const h = $('hist'); h.open = true; render(); h.scrollIntoView({ behavior: 'smooth' }); };
   host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) host.querySelector('#review').click(); };
+  // THE BINDER (2026-12-02): what the game added, under the bell's buttons. The binder opens over the bell. The last toast of the game is cleared: it sat on these lines.
+  const toBinder = host.querySelector('#bellBinder'); if (toBinder) toBinder.onclick = () => binderOpen(BINDER_RUN && BINDER_RUN.awards.length ? 'awards' : 'cards');
+  $('toast').classList.remove('show');
+  for (const b of host.querySelectorAll('.bell-card')) b.onclick = () => showFace(FACES[b.dataset.key], byKey[b.dataset.key]);
 }
 // Horchata: choose up to N cards from your hand to let go of, then drink.
 function refreshUI(x) { const host = $('overlayHost'); const me = S.me; const c = x.c; const max = c.refresh; const chosen = new Set();
@@ -2419,6 +2826,11 @@ function coachTips() {
     more.appendChild(line);
   }
 }
+// A trait chip says what its number does on hover and on keyboard focus. A tap holds it open (a touch screen has no hover), and a
+// tap anywhere else lets it go. (2026-12-02)
+document.addEventListener('click', (e) => { const chip = e.target.closest?.('.trait');
+  for (const open of document.querySelectorAll('.trait.open')) if (open !== chip) open.classList.remove('open');
+  chip?.classList.toggle('open'); });
 function renderTraderSeat(seat, owner, game, actions = []) {
   const ts = seat.querySelector('.trader-card'); ts.innerHTML = '';
   const stats = seat.querySelector('.trader-stats');
@@ -2433,12 +2845,33 @@ function renderTraderSeat(seat, owner, game, actions = []) {
     const cred = trader.credNow ?? trader.cred;
     const good = cred >= trader.cred;
     const halo = (trader.halo ?? 0) + (trader.earned ? 1 : 0);
-    const status = trader.disgraced ? 'Disgraced · light a candle to restore them, or become another Trader' : !game.abilityOn(owner) ? 'Disabled by Quantum Hack' : !good ? 'One more strike and they are disgraced' : trader.earned ? 'Halo earned' : owner === S.me && game.canDeed(owner) ? 'Give your rival a card, or clear their Calamity, to light a candle' : '';
-    stats.innerHTML = `<strong>${esc(trader.name)}</strong><dl>
-      <dt>${ATTR_ICON.logos}Insight ${trader.logos ?? 1}</dt><dd>${trader.disgraced ? 'Disgraced · draws blind' : !good ? 'In scandal · draws blind' : ((trader.logos ?? 1) > 1 ? `Sees ${trader.logos} cards, draws one` : 'Draws the top card') + (game.foresees(owner) ? ' · reads the next Market Report' : '')}</dd>
-      <dt>${ATTR_ICON.ethos}Influence ${game.third(owner)}</dt><dd>${trader.disgraced ? 'Disgraced · carries nothing' : `Talks an offer up $${RULES.inflOffer}M, or a Calamity past Nerve, on ${game.third(owner)} or lower`}</dd>
-      <dt>${ATTR_ICON.pathos}Nerve ${trader.eq ?? 0}</dt><dd>${trader.disgraced ? 'Disgraced · blocks nothing' : `Blocks on ${(trader.eq ?? 0) + (trader.key === 'abuela' ? 1 : 0)} or lower, d${RULES.die}${trader.key === 'abuela' ? ' · Lucky Streak' : ''}`}</dd></dl>
-      ${status ? `<small>${status}</small>` : ''}`;
+    // THE TRAITS ARE THREE CHIPS (2026-12-02; Michelle: one screen). Three lines of rules text stood under every Trader all game. Now
+    // the desk shows the name and the number, and what the number does is the chip's tooltip (hover, keyboard focus, or a tap), in
+    // the picker's words (attrMeaning) for your own Trader. The number is the one in force, as the engine reads it: a Relic's
+    // Nerve, a Location's extra card and the drinks are counted, and a disgraced Trader's Influence and Nerve are 0.
+    const mine = owner === S.me, out = !!trader.disgraced, drunk = (k) => game.sip(owner, k);
+    const insight = game.logos(owner), influence = out ? 0 : game.third(owner);
+    const nerve = out ? 0 : (trader.eq ?? 0) + owner.artifacts.reduce((n, relic) => n + (relic.pathos || 0), 0) + drunk('pathos');
+    const blocks = nerve + (out ? 0 : game.lucky(owner)), again = out ? 0 : (trader.eq ?? 0) + drunk('pathos'); // Lucky Streak is on the roll, not the trait; a Relic does not reach the offer die
+    const printed = (n, card) => n !== card ? ` The card says ${card}.` : '';
+    const tips = {
+      logos: (mine ? attrMeaning('logos', insight) : insight > 1 ? `On the draw, sees ${insight} cards and keeps one.` : 'Draws the top card of the deck, unseen.')
+        + (game.foresees(owner) ? (mine ? ' You read the next Market Report before it turns.' : ' Reads the next Market Report before it turns.') : '')
+        + (!good && (trader.logos ?? 1) > 1 ? ` ${out ? 'Disgraced' : 'In scandal'}: the Insight ${trader.logos} on the card does not count.` : printed(insight, trader.logos ?? 1)),
+      ethos: out ? 'Disgraced: no offer is talked up, and no Calamity is carried past Nerve.'
+        : (mine ? attrMeaning('ethos', influence) : `Talks a market offer up $${RULES.inflOffer}M on a d${RULES.die} roll of ${influence} or lower. A Calamity your Nerve turns away lands anyway on ${influence} or lower.`) + printed(influence, influence - drunk('ethos')),
+      pathos: out ? 'Disgraced: blocks nothing.'
+        : (blocks ? `A Calamity played on ${mine ? 'you' : 'them'} fails on a d${RULES.die} roll of ${blocks} or lower${blocks > nerve ? ' (Lucky Streak adds 1)' : ''}.` : `No roll against a Calamity played on ${mine ? 'you' : 'them'}.`)
+          + (game.rules.nerveOffer && again > 1 ? ` A market offer die showing less than ${again} is rolled again.` : '') + printed(nerve, trader.eq ?? 0),
+    };
+    // a chip is marked (warn) when its trait is cut by the state the Trader is in: a blind draw in scandal, nothing carried or blocked in disgrace
+    const chip = (k, n, warn) => `<button type="button" class="trait${warn ? ' warn' : ''}" data-tip="${esc(tips[k])}" aria-label="${esc(`${ATTR_NAME[k]} ${n}. ${tips[k]}`)}">${ATTR_ICON[k]}${ATTR_NAME[k]}<b>${n}</b></button>`;
+    // The line under the chips is for a state the Trader is in. When there is none to report, your own Trader's line says how to light a
+    // candle, while you still can this turn (class "how": the CSS gives it up on a short window; it is also the candles' tooltip).
+    const status = out ? 'Disgraced · light a candle to restore them, or become another Trader' : !game.abilityOn(owner) ? 'Disabled by Quantum Hack' : !good ? 'One more strike and they are disgraced' : trader.earned ? 'Halo earned' : '';
+    const how = !status && mine && game.canDeed(owner) ? 'Give your rival a card, or clear their Calamity, to light a candle' : '';
+    const html = `<strong>${esc(trader.name)}</strong><div class="traits">${chip('logos', insight, !good && (trader.logos ?? 1) > 1)}${chip('ethos', influence, out)}${chip('pathos', nerve, out)}</div>${status ? `<small>${status}</small>` : how ? `<small class="how">${how}</small>` : ''}`;
+    if (stats.shown !== html) stats.innerHTML = stats.shown = html; // left alone when nothing has changed, so a tooltip that is open stays open through a render
   }
   else {
     const empty = document.createElement('span');
@@ -2550,6 +2983,7 @@ function renderEffectList(area, effects) {
     entry.querySelector('small').textContent = scope;
     entry.querySelector('p').textContent = text;
     entry.querySelector('.duration').textContent = duration;
+    entry.title = `${card.name} · ${text} ${duration}`; // the whole of it, for where the line is cut short (your desk, pulled out; 2026-12-02)
   });
   while (area.children.length > effects.length) area.lastElementChild.remove();
 }
@@ -2588,17 +3022,23 @@ function render() {
   for (const q of g.players) {
     $(`score-seat-${q.idx}`).setAttribute('aria-current', String(S.running && !g.over && g.active === q));
     { const stars = $(`score-mir-${q.idx}`); stars.textContent = q.miracles ? '✦'.repeat(q.miracles) : '—'; stars.setAttribute('aria-label', `${q.miracles} Miracle${q.miracles === 1 ? '' : 's'}`); }
-    for (const stat of ['pros', 'liq']) {
-      const el = $(`score-${stat}-${q.idx}`);
-      const paper = g.netWorth(q) - q.cash; // The Spectacle: Eugene's unsold Assets count
-      const value = stat === 'pros' ? usd(q.cash) + (paper > 0 ? ` + ${usd(paper)} on paper` : '') : usd(Math.max(0, g.winAt - g.netWorth(q)));
-      if (el.textContent === value) continue;
-      if (el.textContent) {
-        el.classList.remove('balance-change');
-        void el.offsetWidth;
-        el.classList.add('balance-change');
+    { // ONE MONEY FIGURE A SEAT (2026-12-02): the cash, and the race to the goal as the bar along the seat's foot
+      const el = $(`score-pros-${q.idx}`), race = $(`score-liq-${q.idx}`), worth = g.netWorth(q);
+      const paper = worth - q.cash; // The Spectacle: Eugene's unsold Assets count
+      const onPaper = paper > 0 ? ` + ${usd(paper)} on paper` : '', value = usd(q.cash) + onPaper;
+      if (el.textContent !== value) {
+        if (el.textContent) {
+          el.classList.remove('balance-change');
+          void el.offsetWidth;
+          el.classList.add('balance-change');
+        }
+        el.textContent = usd(q.cash);
+        if (onPaper) el.appendChild(Object.assign(document.createElement('small'), { textContent: onPaper }));
       }
-      el.textContent = value;
+      const left = Math.max(0, g.winAt - worth), goal = g.winAt === 1000 ? '$1 billion' : usd(g.winAt);
+      const label = `${q === me ? 'You' : q.name}: ${left ? `${usd(left)} to go to ${goal}` : `${goal} reached`}`;
+      race.firstElementChild.style.width = Math.min(100, Math.max(0, worth / g.winAt * 100)) + '%';
+      if (race.title !== label) { race.title = label; race.setAttribute('aria-label', label); }
     }
   }
   renderSharedEffects(g, me);
@@ -2675,7 +3115,7 @@ function render() {
   // me
   $('myPortrait').innerHTML = portraitHTML(me.trader, '/TCG/rcana/cardBack.webp');
   $('meWho').textContent = 'YOU · ' + deckName(me.recipe); $('meWho').classList.toggle('active', mine && S.running);
-  $('meDeeds').innerHTML = shrineHTML(me); $('meDeeds').title = `${me.deeds} of 3 candles lit`;
+  $('meDeeds').innerHTML = shrineHTML(me); $('meDeeds').title = `${me.deeds} of 3 candles lit` + (g.canDeed(me) ? ' · give your rival a card, or clear their Calamity, to light a candle' : ''); // how to light one is the candles' tooltip too (2026-12-02), for when the line under the Trader's chips has something else to say
   const winningFaces = g.odds(me); const kindle = g.rules.rekindle, candlesOut = (q) => !!kindle && (q.prayers || 0) > 0 && q.deeds < kindle.need; // THE PRAYER BURNS THE CANDLES (2026-11-28)
   $('meHail').textContent = me.hailUsed ? 'Attempt spent' : candlesOut(me) ? 'Light a candle to pray again' : `${winningFaces}/${HAIL_DIE_SIDES} to collect ${usd(g.hailPay(me))}`;
   $('meHaz').textContent = me.trader && !g.abilityOn(me) ? 'TRADER HACKED' : '';
@@ -2831,11 +3271,13 @@ function render() {
       const ok = await g.offerSale(me, c, prices[j]);
       await askMany('Your offer', ok ? `${rival.name} buys ${c.name} for ${usd(prices[j])}.` : ok === false ? (rival.cash < prices[j] ? `${rival.name} cannot pay ${usd(prices[j])}.` : `${rival.name} turns down ${c.name} at ${usd(prices[j])}. That was your offer for this turn.`) : 'No offer could be made.', [], 'OK'); render(); }; }
   $('passBtn').disabled = !mine; $('passBtn').onclick = () => resolveMain({ t: 'pass' });
+  // The verb, then the rest in an <i>: with your desk out the three stand on one line, and the <i> is left to screen readers (2026-12-02).
   { const note = $('slotNote'); const show = mine && !!g.slots; note.hidden = !show;
-    if (show) note.innerHTML = [['buy', 'Buy an Asset'], ['sell', 'Sell an Asset'], ['main', 'Play a card']].map(([k, label]) => `<span class="${g.slots[k] ? 'used' : ''}">${label}</span>`).join(''); }
+    if (show) note.innerHTML = [['buy', 'Buy', ' an Asset'], ['sell', 'Sell', ' an Asset'], ['main', 'Play', ' a card']].map(([k, verb, what]) => `<span class="${g.slots[k] ? 'used' : ''}" title="${verb}${what}">${verb}<i>${what}</i></span>`).join(''); }
 
   $('log').innerHTML = g.lines.map((l) => `<div>${esc(youSay(l))}</div>`).join(''); $('log').scrollTop = $('log').scrollHeight;
   coachTips();
+  dockHand(); // THE DOCKED HAND (2026-12-02): measured here, with everything above the hand in place, and before a drawn card flies to it
   if (S.drawnCards.size) {
     const targets = me.hand.flatMap((card, i) => S.drawnCards.has(card) ? [mh.children[i]] : []);
     S.drawnCards.clear();
@@ -2846,7 +3288,7 @@ function render() {
   for (const q of g.players) {
     const prev = S.coinLiq[q.idx];
     if (S.dealt && S.running && prev != null && prev !== q.liq) {
-      const el = $(`score-liq-${q.idx}`);
+      const el = $(`score-pros-${q.idx}`); // the seat's one money figure (2026-12-02)
       playSound(q.liq > prev ? 'collect' : 'spend');
       if (q.liq > prev) flyCoins($('bank'), el, q.liq - prev); else flyCoins(el, $('bank'), prev - q.liq);
     }
@@ -2946,9 +3388,249 @@ document.querySelector('.deck-choices').addEventListener('change', event => {
   $('meDeck').value = event.target.value;
   $('meDeck').dispatchEvent(new Event('change'));
 });
+// ── THE BINDER AND AWARDS (2026-12-02) ──────────────────────────────────────────────────────────────────────────────
+// A fixed deck is collected the way a tarot deck is: for the object, not for power. This is a first pass at that loop,
+// for the playtest: does a binder to fill make you deal again?
+//
+// THE BINDER. Every card in the set has a pocket, in collector-number order. A card goes in the first time YOU play it:
+// a Trader you play as, an Asset you invest in, any other card you play (a Limit Order when it fills a sale). A Market
+// Report goes in when it turns up in a game you are playing. The whole set takes all three ways of playing: six cards
+// are only in the General shuffle, and The Singular80 only turns up there.
+//
+// AWARDS. Things done at the table (AWARDS, below), in three groups: the Traders (win as each one; put each one's
+// Synergy card to work), feats, and the collection itself. Most awards turn one card to FOIL: its pocket wears a
+// rainbow rim, and enlarged anywhere on the table the card is drawn in BINDER_FOIL, the frame's rainbow metal. The cards
+// already printed in that metal (Our Lady's cards, The Cellar, The Nativity) are never an award's card. An award can be
+// earned before its card has been played: the foil waits, and the card goes in as foil.
+// A FINISH NEVER CHANGES WHAT A CARD DOES.
+//
+// Nothing here is in the engine and nothing here changes a game. binderGame() listens to the hooks the table already
+// has, after the table has shown each thing, so an award is never announced before the play that earned it. It is kept
+// in this browser only (localStorage, BINDER_KEY):
+//   { v: 1, cards: { key: { n: times played, t: the first day } }, awards: { id: the day }, rec: { games, wins, run, best, fast } }
+// A key the set no longer has stays in the file and is not counted.
+const BINDER_KEY = 'rl80.tcg.binder.v1';
+const BINDER_FOIL = 'rainbow'; // the metal an earned foil wears when the card is enlarged: one of /rcana-print's (flat, gold, mirror, rainbow)
+const BINDER_SET = DESIGNS.map((d) => byKey[d.key] || d).sort((a, b) => (FACES[a.key]?.number ?? 999) - (FACES[b.key]?.number ?? 999));
+const binderIsReport = (d) => d.type === 'event' && !d.played;
+const binderFoilable = (k) => (k && byKey[k] && FACES[k] && FACES[k].frame === 3 && FACES[k].metal !== BINDER_FOIL ? k : null);
+// { id, group: 'trader' | 'feat' | 'set', name, how, foil: the card it turns to foil (or null) } · trader: whose row it sits in ·
+// of, n: a collection award is earned with n of the cards in `of`
+const AWARDS = [];
+for (const t of BINDER_SET.filter((d) => d.type === 'trader')) {
+  AWARDS.push({ id: 'win:' + t.key, group: 'trader', trader: t.key, name: t.abilityName || t.name, how: `Win as ${t.name}.`, foil: binderFoilable(t.key) });
+  const c = t.companion && byKey[t.companion.card];
+  if (c) AWARDS.push({ id: 'syn:' + t.key, group: 'trader', trader: t.key, name: `Synergy: ${c.name}`, how: `${c.type === 'asset' ? 'Hold' : c.type === 'artifact' ? 'Equip' : 'Play'} ${c.name} as ${t.name}.`, foil: binderFoilable(c.key) });
+}
+for (const [id, name, how, foil] of [
+  ['first', 'First Billion', 'Win a game.', 'goldbar'],
+  ['devotion', 'Devout', 'Win with the Devotion deck.', 'confession'],
+  ['degen', 'Full Degen', 'Win with the Degen deck.', 'ponzi'],
+  ['shuffle', 'Luck of the Draw', 'Win a General shuffle game.', 'eighties'],
+  ['clean', 'Clean Hands', 'Win without playing a Calamity.', 'index'],
+  ['photo', 'Photo Finish', 'Win with BOT at $900M or more.', 'predict'],
+  ['fast', 'Fast Money', 'Win in four rounds or fewer.', 'godcandle'],
+  ['comeback', 'Dead Cat Bounce', 'Win after trailing by $400M or more.', 'rueda'],
+  ['prayer', 'Answered Prayer', 'Have a Hail Mary answered.', 'heart'],
+  ['candles', 'Three Candles', 'Pray the Hail Mary with three candles lit.', 'catedral'],
+  ['deed', 'Good Deed', 'Light a candle with a good deed.', 'stimulus'],
+  ['miracle', 'Small Miracle', 'Spend a Miracle to roll again.', 'anima'],
+  ['jackpot', 'Jackpot', 'Win the vending machine’s jackpot.', 'lottery'],
+  ['called', 'Called It', 'Collect on The Short.', 'crash'],
+  ['squeeze', 'Squeeze Play', 'Escape BOT’s Short: sell the Asset in a bull market.', 'squeeze'],
+  ['moon', 'To the Moon', 'Roll for a gamble’s full price, and get it.', 'moon'],
+  ['ticket', 'Big Ticket', 'Take $400M or more from one sale.', 'fineart'],
+  ['nerve', 'Nerves of Steel', 'Turn a Calamity away with your Trader’s Nerve.', 'stoploss'],
+  ['filled', 'Filled', 'Fill a sale with a Limit Order.', 'limit'],
+]) AWARDS.push({ id, group: 'feat', name, how, foil: binderFoilable(foil) });
+for (const [id, name, how, foil, want] of [
+  ['c8', 'The First Eight', 'Collect 8 cards.', null, 8],
+  ['c40', 'A Full Deck', 'Collect 40 cards.', null, 40],
+  ['c80', 'The 80', 'Collect 80 cards.', null, 80],
+  ['call', 'The Whole Set', `Collect all ${BINDER_SET.length} cards.`, 'feast', BINDER_SET.length],
+  ['traders', 'Every Seat', 'Play as every Trader.', null, (d) => d.type === 'trader'],
+  ['assets', 'Diversified', 'Invest in every Asset.', 'porkbellies', (d) => d.type === 'asset'],
+  ['reports', 'Read All About It', 'See every Market Report.', 'illuminati', binderIsReport],
+]) { const of = typeof want === 'function' ? BINDER_SET.filter(want) : BINDER_SET, n = typeof want === 'function' ? of.length : want;
+  if (n > 0 && n <= of.length) AWARDS.push({ id, group: 'set', name, how, foil: binderFoilable(foil), of, n }); }
+const AWARD_BY = Object.fromEntries(AWARDS.map((a) => [a.id, a]));
+const BINDER_FOILS = {}; for (const a of AWARDS) if (a.foil) (BINDER_FOILS[a.foil] ||= []).push(a); // card key -> the awards that turn it to foil
+
+const binderToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const binderFresh = () => ({ v: 1, cards: {}, awards: {}, rec: { games: 0, wins: 0, run: 0, best: 0, fast: 0 } });
+function binderLoad() {
+  try { const o = JSON.parse(localStorage.getItem(BINDER_KEY) || 'null');
+    if (o && o.v === 1 && o.cards && typeof o.cards === 'object' && o.awards && typeof o.awards === 'object') return { ...binderFresh(), ...o, rec: { ...binderFresh().rec, ...(o.rec || {}) } };
+  } catch {}
+  return binderFresh();
+}
+let BINDER = binderLoad();
+let BINDER_KEPT = true; // false once the browser has refused to store it (private windows, storage switched off): it then lasts until the page closes
+const binderSave = () => { try { localStorage.setItem(BINDER_KEY, JSON.stringify(BINDER)); BINDER_KEPT = true; } catch { BINDER_KEPT = false; } };
+const binderHas = (k) => !!BINDER.cards[k];
+const binderCount = (of = BINDER_SET) => of.reduce((n, d) => n + (BINDER.cards[d.key] ? 1 : 0), 0);
+const binderFoilWon = (k) => !!BINDER_FOILS[k] && BINDER_FOILS[k].some((a) => BINDER.awards[a.id]); // an award for this card is earned
+const binderFoil = (k) => binderHas(k) && binderFoilWon(k); // and the card is in the binder: your copy is foil
+let BINDER_RUN = null; // the game in play: { cards, awards } it has added so far, for the bell · over: the game has ended (the bell says the rest)
+function binderCollect(key) {
+  if (!byKey[key]) return;
+  const had = BINDER.cards[key];
+  if (had) had.n = (had.n || 0) + 1; else { BINDER.cards[key] = { n: 1, t: binderToday() }; if (BINDER_RUN) BINDER_RUN.cards.push(key); }
+  binderSave();
+  if (!had) { binderMark(true); for (const a of AWARDS) if (a.group === 'set' && binderCount(a.of) >= a.n) binderEarn(a.id); }
+}
+function binderEarn(id) {
+  const a = AWARD_BY[id]; if (!a || BINDER.awards[id]) return;
+  BINDER.awards[id] = binderToday(); if (BINDER_RUN) BINDER_RUN.awards.push(id);
+  binderSave(); binderMark(false);
+  if (!BINDER_RUN || !BINDER_RUN.over) binderNote(a);
+}
+// One game, watched from your seat. The table calls these from the engine's hooks (see the deal): action after every action
+// anyone takes, report when a Market Report has turned, hail with a Hail Mary's result, end with the game's result.
+function binderGame(g, me) {
+  const rival = g.players.find((q) => q !== me), run = BINDER_RUN = { cards: [], awards: [], over: false };
+  const limitKey = (BINDER_SET.find((d) => d.limit) || {}).key;
+  let seated = null, hazards = 0, behind = 0, limits = 0, hail = null;
+  const look = () => { // everything that can be read off the table at any moment
+    const t = me.trader, st = me.stats;
+    if (t && t.key !== seated) { seated = t.key; binderCollect(t.key); } // however they came to the desk
+    behind = Math.max(behind, g.netWorth(rival) - g.netWorth(me));
+    while (limitKey && limits < (st.limits || 0)) { limits++; binderCollect(limitKey); binderEarn('filled'); } // a Limit Order is not played as an action
+    if (hail) { if (hail.ok) binderEarn('prayer'); if (hail.burned >= 3) binderEarn('candles'); hail = null; }
+    if (st.deedCandles) binderEarn('deed');
+    if (st.miraclesSpent) binderEarn('miracle');
+    if (st.pull_jackpot) binderEarn('jackpot');
+    if (st.shortsPaid) binderEarn('called');
+    if (rival.stats.shortsLost) binderEarn('squeeze');
+    if (st.eqSaves) binderEarn('nerve');
+    const syn = t && t.companion && g.abilityOn(me) ? t.companion.card : null; // Synergy: the Trader's own card in play, in either order
+    if (syn && [...me.invest, ...me.artifacts, ...(me.shorts || []), ...(me.seeds || [])].some((c) => c.key === syn)) binderEarn('syn:' + t.key);
+  };
+  look();
+  return {
+    action(p, a, before, result) {
+      if (p === me && a.t === 'play' && result !== false) { if (a.c.type !== 'trader') binderCollect(a.c.key); if (a.c.type === 'hazard') hazards++; }
+      if (p === me && a.t === 'sell' && result) { const was = before && before.balances && before.balances[me.idx];
+        if (was && Math.round((me.liq - was.liq) * g.rules.rate) >= 400) binderEarn('ticket');
+        if (a.pros && a.a.gamble && before && g.lines.slice(before.logStart).some((l) => / IT (MOONS|GUSHES)/.test(l))) binderEarn('moon'); }
+      look();
+    },
+    report(card) { if (card) binderCollect(card.key); look(); },
+    hail(p, res) { if (p === me) hail = res; }, // read at the action's end, when the die has been shown
+    end(r) { run.over = true; look();
+      const won = !!r && r.winner === me.name, rec = BINDER.rec; rec.games++;
+      if (won) { rec.wins++; rec.run++; rec.best = Math.max(rec.best, rec.run); rec.fast = rec.fast ? Math.min(rec.fast, r.turns) : r.turns;
+        binderEarn('first'); binderEarn(me.recipe); if (me.trader) binderEarn('win:' + me.trader.key);
+        if (!hazards) binderEarn('clean'); if (g.netWorth(rival) >= g.winAt - 100) binderEarn('photo'); if (r.turns <= 4) binderEarn('fast'); if (behind >= 400) binderEarn('comeback');
+      } else rec.run = 0;
+      binderSave(); return run; },
+  };
+}
+// The binder never stops a game: whatever goes wrong in it is logged, and the game goes on.
+function binderWatch(g, me) {
+  const quiet = (f) => (...a) => { try { return f(...a); } catch (e) { console.error('binder', e); } };
+  try { const w = binderGame(g, me); return { action: quiet(w.action), report: quiet(w.report), hail: quiet(w.hail), end: quiet(w.end) }; }
+  catch (e) { console.error('binder', e); return { action() {}, report() {}, hail() {}, end() {} }; }
+}
+// ── the binder on the page: the buttons, the dialog (pockets and awards), the note for an award, the bell's lines ──
+const BINDER_VIEW = { tab: 'cards', show: 'all' };
+const binderDay = (t) => { const d = new Date(t + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+// Where a card you have not played is to be found.
+const binderWhere = (d) => { if (binderIsReport(d)) return ((RULES.fates && RULES.fates.skip) || []).includes(d.key) ? 'Market Report · General shuffle' : 'Market Report';
+  const decks = ['devotion', 'degen'].filter((r) => RECIPES[r].some((x) => x[0] === d.key)).map(deckName);
+  return decks.length ? decks.join(' · ') : 'General shuffle'; };
+// Foil is your copy's finish: a card that is the rival's (on their desk, in their piles, or theirs on yours) is shown as printed.
+const binderTheirs = (c) => !!(S && S.g) && S.g.players.some((q) => q !== S.me && (q.trader === c || q.location === c || c.owner === q || [q.hand, q.invest, q.artifacts, q.shorts, q.seeds, q.discard].some((z) => z && z.includes(c))));
+// The Binder buttons carry the count; a new card makes them pulse.
+function binderMark(isNew) {
+  const text = `${binderCount()}/${BINDER_SET.length}`;
+  for (const b of document.querySelectorAll('[data-binder]')) { b.querySelector('.n').textContent = text;
+    if (isNew) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); } }
+  if ($('binder').open) binderDraw();
+}
+// An award is said once: a small card at the top left for a few seconds; a click opens the binder at the awards. The host is a
+// popover so that it shows over an open window (the Market Report, a prompt), which anything else on the page would sit under.
+function binderNote(a) {
+  const host = $('awardNotes'), el = document.createElement('button'); el.type = 'button'; el.className = 'award-note';
+  el.innerHTML = `<span class="medal" aria-hidden="true">🏅</span><b>${esc(a.name)}</b><small>${esc(a.how)}${a.foil ? ` <i>${esc(binderFoilLine(a))}</i>` : ''}</small>`;
+  const gone = () => { el.remove(); if (!host.children.length) { host.classList.remove('show'); try { host.hidePopover(); } catch {} } };
+  el.onclick = () => { gone(); binderOpen('awards'); };
+  host.append(el); host.classList.add('show');
+  try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch {} // shown again, it is on top again
+  playSound('collect'); setTimeout(gone, 6500);
+}
+function binderPocket(c) {
+  const f = FACES[c.key], rec = BINDER.cards[c.key], no = f && f.number != null ? `No. ${f.number}` : '';
+  if (!rec) return `<li class="pocket missing"${binderFoilWon(c.key) ? ' title="Its foil is earned: it goes in as foil when you play it."' : ''}><span class="sleeve"><img src="/TCG/rcana/cardBack.webp" alt="" loading="lazy" decoding="async"></span><span class="no">${no}${binderFoilWon(c.key) ? ' · <i class="foil-dot" aria-hidden="true"></i> foil' : ''}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></li>`;
+  const foil = binderFoil(c.key), toFoil = !foil && BINDER_FOILS[c.key];
+  const tip = `Played ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + (foil ? ' Foil.' : toFoil ? ' Foil: ' + toFoil.map((a) => a.how).join(' ') : '');
+  return `<li><button type="button" class="pocket have${foil ? ' foil' : ''}" data-key="${esc(c.key)}" title="${esc(tip)}" aria-label="${esc(c.name)}. ${esc(tip)}"><span class="sleeve">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}</span><span class="no">${no}${foil ? ' · <i class="foil-dot" aria-hidden="true"></i> foil' : ''}</span><span class="nm">${esc(c.name)}</span></button></li>`;
+}
+const binderFoilLine = (a) => `${byKey[a.foil].name} ${binderHas(a.foil) ? 'is now foil.' : 'will be foil when you play it.'}`; // said when the award is earned
+const binderUnlock = (a) => (a.foil ? `<small class="unlock"><i class="foil-dot" aria-hidden="true"></i> ${esc(byKey[a.foil].name)} ${!BINDER.awards[a.id] ? 'in foil' : binderHas(a.foil) ? 'is foil' : 'is foil once you play it'}</small>` : '');
+function binderAward(a) {
+  const day = BINDER.awards[a.id];
+  return `<li class="award${day ? ' won' : ''}"><span class="mark" aria-hidden="true">${day ? '✓' : ''}</span><b>${esc(a.name)}</b><small>${esc(a.how)}${a.group === 'set' && !day ? ` <span class="prog">${binderCount(a.of)}/${a.n}</span>` : ''}</small>${binderUnlock(a)}${day ? `<small class="when"><span class="sr">Earned </span>${esc(binderDay(day))}</small>` : ''}</li>`;
+}
+function binderTrader(t) {
+  const f = FACES[t.key], rows = AWARDS.filter((a) => a.trader === t.key);
+  return `<li class="trader-award${rows.every((a) => BINDER.awards[a.id]) ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : '<span></span>'}<div><b>${esc(t.name)}</b>${t.abilityName ? ` <small>${esc(t.abilityName)}</small>` : ''}<ul>${rows.map((a) => `<li class="${BINDER.awards[a.id] ? 'won' : ''}"><span class="mark" aria-hidden="true">${BINDER.awards[a.id] ? '✓' : ''}</span><span>${BINDER.awards[a.id] ? '<span class="sr">Earned: </span>' : ''}${esc(a.how)} ${binderUnlock(a)}</span></li>`).join('')}</ul></div></li>`;
+}
+function binderDraw() {
+  const d = $('binder'), body = $('binderBody'), y = body.dataset.view === BINDER_VIEW.tab + '/' + BINDER_VIEW.show ? body.scrollTop : 0; // redrawn in place, it keeps its scroll
+  const have = binderCount(), all = BINDER_SET.length, won = AWARDS.filter((a) => BINDER.awards[a.id]).length, foils = BINDER_SET.filter((c) => binderFoil(c.key));
+  for (const b of d.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === BINDER_VIEW.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  $('binderTabCards').textContent = `Cards ${have}/${all}`; $('binderTabAwards').textContent = `Awards ${won}/${AWARDS.length}`;
+  body.setAttribute('aria-labelledby', BINDER_VIEW.tab === 'cards' ? 'binderTabCards' : 'binderTabAwards');
+  if (BINDER_VIEW.tab === 'cards') {
+    const shows = { all: ['All', BINDER_SET], have: ['Played', BINDER_SET.filter((c) => binderHas(c.key))], missing: ['Not yet played', BINDER_SET.filter((c) => !binderHas(c.key))], foil: ['Foil', foils] };
+    const list = (shows[BINDER_VIEW.show] || shows.all)[1];
+    body.innerHTML = `<p class="binder-note">A card goes in your binder the first time you play it: play as a Trader, invest in an Asset, play any other card. A Market Report goes in when it turns up in a game you play.</p>
+      <div class="binder-filter" role="group" aria-label="Show">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}</button>`).join('')}</div>
+      ${list.length ? `<ol class="pockets">${list.map(binderPocket).join('')}</ol>` : `<p class="binder-note">${BINDER_VIEW.show === 'foil' ? 'No foil yet. An award turns its card to foil: the Awards page says which.' : BINDER_VIEW.show === 'missing' ? 'Nothing is missing. The whole set is in your binder.' : 'Nothing here yet. Deal a game.'}</p>`}`;
+  } else {
+    const R = BINDER.rec, group = (g) => AWARDS.filter((a) => a.group === g).map(binderAward).join('');
+    body.innerHTML = `<div class="award-rec">${R.games ? `<span><b>${R.games}</b> game${R.games === 1 ? '' : 's'} finished</span><span><b>${R.wins}</b> won</span>${R.best > 1 ? `<span><b>${R.best}</b> in a row, at best</span>` : ''}${R.fast ? `<span><b>${R.fast}</b> rounds, your fastest win</span>` : ''}<span><b>${foils.length}</b> foil card${foils.length === 1 ? '' : 's'}</span>` : '<span>No game finished yet.</span>'}</div>
+      <h3>Traders</h3><ul class="trader-awards">${BINDER_SET.filter((c) => c.type === 'trader').map(binderTrader).join('')}</ul>
+      <h3>Feats</h3><ul class="awards">${group('feat')}</ul>
+      <h3>The collection</h3><ul class="awards">${group('set')}</ul>
+      <p class="binder-note binder-foot">Foil is a finish: it shows in your binder and whenever you enlarge the card, and it never changes what the card does. ${BINDER_KEPT ? 'Your binder is kept in this browser only.' : 'This browser is not storing your binder: it lasts until you close the page.'} <button type="button" id="binderReset">Empty the binder</button></p>`;
+  }
+  body.dataset.view = BINDER_VIEW.tab + '/' + BINDER_VIEW.show; body.scrollTop = y;
+}
+function binderOpen(tab) {
+  const d = $('binder'); if (tab) BINDER_VIEW.tab = tab; binderDraw();
+  // The enlarged card is a layer of the page, and an open dialog sits above the page: while the binder is open, that layer lives in it.
+  let lb = $('lightbox'); if (!lb) { lb = document.createElement('div'); lb.id = 'lightbox'; } lb.replaceChildren(); d.append(lb);
+  if (!d.open) d.showModal();
+}
+$('binder').addEventListener('close', () => { const lb = $('lightbox'); if (lb) { lb.replaceChildren(); document.body.append(lb); } });
+// Escape closes the enlarged card first, and the binder only when no card is up.
+$('binder').addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('lightbox') && $('lightbox').firstChild) e.preventDefault();
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('[data-tab]')) { BINDER_VIEW.tab = BINDER_VIEW.tab === 'cards' ? 'awards' : 'cards'; binderDraw(); $('binder').querySelector('[aria-selected="true"]').focus(); } }, true);
+$('binder').addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]'), show = e.target.closest('[data-show]'), pocket = e.target.closest('button.pocket'), reset = e.target.closest('#binderReset');
+  if (tab) { BINDER_VIEW.tab = tab.dataset.tab; binderDraw(); }
+  else if (show) { BINDER_VIEW.show = show.dataset.show; binderDraw(); $('binderBody').querySelector('[aria-pressed="true"]')?.focus(); }
+  else if (pocket && FACES[pocket.dataset.key]?.face) showFace(FACES[pocket.dataset.key], byKey[pocket.dataset.key]);
+  else if (reset) { // asked twice: the second press empties it
+    if (!reset.dataset.sure) { reset.dataset.sure = '1'; reset.textContent = 'Empty it: every card, award and foil? Press again'; setTimeout(() => { if (reset.isConnected) { delete reset.dataset.sure; reset.textContent = 'Empty the binder'; } }, 5000); return; }
+    BINDER = binderFresh(); if (BINDER_RUN) { BINDER_RUN.cards.length = 0; BINDER_RUN.awards.length = 0; } binderSave(); binderMark(false); binderDraw(); }
+});
+for (const b of document.querySelectorAll('[data-binder]')) b.onclick = () => binderOpen();
+// Another window of the table has written the binder: take its copy, so that this one does not write over it.
+window.addEventListener('storage', (e) => { if (e.key === BINDER_KEY) { BINDER = binderLoad(); binderMark(false); } });
+// The bell's lines: the awards this game earned, then the cards it put in the binder (a first game adds twenty or more).
+function binderBell() { try {
+  const run = BINDER_RUN; if (!run) return '';
+  const cards = run.cards.map((k) => { const f = FACES[k], c = byKey[k]; return f && f.face ? `<button type="button" class="bell-card" data-key="${esc(k)}" title="${esc(c.name)}" aria-label="Inspect ${esc(c.name)}"><img src="${esc(f.face)}" alt=""></button>` : ''; }).join('');
+  const awards = run.awards.map((id) => AWARD_BY[id]).filter(Boolean).map((a) => `<li><span aria-hidden="true">🏅</span> <b>${esc(a.name)}</b>${esc(a.how)}${a.foil ? ` <i>${esc(binderFoilLine(a))}</i>` : ''}</li>`).join('');
+  return `<div class="bell-binder"><div class="kind">your binder · ${binderCount()} of ${BINDER_SET.length}${run.cards.length ? ` · ${run.cards.length} new` : ' · nothing new this game'}</div>${awards ? `<ul class="bell-awards">${awards}</ul>` : ''}${cards ? `<div class="bell-new">${cards}</div>` : ''}<button type="button" id="bellBinder">Open your binder</button></div>`;
+} catch (e) { console.error('binder', e); return ''; } }
 $('meDeck').value = document.querySelector('[name="starter"]:checked').value;
 fillStarters();
 showSampleHand();
 buildDeckLists();
 buildGallery();
+binderMark(false);
 </script>
