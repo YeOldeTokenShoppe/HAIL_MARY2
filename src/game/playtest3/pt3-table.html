@@ -350,14 +350,19 @@ button:disabled{opacity:.4;cursor:default}
 .vend-attrs{margin:.55rem auto 0;max-width:32rem;padding:.55rem .7rem;border-radius:.6rem;background:#0d1230ee;border:1px solid #efc77855;font-size:.8rem;line-height:1.3;text-align:left}
 .vend-attrs:empty{display:none}.vend-attrs .kind{margin-bottom:.35rem}
 .attr-ico{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.25em}
-.vend-attrs .tri{position:relative;height:11.5rem;margin:3.3rem .4rem 3rem}
-.vend-attrs .tri svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.vend-attrs .tri{position:relative;height:11.5rem;margin:4.1rem .6rem 3.3rem}
+.vend-attrs .how{margin:0;font-size:.9rem;line-height:1.3;color:#f6e7b8}.vend-attrs.spent .how{display:none}
+.vend-attrs .tri>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .vend-attrs .tri-c{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.1rem;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vend-attrs .tri-ethos{left:50%;top:7.5%}.vend-attrs .tri-pathos{left:12%;top:92.5%}.vend-attrs .tri-logos{left:88%;top:92.5%}
-.vend-attrs .tri-c b{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:#1b1430;border:2px solid #b9892f;color:#ffd84a;font:700 1.45rem/1 Georgia,serif;position:relative;transition:transform .12s,box-shadow .12s}
+.vend-attrs .tri-c b{display:grid;place-items:center;width:3.7rem;height:3.7rem;border-radius:50%;background:#1b1430;border:2px solid #b9892f;color:#ffd84a;position:relative;transition:transform .12s,box-shadow .12s}
+.vend-attrs .disc-ico{width:2.1rem;height:2.1rem;display:block}
+.vend-attrs .bdg{position:absolute;right:-.55rem;top:-.55rem;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid #1b1430;color:#fff;font:400 1.15rem/1 Anton,'Bebas Neue',Impact,sans-serif;font-style:normal}
+.vend-attrs .bdg-ethos{background:#1f55d6}.vend-attrs .bdg-pathos{background:#dc2a3c}.vend-attrs .bdg-logos{background:#0e8f4f}
+.vend-attrs .tri-c span small{font-weight:400;color:#3ff3ff}
 .vend-attrs .tri-c sup{position:absolute;right:-.55rem;top:-.35rem;padding:.05rem .3rem;border-radius:.7rem;background:#3ff3ff;color:#06102a;font:700 .68rem/1.2 system-ui,sans-serif}
 .vend-attrs .tri-c span{position:absolute;white-space:nowrap;font-weight:700;font-size:.82rem}.vend-attrs .tri-c em{position:absolute;white-space:nowrap;font-style:normal;font-size:.72rem;padding:.05rem .45rem;border-radius:.8rem;background:#3ff3ff;color:#06102a;font-weight:700}
-.vend-attrs .tri-ethos span{bottom:calc(100% + 1.25rem)}.vend-attrs .tri-ethos em{bottom:calc(100% + .1rem)}
+.vend-attrs .tri-ethos span{bottom:calc(100% + 1.75rem)}.vend-attrs .tri-ethos em{bottom:calc(100% + .55rem)}
 .vend-attrs .tri-pathos span,.vend-attrs .tri-logos span{top:calc(100% + .1rem)}.vend-attrs .tri-pathos em,.vend-attrs .tri-logos em{top:calc(100% + 1.2rem)}
 .vend-attrs .tri-c:hover b,.vend-attrs .tri-c:focus-visible b{transform:scale(1.08);box-shadow:0 0 0 3px #3ff3ff88}.vend-attrs .tri-c:focus-visible{outline:none}.vend-attrs .tri-c:active b{transform:scale(.96)}
 .vend-attrs .tri-c.full em{background:#ff9a8f}
@@ -5214,11 +5219,11 @@ function openSlot(g, me) { return new Promise((res) => { const host = $('overlay
   // which drink raises it and what a point is worth, so the button is chosen knowingly. Rows in the order of the machine's buttons.
   const attrsHTML = () => { if (!s.attr) return ''; const t = me.trader || {}, base = { ethos: t.ethos || 0, logos: t.logos || 1, pathos: t.eq || 0 }, max = s.stack || 3;
     const does = { ethos: (n) => `on a roll of ${n} or lower, an offer is $${RULES.inflOffer}M better and your Calamity gets past a rival’s Nerve`, logos: (n) => `look at ${n} card${n === 1 ? '' : 's'} when you draw${n >= 4 ? ', and read the next Market Report' : ''}`, pathos: (n) => n ? `a Calamity played on you fails on a roll of ${n} or lower, and an offer die under ${n} is rolled again` : 'no roll against Calamities yet' };
-    // AS ON THE CARD (2026-12-01): the triangle from the Trader's face, Ethos at the top, Pathos lower left, Logos lower right, each
+    // AS ON THE CARD (2026-12-01; the discs since that night): each trait is a navy disc with its gilt icon, the number in a coloured badge at its shoulder. Before: the triangle from the Trader's face, Ethos at the top, Pathos lower left, Logos lower right, each
     // number as it stands now. Each corner is a button for the drink that raises it; what the number is worth is its tooltip.
     const corner = (k) => { const a = s.attr[k], cashy = a === 'ethos' && g.rules.liquidity && !g.rules.trait3, n = cashy ? 0 : (me.sips || {})[a] || 0, tot = base[a] + n, name = ATTR_NAME[a];
-      return `<button type="button" class="tri-c tri-${a}${n >= max ? ' full' : ''}" data-pick="${k}" title="${esc(name + ' ' + tot + ': ' + does[a](tot) + (n ? ` (${n} of ${max} from drinks)` : ''))}" aria-label="${esc(name + ' ' + tot + '. Press ' + DRINK_NAMES[k])}"><b>${tot}${n ? `<sup>+${n}</sup>` : ''}</b><span>${ATTR_ICON[a]}${name}</span><em>${esc(DRINK_NAMES[k].replace(' drink', ''))}${cashy ? ' · cash' : ''}</em></button>`; };
-    return `<div class="kind">${esc(t.name || 'Your Trader')} now</div><div class="tri"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,6 12,74 88,74" fill="#ecdba6" stroke="#b9892f" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>${['liquid80', 'energy', 'coffee'].filter((k) => s.attr[k]).map(corner).join('')}</div>`; };
+      return `<button type="button" class="tri-c tri-${a}${n >= max ? ' full' : ''}" data-pick="${k}" title="${esc(name + ' ' + tot + ': ' + does[a](tot) + (n ? ` (${n} of ${max} from drinks)` : ''))}" aria-label="${esc(name + ' ' + tot + '. Press ' + DRINK_NAMES[k])}"><b>${ATTR_ICON[a].replace(/style="color:[^"]+"/, '').replace('attr-ico', 'disc-ico')}<i class="bdg bdg-${a}">${tot}</i></b><span>${name}${n ? ` <small>+${n}</small>` : ''}</span><em>${esc(DRINK_NAMES[k].replace(' drink', ''))}${cashy ? ' · cash' : ''}</em></button>`; };
+    return `<div class="kind">${esc(t.name || 'Your Trader')} now</div><p class="how">Press a drink on the machine, or tap a trait.</p><div class="tri"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,6 12,74 88,74" fill="none" stroke="#b9892f" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${['liquid80', 'energy', 'coffee'].filter((k) => s.attr[k]).map(corner).join('')}</div>`; };
   const idle = ''; // nothing to read before a go (2026-12-01): the price is on the tags and the panel beside the machine says the rest
   host.innerHTML = `<div class="overlay vend-ov"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="Vending machine">
     ${VEND_3D ? `<iframe class="vend-3d" src="${VEND_3D_URL}" title="Vending machine: press any button"></iframe>` : ''}

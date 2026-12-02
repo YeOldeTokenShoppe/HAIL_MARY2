@@ -1799,3 +1799,7 @@ Once a game, on your second turn or later, the first time you could have a go (d
 
 ### Rules panel audit (2026-12-01, night)
 Checked against the evening's changes. Fixed: "Take a seat" is "Start Game"; "Tap your deck, twice" is "Tap your deck" (one tap draws both); Locations are visited and left, not opened and closed; "Traders and the trinity" is "Traders and their traits"; the picker says "hover over a trait". Already current: Market Report, opening roll and candles, the market's offer, Influence's two jobs, Nerve, good deeds, Limit Order, Stop Loss, the vending machine ($5M, $80M, drink per trait, where to find it).
+
+### Applied (2026-12-01, night): the machine's trait panel wears the discs
+Beside the vending machine, each trait is now a navy disc with its gilt icon and the number in a coloured badge (blue Influence, red Nerve, green Insight), joined by a thin gold triangle, as on the Trader card. The name sits clear of the disc with the drink's pill by it; a drink's bonus shows as "+1" after the name. Still a button for its drink. Cause of the old overlap: `.vend-attrs .tri svg` stretched every svg in the panel, the small icons included; it is now `.tri>svg`.
+A line above the discs says "Press a drink on the machine, or tap a trait." (hidden once you have had your go).
