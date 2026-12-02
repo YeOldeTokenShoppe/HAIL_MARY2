@@ -5144,7 +5144,13 @@ class HumanPolicy {
       }
     });
   }
-  main(g, p) { return new Promise((res) => { S.mainResolve = res; render(); }); }
+  main(g, p) { return new Promise((res) => { S.mainResolve = res; render();
+    // MEET THE MACHINE (2026-12-01, night): the chip sits in a corner and is easy to miss, so once a game, on your second turn or
+    // later, the first time you could have a go, the table asks whether you would like to try it. "Not now" and it never asks again.
+    if (S.vendAskedFor !== g && g.rules.bar && g.rules.slot && g.turnNo >= 2 && !(p.stats.pulls > 0) && g.canPull(p)) { S.vendAskedFor = g;
+      setTimeout(async () => { if (S.mainResolve !== res || $('overlayHost').innerHTML || document.querySelector('dialog[open]')) return;
+        const yes = await ask('Have you tried the vending machine?', `It is up beside the Market Report. Put ${coins(g.rules.slot.stake)} in and press a drink: each one raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out a jackpot. Once a turn, and it costs no action.`, 'Try it', 'Not now');
+        if (yes && S.mainResolve === res) openSlot(g, p); }, 700); } }); }
   discardOne(g, p) { return new Promise((res) => pickCard(`Discard down to ${g.handLimit(p) === 8 ? 'eight' : 'seven'} — tap a card to let go`, p.hand, res)); }
   // LOGOS: you see that many cards from the top of the deck and draw one of them.
   pickDraw(g, p, seen) { return new Promise((res) => pickCard(`${p.trader.name} · Insight ${seen.length}: these are the top ${seen.length} cards of the deck. Tap the one to draw. ${g.is(p, 'investigadora') ? 'The others go to the bottom of the deck.' : 'The others stay on top, in this order.'}`, seen, res, (() => { const pick = COACH.pickDraw(g, p, seen); return pick ? { card: pick, why: drawReason(g, p, pick) } : null; })())); }
