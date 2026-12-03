@@ -8,6 +8,8 @@
 //   3. await __rig(1440, 860)            the desktop table        ·  await __rig(375, 623)   an iPhone 13 mini
 //      await __start('devotion', 'monje') deck and Trader key; deals and stops (decks: devotion, degen, shuffle)
 //      await __playOn(3, 30000)           plays up to 3 rounds or 30 s, the bots' policy choosing for YOU; returns __state()
+//      await __playOn(3, 30000, true)     the same, but YOUR coins are left alone, to try the vending machine by hand (#vendChip,
+//                                         then .tri-c[data-pick=coffee|liquid80|energy] in #overlayHost, then .vend-leave)
 //      __realErrs()                       console errors seen in the table (should be [])
 //   Keep one call under about 40 seconds: a browser tool gives up on a script that runs longer.
 //   W().__T is the table's own scope, for looking: S (the game: S.g, S.me), byKey, RULES, FACES, ROSTER, RECIPES, BINDER_SET, AWARDS,
@@ -50,7 +52,7 @@ window.__step = async () => {
   return null;
 };
 window.__state = () => { const S = W().__T.S, g = S.g; if (!g) return { noGame: true };
-  const pl = (p) => p && ({ name: p.name, trader: p.trader && p.trader.key, cash: p.cash, hand: p.hand.map((c) => c.key), invest: p.invest.map((c) => c.key), arts: p.artifacts.map((c) => c.key), seeds: p.seeds.map((c) => c.key), standing: (p.standing || []).map((c) => c.key), haz: p.hazards.map((c) => c.key), deeds: p.deeds, miracles: p.miracles, deck: p.deck.length, scandal: !!(p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) });
+  const pl = (p) => p && ({ name: p.name, trader: p.trader && p.trader.key, cash: p.cash, purse: p.purse, pulls: p.stats.pulls || 0, sips: p.sips || {}, hand: p.hand.map((c) => c.key), invest: p.invest.map((c) => c.key), arts: p.artifacts.map((c) => c.key), seeds: p.seeds.map((c) => c.key), standing: (p.standing || []).map((c) => c.key), haz: p.hazards.map((c) => c.key), deeds: p.deeds, miracles: p.miracles, deck: p.deck.length, scandal: !!(p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) });
   return { round: g.turnNo, over: g.over, winner: g.winner && g.winner.name, active: g.active && g.active.name, drawResolve: !!S.drawResolve, mainResolve: !!S.mainResolve, me: pl(S.me), bot: pl(g.players.find((q) => q !== S.me)), errs: __realErrs() }; };
 // Enter the table, choose the deck and the Trader, switch the pauses off, deal.
 window.__start = async (deck, starter) => { const d = D(); if (__shown(__q('#enterTable'))) { __q('#enterTable').click(); await __wait(500); }
@@ -59,10 +61,10 @@ window.__start = async (deck, starter) => { const d = D(); if (__shown(__q('#ent
   const slow = d.getElementById('slowMode'); if (slow && slow.checked) { slow.checked = false; slow.dispatchEvent(new Event('change', { bubbles: true })); }
   d.getElementById('deal').click(); await __wait(1200); return __state(); };
 // Play on: the table's prompts are stepped through, and on YOUR main action the bots' policy (GreedyBot) chooses.
-window.__playOn = async (rounds, maxMs) => { const T = W().__T, t0 = Date.now(); let S = T.S; const start = S.g ? S.g.turnNo : 0; let idle = 0;
+window.__playOn = async (rounds, maxMs, noPull) => { const T = W().__T, t0 = Date.now(); let S = T.S; const start = S.g ? S.g.turnNo : 0; let idle = 0;
   while (Date.now() - t0 < maxMs) { S = T.S; const g = S.g; if (!g || g.over) break; if (g.turnNo >= start + rounds && S.mainResolve && g.active === S.me && !S.drawResolve) break;
     const r = await __step(); if (r) { __log.push(r); idle = 0; await __wait(90); continue; }
-    if (S.mainResolve && g.active === S.me) { const bot = new T.GreedyBot(); const a = bot.main(g, S.me); idle = 0;
+    if (S.mainResolve && g.active === S.me) { const bot = new T.GreedyBot(); if (noPull) bot.pulls = () => false; const a = bot.main(g, S.me); idle = 0;
       if (!a || a.t === 'pass') { D().getElementById('passBtn').click(); __log.push('pass'); } else { __log.push('act:' + a.t + (a.c ? ':' + a.c.key : a.a ? ':' + a.a.key : '')); T.resolveMain(a); }
       await __wait(140); continue; }
     idle++; await __wait(120); if (idle > 150) { __log.push('IDLE'); break; } }

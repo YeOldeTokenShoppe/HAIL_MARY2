@@ -2111,3 +2111,86 @@ With Traders chosen for the whole game, an opener's weakness is no longer played
 | The Octobot | 50% | 46% | | Saint GR80 | 39% | 39% |
 
 (The starter decks' "before" column is from 8,000 games, the rest from 20,000; a figure is good to about two points.) In the starter decks every opener was within 48% to 53%, and they are 46% to 55% now. Some of that is Devotion's 53% (its Traders are the first four and Marisol); the rest is the Traders themselves, Marisol most of all, whose Insight 4 reads nothing the others do not since the selling change. The General shuffle was already 39% to 62% and is no narrower: that is the Trader re-tune the review asked for, and it is still to do. The trial that led to the cuts did not measure this: it compared a player who never changed Trader with one who did, and they won alike. It is the change of Trader that held the openers together, and not the other six cuts: on the engine as it was, with nobody changing Trader, the openers run from 46% to 54% (12,000 games; Virgil 54%, Saint GR80 and the Byzantine General 53%, Marisol 47%, Garth Gila 46%). **Not changed.** The Traders are better tuned once the replacement cards are in the decks, since those move the split again.
+
+### Measured (2026-12-03), for the replacement cards: what the decks hold, what they use, and what more of a kind is worth
+Michelle: "how many cards do i need to replace and in what categories are they needed most?" Bot games on the engine as built this morning (4,000 a line, the same seeds; scratch scripts, nothing in the repo changed).
+
+**How many.** The cuts took 7 cards out of Devotion (six Trader cards and the Pawn Shop) and 9 out of Degen (seven Trader cards, the Prediction Market and The Catacombs): the decks are 33 and 31, and forty again is 7 and 9, sixteen places. Three designs left the set (88 to 85). The General shuffle's shared deck is 52 cards, with the 22 Market Reports apart.
+**None is needed for the game to run.** A player goes through about 19 cards in a game: 13.4 are still in Devotion's deck when it ends and 12.4 in Degen's, and a deck is reshuffled once in a hundred games. An Asset is bought on 96% and 98% of turns and a main action taken on 90%: the turn is the limit (one Asset, one main action), not the supply of cards.
+
+| a game, per player | Devotion (33) | Degen (31) |
+|---|---|---|
+| Assets | 13 · 6.3 bought · 2.0 in hand at the end | 14 · 6.5 bought · 2.4 in hand |
+| Opportunities | 4 · 1.1 played | 4 · 1.4 played |
+| Calamities | 2 · 0.6 played · 0.4 discarded at the hand limit | 8 · 2.4 played · 2.1 in hand at the end |
+| Remedies | 2 · 0.25 played · 0.4 discarded | 2 · 0.5 played |
+| Relics | 7 · 1.4 equipped · 2.4 never used (in hand at the end or discarded) | 3 · 1.1 equipped |
+| Graces | 5 · 1.65 played | none |
+| candles lit | 2.1 | 0.3 |
+| Hail Marys · answered | 1.4 · 0.8 | 0.8 · 0.3 |
+| strikes taken | 1.3 | 0.5 |
+
+**Three more cards of one kind, added to one deck** (stand-ins chosen at random from the set's cards of that kind; that deck's share of the wins, against 51.6% for Devotion and 48.4% for Degen with nothing added):
+
+| three more… | to Devotion | to Degen |
+|---|---|---|
+| Opportunities | −0.5 | +0.4 |
+| Assets | −0.8 | −0.8 |
+| Relics | −1.5 | −1.0 |
+| Remedies | −1.1 | −2.9 |
+| Graces | −2.7 | −1.8 |
+| Calamities | −2.6 | −2.3 |
+
+One line is ±1.5 points, so the order is firmer than any figure: money cards cost a deck nothing, and more Calamities, Remedies or Graces cost it about two points, because they take the place of cards it would rather draw and the one main action a turn is already spoken for.
+
+**Back to forty, by what fills the places:** as built 6.61 rounds, 7.3% over by round 4, Devotion 51.6%; each deck keeping its own mix 6.63, 6.6%, 51.0%; all Assets 6.57, 7.6%, 52.8%; all Opportunities 6.48, 6.9%, 51.0%; Assets and Opportunities half and half 6.46, 7.8%, 49.5%; no new Assets 6.75, 6.3%, 52.6%. About 21 cards are then left in a deck at the end. The size of the deck and what fills it move the game very little.
+
+**What they say for the new cards.** Opportunities first: four in each deck, and the one kind that more of costs nothing. Assets to keep the pace: three of Devotion's seven and four of Degen's nine would hold the share of Assets where it is. Not Relics for Devotion (seven for two slots), not Calamities for Degen (eight, of which two end the game in the hand), not Remedies for either. Degen lights 0.3 candles a game and prays half as often as Devotion: if every player is to be in the prayer, Degen wants a candle of its own, and three ordinary Graces were not it. Five cards are in the General shuffle only (The Inheritance, Rewind, The Rose, The Mother Lode, Back to the 80s): The Inheritance is an Opportunity and The Mother Lode an Asset, and either could fill a place in a starter deck with no new art.
+**Not measured:** any card that does not exist yet. A stand-in is an average card of its kind, and a good new card is not average.
+
+### Trial (2026-12-03; nothing applied): loose change for the vending machine
+Michelle: "what if we let players have some 'loose change' for the vending machine? That way, it doesn't cost a ridiculous sum for a beverage, and it also creates some strategic scarcity for the feature if, for example, they have 3 coins. The payout could also be adjusted and could pay in millions still - run a sim to find the optimal amount, but probably something like $25M is my hunch."
+The rule tried (`pt3-trial-loosechange.mjs`, on the engine with the cut list built in): each player starts with a few coins. A coin is not money: it buys one go at the machine, still once a turn and still no action, and nothing else; there is no way to get more. The machine is as it is: of the die's eight faces three eat the coin, four give the drink pressed, one pays the jackpot. "Worth" is the share of wins of a player who uses the machine against one who never does, less the same seats' share when neither does (49.8%): 12,000 games a line, good to about 1.3 points. The game's own figures are from 4,000 games with both players using it.
+
+| | worth to the player who uses it | from it, a game | rounds | over by round 4 |
+|---|---|---|---|---|
+| no machine at all | | | 6.69 | 7.0% |
+| as it stands: $5M a go, $80M, no limit | +3.1 | 1.6 drinks, 0.43 jackpots, +$18M | 6.55 | 8.0% |
+| 3 coins, no jackpot | +1.4 | 1.5 drinks | 6.67 | 7.3% |
+| 3 coins, $10M | +1.9 | +$4M | | |
+| 3 coins, $25M | +2.6 | +$10M | 6.60 | 7.8% |
+| 3 coins, $40M | +3.3 | +$16M | 6.55 | 8.2% |
+| 3 coins, $50M | +3.7 | +$20M | 6.52 | 8.6% |
+| 3 coins, $80M | +4.6 | +$32M | 6.41 | 10.2% |
+| 3 coins, $120M | | | 6.30 | 11.9% |
+| 2 coins, $25M · $40M | +1.9 · +2.4 | | | |
+| 4 coins, $25M · $40M | +4.1 · +5.0 | | | |
+| 3 coins, spent only while behind, $25M · $50M | +1.8 · +2.5 | 2.3 goes | | |
+
+**What they say.** Three coins and a jackpot of about **$40M** is the machine as strong as it is today (+3.3 against +3.1) in a game of the same length (6.55 rounds both ways). The drinks alone are worth +1.4, so the money and the drinks are each half of the machine at about $30M. At $25M the machine is a little more modest and a little more about the drinks than the money; the difference between $25M and $40M is inside what the sim can tell apart. From $50M up it starts to shorten the game and to be mostly about the money. Each coin more or less is worth about a point.
+**There is nothing in the timing.** A player who spends a coin a turn from the first turn does a point better than one who waits until they are behind, because a drink lasts the rest of the game: the best play is three goes in the first three turns, and then the machine is done for the game. The scarcity is a cap, and the choice is which drink.
+**Not measured.** The bots press Hopium Hops every time, so what the choice between the three drinks is worth is not in these numbers; nor is what a person does with three coins. The Gambler's Lucky Streak counts on the machine's die, so she sees about twice the jackpots.
+**Not built, and for Michelle to choose:** how many coins, the jackpot, and whether the coins are all in the purse at the start (the machine is then an opening ritual) or come one at a time through the game (it stays open, and each later drink is worth less). A build would also need the coins shown at the machine, and the coach, the first-game prompt and the Rules brought into line.
+
+### Loose change, built (2026-12-03): three coins each from the start, and a $25M jackpot
+Michelle, of the trial above: "let's do $25M. Let's give all the coins up front. It's up to the player to remember to use them all or not." And a minute later: "i should have stipulated: let me know if staying with the original cost of $5M is the better option."
+**Staying at $5M is not the better option.** The price was never what made the machine too strong: the $80M jackpot with no limit is. `pt3-trial-loosechange.mjs --only stay` (worth) and `--only staygame` (the game when both players use it that way); 12,000 games a line for "worth", good to about 1.3 points, 4,000 for the game; "neither uses it" is 49.75%.
+
+| the machine | how it is used | worth to the player who uses it | goes a game | money from it, a game | rounds | over by round 4 |
+|---|---|---|---|---|---|---|
+| $5M a go, $80M, no limit (until today) | a go every turn | +6.6 | 6.48 | +$38M | 6.39 | 9.6% |
+| the same | only while behind (the bots' habit) | +3.1 | 3.23 | +$18M | 6.55 | 8.0% |
+| $5M a go, $40M, no limit | every turn | +3.2 | 6.59 | +$3M | 6.60 | 7.4% |
+| $5M a go, $25M, no limit | every turn | +1.6 | 6.63 | -$11M | 6.70 | 6.8% |
+| the same | only while behind | +0.9 | 3.34 | -$6M | 6.68 | 7.2% |
+| $5M a go, $25M, three goes a game | a go a turn | +1.2 | 3.00 | -$5M | 6.70 | 7.0% |
+| $5M a go, $80M, three goes a game | a go a turn | +3.4 | 3.00 | +$17M | 6.52 | 9.2% |
+| **three coins, $25M (built)** | a coin a turn | **+2.6** | 3.00 | +$10M | 6.60 | 7.8% |
+
+**A correction to the trial above.** Its "+3.1 as it stands" was the bots, which only have a go when they are behind. The machine as it stood paid back double ($5M in, $10M out on average, and a drink half the time), so a person who works that out has a go every turn, and that is worth +6.6: about what the Hail Mary was worth in the mechanics trial. Keeping the price means bringing the jackpot down as well. At $5M and $25M the machine loses money on average, like a real slot machine, and is worth very little; that is the one thing the price does better (there is something to resist). But the drinks still make a go every turn the right play, so it becomes a tap every turn all game for almost nothing, with no scarcity, and a drink still costs $5M. Three coins is the two things asked for (no price, three goes and done) at +2.6 and the game's length where it is.
+**The rule.** Each player starts the game with three coins, and there are no more. A coin is not money: it buys one go at the vending machine, still once a turn and still no action, and nothing else; one not spent by the end is worth nothing. The machine takes no money. Of the die's eight faces three eat the coin, four give the drink pressed and one pays $25M (it was $80M). Nothing else about the machine changed: the three drinks, a point for the rest of the game, The Gambler's Lucky Streak on its die.
+**Engine** (`pt3-sim.js`: LOOSE CHANGE). `RULES.purse: 3` and `RULES.slot: SLOT_COIN` (`SLOT_ATTR` with `stake: 0, jackpot: 2.5`); `p.purse`, `g.coinsLeft(p)`; `canPull` wants a coin and `pull` takes one. The log says "puts a coin in the vending machine" and "JACKPOT: $25M pours out" (not "in coins": a coin is a token now, and the engine's old unit of money has the same name). The bots spend a coin a turn from their first turn, which the trial found is the best play. `{ purse: null, slot: SLOT_ATTR }` is the machine as it was, for trials.
+**Table** (`coin_edits.py`). The coins a player has left are a gold disc with the number on the Vending Machine's picture beside the Market Report (a phone has no room for words there), and the line under its name says "Three coins" until there are drinks to list. The machine's window opens with "Three coins left. Press a drink on the machine, or tap a trait.", says how many are left under each result ("That was your last coin."), and "You have no coins left." after that; with none left the picture is dimmed and a tap says why. The opening roll ends "You each have three coins for the vending machine." The question asked once in a first game ("Have you tried the vending machine?") now says there are three coins and no more, and that it may pay $25M. Rules: the opening, "Your turn" and "The vending machine". Nothing reminds a player to spend them: the coach still says nothing about the machine, and BOT's coins are not shown.
+**Checked in the sim.** The engine's own purse gives the trial's line to the digit (+2.6 · 3.00 goes · 1.49 drinks · 0.40 jackpots · +$10M), and with the old rules passed in the engine still plays the old game to the digit (4,000 games on the cut list's seeds: 6.61 rounds, 7.0% over by round 4, first player 48.4%, Devotion 53.3%). With the coins, the same seeds: 6.61 rounds, 7.1%, first player 49.9%, Devotion 52.7%; a player has 1.50 drinks and 0.41 jackpots a game and $10M from the machine. General shuffle: 6.31 rounds, 9.4% over by round 4, first player 50.2% (6.26, 10.3%, 51.2% before). In 16,000 player-games the purse was never out of step with the goes taken. By Trader (20,000 games): starter decks 46% to 54% before and after (Devotion 50.7%, from 51.7%); General shuffle 38% to 64% (38% to 62%). Lint: 0 errors.
+**Checked in the browser** (the test rig, nothing written to the binder). Desktop (1440×860): the opening roll's line; the disc and the words on the Vending Machine through three goes; the window before, during ("A coin in…") and after a go that drops nothing; a second press in a turn; the last coin; the tap with no coins left; the Rules window. Phone (375×623): the opening roll; the disc; the first-game question on a second turn; the window, with a jackpot and a drink (the die set by hand for those two), the longest result fitting its box. At 1024×768, the Vending Machine with its longest line beside the Market Report. A game played to the end at desktop and at phone size with the bots' policy choosing. No console errors; nothing scrolls at 375×623. Not tested on a real phone.
+**Left as it is.** The shelf tags on the 3D model still say 5 (the model is Michelle's). A free go is always worth taking, so nothing is left to resist; what a person's choice of drink and of turn is worth is not something the bots can say. If the temptation is wanted back, `{ purse: null, slot: { ...SLOT_ATTR, jackpot: 2.5 } }` is the $5M machine with the $25M jackpot (+1.6 above). Michelle's own start-page line, "Choose your champion.", which she put in the source after the cut list, is in the edit scripts now, so a rebuild keeps it.

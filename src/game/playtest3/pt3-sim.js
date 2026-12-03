@@ -236,6 +236,15 @@ export const SLOT = { stake: 0.5, price: null, jackpot: 10, lucky: true, drinks:
 // THE RULE SINCE 2026-11-30 (late), for Michelle to play: every drink is one point for the rest of the game, up to three on an attribute.
 export const SLOT_ATTR = { ...SLOT, jackpot: 8 /* $80M since 2026-12-01 (night): with no cash drink, $50M left the machine worth nothing */, table: ['eat', 'eat', 'eat', 'pick', 'pick', 'pick', 'pick', 'jackpot'] /* never the wrong drink (Michelle): it eats the coin, gives what you pressed, or pays out */, attr: { liquid80: 'ethos', coffee: 'logos', energy: 'pathos' }, boost: 1, lasts: 1, stack: 3 };
 SLOT_ATTR.attr = { liquid80: 'pathos', coffee: 'logos', energy: 'ethos' }; // tea Nerve, coffee Insight, hops Influence
+// LOOSE CHANGE (rules.purse, 2026-12-03). Michelle: "what if we let players have some 'loose change' for the vending machine? That
+// way, it doesn't cost a ridiculous sum for a beverage, and it also creates some strategic scarcity for the feature if, for example,
+// they have 3 coins." And, of the trial (pt3-trial-loosechange.mjs; PLAYTEST3.md): "let's do $25M. Let's give all the coins up
+// front. It's up to the player to remember to use them all or not." Each player starts the game with `purse` coins (p.purse). A
+// coin here is a token, not money (the engine counts money in "coins" of $10M: a different thing): it buys one go at the machine,
+// still once a turn and still no action, and nothing else; there is no way to get more, and a coin not spent by the end is
+// worth nothing. The machine takes no money (stake 0) and its jackpot is $25M. Until then it took $5M a go, with no limit, and
+// paid $80M, which was worth 6.6 points of win rate to a player who had a go every turn: { purse: null, slot: SLOT_ATTR }.
+export const SLOT_COIN = { ...SLOT_ATTR, stake: 0, jackpot: 2.5 };
 export const SLOT_BLIND = { stake: 2, jackpot: 10, lucky: true, drinks: { liquid80: 20, coffee: 40, energy: 60 }, table: ['eat', 'eat', 'eat', 'liquid80', 'liquid80', 'coffee', 'energy', 'jackpot'] }; // until 2026-11-30: $20M, and the button did not matter
 export const SLOT_MIXED = { stake: 2, jackpot: 10, lucky: true, table: ['eat', 'eat', 'refund', 'coffee', 'energy', 'beer', 'candle', 'jackpot'] };
 // THE PRAYER BURNS THE CANDLES (rules.rekindle, 2026-11-28): the Hail Mary is no longer once a game. Praying puts your candles out
@@ -280,7 +289,7 @@ export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
 export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ATTR, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
+export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -302,7 +311,7 @@ export class Game {
     this.fx = {}; this.dealing = true;
     this.players = players.map((cfg, idx) => ({ idx, name: cfg.name, policy: cfg.policy, trader: null, recipe: cfg.recipe || 'devotion',
       deck: this.shuffle(RECIPES[cfg.recipe || 'devotion'].flatMap(([k, n]) => Array.from({ length: n }, () => ({ ...byKey[k] })))),
-      hand: [], discard: [], invest: [], seeds: [], standing: [], shorts: [], artifacts: [], location: null, hazards: [], deeds: 0, hailUsed: false, miracles: 0,
+      hand: [], discard: [], invest: [], seeds: [], standing: [], shorts: [], artifacts: [], location: null, hazards: [], deeds: 0, hailUsed: false, miracles: 0, purse: this.rules.purse ?? null,
       stats: { plays: 0, hires: 0, disgraces: 0, sells: 0, sellCash: 0, sellPros: 0, hazPlayed: 0, hazCleared: 0, remedyRival: 0, candles: 0, hail: 0, hailWon: 0, passes: 0, discards: 0, turns: 0, hazTurns: 0 } }));
     this.shared = this.players.length > 1 && this.players.every((p) => p.recipe === 'shuffle');
     if (this.shared) { const deck = this.players[0].deck; const discard = []; for (const p of this.players) { p.deck = deck; p.discard = discard; } } // one deck, one discard pile, held by everyone
@@ -942,16 +951,17 @@ export class Game {
     this.log(`${p.name} buys a candle from the vending machine`);
     if (!this.soulless(p)) return this.lightCandle(p, 'bought from the vending machine');
     p.deeds += 1; p.stats.candles++; this.restoreStanding(p, 'the candle it bought'); this.log(`🕯 ${p.name}’s bought candle burns → ${p.deeds} of 3`); return true; }
-  // THE SLOT MACHINE (rules.slot): once a turn, for the stake, no action. See SLOT, above.
+  // THE SLOT MACHINE (rules.slot): once a turn, for the stake, no action. See SLOT, above. With a purse (rules.purse) a go also takes a coin from it.
   sip(p, attr) { const d = p && p.drink; return ((p && p.sips && p.sips[attr]) || 0) + (d && d.attr === attr && this.turnNo <= d.exp ? d.n : 0); } // p.sips: `stack`, drinks that are drunk for good
   pullCost(pick) { const s = this.rules.slot; return (s.price && s.price[pick]) ?? s.stake; }
-  canPull(p, pick) { const s = this.rules.slot; return !!this.rules.bar && !!s && this.active === p && !this.over && p.pulledTurn !== this.turnNo && p.liq >= (pick ? this.pullCost(pick) : Math.min(s.stake, ...Object.values(s.price || {}))); }
+  coinsLeft(p) { return this.rules.purse == null ? Infinity : (p.purse ?? this.rules.purse); } // LOOSE CHANGE: the coins p still has for the machine (no purse: no limit)
+  canPull(p, pick) { const s = this.rules.slot; return !!this.rules.bar && !!s && this.active === p && !this.over && p.pulledTurn !== this.turnNo && this.coinsLeft(p) > 0 && p.liq >= (pick ? this.pullCost(pick) : Math.min(s.stake, ...Object.values(s.price || {}))); }
   async pull(p, pick) { const s = this.rules.slot; if (s && s.drinks && !s.drinks[pick]) pick = p.policy && p.policy.picks ? p.policy.picks(this, p) : s.botPick || 'energy';
-    if (!this.canPull(p, pick)) return false; const st = p.stats, stake = this.pullCost(pick); p.liq -= stake; p.pulledTurn = this.turnNo; st.pulls = (st.pulls || 0) + 1;
+    if (!this.canPull(p, pick)) return false; const st = p.stats, stake = this.pullCost(pick), purse = this.rules.purse != null; p.liq -= stake; if (purse) p.purse = this.coinsLeft(p) - 1; p.pulledTurn = this.turnNo; st.pulls = (st.pulls || 0) + 1;
     const raw = this.roll(), roll = Math.min(this.rules.die, raw + (s.lucky ? this.lucky(p) : 0)); let out = s.table[Math.min(s.table.length, roll) - 1];
     if (out === 'pick') out = pick; else if (out === 'other') { const rest = Object.keys(s.drinks).filter((k) => k !== pick); out = rest[Math.floor(this.rng() * rest.length)]; }
     if ((out === 'beer' && p.can) || (out === 'candle' && p.deeds >= 3)) out = 'refund'; // nowhere to put it: the coins come back
-    const who = `${p.name} puts ${this.m(stake)} in the vending machine${pick ? ' and presses ' + (DRINK_NAMES[pick] || pick) : ''}`; let net = -stake;
+    const who = `${p.name} puts ${stake ? this.m(stake) : 'a coin'} in the vending machine${pick ? ' and presses ' + (DRINK_NAMES[pick] || pick) : ''}`; let net = -stake;
     const dm = s.drinks && s.drinks[out]; let kept = true;
     if (dm && s.attr && this.rules.liquidity && !this.rules.trait3 && s.attr[out] === 'ethos') { const r = this.roll(), got = this.collect(p, r) ? r : 0; net += got; p.cashDrink = { r, m: r * this.rules.rate }; st.sip_cash = (st.sip_cash || 0) + 1; st.sipCashM = (st.sipCashM || 0) + r * this.rules.rate; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: a cash infusion. The die shows ${r}: ${this.m(r)}.`); } // LIQUID80 IS CASH (2026-12-01): d8 x $10M, at once
     else if (dm && s.attr && s.stack && ((p.sips || {})[s.attr[out]] || 0) >= s.stack) { kept = false; this.log(`${who}. ${DRINK_NAMES[out] || out} drops, but ${p.name} has had all the ${ATTR_WORD[s.attr[out]] || s.attr[out]} the machine can give.`); }
@@ -959,13 +969,13 @@ export class Game {
     else if (dm) { const name = DRINK_NAMES[out] || out; if (dm > ((p.drink || {}).m || 0)) { p.drink = { k: out, m: dm }; this.log(`${who}. ${name} drops: ${p.name}'s next Asset sale pays $${dm}M more.`); }
       else { kept = false; this.log(`${who}. ${name} drops, but there is something stronger on the desk: it rolls away.`); } }
     else if (out === 'eat') this.log(`${who}. It rattles, and nothing comes out.`);
-    else if (out === 'refund') { p.liq += stake; net = 0; this.log(`${who}. The coins drop straight back into the tray.`); }
+    else if (out === 'refund') { p.liq += stake; if (purse) p.purse += 1; net = 0; this.log(`${who}. The coins drop straight back into the tray.`); }
     else if (out === 'coffee') { p.tip = true; this.log(`${who}. A coffee drops: ${p.name} reads the next Market Report.`); }
     else if (out === 'energy') { p.extraActions = (p.extraActions || 0) + 1; this.log(`${who}. An RL80 Energy drops: one more action this turn.`); }
     else if (out === 'beer') { p.can = 'alcohol'; this.log(`${who}. A beer drops: it stops the next Calamity played on ${p.name}.`); }
     else if (out === 'candle') { this.log(`${who}. A votive candle drops.`);
       if (!this.soulless(p)) await this.lightCandle(p, 'from the vending machine'); else { p.deeds += 1; st.candles++; this.restoreStanding(p, 'the candle from the machine'); this.log(`🕯 ${p.name}’s candle burns → ${p.deeds} of 3`); } }
-    else if (out === 'jackpot') { net += this.collect(p, s.jackpot) ? s.jackpot : 0; this.log(`${who}. JACKPOT: ${this.m(s.jackpot)} in coins pours out.`); }
+    else if (out === 'jackpot') { net += this.collect(p, s.jackpot) ? s.jackpot : 0; this.log(`${who}. JACKPOT: ${this.m(s.jackpot)}${purse ? '' : ' in coins'} pours out.`); } // with a purse a coin is a token, so the money is not called coins
     st['pull_' + out] = (st['pull_' + out] || 0) + 1; st.pullNet = (st.pullNet || 0) + net * this.rules.rate; p.lastPull = { roll, raw, out, kept, pick, m: dm || 0, n: st.pulls, cash: p.cashDrink && dm && s.attr && this.rules.liquidity && !this.rules.trait3 && s.attr[out] === 'ethos' ? p.cashDrink : null, attr: (dm && s.attr && s.attr[out]) || null, sips: dm && s.attr ? ((p.sips || {})[s.attr[out]] || 0) : 0 };
     await this.hooks?.onPull?.(p, p.lastPull); return true; } // the table holds the game here until the player has seen what dropped
   async barStep() {} // the bar's drink step (until 2026-11-27): a can is an action now, taken in the turn itself
@@ -1302,8 +1312,10 @@ export class RandomBot {
   main(g, p) { const A = g.legalActions(p); return A[Math.floor(this.rng() * A.length)]; }
 }
 export class GreedyBot {
-  // THE SLOT MACHINE: the bot gives in when it is behind (a person may not be so sensible)
-  pulls(g, p, lead) { return !!lead && g.netWorth(p) < g.netWorth(lead); }
+  // THE SLOT MACHINE: the bot gives in when it is behind (a person may not be so sensible). LOOSE CHANGE: a coin buys nothing else, and a
+  // drink or a jackpot is worth more the sooner it comes (pt3-trial-loosechange.mjs: +2.6 points spent at once, +1.8 kept for when behind),
+  // so with a purse and a machine that takes no money the bot spends one a turn from its first turn.
+  pulls(g, p, lead) { if (g.rules.purse != null && !g.rules.slot.stake) return true; return !!lead && g.netWorth(p) < g.netWorth(lead); }
   constructor() {}
   pickDraw(g, p, seen) { return [...seen].sort((a, b) => g.drawWorth(p, b) - g.drawWorth(p, a))[0]; }
   useHeart() { return true; }
