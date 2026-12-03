@@ -34,7 +34,10 @@ import { APPARITIONS } from "@/game/rcana/set/apparitions.js";
 import { RCANA_SET } from "@/game/rcana/cardFace";
 import RcanaLive3D from "./RcanaLive3D";
 
-export const RCANA3_METALS = ["flat", "gold", "mirror", "rainbow"];
+// "engraved" (2026-12-02) is the mirror with a mask over it: a fine cross-hatch cut into the gold, like the milled
+// edge of a coin. It is the finish an award gives a card in the Playtest 3 binder (BINDER_FOIL there). Rainbow is
+// reserved for Our Lady's cards, so no award wears it.
+export const RCANA3_METALS = ["flat", "gold", "mirror", "rainbow", "engraved"];
 // The metals an art file's `metalFrame` carries into this frame. Only rainbow:
 // the painted frame's "gold" is a border laid over a lotería frame, and this
 // frame is gold already, so it means nothing here.
@@ -538,6 +541,10 @@ const MAX_TILT_GYRO = 26;   // the device itself, tipped about 25 degrees
 const DEVICE_TILT = false;
 const clamp1 = (v) => Math.max(-1, Math.min(1, v));
 const MIRROR_TEXT = "repeating-linear-gradient(115deg, #b97a00 0%, #ffd84a 14%, #fff6c4 22%, #ffd84a 30%, #b97a00 46%, #ffe58a 60%, #b97a00 76%)";
+// The engraving: two sets of hairlines crossing at right angles, one cut bright and one cut dark, laid over the mirror
+// through the same metal mask (blend: overlay). In card units, so it scales with the card. One constant: change the
+// pattern here and every engraved card changes.
+const ENGRAVING = "repeating-linear-gradient(45deg, rgba(255,255,255,.85) 0 1.2px, rgba(255,255,255,0) 1.2px 6px), repeating-linear-gradient(-45deg, rgba(70,35,0,.7) 0 1.2px, rgba(0,0,0,0) 1.2px 6px)";
 
 // THE TELEVISION (layer.screen): an advertisement, drawn live on a layer that is only a set's screen glass. The layer's own
 // shape is the mask, so the picture keeps to the curved tube. `box` is the glass in % of the layer; `ad` is the copy:
@@ -878,7 +885,8 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   const tri = !!m.attrs; const tx = (tri ? 162 : 50) + (data.fullArt && data.textBox ? data.textBox.dx || 0 : 0), tw = tri ? 304 : 412, rw = data.fullArt && data.textBox && data.textBox.w ? data.textBox.w : tw;
   const cw = 744 * scale;
   const foil = FOILS[metal] || null;
-  const mirror = metal === "mirror";
+  const engraved = metal === "engraved"; // the mirror, with the engraving over it
+  const mirror = metal === "mirror" || engraved;
   const apparition = APPARITIONS[data.id] || null;
   const fullArt = !!data.fullArt, artH = fullArt ? FULL_ART_H : 470;
   const plate = m.plate ? plateBox(m.plate.value) : null;
@@ -1528,6 +1536,8 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           <div aria-hidden="true" style={{ ...abs, left: 0, top: 0, width: W, height: H, pointerEvents: "none", WebkitMaskImage: metalMaskUrl(m, fullArt), maskImage: metalMaskUrl(m, fullArt), WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" }}>
             <div style={{ ...abs, inset: 0, backgroundImage: "repeating-linear-gradient(calc(118deg + var(--ry, 0deg) * 1.6), #a06a00 0%, #d39a00 7%, #f2b705 13%, #fff6c4 19%, #ffd84a 25%, #c58600 36%, #a87000 44%, #ffe58a 55%, #fffbe0 59%, #f2b705 68%, #a06a00 100%)", backgroundSize: "320% 320%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.5) calc(50% + (50% - var(--my, 50%)) * 1.5)", transition: "background-position var(--ease, 500ms) ease-out" }} />
             <div style={{ ...abs, inset: 0, mixBlendMode: "screen", backgroundImage: "radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.95) 0%, rgba(255,246,196,.5) 16%, rgba(255,255,255,0) 42%)" }} />
+            {/* Engraved: the cross-hatch, which shifts a little against the lean so the cuts catch the light in turn. */}
+            {engraved && <div style={{ ...abs, inset: 0, mixBlendMode: "overlay", backgroundImage: ENGRAVING, backgroundPosition: "calc((50% - var(--mx, 50%)) * .4) calc((50% - var(--my, 50%)) * .4)" }} />}
           </div>
         )}
         {(foil || mirror) && (

@@ -1,7 +1,8 @@
 "use client";
 
 // /rcana-print?id=<face id>[&scale=1][&live=1][&cred=angel-lateral|angel|angel-plain|angel-jaunty|angel-soft-rays|heart|oval|ribbon]
-// /rcana-print?id=<face id>&frame=3[&metal=flat|gold|mirror|rainbow][&live=1]   the code-drawn frame (RcanaCard3)
+// /rcana-print?id=<face id>&frame=3[&metal=flat|gold|mirror|rainbow|engraved][&live=1]   the code-drawn frame (RcanaCard3)
+// /rcana-print?words=1   no card: tells the page that frames this one what every card prints (see TellWords)
 // /rcana-print?template=artifact[&subtype=remedy|grace|relic]
 // The template has an empty art window, number, name, rules and cost, ready
 // for export; its Artifact header and usage badge are the real components.
@@ -16,7 +17,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import RcanaCard from "@/components/RcanaCard";
-import RcanaCard3, { rcana3MetalFor } from "@/components/RcanaCard3";
+import RcanaCard3, { rcana3MetalFor, rcana3Model } from "@/components/RcanaCard3";
 import RcanaFlipCard from "@/components/RcanaFlipCard";
 import { RCANA_SET, RCANA_ASPECT, toRcanaCard } from "@/game/rcana/cardFace";
 
@@ -45,6 +46,21 @@ function useFitScale(on) {
   return scale;
 }
 
+// THE WORDS ON THE CARDS, FOR A PAGE THAT FRAMES THIS ONE (2026-12-02). On a phone a card opened large is about 270
+// points wide and its rules are set at about 6 points: Michelle could not read them, "even close up". The Playtest 3
+// table sets the same words beside the card in type large enough to read, and asks for them here: /rcana-print?words=1 in
+// a hidden frame draws nothing and posts what every card prints (rcana3Model, the frame's own account of itself, so the
+// words cannot drift from the card) to the page that frames it, on the same origin only.
+function TellWords() {
+  useEffect(() => {
+    if (window.parent === window) return;
+    const words = {};
+    for (const face of RCANA_SET) { try { words[face.id] = JSON.parse(JSON.stringify(rcana3Model(toRcanaCard(face, { templateOnly: false })))); } catch {} }
+    window.parent.postMessage({ rcana: "words", words }, window.location.origin);
+  }, []);
+  return <main data-print-ready style={{ margin: 0 }} />;
+}
+
 function PrintCard() {
   const params = useSearchParams();
   const artifactTemplate = params.get("template") === "artifact";
@@ -64,6 +80,7 @@ function PrintCard() {
   // rather than screenshotting.
   const live = params.get("live") === "1";
   const fitScale = useFitScale(live);
+  if (params.get("words") === "1") return <TellWords />;
   const source = templateOnly ? {
     id: `${eventTemplate ? "event" : "artifact"}-template-${subtype}`,
     type: eventTemplate ? (subtype === "calamity" ? "hazard" : "event") : subtype === "relic" ? "artifact" : subtype,
@@ -93,7 +110,7 @@ function PrintCard() {
           : { margin: 0, padding: 0, background: "transparent", display: "inline-block", width: 744 * scale }}
       >
         {live
-          ? <RcanaFlipCard Front={RcanaCard3} backRadius="4.7%" backFoil={metal === "mirror"} perspective={2000} data={card} scale={s3} metal={metal} interactive />
+          ? <RcanaFlipCard Front={RcanaCard3} backRadius="4.7%" backFoil={metal === "mirror" || metal === "engraved"} perspective={2000} data={card} scale={s3} metal={metal} interactive />
           : <RcanaCard3 data={card} scale={s3} metal={metal} />}
       </main>
     );

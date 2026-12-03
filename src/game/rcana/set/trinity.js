@@ -64,7 +64,8 @@ export const ETHOS_UNIT = 10; // $M per point of Ethos on each Asset sold while 
 // new frame and at the Playtest 3 table. Keyed by design key; any card type.
 // THE MARKET (2026-11-24): the Fates that move the price of every Asset for the round they are turned, in $M a sale.
 // The engine (pt3-sim.js) and the card frame both read this, so a market card prints what it does.
-export const MARKET = { bull: 50, moon: 50, squeeze: 50, unlock: -50, crash: -50 };
+// Bear Market joined them on 2026-12-02 (Michelle): it was a Calamity played on a rival, and is the mirror of Bull Run now.
+export const MARKET = { bull: 50, moon: 50, squeeze: 50, unlock: -50, crash: -50, bear: -50 };
 export const TRINITY_TEXT = {
   gato: "When seated, and each turn on a roll of 5+, knock one Calamity off your table.",
   // The wager is rolled on the game's own die, split down the middle (5 to 8 wins): there is no coin in the box. (It read "flip a coin" until 2026-11-23.)
@@ -83,6 +84,18 @@ export const TRINITY_TEXT = {
   squeeze: "The shorts are squeezed. A bull market: this round, every Asset sells for $50M more.",
   unlock: "Everyone heads for the exit. A bear market: this round, every Asset sells for $50M less.", // The Sell-Off (Token Unlock until 2026-11-26)
   crash: "Everyone holding $80M or more loses a quarter of it. A bear market: Assets sell for $50M less this round.",
+  // Bear Market is a market state (2026-12-02), and the cards that spoke of the Calamity speak of the state.
+  bear: "A bear market: this round, every Asset sells for $50M less.",
+  realestate: "Sell it for $150M. A bear market does not lower its price.",
+  bono: "Worth $25M more each round held. A bear market does not lower its price.",
+  perp: "Leverage: it sells for double. A bear market liquidates it.",
+  stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
+  // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
+  // Prosperity", "draws a card and collects 1 Liquidity", "until your next turn"). At this table each one is the round's market:
+  // designs.js fuego.market and holyroller.marketRoll, and pt3-sim.js GOD_CANDLE_BONUS, which burns for the round it is turned in.
+  fuego: "She rides the fire horse through the market. A bull market: this round, every Asset sells for $75M more.",
+  holyroller: "She rolls the die. 5 or higher: a bull market, every Asset sells for $50M more this round. 4 or lower: a bear market, $50M less.",
+  godcandle: "A bull market: this round, every Asset sells for $100M more.",
   enigma: "When you turn a Fate, you may discard this: that Fate is cancelled for everyone.",
   singular: "From now on, every player takes one more action of any kind each turn.",
   geometry: "The Events you play from your hand pay $25M more.",

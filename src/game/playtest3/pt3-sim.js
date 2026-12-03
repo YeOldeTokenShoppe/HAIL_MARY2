@@ -81,6 +81,16 @@ Object.assign(PT3.monje, { vow: 10 }); // $10M since 2026-11-28: with the prayer
 // bear Fates (-$50M; Flash Crash still takes its quarter of the cash). The God Candle's +$100M is the same thing, larger.
 // They were "pay $20M, collect $100M at once": free at the net amount played identically, so the price did nothing.
 for (const [k, m] of Object.entries(MARKET)) PT3[k] = k === 'crash' ? { market: m } : { played: false, cost: 0, market: m, pros: 0, perHaz: 0, rivalsCollect: 0, text: `${m > 0 ? 'Bull' : 'Bear'} market: this round, every Asset sells for $${Math.abs(m)}M ${m > 0 ? 'more' : 'less'}` }; // MARKET is in ../rcana/set/trinity.js, shared with the card frame
+// BEAR MARKET IS A MARKET STATE (2026-12-02; Michelle: "let's make bear and bull market cards both market states"). It was a Calamity
+// played on a rival ("bank at most 75 from a single card"), and "bear market" was also what The Sell-Off, Flash Crash and The Holy
+// Roller made of a round: one name for two things. The card is the mirror of Bull Run now, a Market Report that makes the round a bear
+// market (MARKET.bear, trinity.js). The cards that spoke of the Calamity speak of the state: Real Estate and the Savings Bond
+// (`bearProof`) are not lowered by a bear market (saleBonusFor), and a bear market liquidates Perpetuals (bearHits). The Stimulus
+// clears what is left for it to clear. In the decks a Liquidity Trap (Devotion) and a second Tax Collector (Degen) stand where Bear Market was: 6,000 bot games each way
+// gave Devotion 50.5% and the first player 49.4%, games of 7.09 rounds and 2.06 Calamities played a game (before: 49.6%, 49.1%, 7.01, 2.08).
+Object.assign(PT3.bear, { type: 'event', subtype: 'Calamity' });
+PT3.stimulus = { ...(PT3.stimulus || {}), clears: ['taxman', 'trap', 'paperhands'], text: 'Collect $50M. If a Tax Collector or a Liquidity Trap is on your desk, clear it too' };
+PT3.godcandle = { ...(PT3.godcandle || {}), text: 'A bull market: this round, every Asset sells for $100M more' }; // it burns for the round (event(), below); the card and the table print TRINITY_TEXT.godcandle
 Object.assign(PT3.bot, { speed: false, arms: false, draws: 2, opens: 8, holds: 8, fastSell: false, first: true, graceSale: 3, abilityName: 'Eight Arms' });
 export const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(PT3[d.key] || {}) }]));
 // A card's printed title, for the log: N('gato') is its name, U('gato') the same in capitals.
@@ -102,7 +112,7 @@ export const RECIPES = {
     // THE MARKET (2026-11-24): Bull Run x2 and Short Squeeze x2 became Fates. In their place: a second Tech Stock and Cellar, a
     // Savings Bond and a Stablecoin (modest Assets: with Ethos 4 on every sale, strong ones gave Devotion 58% to 67%).
     ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['short', 1] /* The Short where the Tax Collector was (2026-11-29): it was in neither starter deck */, ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1], ['investigadora', 1],
-    ['bear', 1], ['rug', 1],
+    ['trap', 1] /* a Liquidity Trap where Bear Market was (2026-12-02): Bear Market is a Market Report now, and this gives The Stimulus something of Devotion's to clear */, ['rug', 1],
     ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['limit', 1] /* The Offering's place (2026-12-01) */, // Saint's Skull where The Press Release was (2026-11-23)
     ['heart', 1], ['pawn', 1], ['stoploss', 1] /* Pocket Saint's place (2026-12-01) */, /* Pawn Shop where The Halo was (2026-11-23) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
     ['cherub', 1], ['fountain', 1], ['confession', 1], ['anima', 1], ['visitor', 1]], // The Visitor where The Tears was (2026-11-23); // Coin-op Confession where The Cleansing was (2026-11-22)
@@ -112,8 +122,8 @@ export const RECIPES = {
     // THE FATES (2026-11-24): The Whale, The Wheel, Mardi Gras, God Candle, Fire Horse, The Illumin80 and Fall From Grace left for
     // the shared deck. In their place: Oil Field Claim, Bull Run, Full Moon, Tax Collector, and a second Bear Market, Rug Pull
     // and Exit Scam. Seven money cards in their place gave Degen 57% to 68%; none at all, 42%; this mix, 51%.
-    ['oil', 1], ['taxman', 1],
-    ['bear', 1], ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
+    ['oil', 1], ['taxman', 2] /* a second Tax Collector where Bear Market was (2026-12-02): Bear Market is a Market Report now */,
+    ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
     ['tortilla', 1],
     ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
@@ -194,6 +204,7 @@ export const MIRACLE_MAX = 3; // Miracles a player may hold at once
 // cool (Nerve) · Hopium Hops, create a buzz (Influence). The keys are the model's cans until its art changes: `liquid80` is the
 // tea and `energy` is the hops.
 export const DRINK_NAMES = { liquid80: 'Fluid80 Tea', coffee: 'Coffee', energy: 'Hopium Hops', hops: 'Hopium Hops' };
+const ATTR_WORD = { logos: 'Insight', ethos: 'Influence', pathos: 'Nerve' }; // a trait by the name on the table, for the log (it said "ethos +1" until 2026-12-02)
 export const SLOT = { stake: 0.5, price: null, jackpot: 10, lucky: true, drinks: { liquid80: 20, coffee: 40, energy: 60 }, table: ['eat', 'eat', 'eat', 'other', 'other', 'pick', 'pick', 'jackpot'] };
 // A DRINK FOR EACH ATTRIBUTE (trial, 2026-11-30; not the rule): with `attr` set, a drink does not pay on a sale. It stands on the
 // desk and lends `boost` points of its attribute (Liquid80 Ethos, Coffee Logos, Energy Pathos) until the end of the drinker's
@@ -384,14 +395,19 @@ export class Game {
   async event(p, c) {
     this.log(`✦ EVENT — ${c.name} (drawn by ${p.name}): ${c.text}`);
     for (const q of this.players) for (const a of this.hot(q)) if (a.wither) { /* Yield Farm's old rule; Dividend Stock (the same key, jardin) does not wither */ q.invest.splice(q.invest.indexOf(a), 1); q.discard.push(a); this.log(`${q.name}'s YIELD FARM is wiped by the weather`); }
-    if (c.key === 'godcandle') this.fx[c.key] = { owner: p.idx };
+    // THE GOD CANDLE BURNS FOR ITS ROUND (2026-12-02). It was written to last "until the drawer's next turn", for a card a player drew
+    // in their own turn. As a Market Report it is turned before anyone has played, so that rule put it out at once whenever it
+    // was turned for the round's first player (nobody sold with it), and after one turn otherwise (only the first player did):
+    // in 600 bot games 135 of 217 God Candles paid nothing. Turned as a Market Report (`fate`) it now lasts the round, like
+    // every other market card, and flipFate0 puts it out when the next one turns. Drawn from a deck (--nofates) it is as it was.
+    if (c.key === 'godcandle') this.fx[c.key] = { owner: p.idx, fate: !!(this.fateNow && this.fateNow.card === c) };
     // THE SINGULAR80 (2026-11-20): from here to the end of the game, every player takes two main actions a turn (turn(), below).
     if (c.key === 'singular') { if (this.accelerated) this.log('THE SINGULAR80 — time has already folded; nothing more happens'); else { this.accelerated = true; this.log('THE SINGULAR80 — time folds: from now on, every player takes two main actions each turn'); } }
     if (c.key === 'fall') for (const q of this.players) if (q.trader) await this.strike(q, 'the FALL FROM GRACE');
     if (c.key === 'feast') { this.log('THE FEAST OF PERPETUAL PROFIT — every player lights a candle'); for (const q of this.players) await this.lightCandle(q, 'the Feast'); }
     // THE HOLY ROLLER (2026-11-26): she rolls for the market. `marketRoll.bull` or higher is a bull round, lower a bear round. A plain roll: no Trader's ability touches it.
     if (c.key === 'holyroller' && c.marketRoll) { if (c.marketRoll.draw) for (const q of this.players) for (let i = 0; i < c.marketRoll.draw; i++) await this.draw(q, true); /* a knob: she still deals everyone a card */ const r = this.roll(), n = c.marketRoll.amount; this.market = r >= c.marketRoll.bull ? n : -n; this.fateRoll = { key: c.key, roll: r };
-      this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset sells for $${n}M ${this.market > 0 ? 'more' : 'less'} this round`); }
+      this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset sells for $${n}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits(); }
     else if (c.key === 'holyroller') { for (const q of this.players) { this.collect(q, 1); await this.draw(q, true); } this.log(`THE HOLY ROLLER rolls through — every player draws a card and collects ${this.m(1)}`); }
     if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} rides through the market`); // a bull Fate since 2026-11-26: flipFate has set the market from c.market
     else if (c.key === 'fuego') { this.log(`${U('fuego')} rides through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
@@ -554,7 +570,7 @@ export class Game {
   saleLabel() { const m = this.market || 0; return (this.fx.godcandle ? ` · GOD CANDLE +${GOD_CANDLE_BONUS}` : '') + (m ? ` · ${m > 0 ? 'BULL MARKET +' : 'BEAR MARKET -'}${Math.abs(m)}` : ''); }
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
   // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
-  saleBonusFor(p, a) { let m = this.market || 0; if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + m; }
+  saleBonusFor(p, a) { let m = this.market || 0; if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + m; }
   saleValue(a) { const o = this.players.find((q) => q.invest.includes(a)); return Math.max(0, this.prosOf(a) + this.saleBonusFor(o, a)); }
   // THE NEXT FATE lies face down on the deck. A Trader with Logos 4, in good standing, reads it (insight is knowing what is
   // coming): Marisol and The Octobot. sellTiming is what waiting a round for it is worth to a sale, for the bots.
@@ -569,6 +585,12 @@ export class Game {
   // hot(q) is what the market can reach. If the Catacombs close, everything is hot again.
   isCold(q, a) { return !!a.cold && !!q.location && !!q.location.vault; }
   hot(q) { return q.invest.filter((a) => !this.isCold(q, a)); }
+  // A BEAR MARKET LIQUIDATES LEVERAGE (2026-12-02): when a round turns bear, every Perpetuals in a portfolio is gone (not one in cold
+  // storage, and not Garth Gila's while his ability is on: a bear market is his bull market). fateNow.liquidated is for the table.
+  bearHits() { const gone = [];
+    for (const q of this.players) { if (q.trader && q.trader.bearish && this.abilityOn(q)) continue;
+      for (const a of this.hot(q)) if (a.perp) { q.invest.splice(q.invest.indexOf(a), 1); q.discard.push(a); q.stats.liquidated = (q.stats.liquidated || 0) + 1; gone.push({ idx: q.idx, name: a.name, key: a.key }); this.log(`${q.name}'s ${a.name} is LIQUIDATED by the bear market`); } }
+    if (this.fateNow) this.fateNow.liquidated = gone; return gone; }
   // COMPANIONS AND SETS (2026-11-26; designs.js). comp(): the seated Trader's companion entry if `key` is their card, else null.
   comp(q, key) { const t = q && q.trader; return t && t.companion && t.companion.card === key && this.abilityOn(q) ? t.companion : null; }
   setMate(q, a) { return !!a.set && q.invest.some((x) => x !== a && x.set === a.set); }
@@ -889,8 +911,8 @@ export class Game {
     const who = `${p.name} puts ${this.m(stake)} in the vending machine${pick ? ' and presses ' + (DRINK_NAMES[pick] || pick) : ''}`; let net = -stake;
     const dm = s.drinks && s.drinks[out]; let kept = true;
     if (dm && s.attr && this.rules.liquidity && !this.rules.trait3 && s.attr[out] === 'ethos') { const r = this.roll(), got = this.collect(p, r) ? r : 0; net += got; p.cashDrink = { r, m: r * this.rules.rate }; st.sip_cash = (st.sip_cash || 0) + 1; st.sipCashM = (st.sipCashM || 0) + r * this.rules.rate; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: a cash infusion. The die shows ${r}: ${this.m(r)}.`); } // LIQUID80 IS CASH (2026-12-01): d8 x $10M, at once
-    else if (dm && s.attr && s.stack && ((p.sips || {})[s.attr[out]] || 0) >= s.stack) { kept = false; this.log(`${who}. ${DRINK_NAMES[out] || out} drops, but ${p.name} has had all the ${s.attr[out]} the machine can give.`); }
-    else if (dm && s.attr) { if (s.drinkCash) { net += this.collect(p, s.drinkCash) ? s.drinkCash : 0; } /* a drink also pays (trial knob: coins) */ if (s.stack) { (p.sips ||= {})[s.attr[out]] = Math.min(s.stack, (p.sips[s.attr[out]] || 0) + s.boost); p.drink = { k: out, attr: s.attr[out], n: 0, exp: this.turnNo }; } else p.drink = { k: out, attr: s.attr[out], n: s.boost, exp: this.turnNo + s.lasts }; st['sip_' + s.attr[out]] = (st['sip_' + s.attr[out]] || 0) + 1; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: ${s.attr[out]} +${s.boost}${s.stack ? ' for the rest of the game' : ` until the end of ${p.name}'s next turn`}.`); }
+    else if (dm && s.attr && s.stack && ((p.sips || {})[s.attr[out]] || 0) >= s.stack) { kept = false; this.log(`${who}. ${DRINK_NAMES[out] || out} drops, but ${p.name} has had all the ${ATTR_WORD[s.attr[out]] || s.attr[out]} the machine can give.`); }
+    else if (dm && s.attr) { if (s.drinkCash) { net += this.collect(p, s.drinkCash) ? s.drinkCash : 0; } /* a drink also pays (trial knob: coins) */ if (s.stack) { (p.sips ||= {})[s.attr[out]] = Math.min(s.stack, (p.sips[s.attr[out]] || 0) + s.boost); p.drink = { k: out, attr: s.attr[out], n: 0, exp: this.turnNo }; } else p.drink = { k: out, attr: s.attr[out], n: s.boost, exp: this.turnNo + s.lasts }; st['sip_' + s.attr[out]] = (st['sip_' + s.attr[out]] || 0) + 1; this.log(`${who}. ${DRINK_NAMES[out] || out} drops: ${ATTR_WORD[s.attr[out]] || s.attr[out]} +${s.boost}${s.stack ? ' for the rest of the game' : ` until the end of ${p.name}'s next turn`}.`); }
     else if (dm) { const name = DRINK_NAMES[out] || out; if (dm > ((p.drink || {}).m || 0)) { p.drink = { k: out, m: dm }; this.log(`${who}. ${name} drops: ${p.name}'s next Asset sale pays $${dm}M more.`); }
       else { kept = false; this.log(`${who}. ${name} drops, but there is something stronger on the desk: it rolls away.`); } }
     else if (out === 'eat') this.log(`${who}. It rattles, and nothing comes out.`);
@@ -1048,7 +1070,7 @@ export class Game {
   }
   async takeTurn(p) {
     p.peekedThisTurn = false; p.buriedThisTurn = false; p.stats.turns++; if (p.hazards.length) p.stats.hazTurns++;
-    for (const k of Object.keys(this.fx)) if (this.fx[k].owner === p.idx) { delete this.fx[k]; this.log(`${byKey[k].name} blows over`); }
+    for (const k of Object.keys(this.fx)) if (this.fx[k].owner === p.idx && !this.fx[k].fate) { delete this.fx[k]; this.log(`${byKey[k].name} blows over`); }
     // Compound Interest belongs to the active, enabled Trader. Resolve it
     // through bank() so Calamities and the victory check still apply.
     // CLEAN SWEEP (2026-11-16): the cat no longer swats only on arrival. While he sits, each turn
@@ -1182,13 +1204,14 @@ export class Game {
   // THE FATES: turn the top card of the shared deck for player d, and let it happen to the table.
   async flipFate(d) { await this.flipFate0(d); this.settleShorts(); }
   async flipFate0(d) {
+    for (const k of Object.keys(this.fx)) if (this.fx[k].fate) { delete this.fx[k]; this.log(`${byKey[k].name} blows over`); } // last round's God Candle
     if (!this.fates.length) { this.fates = this.shuffle(this.fatesGone.splice(0)); if (!this.fates.length) return; this.log('THE MARKET DECK is shuffled again'); }
     const c = this.fates.shift(); for (const q of this.players) q.tip = false; this.fatesGone.push(c); this.fateCount = (this.fateCount || 0) + 1; this.fateNow = { card: c, for: d.idx }; this.market = 0; this.sale = 0; this.saleRate = 0; // last round's market, and any sale, is over
     this.log(`MARKET REPORT, round ${this.turnNo}: ${c.name.toUpperCase()}, turned by ${d.name}`);
     if (this.hooks && this.hooks.onFate) await this.hooks.onFate(this.fateNow, d); // the table turns the card over before anything happens
     const machine = d.artifacts.find((a) => a.key === 'enigma'); // Intercept: the Machine can cancel the Fate turned for its owner
     if (machine && await d.policy.useEnigma(this, d, c)) { d.artifacts.splice(d.artifacts.indexOf(machine), 1); d.discard.push(machine); this.fateNow.cancelled = true; this.log(`✦ the ENIGMA MACHINE intercepts ${c.name}: the message never goes out`); if (this.hooks && this.hooks.render) await this.hooks.render(); return; }
-    this.market = c.market || 0; if (this.market) this.log(`THE MARKET turns ${this.market > 0 ? 'BULL' : 'BEAR'}: every Asset sells for $${Math.abs(this.market)}M ${this.market > 0 ? 'more' : 'less'} this round`);
+    this.market = c.market || 0; if (this.market) this.log(`THE MARKET turns ${this.market > 0 ? 'BULL' : 'BEAR'}: every Asset sells for $${Math.abs(this.market)}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits();
     this.sale = c.sale || 0; this.saleRate = c.saleRate || 0; if (this.sale) this.log(`SPECIAL OFFER: every Asset costs ${this.m(this.sale)} less to buy this round`); if (this.saleRate) this.log(`SPECIAL OFFER: every Asset is ${Math.round(this.saleRate * 100)}% off this round`); // a sale lasts the round, like a market
     this.witness(d, c); await this.event(d, c);
     if (this.hooks && this.hooks.render) await this.hooks.render();

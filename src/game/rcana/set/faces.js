@@ -533,7 +533,8 @@ export const FACES = [
     number: 52,
     rarity: "Common",
     // An on-draw Event; the design's line is a simulator's, so the printed
-    // one is written here.
+    // one is written here. This is Playtest 2's line: she is a market card at the Playtest 3 table, and the
+    // code-drawn frame prints TRINITY_TEXT.holyroller (set/trinity.js) over it (2026-12-02).
     ability: "She rolls through: every player\ndraws a card and collects 1 Liquidity.",
     // An Event narrates; the line follows the rule.
     flavor: "She stops for nobody and leaves nobody out.",
@@ -561,7 +562,8 @@ export const FACES = [
     number: 53,
     rarity: "Common",
     // An on-draw Event; the design's line is a simulator's, so the printed
-    // one is written here.
+    // one is written here. This is Playtest 2's line: she is a bull market at the Playtest 3 table, and the
+    // code-drawn frame prints TRINITY_TEXT.fuego (set/trinity.js) over it (2026-12-02).
     ability: "She rides the fire horse through the market:\nevery player banks 75 Prosperity.",
     // An Event narrates; the line follows the rule.
     flavor: "Everything she rides through catches.",
@@ -773,7 +775,8 @@ export const FACES = [
     number: 57,
     rarity: "Rare",
     // An on-draw Opportunity: it resolves as drawn, then leaves its bonus on
-    // the table until the drawer's next turn.
+    // the table until the drawer's next turn. That is Playtest 2's rule: as a Market Report at the Playtest 3
+    // table it burns for the round, and the code-drawn frame prints TRINITY_TEXT.godcandle over this line (2026-12-02).
     ability: "Until your next turn,\nevery Asset sold pays 100 more.",
     // An Event narrates; the line follows the rule.
     flavor: "One wick, and the whole sky bought in.",
