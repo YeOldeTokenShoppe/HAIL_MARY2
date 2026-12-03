@@ -97,7 +97,11 @@ export const TRINITY_TEXT = {
   // Bear Market is a market state (2026-12-02), and the cards that spoke of the Calamity speak of the state.
   bear: "A bear market: this round, every Asset sells for $50M less.",
   realestate: "Sell it for $150M. A bear market does not lower its price.",
-  bono: "Worth $25M more each round held. A bear market does not lower its price.",
+  // GROWTH (2026-12-03): The Cellar, the Savings Bond and The Mother Lode said "$25M more each round". The engine has always added it
+  // every SECOND round (pt3-sim.js: baseProsOf), and every balance figure was measured that way, so for now the cards say what the
+  // engine does (Michelle: "ok change the text for now"). Making the engine match the old words moved Devotion from 50.6% to 53.0%.
+  bono: "Worth $25M more every second round held. A bear market does not lower its price.",
+  mine: "Every second round held: worth $25M more.",
   perp: "Leverage: it sells for double. A bear market liquidates it.",
   stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
@@ -127,7 +131,7 @@ export const TRINITY_TEXT = {
   // THE CUT LIST (2026-12-03): two Locations are Events now, and The Cellar is no longer uncorked for a candle. (The Chart Cathedral, a Relic now, keeps its printed line.)
   nacimiento: "Set it out. Three rounds on, the Niño arrives: light a candle and collect $75M.",
   eighties: "You have seen the future. For the rest of the game, look at one more card when you draw.",
-  cava: "Vintage: it sells for $25M more each round you hold it.",
+  cava: "Vintage: it sells for $25M more every second round you hold it.",
 };
 
 // $M per point of Liquidity or Credibility, and per coin of an old cost.

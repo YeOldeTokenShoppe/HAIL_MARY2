@@ -109,7 +109,11 @@ Object.assign(PT3.bot, { speed: false, arms: false, draws: 2, opens: 8, holds: 8
 PT3.nacimiento = { ...(PT3.nacimiento || {}), text: 'Set it out: three rounds on, the Niño arrives. Light a candle and collect $75M' };
 PT3.eighties = { ...(PT3.eighties || {}), text: 'You have seen the future: for the rest of the game, you look at one more card when you draw' };
 PT3.catedral = { ...(PT3.catedral || {}), text: 'The market makes you two offers: take the better. Whenever any player lights a candle, collect $25M' };
-PT3.cava = { ...(PT3.cava || {}), uncork: false, text: 'Vintage: it sells for $25M more each round you hold it' };
+PT3.cava = { ...(PT3.cava || {}), uncork: false, text: 'Vintage: it sells for $25M more every second round you hold it' };
+// GROWTH (2026-12-03). The three Assets that grow said "each round"; the engine adds it every second round (baseProsOf, below). Michelle:
+// "ok change the text for now". The cards' own lines are TRINITY_TEXT (trinity.js); these are the engine's and the table's words.
+PT3.bono = { ...(PT3.bono || {}), text: 'Grandmother’s gift: worth $25M more every second round held, and a bear market does not lower its price' };
+PT3.mine = { ...(PT3.mine || {}), text: 'Every second round held, worth $25M more' };
 PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle' };
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 export const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
@@ -691,6 +695,9 @@ export class Game {
     if (a.gem) { const o = this.players.find((q) => q.invest.includes(a)); return o && o.deeds >= 3 ? a.gem : a.pros; }
     if (a.ripe) { const held = this.turnNo - a.bornTurn; return held < 2 ? 50 : Math.max(0, 150 - 50 * (held - 2)); }
     if (a.perp) return a.pros * 2;
+    // GROWTH IS EVERY SECOND ROUND with two players: the rounds held are divided by the number of players, from when turnNo counted one
+    // player's turn (it counts rounds now). The cards said "each round" until 2026-12-03 and say "every second round" since (PT3.cava,
+    // PT3.bono, PT3.mine above; TRINITY_TEXT). Dropping the division doubles their speed: Devotion 53.0% from 50.6% (PLAYTEST3.md).
     if (a.bloom && this.turnNo - a.bornTurn >= 4) return a.bloom; if (a.grow) return a.pros + a.grow * Math.max(0, Math.floor((this.turnNo - a.bornTurn) / this.players.length)); return a.pros; }
   clearHazard(victim, h, by, why) {
     this.releaseTrap(victim, h);
