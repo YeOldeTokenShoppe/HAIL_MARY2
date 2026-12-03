@@ -415,7 +415,7 @@ import { LIQUIDITY_BOXES } from "./liquidityBox.js";
 // The set itself lives in set/ (designs + faces, merged by set/index.js).
 // RCANA_DEMO is the old name for it, kept for the bench and anything else
 // that still imports it.
-export { RCANA_SET, RCANA_SET as RCANA_DEMO, UNPRINTED, TYPE_CLASS } from "./set/index.js";
+export { RCANA_SET, RCANA_SET3, RCANA_SET as RCANA_DEMO, UNPRINTED, TYPE_CLASS } from "./set/index.js";
 import { RCANA_SET_SIZE } from "./set/index.js";
 import { HEADER_COLORS } from "./headerColors.js";
 

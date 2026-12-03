@@ -36,7 +36,7 @@ if (!importLine.test(engine)) throw new Error('pt3-sim.js no longer imports DESI
 engine = engine.replace(importLine, () => designs + '\n');
 // The trinity is a second import; inline it the same way.
 const trinity = readFileSync(join(root, 'src/game/rcana/set/trinity.js'), 'utf8').replace(/^export /gm, '').trim();
-const trinityLine = /^import \{ TRINITY, ATTRS, ETHOS_UNIT, MARKET \} from '\.\.\/rcana\/set\/trinity\.js';\n/m;
+const trinityLine = /^import \{[^}]*\} from '\.\.\/rcana\/set\/trinity\.js';\n/m; // whatever names the engine takes from it
 if (!trinityLine.test(engine)) throw new Error('pt3-sim.js no longer imports TRINITY from the set; update pt3-build.js');
 engine = engine.replace(trinityLine, () => trinity + '\n');
 
@@ -44,7 +44,8 @@ engine = engine.replace(trinityLine, () => trinity + '\n');
 const { RCANA_SET, RCANA_ART, TYPE_CLASS } = await import(join(root, 'src/game/rcana/cardFace.js'));
 const { DESIGNS: cardDesigns } = await import(join(root, 'src/game/rcana/set/designs.js'));
 const { getEventSubtype } = await import(join(root, 'src/game/rcana/eventTemplate.js'));
-const eventSubtypes = Object.fromEntries(cardDesigns.map((c) => [c.key, getEventSubtype(c)]).filter(([, subtype]) => subtype));
+const { RETYPE } = await import(join(root, 'src/game/rcana/set/trinity.js')); // Playtest 3's own types for three former Locations (2026-12-03)
+const eventSubtypes = Object.fromEntries(cardDesigns.map((c) => [c.key, getEventSubtype({ ...c, ...(RETYPE[c.key] || {}) })]).filter(([, subtype]) => subtype));
 const oldFrame = process.argv.includes('--old-frame');
 // --metal gold|mirror|rainbow: the metal the enlarged, live card wears (match what the faces were rendered with).
 const metalAt = process.argv.indexOf('--metal');

@@ -66,6 +66,16 @@ export const ETHOS_UNIT = 10; // $M per point of Ethos on each Asset sold while 
 // The engine (pt3-sim.js) and the card frame both read this, so a market card prints what it does.
 // Bear Market joined them on 2026-12-02 (Michelle): it was a Calamity played on a rival, and is the mirror of Bull Run now.
 export const MARKET = { bull: 50, moon: 50, squeeze: 50, unlock: -50, crash: -50, bear: -50 };
+// THE CUT LIST (2026-12-03; src/game/playtest3/PLAYTEST3.md): Locations are no longer a card type in Playtest 3. Three are out of
+// its set (RETIRED: no deck holds them and the binder has no pocket for them) and three stay under another type (RETYPE): The
+// Nativity and Back to the 80s are Events played from the hand, and The Chart Cathedral is a Relic. designs.js keeps the Location
+// lines for Playtest 2; the Playtest 3 engine, its table and the code-drawn frame (set/index.js: buildFace) lay these over them.
+export const RETIRED = ['pawn', 'predict', 'catacumbas'];
+export const RETYPE = {
+  nacimiento: { type: 'event', played: true, subtype: 'Opportunity', pros: 75, bloom: 3, candle: true }, // planted like a Seed Round: three rounds on, a candle and $75M
+  eighties: { type: 'event', played: true, subtype: 'Opportunity', pros: 0, standing: true }, // stays in effect once played: one more card at every draw (its `foresight`)
+  catedral: { type: 'artifact' }, // the same two effects, from a Relic slot
+};
 export const TRINITY_TEXT = {
   gato: "When seated, and each turn on a roll of 5+, knock one Calamity off your table.",
   // The wager is rolled on the game's own die, split down the middle (5 to 8 wins): there is no coin in the box. (It read "flip a coin" until 2026-11-23.)
@@ -99,13 +109,14 @@ export const TRINITY_TEXT = {
   enigma: "When you turn a Fate, you may discard this: that Fate is cancelled for everyone.",
   singular: "From now on, every player takes one more action of any kind each turn.",
   geometry: "The Events you play from your hand pay $25M more.",
-  anima: "Light a candle. The last Trader discarded returns to your hand, in scandal.",
   // Not Traders, but their printed rule changed too: Credibility is two states now, and every roll is a d8.
   escandalo: "A strike when it lands. While it stays, the Trader cannot return to good standing.",
   publicista: "Clear a Scandal — or polish: your seated Trader returns to good standing.",
   shroud: "When your seated Trader would be discredited, discard the Shroud instead: they stay, in scandal.",
   tattoo: "Inked devotion: at the start of your turn, your seated Trader returns to good standing.",
-  anima: "Light a candle. The most recently discarded Trader returns, in scandal, to your seat or your hand.",
+  // Purgatory returned the last discarded Trader. Since 2026-12-03 a Trader is chosen before the deal and never discarded, so the
+  // card lights its candle and waits for its new second line (Michelle's to write).
+  anima: "Light a candle.",
   confession: "Light a candle. Your seated Trader returns to good standing, even under a Scandal. It lifts The Inferno, which cannot stop it.",
   meme: "On sale, roll: 6+ moons for $125M, else zero. Or take the safe $40M.",
   oil: "On sale, roll: 4+ gushes for $175M, else $25M. Or take the safe $30M.",
@@ -113,6 +124,10 @@ export const TRINITY_TEXT = {
   lottery: "At the start of each turn, roll: an 8 wins $150M, and the Ticket is spent.",
   // The odds are die faces, not coins: without this line oneMoney pins "3+" and "5+" as Liquidity pills.
   predict: "Once a turn, stake $20M and name your odds: 3+ pays $30M, 5+ pays $50M, an 8 pays $200M. A miss loses the stake.",
+  // THE CUT LIST (2026-12-03): two Locations are Events now, and The Cellar is no longer uncorked for a candle. (The Chart Cathedral, a Relic now, keeps its printed line.)
+  nacimiento: "Set it out. Three rounds on, the Niño arrives: light a candle and collect $75M.",
+  eighties: "You have seen the future. For the rest of the game, look at one more card when you draw.",
+  cava: "Vintage: it sells for $25M more each round you hold it.",
 };
 
 // $M per point of Liquidity or Credibility, and per coin of an old cost.

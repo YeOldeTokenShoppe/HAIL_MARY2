@@ -28,7 +28,7 @@
 // scripts/rcana-render-faces.mjs can screenshot it unchanged.
 import React, { useEffect, useId, useRef, useState } from "react";
 import { designByKey, titleOf, SYNERGY_GLYPHS } from "@/game/rcana/set/designs.js";
-import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, ETHOS_UNIT, TRADER_INCOME, MARKET } from "@/game/rcana/set/trinity.js";
+import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, ETHOS_UNIT, TRADER_INCOME, MARKET, RETYPE, RETIRED } from "@/game/rcana/set/trinity.js";
 import { oneMoney } from "@/game/rcana/set/oneMoney.js";
 import { APPARITIONS } from "@/game/rcana/set/apparitions.js";
 import { RCANA_SET } from "@/game/rcana/cardFace";
@@ -190,7 +190,7 @@ const RAINBOW_TEXT = "linear-gradient(105deg, #ff7ac8 0%, #ffc46b 17%, #f6ff8a 3
 export function rcana3Model(data) {
   const face = RCANA_SET.find((c) => c.id === data.id);
   const key = face?.designKey;
-  const design = designByKey[key] || {};
+  const design = { ...(designByKey[key] || {}), ...(RETYPE[key] || {}) }; // THE CUT LIST (2026-12-03): three Locations are Events or a Relic in Playtest 3
   const cls = data.cardClass || "Artifact";
   const trinity = cls === "Trader" ? TRINITY[key] : null;
   // A FATE (2026-11-24): an Event that happens to the whole table. It is turned from the shared deck, never played from a hand,
@@ -209,7 +209,7 @@ export function rcana3Model(data) {
     apparition: !!design.apparition, // one of the cards with Our Lady's image: an eight-pointed star by the type line
     // The keyword badge at the head of the text box. An apparition wears Epiphany (Radi8 until 2026-11-26); a card with Saving Face (it may be given up
     // from the hand to keep a Trader from disgrace) wears that. No card has both.
-    keyword: design.apparition ? { ...APPARITION_KEYWORD, star: true } : design.savingGrace ? SAVING_FACE_KEYWORD : null,
+    keyword: design.apparition ? { ...APPARITION_KEYWORD, star: true } : null, // Saving Face left the game with disgrace (2026-12-03): no card wears it
     topLeft: null, plate: null, corner: null, attrs: null,
     pair: null, set: null,
   };
@@ -223,7 +223,7 @@ export function rcana3Model(data) {
   if (partner) model.pair = { ...medal(partner), label: `Synergy with ${titleOf(partner)}: in ${titleOf(design)}’s hands it ${design.companion.text}.` };
   else if (owner) model.pair = { ...medal(owner), label: `Synergy with ${titleOf(owner)}: in their hands it ${owner.companion.text}.` };
   // THE TRACK: Racehorse and Prediction Market wear the horseshoe where a set Asset wears its set's glyph.
-  if (!model.set && (design.venue || (design.synergy && designByKey[design.synergy.card] && designByKey[design.synergy.card].venue))) { const loc = design.venue ? designByKey[design.venue.location] : design; const horse = design.venue ? design : designByKey[design.synergy.card]; model.set = { name: "track", glyph: "track", label: `Synergy, the track: while ${titleOf(loc)} is open, ${titleOf(horse)} wins on one more face.` }; }
+  if (!model.set && !RETIRED.includes(design.venue ? design.venue.location : key) /* the Prediction Market is out of the set (2026-12-03), and the track with it */ && (design.venue || (design.synergy && designByKey[design.synergy.card] && designByKey[design.synergy.card].venue))) { const loc = design.venue ? designByKey[design.venue.location] : design; const horse = design.venue ? design : designByKey[design.synergy.card]; model.set = { name: "track", glyph: "track", label: `Synergy, the track: while ${titleOf(loc)} is open, ${titleOf(horse)} wins on one more face.` }; }
   // THE SYNERGY LINE (2026-11-26): where a card has no keyword of its own (Epiphany, Saving Face), the badge slot at the head of the
   // text box names its Synergy and what it does: a Trader's card the short form of the effect, the partner card the Trader it is for
   // (with the effect when it fits the line), a set Asset its set.
@@ -407,7 +407,7 @@ function wheelClicks(times) {
   } catch { return null; }
 }
 
-export const APPARITION_KEYWORD = { name: "Epiphany", gift: "One more action, and a Miracle" };
+export const APPARITION_KEYWORD = { name: "Epiphany", gift: "A Miracle" }; // it was "One more action, and a Miracle" until 2026-12-03 (THE CUT LIST)
 export const SAVING_FACE_KEYWORD = { name: "Saving Face", gift: "Discard it to stop a disgrace" };
 // FULL ART (data.fullArt, from the card's art file): the picture fills the frame from top to bottom. There
 // is no text box: the rules, the flavor line and the name are set straight on the art, in white (the name in

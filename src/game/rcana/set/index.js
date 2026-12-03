@@ -4,6 +4,7 @@
 // and an art file; see README.md.
 import { DESIGNS, designByKey, EDITION, titleOf, loteriaTitleOf } from "./designs.js";
 import { FACES } from "./faces.js";
+import { RETYPE } from "./trinity.js";
 import { ARTIFACT_SUBTYPES } from "../artifactTemplate.js";
 import { getEventSubtype } from "../eventTemplate.js";
 
@@ -43,9 +44,12 @@ export function deriveTraits(design) {
   return t;
 }
 
-export function buildFace(face) {
-  const design = designByKey[face.design];
-  if (!design) throw new Error(`faces.js: "${face.id}" names unknown design "${face.design}"`);
+// `retype` (optional): what Playtest 3 lays over the design before the face is built (trinity.js: RETYPE). A Location that is an
+// Event or a Relic there prints as one in the code-drawn frame (RCANA_SET3, below); every other frame reads RCANA_SET.
+export function buildFace(face, retype = null) {
+  const base = designByKey[face.design];
+  if (!base) throw new Error(`faces.js: "${face.id}" names unknown design "${face.design}"`);
+  const design = retype ? { ...base, ...retype } : base;
   return {
     id: face.id,
     designKey: design.key,
@@ -96,7 +100,10 @@ export function buildFace(face) {
   };
 }
 
-export const RCANA_SET = FACES.map(buildFace);
+export const RCANA_SET = FACES.map((face) => buildFace(face));
+// THE SET AS PLAYTEST 3 PRINTS IT (2026-12-03): the same faces, with the cut list's three former Locations under their new types.
+// The code-drawn frame (RcanaCard3, by way of /rcana-print?frame=3) reads this one.
+export const RCANA_SET3 = FACES.map((face) => buildFace(face, RETYPE[face.design] || null));
 export const faceById = Object.fromEntries(RCANA_SET.map((c) => [c.id, c]));
 
 // Designs that have no printed face yet — the to-do list for the set.

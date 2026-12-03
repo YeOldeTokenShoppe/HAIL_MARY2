@@ -19,7 +19,7 @@ import { useSearchParams } from "next/navigation";
 import RcanaCard from "@/components/RcanaCard";
 import RcanaCard3, { rcana3MetalFor, rcana3Model } from "@/components/RcanaCard3";
 import RcanaFlipCard from "@/components/RcanaFlipCard";
-import { RCANA_SET, RCANA_ASPECT, toRcanaCard } from "@/game/rcana/cardFace";
+import { RCANA_SET, RCANA_SET3, RCANA_ASPECT, toRcanaCard } from "@/game/rcana/cardFace";
 
 // Live mode fits the card to the window it is embedded in. The embedding
 // lightbox makes its iframe 124% of the card box (12% of slack on every side
@@ -55,7 +55,7 @@ function TellWords() {
   useEffect(() => {
     if (window.parent === window) return;
     const words = {};
-    for (const face of RCANA_SET) { try { words[face.id] = JSON.parse(JSON.stringify(rcana3Model(toRcanaCard(face, { templateOnly: false })))); } catch {} }
+    for (const face of RCANA_SET3) { try { words[face.id] = JSON.parse(JSON.stringify(rcana3Model(toRcanaCard(face, { templateOnly: false })))); } catch {} }
     window.parent.postMessage({ rcana: "words", words }, window.location.origin);
   }, []);
   return <main data-print-ready style={{ margin: 0 }} />;
@@ -91,7 +91,7 @@ function PrintCard() {
     number: null,
     name: "",
     printed: { rarity: true },
-  } : RCANA_SET.find((c) => c.id === id);
+  } : (params.get("frame") === "3" ? RCANA_SET3 : RCANA_SET).find((c) => c.id === id); // the code-drawn frame prints the set as Playtest 3 has it (2026-12-03: three Locations under new types)
   if (!source) {
     return <pre style={{ color: "#f66", padding: 16 }}>no face "{id}" — ids: {RCANA_SET.map((c) => c.id).join(", ")}</pre>;
   }

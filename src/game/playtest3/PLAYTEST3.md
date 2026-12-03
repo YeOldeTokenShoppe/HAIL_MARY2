@@ -1981,3 +1981,133 @@ Michelle: "are the 'Rules' up to date?" The whole Rules window (2,861 words) was
 - *Perpetuals.* The rules did not say that Garth Gila's are not liquidated by a bear market. They do now.
 **Checked against the engine and found right:** $150M to start and two candles for whoever does not go first; five cards dealt, eight to The Octobot, who holds eight where others hold seven; two cards drawn; the offer die's eight faces; the three gambles (Meme Coin, Racehorse, Oil Field Claim); $30M to clear a Calamity and $30M for a Grace sold by The Octobot; Saint's Skull's $30M on every sale; the three Synergy sets; the bull and bear Market Reports and their amounts; Tech Rekt's $10M, The Black Swan's 1 and 8 for $200M, Special Offer's half, Flash Crash's quarter from $80M; Stop Loss's $25M; the Prediction Market's stake and three payouts; the Pawn Shop's $20M; The Short's $100M and its bull-market way out; the vending machine's $5M, its half, its $80M and its three drinks and three points; the fourteen apparitions by name; the Hail Mary's odds by candles, The Fountain's fifth face, $200M then $100M; everything The Gambler's Lucky Streak is said to touch; eleven Traders, forty cards a deck.
 Not checked: the window as drawn (the three lines were confirmed in the built page's text, not looked at in a browser), and the sentences that describe a single Trader's or card's own ability beyond the ones above.
+
+### Trial (2026-12-03, morning; nothing applied): which mechanics earn their place?
+The review said the table carries about two dozen mechanics in a game of seven rounds. Michelle: "Which ones should i get rid of?" Three measures on the engine as it stands (any number of sales, next round's Market Report read by both), bots only. `pt3-trial-mechanics.mjs`, 4,000 games a line, about ±1.5 points, the same seeds on every line; the count is from 3,000 games.
+
+**How often each thing happens** (a game of 6.5 rounds, both players together): Assets bought 12.8 · sales 9.0 · Influence's roll on an offer 8.0 (3.7 succeed) · the vending machine 6.6 · apparitions 4.2, each with its extra action · Calamities played 2.5 · strikes 2.5 · candles lit 2.5 · Hail Marys 2.1 (1.1 answered) · Miracles spent 2.1 · Relics 2.0 · Graces 1.9 · becoming another Trader 1.6 · Nerve's second offer 1.6 (about $69M each time) · Opportunities 1.5 · Locations visited 1.3 (Pawn Shop 0.39, The Catacombs 0.36, Prediction Market 0.25, Chart Cathedral 0.15, The Nativity 0.15) · Calamities cleared 0.85 · cards pawned 0.82 · market bets 0.81 · The Short 0.75 · Assets sent to cold storage 0.59 · Nerve turns a Calamity away 0.52 · Influence carries one past Nerve 0.39 · Limit Order 0.37 · disgraces 0.30 · uncorks 0.30 · offers held 0.15 · Stop Loss 0.13 · Saving Face 0.08 · good deeds 0.05.
+
+**A player who never uses it**, against the standard bot. The control, both standard, wins 49.7%. Each line was checked to take the thing out of that player's game (0.00 a game) and leave it in the rival's.
+
+| never… | wins | against 49.7% |
+|---|---|---|
+| prays the Hail Mary | 43.1% | −6.6 |
+| plays a Calamity | 44.7% | −5.0 |
+| spends a Miracle | 45.6% | −4.1 |
+| plays a Grace | 46.9% | −2.8 |
+| equips a Relic | 46.9% | −2.8 |
+| waits for a better round to sell | 47.5% | −2.2 |
+| plays an Opportunity | 48.6% | −1.1 |
+| uses the vending machine | 48.8% | −0.9 |
+| holds an offer (takes every one) | 49.0% | −0.7 |
+| pawns a card | 49.0% | −0.7 |
+| uses a Limit Order | 49.1% | −0.6 |
+| bets at the Prediction Market | 49.3% | −0.4 |
+| plays a Remedy or pays to clear | 49.4% | −0.3 |
+| gives a card (a good deed) | 49.5% | −0.2 |
+| plays The Short | 49.6% | −0.1 |
+| becomes another Trader | 50.3% | +0.6 |
+| uses cold storage | 51.1% | +1.4 |
+| uncorks The Cellar | 51.1% | +1.4 |
+| visits a Location | 51.9% | +2.2 |
+
+By deck (`--deck`: that player holds the deck in every game). Devotion, control 50.6%: never visits The Nativity 50.4% · the Chart Cathedral 50.0% · the Pawn Shop 51.0% · any Location 49.5% · never uncorks 52.6% · never becomes another Trader 51.7%. Degen, control 47.7%: never visits The Catacombs 52.5% · goes there but never uses cold storage 50.8% · never visits the Prediction Market 48.1% · any Location 53.2% · never becomes another Trader 47.4%.
+
+**Taken out for both players.** A line that takes cards out leaves the decks that much thinner: nothing is put in their place.
+
+| | rounds | over by round 4 | first player | Devotion |
+|---|---|---|---|---|
+| as it stands | 6.58 | 12.3% | 49.9% | 51.3% |
+| no good deeds | 6.59 | 12.3% | 49.9% | 51.5% |
+| scandal the only state (no disgrace, no Saving Face) | 6.54 | 12.4% | 50.1% | 51.8% |
+| a Calamity is no strike at all | 6.41 | 13.4% | 50.1% | 49.8% |
+| Influence does not carry a Calamity past Nerve | 6.45 | 12.8% | 50.5% | 52.6% |
+| no second offer for Nerve | 6.79 | 11.0% | 50.2% | 53.4% |
+| an apparition gives a Miracle only (no extra action) | 7.06 | 6.4% | 50.6% | 51.2% |
+| no vending machine | 6.91 | 8.7% | 50.7% | 50.2% |
+| no uncorking | 6.46 | 13.2% | 50.3% | 53.3% |
+| no Trader cards in the decks | 6.28 | 14.7% | 48.2% | 50.6% |
+| no Catacombs | 6.40 | 14.1% | 49.5% | 46.2% |
+| no Pawn Shop, no Prediction Market | 6.48 | 13.1% | 49.6% | 51.5% |
+| no Locations at all | 6.25 | 15.2% | 49.6% | 45.0% |
+| the cut list, less the apparition change | 6.00 | 16.1% | 47.4% | 52.1% |
+| **the cut list together** | **6.69** | **7.9%** | **49.1%** | **49.8%** |
+
+General shuffle: as it stands 6.11 rounds, 17.3% over by round 4, first player 49.1%; an apparition gives a Miracle only 6.62, 8.4%, 51.1%; the cut list less the apparition change 5.56, 22.6%, 51.2%; the cut list together 6.23, 10.3%, 49.6%.
+
+**What they say.**
+- *Six things decide games,* in this order: the Hail Mary, Calamities, Miracles, Graces, Relics, and when you sell. Nothing from Opportunities down to The Short can be told from zero at this number of games. That is not a reason to cut a thing by itself (the vending machine is the most used thing on the table that is not buying or selling, and without it the game is a third of a round longer); it is a reason to ask what each of the others costs in rules.
+- *No Location is worth the visit to the bots,* and The Catacombs cost Degen about five points. Part of that is the bot's habit of sending its best Asset down, written before the selling change; part is the rule: one Asset comes up a turn, and selling is now about several in one good round. Taking the Catacombs out moves the decks' split five points towards Degen, which is Degen no longer hurting itself, not Devotion needing its Locations.
+- *Becoming another Trader* happens 1.6 times a game and is worth nothing in either deck. Trader cards are 6 of Devotion's 40 and 7 of Degen's; with the 3 and 2 Locations, nine cards of each deck.
+- *Disgrace and Saving Face:* with scandal the only state, nothing moves. *Good deeds:* nothing moves.
+- *The second jobs of two traits* move the length a little each way (Nerve's second offer shortens the game by a fifth of a round; Influence's carry lengthens it by an eighth) and the decks' split by a point or two.
+- *An apparition's extra action* is the largest lever on length here: without it 7.06 rounds, and half as many games over by round 4.
+- *Together* (the cut list: no Trader cards and no Locations in the decks, scandal the only state, no good deeds, no uncorking, no second offer for Nerve, no carry for Influence, a Miracle but no extra action from an apparition) the game is as long as it is now, 6.69 rounds, with 7.9% of games over by round 4 where 12.3% are, and the decks level, playing from 31 cards each with nothing put in the freed places. Without the apparition change the thinner decks run fast: 6.00 rounds and 16.1%.
+
+**What this cannot say.** Bots are not people: a mechanic the bots play badly looks worse than it is, and none of this measures what is fun or what gives the table its character. One line is ±1.5 points. `trait3: ''` is not a way to switch Influence's carry off: with no third trait the engine pays cash for the third drink again (6.14 rounds); the trial uses `'none'`.
+
+**Not built, and for Michelle to choose.** Recommended, in the order of what each saves: (1) Locations out as a type, The Catacombs and cold storage first (the Nativity and the Chart Cathedral could come back as Relics); (2) Traders chosen before the deal and never drawn; (3) an apparition gives a Miracle, not an action as well; (4) one job a trait: no second offer for Nerve, no carry for Influence; (5) scandal the only state; (6) no good deeds; (7) no uncorking. About 500 of the Rules' 2,900 words go with them. Kept: everything in the first six lines of the table, the Market Report, the vending machine, the first job of each trait. On the edge, and left alone for now: The Short, Remedies and paying to clear (clearing is worth nothing to the bots, but a player under a Liquidity Trap wants a way out), the Prediction Market and the Pawn Shop if Locations stay. If the decks are refilled to forty, the eight places a deck are a re-tune of their own.
+
+### Agreed (2026-12-03; nothing built): the cut list, and a brief for whoever builds it
+Michelle, of the trial above: "i think this is a solid proposal. I will work on creating replacement cards, and we move The Nativity and Chart Cathedral to relics or events. Could i delegate this to another model, like Opus?" So the seven cuts stand as the plan: Locations out as a type, Traders chosen before the deal and never drawn, a Miracle and no extra action from an apparition, one job a trait, scandal the only state, no good deeds, no uncorking. The Nativity and The Chart Cathedral stay in the game under another type, hers to choose; the replacement cards are hers.
+`PT3-CUT-LIST-BRIEF.md`, beside this log, is written for a session that starts with nothing: her rules for work in this repo, the files and the build, each cut with where it lives in the engine and the table and what it touches that is easy to miss (Purgatory returns a discarded Trader and will need a new line; `trait3: ''` is not the switch for Influence's carry; three awards show their gold frame on Locations; the Good Deed award is retired; a stored binder must still load), the decks after the cuts (31 cards each, level in the trial), how to know it worked, and what is still hers to decide.
+Nothing in the engine, the table or the rules has changed. Not checked: the brief has not been followed by anyone yet.
+
+### Applied (2026-12-03): the cut list. Seven mechanics out, three Locations under new types
+Michelle: "We'll need a new rule for Purgatory. Players will now choose one Trader and stick with it through game. It sounds like you might as well implement the mechanics cut." And, while it was being built: "Back to the 80s could be converted to an event too".
+
+**What a player meets now.**
+- *One Trader.* Before the deal you choose one of your deck's own (five in Devotion, six in Degen, any of the eleven in the General shuffle, less the one your rival takes). No deck holds a Trader card and nobody becomes another Trader. The decks are played from 33 cards (Devotion) and 31 (Degen); the General shuffle from 52, with its 22 Market Reports apart as before.
+- *No Locations.* Pawn Shop, Prediction Market and The Catacombs are out of the set; cold storage, the pawn and the market bets went with them, and so did the Racehorse's track Synergy. **The Nativity** is an Event: set it out, and three rounds on the Niño arrives, a candle is lit and it pays $75M (the Seed Round's way). **Back to the 80s** is an Event that stays in effect once played: for the rest of the game its player looks at one more card when they draw. **The Chart Cathedral** is a Relic and does what it did.
+- *An apparition gives a Miracle,* and no extra action. (The Singular80's extra action for everyone is its own rule and stays.)
+- *One job a trait.* Nerve turns a Calamity away and no longer gets a second offer. Influence talks an offer up and no longer carries a Calamity past Nerve.
+- *Scandal is the only state.* A strike on a Trader already in scandal does nothing more. No disgrace, no Saving Face.
+- *No good deeds:* no card is given to a rival, and clearing a rival's Calamity lights no candle. *No uncorking:* The Cellar is an Asset that grows, and nothing else.
+- *Purgatory* returned the last discarded Trader. None is discarded now: it lights its candle and nothing more, until Michelle writes its new line.
+
+**Where it is.** `pt3-sim.js` (THE CUT LIST): `ROSTER` and the Trader seated from it; `RECIPES` without Traders or the three Locations; `RULES` `apparitionGift ''`, `nerveOffer false`, `earnedHalo false`, and two new switches, `inflCarry false` and `oneState true`; `bloom`/`candle` for The Nativity, `p.standing` for Back to the 80s; the Cathedral read from the Relics. The engine's Location code and the code that plays a Trader from a hand are still there and nothing reaches them. `set/trinity.js`: `RETIRED`, `RETYPE`, and the printed lines of The Nativity, Back to the 80s, The Cellar and Purgatory. `set/index.js`: `RCANA_SET3`, the set as Playtest 3 prints it, which `/rcana-print?frame=3` reads; `RCANA_SET` and every other frame are as they were. `RcanaCard3.jsx`: Epiphany's line reads "A Miracle", no card wears Saving Face, the Racehorse has no track. `pt3-build.js` takes whatever names the engine imports from `trinity.js`. The table: the start page, the Rules window (2,861 words to 2,490), the trait chips and pitches, the coach, the effects on a desk, the deck lists and the gallery, the binder (85 cards; the three Locations have no pocket, and what a stored binder holds of them is kept and not shown) and the awards (Good Deed is retired; Photo Finish's gold frame is on Quicksilver; Luck of the Draw's stays on Back to the 80s). `pt3-rig.js` is new: the test rig, saved so the next session need not rebuild it.
+
+**Measured** (`pt3-trial-mechanics.mjs`, the line "as it stands", 4,000 bot games):
+
+| | rounds | over by round 4 | first player | Devotion |
+|---|---|---|---|---|
+| this morning, before the cuts | 6.58 | 12.3% | 49.9% | 51.3% |
+| the cut list as built | 6.61 | 7.0% | 48.4% | 53.3% |
+| the same on other seeds | 6.60 | 7.6% | 50.6% | 52.3% |
+| built, without The Nativity or the Cathedral in Devotion | 6.66 | 6.8% | 49.6% | 51.1% |
+| built, the Cathedral paying on candles only (no two offers) | 6.66 | 6.9% | 48.5% | 50.8% |
+| General shuffle, before | 6.11 | 17.3% | 49.1% | |
+| General shuffle, built | 6.26 | 10.3% | 51.2% | |
+
+The game is as long as it was and far fewer games end by round 4. **Devotion sits near 53%:** about two of those points are the Cathedral's two offers, now that it holds a Relic slot all game. Left as it is, for Michelle to say; the replacement cards will move the split again in any case.
+In 600 bot games on the built engine there was no Trader or Location in any deck or hand, no Trader at both desks, and none of: a disgrace, Saving Face, a good deed, a carried Calamity, an extra action from an apparition, a change of Trader, an uncorking, a visit. The Nativity is set out 0.36 times a game in the starter decks and arrives 0.26; the Cathedral is equipped 0.26 times; Back to the 80s is played 0.09 times a game in the General shuffle.
+
+**Played in the browser** (the rig, storage blocked, the bots' policy choosing for YOU): a Devotion game as Saint GR80 and a Degen game as The Gambler to the end, a General shuffle game as Virgil to the end, most of a Degen game as The Octobot, and the first rounds of two Devotion games at 375×623. No console error in any. The Nativity was set out and arrived (a candle, then $75M); Back to the 80s was played, raised Insight by one and refused a second copy ("already in effect"); the Cathedral was equipped and sat in the Relics. On the phone size nothing scrolled with a planted Nativity, a Relic and a Calamity on the desk, and the menu, BOT's strip and the Market Report still open. The start page, the Rules window, the deck lists, the gallery, the binder and the awards were opened and read. The three retyped cards, The Votive and Coin-Op Confession were looked at in the code-drawn frame.
+
+**Not checked.** A real phone. Every Trader at the table (eight of eleven were played or met; not Connor, Eugene or the Byzantine General). The General shuffle on the phone size. The pictures on the table: they are stills, and 21 of them now differ from what the frame draws.
+
+**For Michelle.**
+1. Render the 21 faces, then build: `npm run rcana:faces -- --frame 3 ride-or-die tortilla motherboard el-tatuaje dashboard-figurine the-votive the-visitor la-fuente la-rosa the-mine holy-roller fire-horse virtual-mary mardi-gras nativity-scene back-to-the-80s chart-cathedral la-cava anima-sola confession racehorse` and `npm run pt3:build`. The first fourteen are the apparitions (the Epiphany line), then the three retyped cards, The Cellar, Purgatory, Coin-Op Confession (no Saving Face) and the Racehorse (no track).
+2. Purgatory's new line.
+3. Devotion's 53%: the Cathedral as it is, or paying on candles only.
+4. Still open from before: what Insight 4 reads; whether Nerve, with one job, needs to do it better.
+Seen in passing and not changed: when The Black Swan is the first Market Report and the die shows 1, both players are "the richest" at $150M and both lose all of it. Virgil's card still says "When seated", which now only means the opening, and The Tattoo and Coin-Op Confession say "your seated Trader".
+
+### Measured (2026-12-03), after the cut list: who you open as
+With Traders chosen for the whole game, an opener's weakness is no longer played around by becoming someone else. `node pt3-sim.js --games 20000`, before the cuts and after, how often each opening Trader won:
+
+| starter decks | before | after | | General shuffle | before | after |
+|---|---|---|---|---|---|---|
+| Saint GR80 | 50% | 55% | | Eugene | 58% | 61% |
+| Virgil | 50% | 55% | | Garth Gila | 56% | 58% |
+| Byzantine General | 53% | 55% | | The Octobot | 62% | 56% |
+| The Influencer | 50% | 52% | | Connor | 56% | 54% |
+| Brent Crude | 50% | 50% | | The Influencer | 49% | 52% |
+| The Gambler | 49% | 48% | | Brent Crude | 49% | 51% |
+| Garth Gila | 48% | 48% | | Byzantine General | 50% | 48% |
+| Eugene | 49% | 47% | | Marisol | 47% | 45% |
+| Marisol | 51% | 46% | | Virgil | 42% | 43% |
+| Connor | 50% | 46% | | The Gambler | 41% | 42% |
+| The Octobot | 50% | 46% | | Saint GR80 | 39% | 39% |
+
+(The starter decks' "before" column is from 8,000 games, the rest from 20,000; a figure is good to about two points.) In the starter decks every opener was within 48% to 53%, and they are 46% to 55% now. Some of that is Devotion's 53% (its Traders are the first four and Marisol); the rest is the Traders themselves, Marisol most of all, whose Insight 4 reads nothing the others do not since the selling change. The General shuffle was already 39% to 62% and is no narrower: that is the Trader re-tune the review asked for, and it is still to do. The trial that led to the cuts did not measure this: it compared a player who never changed Trader with one who did, and they won alike. It is the change of Trader that held the openers together, and not the other six cuts: on the engine as it was, with nobody changing Trader, the openers run from 46% to 54% (12,000 games; Virgil 54%, Saint GR80 and the Byzantine General 53%, Marisol 47%, Garth Gila 46%). **Not changed.** The Traders are better tuned once the replacement cards are in the decks, since those move the split again.
