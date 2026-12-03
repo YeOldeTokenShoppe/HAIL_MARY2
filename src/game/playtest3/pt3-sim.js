@@ -227,6 +227,16 @@ export const TRADE = { min: 50 };
 // the Asset stays, and (`shop`) the turn's sale is not spent, so you may ask about another Asset; one offer an Asset a turn.
 // The gamble cards (Meme Coin, Racehorse, Oil Field Claim) keep their own roll. Trials: pt3-trial-selldie.mjs, pt3-trial-offer.mjs.
 export const SELL_OFFER = { flat: [-100, -50, -25, 0, 0, 25, 50, 100], offer: true, shop: true };
+// WHEN YOU SELL IS A DECISION (the rule since 2026-12-03, for Michelle to play: "ok we can try 'any number of sales and leave the die
+// alone'"). With one sale a turn a sale not made was a sale lost, so a player who waited for the better round lost to one who sold at
+// once (3.8 points in 4,000 bot games; pt3-trial-selltiming.mjs). Two things turn that round, and they come together:
+//   sells     how many Assets may be sold in one turn. SELLS_ANY: as many as you hold (each still gets one offer a turn, and an
+//             Asset bought this turn still waits a turn). 1 was the rule.
+//   forecast  true: next round's Market Report lies face up, and every player reads it (foresees). It was Insight 4's alone
+//             (false: as before, with rules.foresight).
+// The bots wait as a player would (GreedyBot.holdsFor). In the trial waiting was then worth 4.0 points (3.0 in the General shuffle)
+// and a game ran 6.58 rounds with 12.4% over by round 4 (7.04 and 6.8% before); the offer die is as it was.
+export const SELLS_ANY = 99;
 // THE OPENING ROLL AND LIQUIDITY (the rule since 2026-12-01, for Michelle to play). Roll the d8: the highest goes first, and whoever
 // does not starts with `candles` lit. Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
 // point of their opening Trader's Liquidity (the attribute called Ethos until today; the key is still `ethos`): $125M to $200M.
@@ -247,7 +257,7 @@ export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
 export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ATTR, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: true, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
+export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ATTR, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: true, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: true, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: 'action+miracle' };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -570,12 +580,18 @@ export class Game {
   saleLabel() { const m = this.market || 0; return (this.fx.godcandle ? ` · GOD CANDLE +${GOD_CANDLE_BONUS}` : '') + (m ? ` · ${m > 0 ? 'BULL MARKET +' : 'BEAR MARKET -'}${Math.abs(m)}` : ''); }
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
   // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
-  saleBonusFor(p, a) { let m = this.market || 0; if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + m; }
+  bonusIf(p, a, m, candle) { if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (candle ? GOD_CANDLE_BONUS : 0) + m; }
+  saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle); }
+  // NEXT ROUND, for this seller and Asset (2026-12-03): what the Market Report lying face up would add or take, as far as it can be
+  // read. null when there is none to read; The Holy Roller's roll cannot be read, so she counts as no market. `nextKills`: a bear
+  // market next round would liquidate this Asset (Perpetuals), for whoever it would (bearHits).
+  nextBonusFor(p, a) { const n = this.nextFate(); return n ? this.bonusIf(p, a, n.market || 0, n.key === 'godcandle') : null; }
+  nextKills(p, a) { const n = this.nextFate(); return !!(n && (n.market || 0) < 0 && a.perp && !this.isCold(p, a) && !(p.trader && p.trader.bearish && this.abilityOn(p))); }
   saleValue(a) { const o = this.players.find((q) => q.invest.includes(a)); return Math.max(0, this.prosOf(a) + this.saleBonusFor(o, a)); }
   // THE NEXT FATE lies face down on the deck. A Trader with Logos 4, in good standing, reads it (insight is knowing what is
   // coming): Marisol and The Octobot. sellTiming is what waiting a round for it is worth to a sale, for the bots.
   nextFate() { return this.fates && this.fates.length ? this.fates[0] : null; }
-  foresees(p) { const t = p.trader; if (p.tip && this.fates) return true; /* a coffee from the machine */ return !!this.fates && !!t && this.abilityOn(p) && (t.credNow == null || t.credNow >= t.cred) && (!!t.reads || (t.logos || 1) + this.sip(p, 'logos') >= (this.rules.foresight ?? 4)); }
+  foresees(p) { const t = p.trader; if (this.rules.forecast && this.fates) return true; /* the next Market Report lies face up for everyone (2026-12-03) */ if (p.tip && this.fates) return true; /* a coffee from the machine */ return !!this.fates && !!t && this.abilityOn(p) && (t.credNow == null || t.credNow >= t.cred) && (!!t.reads || (t.logos || 1) + this.sip(p, 'logos') >= (this.rules.foresight ?? 4)); }
   sellTiming(p) { const n = this.foresees(p) && this.nextFate(); return n ? (this.market || 0) - (n.market || 0) - (n.key === 'godcandle' ? GOD_CANDLE_BONUS : 0) : 0; }
   eventPayout(p, c) { return c.pros + (c.perHaz ? c.perHaz * p.hazards.length : 0) + (c.perRivalAsset ? c.perRivalAsset * this.rivals(p).reduce((s, q) => s + q.invest.length, 0) : 0) + (p.artifacts.some((a) => a.key === 'geometry') ? 25 : 0); }
   rideOrDie(q) { return q.invest.some((x) => x.key === 'rideordie'); }
@@ -1171,7 +1187,7 @@ export class Game {
     if (!this.over) await this.pawnShop(p);
     if (!this.over) await this.coldStorage(p); // THE CATACOMBS
     // One main action; two once THE SINGULAR80 has fired (this.accelerated). The second is a full main action, and is skipped when there is nothing to do with it.
-    this.soldNow = 0; // SELLS A TURN (trial, rules.sells; 1 is the rule): how many Assets may be sold in one turn's Sell
+    this.soldNow = 0; // SELLS A TURN (rules.sells; any number since 2026-12-03, 1 before): how many Assets may be sold in one turn's Sell
     const S0 = this.rules.slots || 0; // the fuller turn: S0 kinds of action, then the free ones (The Singular80, Speed, an apparition)
     for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) && !this.over; n++) {
       this.slots = S0 && n < S0 ? (this.slots || {}) : null;
@@ -1460,10 +1476,17 @@ export class GreedyBot {
   acceptTrade(g, p, seller, c, price, held) { const vb = g.tradeWorth(p, c, held), vs = g.tradeWorth(seller, c, held); return vb - price > 0 && vb - price >= price - vs && p.cash >= price + (held ? 0 : g.costOf(p, c) * g.rules.rate); }
   // THE SHORT: which of the rival's Assets. The one a Rug Pull in hand or Paper Hands will take, else a gamble, else the dearest.
   shortPick(g, p, list) { const rug = p.hand.some((c) => c.key === 'rug'); const sc = ({ q, a }) => { const hot = g.exposed(q), last = hot[hot.length - 1] === a; return (last && (g.hasHaz(q, 'paperhands') || (rug && !g.warded(q, 'rug'))) ? 1000 : 0) + (a.gamble ? 200 : 0) + g.paperValue(a); }; return list.length ? [...list].sort((x, y) => sc(y) - sc(x))[0].a : null; }
+  // THE BOT TIMES THE MARKET (2026-12-03, with rules.forecast). It does not sell an Asset into a round that the next one beats by
+  // $50M or more for that Asset. It sells all the same when the Asset is a gamble or is fading, when a bear market next round would
+  // liquidate it, when the game ends with this round (someone is at the goal already), or when selling everything it may would win.
+  holdsFor(g, p, a) { if (!g.rules.forecast || a.t !== 'sell' || !a.pros) return false; const x = a.a; if (x.gamble || x.ripe || g.nextKills(p, x)) return false;
+    const next = g.nextBonusFor(p, x); if (next == null || next - g.saleBonusFor(p, x) < 50) return false;
+    if (g.players.some((q) => g.netWorth(q) >= g.winAt)) return false;
+    const all = g.legalActions(p).filter((y) => y.t === 'sell' && y.pros && !y.a.gamble).reduce((sum, y) => sum + g.saleValue(y.a), 0); return p.cash + all < g.winAt; }
   main(g, p) {
     const A = g.legalActions(p);
     let best = null, bs = -1;
-    for (const a of A) { const s = this.score(g, p, a); if (s > bs) { bs = s; best = a; } }
+    for (const a of A) { if (this.holdsFor(g, p, a)) continue; const s = this.score(g, p, a); if (s > bs) { bs = s; best = a; } }
     return best;
   }
 }

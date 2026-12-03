@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 // TRIAL (2026-12-02): IS WHEN YOU SELL A DECISION? Sim only; nothing here changes the rules.
+// WHAT CAME OF IT (2026-12-03): the third line below, "any number of sales a turn", is the rule now, with next round's Market
+// Report read by both players (RULES.sells, RULES.forecast in pt3-sim.js) and the bots waiting as `Waits` does here
+// (GreedyBot.holdsFor). So that this trial still measures what it measured, every line sets its own number of sales and
+// turns the shared forecast off: the "usual" player then never waits, and only `Waits` reads the next report.
 // The review found that it was not: a player who sees next round's Market Report and waits for the better round LOSES to one who
 // sells at once, because with one sale a turn a sale not made is a sale lost. This tries the two things that could turn that round:
-//   sells   how many Assets may be sold in one turn (rules.sells; 1 is the rule)
+//   sells   how many Assets may be sold in one turn (rules.sells; 1 was the rule)
 //   die     the market's offer die (rules.sellRoll.flat; -100..+100 is the rule), here also at half the spread (-50..+50)
 // Each rule is played three ways, decks and seats balanced, the same seeds for all of them:
 //   control   both players sell as usual (the bots' habit: sell what you can, hold only the worst face of the die)
@@ -19,8 +23,8 @@ const nextMarket = (g) => { const n = g.nextFate(); return n ? (n.market || 0) +
 class Waits extends GreedyBot { // sells as the bots do, but not into a round that the next one beats by $50M or more
   main(g, p) { const ok = (a) => { if (a.t !== 'sell' || !a.pros) return true; const x = a.a; if (x.gamble || x.ripe || p.cash + g.saleValue(x) >= g.winAt) return true; return nextMarket(g) - g.saleBonus() < 50; };
     let best = null, bs = -1; for (const a of g.legalActions(p)) { if (a.t !== 'pass' && !ok(a)) continue; const s = this.score(g, p, a); if (s > bs) { bs = s; best = a; } } return best; } }
-const RULES = [['as built: one sale a turn, the die -100..+100', {}], ['two sales a turn', { sells: 2 }], ['any number of sales a turn', { sells: 9 }],
-  ['two sales, the die -50..+50', { sells: 2, sellRoll: die(NARROW) }], ['any number, the die -50..+50', { sells: 9, sellRoll: die(NARROW) }]];
+const RULES = [['as it was: one sale a turn, the die -100..+100', { sells: 1 }], ['two sales a turn', { sells: 2 }], ['any number of sales a turn', { sells: 9 }],
+  ['two sales, the die -50..+50', { sells: 2, sellRoll: die(NARROW) }], ['any number, the die -50..+50', { sells: 9, sellRoll: die(NARROW) }]].map(([name, r]) => [name, { ...r, forecast: false }]);
 async function series(format, mk, rules) { let aw = 0, n = 0, rounds = 0, r4 = 0, dev = 0, first = 0;
   for (let i = 0; i < GAMES; i++) { const [da, db] = format === 'shuffle' ? ['shuffle', 'shuffle'] : [['devotion', 'degen'], ['degen', 'devotion']][Math.floor(i / 2) % 2];
     const A = { name: 'A', recipe: da, policy: mk[0]() }, B = { name: 'B', recipe: db, policy: mk[1]() };
@@ -29,7 +33,7 @@ async function series(format, mk, rules) { let aw = 0, n = 0, rounds = 0, r4 = 0
   return { a: 100 * aw / n, rounds: rounds / n, r4: 100 * r4 / n, dev: 100 * dev / n, first: 100 * first / n }; }
 const usual = () => new GreedyBot(), waits = () => new Waits();
 for (const format of ['decks', 'shuffle']) { if (ONLY && ONLY !== format) continue;
-  console.log(`\n${format === 'decks' ? 'DEVOTION AGAINST DEGEN' : 'THE GENERAL SHUFFLE'} · ${GAMES} games a line (about ±1.5 points)`);
+  console.log(`\n${format === 'decks' ? 'DEVOTION AGAINST DEGEN' : 'THE GENERAL SHUFFLE'} · ${GAMES} games a line (about ±${(196 * Math.sqrt(0.25 / GAMES)).toFixed(1)} points)`);
   for (const [name, rules] of RULES) { const c = await series(format, [usual, usual], rules), w = await series(format, [waits, usual], rules), b = await series(format, [waits, waits], rules);
     console.log(`${name.padEnd(46)} waiting is worth ${(w.a - c.a >= 0 ? '+' : '') + (w.a - c.a).toFixed(1)} points (${w.a.toFixed(1)}% against a control of ${c.a.toFixed(1)}%)`
       + ` · as usual: ${c.rounds.toFixed(2)} rounds, ${c.r4.toFixed(1)}% over by round 4${format === 'decks' ? `, Devotion ${c.dev.toFixed(1)}%` : ''}`
