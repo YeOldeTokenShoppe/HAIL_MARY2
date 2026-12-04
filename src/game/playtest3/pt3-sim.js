@@ -114,7 +114,8 @@ PT3.cava = { ...(PT3.cava || {}), uncork: false, text: 'Vintage: it sells for $2
 // "ok change the text for now". The cards' own lines are TRINITY_TEXT (trinity.js); these are the engine's and the table's words.
 PT3.bono = { ...(PT3.bono || {}), text: 'Grandmother’s gift: worth $25M more every second round held, and a bear market does not lower its price' };
 PT3.mine = { ...(PT3.mine || {}), text: 'Every second round held, worth $25M more' };
-PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle' };
+PT3.short = { ...(PT3.short || {}), text: 'No action: play it on an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }; // rules.shortFree (2026-12-03)
+PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle. One of your rival’s Assets waits: it cannot be sold on their next turn', holds: true }; // PURGATORY's second line (2026-12-03, night): `holds`
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 export const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
 // A card's printed title, for the log: N('gato') is its name, U('gato') the same in capitals.
@@ -138,20 +139,33 @@ export const RECIPES = {
     ['tech', 2], ['goldbar', 1] /* Diamond Hands' place (2026-11-26) */, ['cava', 2], ['plata', 1], ['bono', 1], ['stablecoin', 1], ['nacimiento', 1], ['catedral', 1], /* The Black Swan and Tech Rekt left for THE FATES (2026-11-24); Tax Collector and Paper Hands came in */ ['short', 1] /* The Short where the Tax Collector was (2026-11-29): it was in neither starter deck */, ['index', 1] /* Paper Hands' place (2026-11-26) */, ['bluechip', 1], ['semilla', 1],
     ['trap', 1] /* a Liquidity Trap where Bear Market was (2026-12-02): Bear Market is a Market Report now, and this gives The Stimulus something of Devotion's to clear */, ['rug', 1],
     ['junk', 1] /* The Bell's place (2026-11-26) */, ['tortilla', 2], ['skull', 1], ['limit', 1] /* The Offering's place (2026-12-01) */, // Saint's Skull where The Press Release was (2026-11-23)
-    ['heart', 1], ['stoploss', 1] /* Pocket Saint's place (2026-12-01) */, /* the Pawn Shop, in The Halo's place since 2026-11-23, left with the Locations (2026-12-03) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1], ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
-    ['cherub', 1], ['fountain', 1], ['confession', 1], ['anima', 1], ['visitor', 1]], // The Visitor where The Tears was (2026-11-23); // Coin-op Confession where The Cleansing was (2026-11-22)
+    ['heart', 1], ['stoploss', 1] /* Pocket Saint's place (2026-12-01) */, /* the Pawn Shop, in The Halo's place since 2026-11-23, left with the Locations (2026-12-03) */ ['rosary', 1], ['grail', 1], ['dashboard', 1], ['tattoo', 1] /* Dashboard Mary and The Tattoo: out for a day for the stand-ins (EVEN DECKS, below), back with HER OWN CARDS */, ['fineart', 1] /* Sacred Geom8ry's place (2026-11-26) */,
+    ['cherub', 1], ['fountain', 1], ['confession', 1], ['anima', 1], ['visitor', 1],
+    // EVEN DECKS (2026-12-03; Michelle: "stand-in cards are fine for now"). Devotion played 0.6 Calamities a game to Degen's 2.5 and touched
+    // its rival on 11% of its turns to Degen's 53%. Two cards that reach the rival stand in here, where Dashboard Mary and The Tattoo were,
+    // until Michelle's own cards are made; Degen gave up a Tax Collector and a Rug Pull (44% of its Calamities ended the game in the hand).
+    // HER OWN CARDS (2026-12-03, night; Michelle: "add 'The Audit', and 'The Purgatory', etc. - whatever is needed to achieve the balance and
+    // optimal gameplay"). The stand-ins go home. The Audit has Tax Collector's place here and The Offering has Scandal's; Purgatory holds an
+    // Asset; Dashboard Mary and The Tattoo are back (above); and Degen has its second Tax Collector and Rug Pull again. 35 cards and 33.
+    // On the bots: Devotion 50.0% and 50.6% (12,000 games on each set of seeds; PLAYTEST3.md, "The Audit, The Offering and Purgatory, built").
+    ['audit', 1], ['ofrenda', 1]], // The Visitor where The Tears was (2026-11-23); // Coin-op Confession where The Cleansing was (2026-11-22)
   degen: [ // no Trader cards since 2026-12-03 (THE CUT LIST): its six Traders are ROSTER.degen
     // THE MARKET: Bull Run, Full Moon and Token Unlock became Fates. In their place: Real Estate, a second Blue Chip, a third Tech Stock.
     ['meme', 1], ['tech', 3], ['racehorse', 1] /* Paper Hands' place (2026-11-26) */, ['perp', 1], ['bluechip', 2], ['realestate', 1], ['jardin', 1], ['ponzi', 1],
     // THE FATES (2026-11-24): The Whale, The Wheel, Mardi Gras, God Candle, Fire Horse, The Illumin80 and Fall From Grace left for
     // the shared deck. In their place: Oil Field Claim, Bull Run, Full Moon, Tax Collector, and a second Bear Market, Rug Pull
     // and Exit Scam. Seven money cards in their place gave Degen 57% to 68%; none at all, 42%; this mix, 51%.
-    ['oil', 1], ['taxman', 2] /* a second Tax Collector where Bear Market was (2026-12-02): Bear Market is a Market Report now */,
-    ['rug', 2], ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
+    ['oil', 1], ['taxman', 2] /* two again since 2026-12-03, night (HER OWN CARDS, above): the second, which stands where Bear Market was, was out for a day while Devotion borrowed the card */,
+    ['rug', 2] /* two again (HER OWN CARDS) */, ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
     ['tortilla', 1],
     ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
-    ['limit', 1]],
+    ['limit', 1],
+    // LOST SOUL (2026-12-03): Degen's candle. Two copies: one is drawn in six games in ten and only nudges it; with two Degen prays as
+    // often as Devotion and the decks' split does not move (PLAYTEST3.md, "five new lines for cards"). The second copy holds the place
+    // of a second card with a candle (Day of the Dead, if it is made).
+    // DAY OF THE DEAD (the same evening) is made, and has that place: one of each.
+    ['lostsoul', 1], ['muertos', 1]],
 };
 // THE GENERAL SHUFFLE (2026-11-20, a third mode for testing): no starter decks. Every card in the set, one
 // copy each, in ONE deck that both players draw from, with one shared discard pile. When every player's
@@ -293,7 +307,7 @@ export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
 export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
+export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -342,6 +356,7 @@ export class Game {
       t.credNow = t.cred; p.trader = t; p.starter = t.key; this.order = null;
       this.log(`${p.name} opens with ${t.name} at the desk (income ${this.m(t.liq)} · in good standing · ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${t.eq || 0})`);
     });
+    for (const p of this.players) p.cal0 = p.deck.filter((c) => c.type === 'hazard').length; // the Calamities a deck starts with: what the deck lists show, and what a bot weighing THE AUDIT counts down from
     for (const p of this.players) for (let i = 0; i < ((p.trader && p.trader.opens) || 5); i++) this.draw(p, true); // EIGHT ARMS: The Octobot opens with eight
     this.dealing = false;
   }
@@ -430,6 +445,7 @@ export class Game {
       this.witness(p, c); await this.event(p, c); return await this.draw(p, silent); // the market speaks, then you draw a replacement
     }
     if (c.type === 'trader') { delete c.credNow; delete c.earned; delete c.disgraced; }
+    c.drawn = this.drawSeq = (this.drawSeq || 0) + 1; // THE AUDIT: which draw brought this card to a hand (a seen card that is shuffled away and drawn again is a new sight)
     p.hand.push(c);
     if (!silent) this.hooks?.onDraw?.(p, c);
     if (!silent) this.log(`${p.name} draws${p.policy && p.policy.human ? ' ' + c.name : ''}`);
@@ -756,14 +772,27 @@ export class Game {
     const cost = this.costOf(p, c); if (!this.spend(p, cost)) return false;
     p.hand.splice(p.hand.indexOf(c), 1); p.stats.plays++;
     switch (c.type) {
-      case 'asset': c.bornTurn = this.turnNo; p.invest.push(c); this.log(`${p.name} invests in ${c.name}`);
+      case 'asset': c.bornTurn = this.turnNo; delete c.waits; p.invest.push(c); this.log(`${p.name} invests in ${c.name}`);
         break;
       case 'event': { // a played Event (Bull Run, Full Moon, The Inheritance); fired ones never reach a hand
         if (c.short) { // THE SHORT (2026-11-26): a position against one Asset a rival holds. It waits with its player (p.shorts) until that Asset leaves their portfolio: settleShorts()
           const list = this.shortable(p); const pick = choice.asset || (p.policy.shortPick ? await p.policy.shortPick(this, p, list) : list.length ? list[list.length - 1].a : null); const on = list.find((x) => x.a === pick);
           if (!on) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
-          c.on = on.a; c.onPlayer = on.q; c.bornTurn = this.turnNo; on.a.shortBy = p.idx; c.pays = c.short + ((this.comp(p, c.key) || {}).more || 0); /* Garth Gila's companion: his Shorts pay more */ p.shorts.push(c); p.stats.shorts = (p.stats.shorts || 0) + 1;
+          c.on = on.a; c.onPlayer = on.q; c.bornTurn = this.turnNo; on.a.shortBy = p.idx; c.pays = c.short + ((this.comp(p, c.key) || {}).more || 0); /* Garth Gila's companion: his Shorts pay more */ p.shorts.push(c); p.stats.shorts = (p.stats.shorts || 0) + 1; p.shortTurn = this.turnNo;
           this.log(`${p.name} plays ${c.name} on ${on.q.name}'s ${on.a.name}`); break; }
+        if (c.lights) { // LOST SOUL (2026-12-03): a candle, or two for whoever is behind in cash. It takes no action (noAction, takeTurn).
+          const n = this.candlesFrom(p, c, cost * this.rules.rate); if (!n) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
+          const dead = c.lights === 'dead', stat = dead ? 'deadDays' : 'lostSouls'; // DAY OF THE DEAD is the same play: its candles are counted from the discard pile
+          (p.freeTurn ||= {})[c.key] = this.turnNo; p.stats[stat] = (p.stats[stat] || 0) + 1; this.log(`${p.name} plays ${c.name}: ${n === 1 ? 'a candle' : n + ' candles'}${dead ? `, for the ${this.deadCount(p) === 1 ? 'Calamity' : this.deadCount(p) + ' Calamities'} in the discard pile` : n > c.lights ? ', being behind in cash' : ''}`);
+          for (let i = 0; i < n; i++) await this.lightCandle(p, c.name); p.discard.push(c); break; }
+        if (c.audit) { // THE AUDIT (2026-12-03, night): a rival's hand is opened to its player, and one Calamity found in it is discarded, to its owner's pile. It takes no action (noAction, takeTurn).
+          const t = (choice.target && choice.target.hand.length ? choice.target : null) || this.rivals(p).find((r) => r.hand.length); if (!t) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
+          (p.freeTurn ||= {})[c.key] = this.turnNo; p.stats.audits = (p.stats.audits || 0) + 1; p.discard.push(c);
+          const cals = t.hand.filter((x) => x.type === 'hazard'), seen = t.hand.length; let pick = p.policy.auditPick ? await p.policy.auditPick(this, p, cals, t) : null; if (!cals.includes(pick)) pick = cals[0] || null; // a person is shown the hand either way; the bots only choose
+          c.auditOn = t; c.found = pick; c.sawHand = seen;
+          if (pick) { t.hand.splice(t.hand.indexOf(pick), 1); t.discard.push(pick); p.stats.auditHits = (p.stats.auditHits || 0) + 1; c.hitLine = `${t.name}'s hand of ${seen} is opened, and ${pick.name} is discarded`; }
+          else c.hitLine = `${t.name}'s hand of ${seen} is opened: no Calamity in it`;
+          this.log(`${p.name} plays ${c.name}: ${c.hitLine}`); break; }
         if (c.standing) { p.standing.push(c); this.log(`${p.name} plays ${c.name}: in effect for the rest of the game`); break; } // BACK TO THE 80s (2026-12-03): it stays with its player, like a planted Event that never leaves
         if (c.bloom) { c.bornTurn = this.turnNo - ((this.comp(p, c.key) || {}).sooner || 0); /* Eugene's companion: his Seed Round is that many rounds along already */ p.seeds.push(c); this.log(c.candle ? `${p.name} sets out ${c.name}: the Niño arrives in ${c.bloom} rounds` : `${p.name} plants ${c.name} — it blooms in ${c.bloom} rounds`); break; }
         if (c.choice && choice.cash) { this.collect(p, c.cash); p.discard.push(c); p.stats.inheritCash = (p.stats.inheritCash || 0) + 1; this.log(`${p.name} cashes ${c.name} for ${this.m(c.cash)}`); }
@@ -876,8 +905,16 @@ export class Game {
           if (who && seats.includes(who)) { const t = who.trader; who.trader = null; delete t.credNow; delete t.earned; who.hand.push(t); p.stats.abducted = (p.stats.abducted || 0) + 1; if (who === p) p.stats.abductedOwn = (p.stats.abductedOwn || 0) + 1;
             this.log(`THE VISITOR — ${t.name} is taken up from ${who.name}'s desk, and set down in ${who === p ? 'their own' : who.name + "'s"} hand`); } }
         if (c.key === 'limpia' && p.hazards.length) this.clearHazard(p, choice.hazard || p.hazards[0], p, 'LA LIMPIA sweeps it away');
-        if (c.key === 'anima') { const back = [...p.discard].reverse().find((x) => x.type === 'trader'); if (back) { p.discard.splice(p.discard.indexOf(back), 1); back.credNow = 1; if (p.trader) p.hand.push(back); else p.trader = back; this.log(`${U('anima')} — ${back.name} returns from purgatory to ${p.name}'s ${p.trader === back ? 'desk' : 'hand'}, in scandal`); } else this.log(`${U('anima')} — nobody to bring back`); }
+        if (c.key === 'anima') { const back = [...p.discard].reverse().find((x) => x.type === 'trader'); if (back) { p.discard.splice(p.discard.indexOf(back), 1); back.credNow = 1; if (p.trader) p.hand.push(back); else p.trader = back; this.log(`${U('anima')} — ${back.name} returns from purgatory to ${p.name}'s ${p.trader === back ? 'desk' : 'hand'}, in scandal`); } else if (!c.holds) this.log(`${U('anima')} — nobody to bring back`); }
         if (c.key === 'confession') { this.restoreStanding(p, 'THE CONFESSION absolves', true); const hell = p.hazards.find((h) => h.key === 'infierno'); if (hell) this.clearHazard(p, hell, p, 'THE CONFESSION absolves'); }
+        if (c.box) { // THE OFFERING's box (2026-12-03, night): each rival pays its player $10M for every candle that player has lit, this one counted. A rival short of it puts in what they have.
+          for (const t of this.rivals(p)) { const n = Math.min(c.box * p.deeds * this.rules.rate, t.cash); t.cash -= n; p.cash += n; p.stats.boxes = (p.stats.boxes || 0) + 1; p.stats.boxCash = (p.stats.boxCash || 0) + n; t.stats.boxPaid = (t.stats.boxPaid || 0) + n; c.boxPaid = n; c.boxFrom = t;
+            c.hitLine = `${t.name} puts $${n}M in the box (${p.deeds === 1 ? 'one candle' : p.deeds + ' candles'})`; this.log(`${c.name}: ${c.hitLine}`); }
+          this.checkWin(p); }
+        if (c.holds) { // PURGATORY's second line (2026-12-03, night): one of a rival's Assets waits, and cannot be sold until the end of that rival's next turn
+          const list = this.holdable(p); const want = choice.hold ? list.find((x) => x.a === choice.hold) : null;
+          const got = want ? want.a : list.length ? (p.policy.holdPick ? ((await p.policy.holdPick(this, p, list)) || {}).a : list[0].a) : null; const on = list.find((x) => x.a === got);
+          if (on) { on.a.waits = true; p.stats.holds = (p.stats.holds || 0) + 1; c.heldAsset = on.a; c.heldOf = on.q; c.hitLine = `${on.q.name}'s ${on.a.name} waits, and cannot be sold until the end of their next turn`; this.log(`${c.name}: ${c.hitLine}`); } }
         break; }
     }
     this.witness(p, c); // an apparition card played from the hand
@@ -1076,7 +1113,26 @@ export class Game {
   }
 
   // Which of the turn's three kinds an action is (RULES.slots): buying an Asset, selling one, or the main action.
-  catOf(a) { return a.t === 'pull' ? 'pull' : a.t === 'play' && a.c.type === 'asset' ? 'buy' : a.t === 'sell' || a.t === 'uncork' ? 'sell' : 'main'; }
+  // THE SHORT TAKES NO ACTION (rules.shortFree, 2026-12-03). Michelle, of the trial in PLAYTEST3.md ("Trial: interaction"): "yes, sounds good".
+  // It is a kind of its own: one a turn (p.shortTurn), it does not spend the main action, and the turn's loop does not count it (takeTurn).
+  // The trial: a quarter more plays on the rival, Devotion's reach doubled, and neither the decks' split nor the game's length moved.
+  // LOST SOUL (2026-12-03) is the second card that takes no action (`free` on its design). Each such card is a kind of its own, one a
+  // turn (p.freeTurn), and the turn's loop does not count it. noAction(c) is true of The Short too.
+  noAction(c) { return !!c && ((!!c.short && !!this.rules.shortFree) || !!c.free); }
+  catOf(a) { return a.t === 'pull' ? 'pull' : a.t === 'play' && a.c.short && this.rules.shortFree ? 'short' : a.t === 'play' && a.c.free ? 'free:' + a.c.key : a.t === 'play' && a.c.type === 'asset' ? 'buy' : a.t === 'sell' || a.t === 'uncork' ? 'sell' : 'main'; }
+  // The candles a card that lights them would light for p now: `lights`, or `behind` while a rival holds more cash than p, up to the
+  // shrine's three. `paid` ($M): what p has just paid to play it, so that the cash compared is what p held when the card was played.
+  // DAY OF THE DEAD (`lights: 'dead'`, 2026-12-03): a candle for each Calamity in p's discard pile (deadCount): the frauds p has played and
+  // the Calamities of p's that were turned away or have been cleared. (In the General shuffle the pile is everyone's.)
+  deadCount(p) { return p.discard.filter((x) => x.type === 'hazard').length; }
+  candlesFrom(p, c, paid = 0) { if (!c.lights || this.soulless(p)) return 0; const room = 3 - p.deeds; if (room <= 0) return 0; return Math.min(room, c.lights === 'dead' ? this.deadCount(p) : c.behind && this.rivals(p).some((r) => r.cash > p.cash + paid) ? c.behind : c.lights); }
+  // PURGATORY (`holds`, 2026-12-03, night): what it may hold. One of a rival's Assets, out of cold storage and not already waiting. A waiting
+  // Asset (a.waits) cannot be sold by its owner until the end of that owner's next turn (legalActionsAll, takeTurn). It is not protected:
+  // a Rug Pull, a crash or a default still takes it, a Short on it still pays, and The Cellar can still be uncorked.
+  holdable(p) { return this.rivals(p).flatMap((q) => this.hot(q).filter((a) => !a.waits).map((a) => ({ q, a }))); }
+  // THE OFFERING (`box`, in coins a candle; 2026-12-03, night): what rival t would put in the box if p played it now. $10M for each candle p
+  // will then have lit, the card's own counted, and never more than t has.
+  boxFor(p, c, t) { return !c.box || this.soulless(p) || p.deeds >= 3 ? 0 : Math.min(c.box * (p.deeds + 1) * this.rules.rate, t.cash); }
   legalActions(p) { const A = this.legalActionsAll(p); return this.slots ? A.filter((a) => a.t === 'pass' || !this.slots[this.catOf(a)]) : A; }
   legalActionsAll(p) {
     const A = [];
@@ -1084,7 +1140,9 @@ export class Game {
       const cost = this.costOf(p, c); if (p.liq < cost) continue;
       if (c.type === 'trader' && this.cultBound(p)) continue; // CULT OF PERSONAL80: no other Trader may take the seat
       if (c.type === 'asset' || c.type === 'artifact' || c.type === 'location' || c.type === 'trader') A.push({ t: 'play', c });
-      else if (c.short) { if (this.shortable(p).length) A.push({ t: 'play', c }); } // THE SHORT needs a rival's Asset within reach
+      else if (c.short) { if (this.shortable(p).length && !(this.rules.shortFree && p.shortTurn === this.turnNo)) A.push({ t: 'play', c }); } // THE SHORT needs a rival's Asset within reach; one a turn when it takes no action
+      else if (c.lights) { if (this.candlesFrom(p, c) > 0 && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // LOST SOUL: while it would light a candle; one a turn
+      else if (c.audit) { if (this.rivals(p).some((r) => r.hand.length > 0) && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // THE AUDIT: a rival must hold a card to look at; one a turn
       else if (c.type === 'event' && c.played) { if (c.limit) continue; /* Limit Order is played on an offer, not as an action */ if (c.standing && p.standing.some((x) => x.key === c.key)) continue; /* already in effect */ if (this.hasHaz(p, 'scam')) continue; if (!c.choice) { if (c.bearProof || c.bloom || !(this.hasHaz(p, 'bear') && this.eventPayout(p, c) > 75)) A.push({ t: 'play', c }); } else { A.push({ t: 'play', c, choice: { cash: true } }); if (!(this.hasHaz(p, 'bear') && c.pros > 75)) A.push({ t: 'play', c, choice: {} }); } }
       else if (c.type === 'hazard') { for (const r of this.rivals(p)) if (this.canHit(r, c)) A.push({ t: 'play', c, choice: { target: r } }); }
       else if (c.type === 'remedy') { if (c.key === 'stimulus' && this.buff('stimulus') && !p.hazards.some((h) => clearsHaz(c, h))) A.push({ t: 'play', c, choice: { target: p, hazard: null } }); for (const q of this.players) for (const h of q.hazards) if (clearsHaz(c, h) && !(c.whistle && q !== p)) A.push({ t: 'play', c, choice: { target: q, hazard: h } }); /* The Whistleblower answers only what was played on her own player */ if (c.key === 'publicista' && p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) A.push({ t: 'play', c, choice: { polish: true } }); if (c.refresh) A.push({ t: 'play', c, choice: { refresh: true } }); if (c.whistle && p.lastFraud) A.push({ t: 'play', c, choice: { whistle: true, target: p } }); if (c.rewind && this.rewindable(p)) A.push({ t: 'play', c, choice: { rewind: this.rewindable(p), target: p } }); }
@@ -1092,7 +1150,7 @@ export class Game {
       else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
     }
     for (const a of p.invest) if (a.uncork && !this.isCold(p, a) && p.deeds < 3 && !this.soulless(p)) A.push({ t: 'uncork', a });
-    for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !(this.saleBonus() > 0))) continue;
+    for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !(this.saleBonus() > 0)) || a.waits /* PURGATORY holds it */) continue;
       if (a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) continue; // an offer already turned down this turn (`shop`: holding does not spend the sale; each Asset gets one offer a turn)
       if (a.gamble) A.push({ t: 'sell', a, pros: false }); if (a.bearProof || !(this.hasHaz(p, 'bear') && this.saleValue(a) > 75)) A.push({ t: 'sell', a, pros: true }); }
     if (this.rules.earnedHalo && p.trader && (this.rules.deedCandle ? this.canDeed(p) : !p.trader.earned)) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset' && !(c.type === 'event' && c.played)) A.push({ t: 'gift', c }); /* nor an Opportunity (Seed Round, The Short, The Inheritance, The Ponzi...): 2026-12-01 */ /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
@@ -1130,6 +1188,7 @@ export class Game {
   }
   async takeTurn(p) {
     p.peekedThisTurn = false; p.buriedThisTurn = false; p.stats.turns++; if (p.hazards.length) p.stats.hazTurns++;
+    const waiting = p.invest.filter((a) => a.waits); // PURGATORY: these wait through this turn, and are let go at its end
     for (const k of Object.keys(this.fx)) if (this.fx[k].owner === p.idx && !this.fx[k].fate) { delete this.fx[k]; this.log(`${byKey[k].name} blows over`); }
     // Compound Interest belongs to the active, enabled Trader. Resolve it
     // through bank() so Calamities and the victory check still apply.
@@ -1241,6 +1300,7 @@ export class Game {
       if ((S0 ? n >= S0 : n > 0) && action.t !== 'pass') p.stats.secondActions = (p.stats.secondActions || 0) + 1;
       await this.hooks?.onAction?.(p, action, before, result);
       if (action.t === 'pull' && result) n--; // the slot machine takes no action
+      if (result && action.t === 'play' && this.noAction(action.c)) n--; // nor does a card that takes none: THE SHORT (one a turn: p.shortTurn), LOST SOUL (p.freeTurn)
     }
     this.slots = null; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
     // EIGHT ARMS (The Octobot, 2026-11-20): after its main action it may also buy or sell one Asset (armsBuy on the design; without it, sell only).
@@ -1252,6 +1312,7 @@ export class Game {
     }
     if (p.cdEnd) { p.cdEnd = false; if (p.hand.length) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); this.log(`${p.name} comes down from the sugar and discards a card`); } }
     while (p.hand.length > this.handLimit(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); p.stats.discards++; }
+    for (const a of waiting) delete a.waits; // PURGATORY: the turn they waited through is over
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
   // Who goes first: the players in their seats, unless exactly one of them opened as a Trader with `first` (The Octobot).
@@ -1342,7 +1403,7 @@ export class GreedyBot {
   // THE VISITOR's choice: she departs when a card worth more than two unknown ones lies in the discard pile (a called
   // Event to call again, an Asset it can afford, a Trader for an empty desk); otherwise she arrives.
   visit(g, p, back) {
-    const worth = (c) => g.costOf(p, c) > p.liq ? 0 : c.type === 'event' ? 75 : c.type === 'asset' ? 50 : c.type === 'trader' ? (p.trader ? 5 : 60) : c.type === 'hazard' ? 35 : 20;
+    const worth = (c) => g.costOf(p, c) > p.liq || c.audit /* she does not go back for The Audit: the hand it opened has been seen */ ? 0 : c.type === 'event' ? 75 : c.type === 'asset' ? 50 : c.type === 'trader' ? (p.trader ? 5 : 60) : c.type === 'hazard' ? 35 : 20;
     const best = [...back].sort((a, b) => worth(b) - worth(a))[0];
     return best && worth(best) >= 60 ? best : null;
   }
@@ -1446,6 +1507,12 @@ export class GreedyBot {
       if (a.c.standing) s = left >= 3 ? 45 - spend : 0; // Back to the 80s: one more card to choose from at every draw, if there are draws left to make
     }
     if (a.t === 'play' && a.c.short) s = 0.6 * a.c.short * R * 0.8 - spend; // THE SHORT: it pays about half the time (PLAYTEST3.md)
+    // LOST SOUL takes no action, so it is played first in the turn (just under a coin for the machine) or held. Held while it would light
+    // one candle and could light two (ahead in cash, room on the shrine, rounds to go), unless a candle would end a scandal now.
+    if (a.t === 'play' && a.c.lights) { const n = g.candlesFrom(p, a.c), scandal = !!p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred && !g.hasHaz(p, 'escandalo');
+      const most = a.c.lights === 'dead' ? 2 : a.c.behind; // Day of the Dead is held for a second Calamity in the pile, as Lost Soul is for the second candle
+      s = !n ? 0 : most && n < most && n < 3 - p.deeds && left > 2 && !scandal ? 0 : 90 + n; }
+    if (a.t === 'play' && a.c.audit) { const t = g.rivals(p).find((r) => r.hand.length); s = t && this.auditOdds(g, p, t) >= 0.5 ? 90 : 0; } // THE AUDIT takes no action: played first in the turn while the rival's hand more likely than not holds a Calamity, and held otherwise
     if (a.t === 'uncork') s = p.deeds === 2 && !p.hailUsed ? 52 : 0;
     if (a.t === 'sellgrace') s = 20 + p.trader.graceSale * R * 0.5;
     if (a.t === 'sell') {
@@ -1493,7 +1560,7 @@ export class GreedyBot {
         a.choice = { ...(a.choice || {}), drop: out }; s = (worth - this.relicWorth(g, p, out, left, earns) - 15) * 0.7 - spend; }
       else s = 25 + worth * 0.7 - price * 0.6; }
     if (a.t === 'play' && a.c.type === 'location') s = p.location ? 0 : 58 - spend + (a.c.pawn ? 12 : 0); // never tear a standing place down for another
-    if (a.t === 'play' && a.c.type === 'grace') s = (!p.hailUsed ? 57 - p.deeds * 4 : 2) - spend + (a.c.abduct && a.c.abduct !== 'own' && g.rivals(p).some((r) => r.trader) ? 22 : 0) + (a.c.visit ? 15 : 0);
+    if (a.t === 'play' && a.c.type === 'grace') s = (!p.hailUsed ? 57 - p.deeds * 4 : 2) - spend + (a.c.abduct && a.c.abduct !== 'own' && g.rivals(p).some((r) => r.trader) ? 22 : 0) + (a.c.visit ? 15 : 0) + (a.c.box ? 20 : 0) /* THE OFFERING: the box */ + (a.c.holds && g.holdable(p).length ? this.holdPick(g, p, g.holdable(p)).bonus : 0); /* PURGATORY: the hold */
     if (a.t === 'play' && a.c.type === 'trader') s = !p.trader ? 72 + earns(a.c) * 3 : (p.trader.credNow < p.trader.cred && (a.c.credNow ?? a.c.cred) > p.trader.credNow ? 46 : earns(a.c) > earns(p.trader) + 0.5 && left >= 3 ? 75 : 0) - spend;
     if (a.t === 'play' && a.c.key === 'escandalo' && a.choice && !a.choice.target.trader) s = 5;
     if (a.t === 'play' && a.choice && a.choice.polish) s = (p.trader && p.trader.credNow < p.trader.cred && !g.hasHaz(p, 'escandalo') ? 42 : 0) - spend;
@@ -1520,6 +1587,18 @@ export class GreedyBot {
     return best; }
   acceptTrade(g, p, seller, c, price, held) { const vb = g.tradeWorth(p, c, held), vs = g.tradeWorth(seller, c, held); return vb - price > 0 && vb - price >= price - vs && p.cash >= price + (held ? 0 : g.costOf(p, c) * g.rules.rate); }
   // THE SHORT: which of the rival's Assets. The one a Rug Pull in hand or Paper Hands will take, else a gamble, else the dearest.
+  // THE AUDIT. What the deck lists and the table show: how likely rival t's hand is to hold a Calamity. Their deck's Calamities at the deal
+  // (t.cal0), less the ones seen since (in their discard pile, or lying on this player's desk), over the cards of theirs not yet seen. In the
+  // General shuffle the deck and the pile are everyone's, and the bot's own hand is known to it too.
+  auditOdds(g, p, t) { const haz = (L) => L.filter((x) => x.type === 'hazard').length;
+    const seen = g.shared ? haz(t.discard) + g.players.reduce((n, q) => n + q.hazards.length, 0) + haz(p.hand) : haz(t.discard) + p.hazards.filter((h) => h.owner === t).length + p.discard.filter((x) => x.type === 'hazard' && x.owner === t).length;
+    const cal = Math.max(0, (t.cal0 || 0) - seen), unknown = t.deck.length + t.hand.length; let none = 1; for (let i = 0; i < t.hand.length; i++) none *= Math.max(0, unknown - cal - i) / Math.max(1, unknown - i); return 1 - none; }
+  auditPick(g, p, cals) { const order = ['scam', 'infierno', 'rug', 'hack', 'trap', 'taxman', 'escandalo']; return [...cals].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))[0]; } // the one it would least like played on it
+  // PURGATORY: which of the rival's Assets waits. The one worth most at next round's market. `bonus` is what the hold adds to the card's
+  // score: most when it keeps the rival from selling their way to the goal on their next turn.
+  holdPick(g, p, list) { const r = list[0].q; const sellable = list.filter(({ a }) => !a.gamble); const all = r.cash + sellable.reduce((s, { a }) => s + g.saleValue(a), 0);
+    const best = [...list].sort((x, y) => (g.saleValue(y.a) + Math.max(0, g.nextBonusFor(r, y.a) || 0)) - (g.saleValue(x.a) + Math.max(0, g.nextBonusFor(r, x.a) || 0)))[0];
+    const stops = all >= g.winAt && all - g.saleValue(best.a) < g.winAt; return { a: best.a, bonus: stops ? 70 : (g.nextBonusFor(r, best.a) || 0) > 0 ? 25 : 10 }; }
   shortPick(g, p, list) { const rug = p.hand.some((c) => c.key === 'rug'); const sc = ({ q, a }) => { const hot = g.exposed(q), last = hot[hot.length - 1] === a; return (last && (g.hasHaz(q, 'paperhands') || (rug && !g.warded(q, 'rug'))) ? 1000 : 0) + (a.gamble ? 200 : 0) + g.paperValue(a); }; return list.length ? [...list].sort((x, y) => sc(y) - sc(x))[0].a : null; }
   // THE BOT TIMES THE MARKET (2026-12-03, with rules.forecast). It does not sell an Asset into a round that the next one beats by
   // $50M or more for that Asset. It sells all the same when the Asset is a gamble or is fading, when a bear market next round would

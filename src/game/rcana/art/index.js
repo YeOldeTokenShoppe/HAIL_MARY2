@@ -106,6 +106,8 @@ import theShort from "./the-short.js";
 import garthRaider from "./garth-raider.js";
 import limitOrder from "./limit-order.js";
 import stopLoss from "./stop-loss.js";
+import lostSoul from "./lost-soul.js";
+import dayOfTheDead from "./day-of-the-dead.js";
 
 export const RCANA_ART = {
   "el-diablito": elDiablito,
@@ -212,4 +214,6 @@ export const RCANA_ART = {
   "garth-raider": garthRaider,
   "limit-order": limitOrder,
   "stop-loss": stopLoss,
+  "lost-soul": lostSoul,
+  "day-of-the-dead": dayOfTheDead,
 };

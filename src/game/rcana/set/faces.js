@@ -577,7 +577,7 @@ export const FACES = [
     number: 79,
     rarity: "Common",
     // The candle and who it brings back; the design's line is a simulator's.
-    ability: "Light a candle. A discredited Trader\nreturns from your discard with 5 Credibility.",
+    ability: "Light a candle. One of your rival's Assets waits:\nit cannot be sold on their next turn.", // its second line since 2026-12-03 (it brought a discredited Trader back until the cut list)
     // A Grace narrates; the line follows the rule.
     flavor: "No one is left in the fire for good.",
     printed: {},
@@ -1258,6 +1258,57 @@ export const FACES = [
     ability: "Pin to a rival's Asset. When it goes,\ncollect $100M; a bull market voids it.",
     // An Event narrates; the line follows the rule. DRAFT.
     flavor: "Caught short, and hung out to dry.",
+    printed: {},
+  },
+  {
+    id: "lost-soul",
+    design: "lostsoul", // prints as "Lost Soul" — the design's name
+    // Number per set/numbers.js; rarity PROVISIONAL (Common until tiers are set).
+    number: 89,
+    rarity: "Common",
+    // An Opportunity that takes no action: a candle, and a second for whoever is behind. The design's line, broken for the frame.
+    ability: "No action: light a candle. If your rival\nhas more cash than you, light two.",
+    // DRAFT: Michelle's to change.
+    flavor: "There are no atheists in a bear market.",
+    printed: {},
+  },
+  {
+    id: "day-of-the-dead",
+    design: "muertos", // prints as "Day of the Dead" — the design's name
+    // Number per set/numbers.js; rarity PROVISIONAL (Common until tiers are set).
+    number: 90,
+    rarity: "Common",
+    // An Opportunity that takes no action: a candle for each Calamity in its player's discard pile. The design's line, broken for the frame.
+    ability: "No action: light a candle for each\nCalamity in your discard pile.",
+    // DRAFT: Michelle's to change.
+    flavor: "A candle for every scheme laid to rest.",
+    printed: {},
+  },
+  {
+    id: "the-audit",
+    design: "audit", // prints as "The Audit" — the design's name (a market name, no lotería title)
+    // Back in the set on 2026-12-03 as an Opportunity (a Relic until 2026-11-21: "Rug Pull cannot be played on you."; that face is
+    // kept in a comment further down). Number per set/numbers.js; rarity PROVISIONAL (Uncommon, as it was).
+    number: 91,
+    rarity: "Uncommon",
+    // An Opportunity that takes no action: the rival's hand is opened, and one Calamity in it is discarded. The design's line, broken for the frame.
+    ability: "No action: look at your rival's hand\nand discard one Calamity from it.",
+    // DRAFT: Michelle's to change. The Relic's line was "She read the fine print. There was no rug."
+    flavor: "She read the fine print. Then she read yours.",
+    printed: {},
+  },
+  {
+    id: "the-offering",
+    design: "ofrenda", // prints as "The Offering" — ENGLISH_TITLES (the design is La Ofrenda)
+    gloss: "The Offering",
+    // Back in the set on 2026-12-03 (out since 2026-12-01, when Limit Order took its number, 75). Number per set/numbers.js;
+    // rarity PROVISIONAL (Uncommon, as it was).
+    number: 92,
+    rarity: "Uncommon",
+    // A Grace goes to the shrine; then the box goes round. The design's line without the tab's words, broken for the frame.
+    ability: "Light a candle. Pass the box: your rival pays\nyou $10M for each candle you have lit.",
+    // The man in the picture, in his own words: a fat purse, one coin. Michelle's line, as it was.
+    flavor: "A small token of my enormous devotion.",
     printed: {},
   },
   {

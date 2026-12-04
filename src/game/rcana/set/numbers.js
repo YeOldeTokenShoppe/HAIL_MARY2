@@ -95,6 +95,10 @@ export const RESERVED_NUMBERS = {
   singular: 87, // The Singular80 (it was always numbered last until Back to the 80s took 88, 2026-11-22)
   pawn: 64, // Pawn Shop (added 2026-11-23; The Press Release's old number)
   eighties: 88, // Back to the 80s — the portal, card 88 of 88 (added 2026-11-22)
+  lostsoul: 89, // Lost Soul (added 2026-12-03): Degen's candle, and the set's 89th design
+  muertos: 90, // Day of the Dead (added 2026-12-03): Degen's second candle
+  audit: 91, // The Audit (back 2026-12-03, as an Opportunity: Devotion's look at the rival's hand; it was 87 as a Relic)
+  ofrenda: 92, // The Offering (back 2026-12-03, with a box to pass; Limit Order keeps its old number, 75)
   motherboard: 5, // La Placa Madre (a Relic since 2026-11-12)
   // Graces
   limit: 75, // Limit Order (an Opportunity in The Offering's old place, 2026-12-01; La Ofrenda is off the list)

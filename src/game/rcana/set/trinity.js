@@ -102,6 +102,9 @@ export const TRINITY_TEXT = {
   // engine does (Michelle: "ok change the text for now"). Making the engine match the old words moved Devotion from 50.6% to 53.0%.
   bono: "Worth $25M more every second round held. A bear market does not lower its price.",
   mine: "Every second round held: worth $25M more.",
+  // THE SHORT takes no action since 2026-12-03 (pt3-sim.js: rules.shortFree): one a turn, beside the main action. Its printed line was
+  // "Pin to a rival's Asset. When it goes, collect $100M; a bull market voids it."
+  short: "No action: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.",
   perp: "Leverage: it sells for double. A bear market liquidates it.",
   stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
@@ -119,8 +122,9 @@ export const TRINITY_TEXT = {
   shroud: "When your seated Trader would be discredited, discard the Shroud instead: they stay, in scandal.",
   tattoo: "Inked devotion: at the start of your turn, your seated Trader returns to good standing.",
   // Purgatory returned the last discarded Trader. Since 2026-12-03 a Trader is chosen before the deal and never discarded, so the
-  // card lights its candle and waits for its new second line (Michelle's to write).
-  anima: "Light a candle.",
+  // card lit its candle and waited for a second line. It has one (2026-12-03, night; the trial's line, built at Michelle's word):
+  // an Asset of the rival's waits with the soul in the fire, and cannot be sold on their next turn.
+  anima: "Light a candle. One of your rival's Assets waits: it cannot be sold on their next turn.",
   confession: "Light a candle. Your seated Trader returns to good standing, even under a Scandal. It lifts The Inferno, which cannot stop it.",
   meme: "On sale, roll: 6+ moons for $125M, else zero. Or take the safe $40M.",
   oil: "On sale, roll: 4+ gushes for $175M, else $25M. Or take the safe $30M.",

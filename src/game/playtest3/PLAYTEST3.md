@@ -2210,3 +2210,226 @@ Michelle, of the finding above: "ok change the text for now". Words only: the en
 - **The table.** The engine's own words for the three (`PT3.cava`, `PT3.bono`, `PT3.mine`), the Rules window ("some grow every second round"), and one line more in the menu a tap on a growing holding opens: "It grows every second round you hold it: next in 1 round.", so a price standing still for a round is explained. A comment at `baseProsOf` says why the division is there and what dropping it does.
 - **To do, Michelle's:** the three faces still print the old line until they are rendered again: `npm run rcana:faces -- --frame 3 la-cava savings-bond the-mine`, then `npm run pt3:build`.
 - **Still open:** whether growth should be every round after all. That is a change of balance (Devotion 53.0% from 50.6%), to settle with the replacement cards.
+
+### Trial (2026-12-03; nothing applied): interaction
+Michelle: "I think the next thing to address is this item from your list: Thin interaction: open. Good deeds are gone. Calamities are up to 3.1 a game from 2.5, but lopsided: Degen plays 2.4 and Devotion 0.6." `pt3-trial-interaction.mjs`: a census of the game as it stands, then one lever at a time on the same seeds. 4,000 bot games a line, starter decks; a share is good to about 1.5 points. "Plays on the rival" are Calamities and Shorts, both players together.
+**As it stands it is lopsided more than thin.** 4.2 plays on the rival a game (3.1 Calamities, 1.1 Shorts), 82% of them Degen's. Devotion touches Degen on 11% of its turns; Degen touches Devotion on 53% of its own.
+- *The decks.* Devotion holds 3 such cards in 33 (Liquidity Trap, Rug Pull, one Short); Degen 10 in 31 (eight Calamities, two Shorts). Devotion draws 1.2 Calamities a game and plays 0.64; Degen draws 4.7, plays 2.46, and ends the game with 2.07 in the hand.
+- *Devotion's one main action is spoken for.* Seven Relics and five Graces want it first. On 31% of its turns it holds a Short it could play and plays something else; it plays 0.10 Shorts a game of 0.56 drawn.
+- *Four Calamities in ten do nothing.* Of 3.10 played, Nerve turns away 1.14 and a Sacred Heart stops 0.12; 1.83 land.
+- *Little comes back.* A Remedy on a Calamity 0.32 times a game (both players), $30M paid to clear one 0.25. A Short pays 0.41 times a game and is lost to a bull-market sale 0.59.
+- *A lasting Calamity is a catch-up card, and the bots are right to hold it.* The bots play one only while behind. A Degen bot that plays every one it can plays 3.25 a game and loses two points for it (Devotion 52.2%). So the player in front has no reason to touch the one behind.
+- *The friendly half is gone.* Good deeds went with the cut list; nothing a player does now helps the other.
+
+| the lever | plays on the rival a game | turns that touch the rival, Devotion / Degen | Devotion wins | rounds |
+|---|---|---|---|---|
+| as it stands | 4.2 | 11% / 53% | 50.2% | 6.59 |
+| **The Short takes no action (one a turn)** | 5.4 | 20% / 54% | 49.5% | 6.51 |
+| The Short takes the Buy action | 3.7 | 10% / 44% | 50.7% | 6.72 |
+| Devotion +1 Short | 4.3 | 12% / 53% | 50.8% | 6.59 |
+| Devotion +2 Calamities, on top (35 cards) | 4.9 | 21% / 51% | 48.2% | 6.75 |
+| Devotion +4 Calamities, on top (37 cards) | 4.9 | 22% / 50% | 44.8% | 6.83 |
+| Devotion: two Relics out, two Calamities in | 4.8 | 22% / 50% | 51.0% | 6.70 |
+| Degen: two Calamities out | 3.8 | 12% / 49% | 50.8% | 6.36 |
+| **both: Devotion 4 Calamities, Degen 6** | 4.5 | 22% / 47% | 50.3% | 6.48 |
+| **both decks even, and The Short takes no action** | 5.7 | 31% / 49% | 48.9% | 6.45 |
+| a Calamity takes no action (one a turn) | 6.3 | 18% / 64% | 49.7% | 6.88 |
+| the same, with bots that play every one | 7.3 | 19% / 73% | 50.7% | 7.04 |
+| a Remedy takes no action | 4.5 | 12% / 57% | 50.9% | 6.59 |
+| a Remedy in the hand answers a Calamity as it is played | 4.2, and 0.73 answers | 12% / 54% | 54.4% | 6.46 |
+| both decks even, The Short free, a Remedy answers | 5.7, and 0.89 answers | 31% / 49% | 51.0% | 6.37 |
+
+The stand-ins: Tax Collector and Scandal into Devotion; Dashboard Mary and The Tattoo out of it; one Tax Collector and one Rug Pull out of Degen. With Quantum Hack and Exit Scam as the two in Devotion the bots hardly played them (0.70 Calamities a game): to the bots a fraud is worth less than a Grace or a Relic.
+**What the levers say.**
+- **The Short without an action is the cleanest gain.** A quarter more plays on the rival, Devotion's reach doubled, and neither the decks' split nor the length moved. It is also the one play that hands the other player a decision (sell now and pay, or hold for a bull market), which the offer's window now spells out. On the Buy action it dies: the bots always have an Asset to buy.
+- **The lopsidedness is in the deck lists.** Two Relics out of Devotion for two cards that reach the rival doubles its Calamities at no cost to its win rate; two Calamities out of Degen, which leaves 44% of them unplayed anyway, brings the two decks to 1.4 and 1.9 played a game. Added on top of the deck instead, Calamities cost Devotion a point each.
+- **A Calamity without an action is more of the wrong thing**: more plays, still mostly Degen's, a longer game (6.88 rounds; 7.04 if they are all played), more Assets taken and twice the cash lost.
+- **A Remedy that answers from the hand** is the best tension of the lot (0.7 answers a game; a quarter fewer Calamities land), and it hands Devotion four points as the decks stand, because Devotion is the one played on. It was tried as stopping the Calamity before Nerve is rolled, so it spends Remedies that Nerve would have saved. Worth another look once the decks are even.
+**Not measured.** Whether more interaction makes the game more fun; what a person does (a person may throw Calamities the bots hold back); the new cards themselves, for which the set's own Calamities stood in.
+**Not built; for Michelle to choose.** (1) The Short takes no action. (2) The deck lists, now with stand-ins or with her own cards. A note for those cards: on the bots a plain Calamity is a weak card for Devotion, so a Devotion card that reaches the rival should either not take the main action or pay its own player something.
+
+### The Short takes no action, and the starter decks evened with stand-ins (2026-12-03): built
+Michelle, of the trial above: "yes, sounds good - stand-in cards are fine for now." Both changes are that trial's line "both decks even, and The Short takes no action".
+**The rule.** The Short takes no action: one a turn, before or after the main action, and still $20M. In the engine it is a kind of play of its own (`catOf`: `'short'`), the turn's loop does not count it, and `p.shortTurn` holds it to one a turn; `rules.shortFree: false` makes it the turn's main action again. On the card (`TRINITY_TEXT.short`): "No action: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it." A coin in the vending machine is the other thing that takes no action, and the Rules now say the two in one sentence.
+**The decks, with stand-ins until Michelle's cards.** Devotion: Dashboard Mary and The Tattoo out, Tax Collector and Scandal in. Still 33 cards: four Calamities (Liquidity Trap, Rug Pull, Tax Collector, Scandal), five Relics (seven before), one Short. Degen: one Tax Collector and one Rug Pull out. 29 cards: six Calamities, two Shorts. Cards that are played on the rival: Devotion 5 in 33 (3 before), Degen 8 in 29 (10 in 31).
+**Measured.** The trial's seeds (4,000 bot games; a share is good to about 1.5 points). The built engine gives the trial's line to the digit, and `pt3-trial-interaction.mjs` still gives its old lines (it now carries the old deck lists itself; `--now` reads the game as it is).
+
+| Devotion / Degen, a player a game | before | built |
+|---|---|---|
+| plays on the rival, both players | 4.2 | 5.7 |
+| Degen's share of them | 82% | 63% |
+| turns that touch the rival | 11% / 53% | 31% / 49% |
+| Calamities played | 0.64 / 2.46 | 1.38 / 2.31 |
+| Calamities that landed | 0.29 / 1.54 | 0.62 / 1.47 |
+| Shorts played | 0.10 / 1.02 | 0.69 / 1.29 |
+| Shorts that paid | 0.04 / 0.37 | 0.34 / 0.54 |
+| Devotion wins | 50.2% | 48.9% |
+| rounds | 6.59 | 6.45 |
+| over by round 4 | 7.9% | 8.4% |
+
+On other seeds. The standard set (4,000 games): 6.39 rounds from 6.61, 8.8% over by round 4 from 7.1%, first player 50.0% (49.9%), Devotion 50.4% from 52.7%. By Trader (20,000 games): Devotion 50.7%, where it was; 6.45 rounds from 6.58; the starter decks' Traders 46% to 53% (46% to 54%): Saint GR80 53, Virgil 52, Brent Crude 52, Byzantine General 51, The Influencer 51, Garth Gila 51, The Gambler 50, The Octobot 49, Eugene 48, Connor 47, Marisol 46. The General shuffle gets the rule alone (its deck is every card once): 6.26 rounds from 6.31, 9.6% over by round 4 (9.4%), first player 48.9% (50.2%), Traders 39% to 64% (38% to 64%), Eugene still 64. In sum: Devotion at 49% to 51% on three sets of seeds (50% to 53% before), and a game about a sixth of a round shorter.
+**What the census says now.**
+- *The Short gets played.* Devotion's bot held a Short it could play on 31% of its turns and played 0.10 a game; it plays 0.69 (0.61 drawn; The Visitor brings one back). A Short pays about half the time: 0.88 a game paid, 0.92 lost to a sale in a bull market.
+- *A Calamity is still a weak card in Devotion's hands.* Of 2.33 drawn it plays 1.38 and 0.62 land: Nerve turns away 0.54 and Degen's Sacred Heart stops 0.22. Degen plays 2.31 of 3.70 drawn and lands 1.47. The note for the new cards stands: a Devotion card that reaches the rival should not take the main action, or should pay its own player something.
+- *The two that left Devotion were apparition cards.* It has five where it had seven (Degen three), and spends 1.03 Miracles a game where it spent 1.33.
+**The table** (`short_edits.py`). A Short in the hand is not stopped by a main action already taken; a second one in the same turn is dimmed and says "One Short a turn. This one can be played next turn." Its button and the Coach's lines say "no action". Rules: the turn ("Two things cost no action, each once a turn: a coin in the vending machine, and The Short.") and The Short's own paragraph. The deck lists on the start page are read from the engine.
+**Found in the check, and fixed: the Shorts' line on the desk.** With the rule, two Shorts were running by the second round, each on a line of its own that read "The Short · Against B… · Lost if it is sold in a bull market." (on a phone one Short alone was cut the same way: the note at the end kept its room and the sentence gave way). Two such lines told the two apart no better than one, and cost a phone a row, so the hand shrank (cards 104 points wide). Now a player's Shorts are one line, the Assets named first and the rule last, where the cut falls: "Against BOT's Blue Chip and Tech Stock: each pays $100M when it leaves their portfolio, unless they sell it in a bull market." (cards 133 points wide in the same spot). BOT's Shorts against you read the same way round, and each of your holdings still carries its own SHORT flag.
+**Checked in the browser**, at 1440×860 and 375×623, storage writes blocked (the stored binder and sound setting were the same afterwards). With two Shorts in the hand and BOT holding Assets: a Short played first left Buy, Sell and Play unspent, and a Liquidity Trap was then played as the main action; the second Short was refused with its reason; next turn it was playable again and was played after the main action (The Fountain). The engine's own record was read at each step (`g.slots`, `p.shortTurn`, cash $150M, $130M, $100M). The Rules and the start page's lists (Devotion · 33 cards, Degen · 29 cards) read as above. Bot-driven games to the end: Degen and Devotion on the desktop, Degen on the phone; no console error, and the phone's page was never taller than its screen. Lint: 0 errors. Not tested on a real phone.
+**Seen, and not changed.** (1) On the phone the page is wider than the screen for an instant, by 4 to 39 points, while a drawn card flies into the hand (the hand fan's own animation, from before this build); at rest nothing overflows. (2) BOT "sold Tech Stock for nothing": a $100M card in a bear market with the die at $50M under. The bots hold only against the worst face of the die, which is the selling change's rule and not this build's.
+**To do, Michelle's.** One face prints the old line until it is rendered again: `npm run rcana:faces -- --frame 3 the-short`, then `npm run pt3:build`. (The enlarged card is drawn live and already reads "No action"; the card in the hand is the picture. The Cellar, the Savings Bond and The Mother Lode were rendered after the growth words and are current.)
+**Not measured.** People. A person may throw Calamities the bots hold back, and a free Short that costs $20M and pays $100M about half the time may be worth more to a person than to the bots.
+**Still open, with the replacement cards.** Devotion 33 and Degen 29, for forty; which Relics leave Devotion for good (the two that left are stand-in choices, and both were apparition cards); a Remedy that answers from the hand, worth another look now the decks are even (51.0% in the trial with both of these in).
+
+### Trial (2026-12-03; nothing applied): five new lines for cards
+Michelle, of what the interaction change left to make (two Devotion cards of its own that reach the rival, where Tax Collector and Scandal are standing in, and a Degen card that lights a candle): "any suggestions?", then "what about a card called 'lost soul'?", "or 'day of the dead'?", and of putting them through the sim: "ok, go". `pt3-trial-newcards.mjs`: the five cards exist in that file only. Each line is the game as built with one thing changed, on the same seeds; its first line gives the built engine's own figures to the digit. 12,000 bot games a line (a share is good to about 0.9 points); starter decks.
+
+| the card | its deck | the line tried |
+|---|---|---|
+| **Lost Soul** | Degen · Opportunity · $10M | No action: light a candle. If your rival has more cash than you, light two. |
+| **Day of the Dead** | Degen · Opportunity · $10M | No action: light a candle for each Calamity in your discard pile. |
+| **The Offering** (painted, out of the set) | Devotion · Grace · $10M | Light a candle. Pass the box: your rival pays you $30M or takes a strike. |
+| **The Audit** (painted, out of the set) | Devotion · Opportunity · $20M | Look at your rival's hand and discard one Calamity from it. |
+| **Purgatory** (in Devotion, with no line since the cut list) | Grace · $10M | Light a candle. One of your rival's Assets waits: it cannot be sold until the end of their next turn. |
+
+**Degen's candle.** Added to Degen as a thirtieth card. Devotion, for scale: 1.88 candles lit a game, 1.19 prayers, 0.65 answered.
+
+| Degen | candles lit | prayers | answered | Devotion wins | rounds |
+|---|---|---|---|---|---|
+| as it is | 0.27 | 0.94 | 0.34 | 50.2% | 6.44 |
+| + Lost Soul, one candle | 0.77 | 1.08 | 0.42 | 50.7% | 6.43 |
+| + Lost Soul, two if behind | 0.98 | 1.11 | 0.45 | 50.1% | 6.41 |
+| + Day of the Dead | 0.92 | 1.14 | 0.44 | 50.4% | 6.41 |
+| + a plain Grace (a candle for the main action) | 0.70 | 0.97 | 0.37 | 51.2% | 6.43 |
+| + two Lost Souls (two if behind) | 1.62 | 1.30 | 0.57 | 50.1% | 6.38 |
+| + two Days of the Dead | 1.48 | 1.32 | 0.56 | 50.0% | 6.38 |
+| **+ one of each** | 1.56 | 1.31 | 0.57 | 49.9% | 6.38 |
+
+- *The two names are the same card to the bots.* Each is played in about four games in five where it is drawn (Lost Soul 0.50 of 0.61, Day of the Dead 0.45 of 0.59) and lights 1.4 candles when it is.
+- *No action is what makes it work.* The plain Grace lights its candle and Degen prays no more often (0.97), because the candle took the main action the prayer needs; it also costs Degen a point.
+- *One copy is a nudge; two bring Degen into the prayer.* One copy is drawn in six games in ten. With two (two of one, or one of each) Degen prays as often as Devotion and the split does not move (49.9% to 50.1%; on the standard seeds 50.7% against 51.0%).
+- *Day of the Dead counts less than it sounds.* A lasting Calamity sitting on the rival is not in the discard pile: the frauds count, and whatever was turned away or cleared. Degen touched Devotion no more often with it (47% of turns with either card), so on the bots it is not a reason to play Calamities.
+- The Octobot can use neither (no religious observances).
+
+**Devotion's reach.** The Offering in Scandal's place in the list and The Audit in Tax Collector's, so the shuffle deals the rest alike.
+
+| Devotion | Devotion wins | turns that touch the rival, Devotion / Degen | rounds |
+|---|---|---|---|
+| as it is | 50.2% | 31% / 49% | 6.44 |
+| **Purgatory holds an Asset** | 51.5% | 36% / 49% | 6.48 |
+| The Offering, $30M or a strike, the rival choosing well | 51.2% | 31% / 49% | 6.40 |
+| the same, the rival never pays | 51.1% | | |
+| the same, the rival always pays | 53.1% | | |
+| no box at all: a plain Grace in Scandal's place | 51.0% | 25% / 49% | 6.38 |
+| the box is $10M · $20M · $30M, no choice | 51.1% · 52.0% · 53.0% | 32% / 50% | 6.40 |
+| the box is $10M for each of your candles | 51.9% | 32% / 50% | 6.41 |
+| The Audit as the main action | 51.2% | 26% / 49% | 6.39 |
+| **The Audit, no action**, at $20M | 50.4% | 33% / 47% | 6.39 |
+| the same at $10M · free to play | 51.2% · 51.6% | 33% / 47% | 6.37 · 6.36 |
+| the same, discarding any one card, at $20M · $10M | 50.6% · 51.3% | 33% / 49% | 6.45 · 6.43 |
+| The Offering ($30M or a strike) and The Audit ($20M) | 51.4% | 33% / 48% | 6.34 |
+| and Purgatory holding an Asset | 53.0% | 38% / 48% | 6.37 |
+
+- *The stand-ins are costing Devotion two points.* A plain Grace in Scandal's place is worth 0.8, and a card that is never played in Tax Collector's place is worth 1.0 (The Audit as a main action: played once in twenty games, in the hand at the end of half of them). Whatever replaces the two starts a point up for each.
+- *A strike is no threat.* A rival who never pays does better than one who always does (51.1% against 53.1%), and no worse than if the card had no box (51.0%). A strike costs a Trader their Insight until a candle is lit, and Eugene his story; to the bots that is worth a tenth of a point. So "$30M or a strike" is a Grace with a line of text on it, and the rival's choice is not one.
+- *Money in the box is worth about a point for each $10M past the first.* At $20M the card moves $9M a game (it is played 0.48 times). $10M for each candle its player has lit comes to $19M a play: the same thing, with a reason to pass the box before praying.
+- *The Audit must take no action, and must be cheap.* With no action it is played 0.59 times a game and discards a Calamity 0.44 times (three plays in four). The discard is worth about half a point, since Degen ends most games with a Calamity to spare: free to play 51.6%, at $10M 51.2% (the price eats it), at $20M 50.4% (the play costs more than it takes). Discarding any card in place of a Calamity is worth no more. What it gives a person, the sight of the rival's hand, the bots do not use. (The standard bot's Visitor fetches any Opportunity back from the discard pile, and spent her on The Audit; here she does not.)
+- *Purgatory's hold is the strongest of the three* (+1.3; +1.6 on the standard seeds). It holds an Asset 0.43 times a game; in two plays of three that is a sale the rival would have made on their next turn (0.27); and in one game in twenty it keeps the rival from selling their way to $1B on that turn.
+
+**Everything together**, Degen with one Lost Soul and one Day of the Dead, on two sets of seeds:
+
+| | Devotion wins | touch, Devotion / Degen | rounds | over by round 4 |
+|---|---|---|---|---|
+| as it is | 50.2% · 51.0% | 31% / 49% | 6.44 · 6.41 | 8.4% · 8.5% |
+| all five, the box at $20M | 53.4% · 53.3% | 39% / 45% | 6.31 · 6.31 | 9.6% · 9.8% |
+| the same without Purgatory's hold | 52.0% · 52.1% | 34% / 45% | 6.27 · 6.26 | 9.7% · 10.0% |
+| the same with the hold and no box | 52.1% · 52.6% | 33% / 45% | 6.30 · 6.28 | 9.6% · 9.8% |
+| all five, The Audit at $10M | 53.9% · 53.9% | 39% / 45% | 6.30 · 6.30 | 9.6% · 9.8% |
+
+With all five the two decks reach each other almost alike (39% and 45% of turns), both pray (1.42 and 1.38 times a game, 0.79 and 0.60 answered; 1.19 and 0.94, 0.65 and 0.34 as it is), the game is a tenth of a round shorter, and Devotion is about three points up: two of them are the stand-ins leaving, and the hold and the box add about one each while The Audit at $20M takes most of one back. Leaving out the hold or the box brings Devotion to 52%.
+**Not measured.** People. What a person does with the rival's hand open (The Audit), or with a reason to time a card (Day of the Dead, the box by the candle). Whether a strike matters more to a person than to the bots. The pictures. The cards Degen's eleven open places will hold, which will move the split again.
+**Not built; for Michelle to choose.** (1) Degen's candle: one name or both; to the bots they are one card, and two copies in the deck are what bring Degen into the prayer. (2) The Offering's line: a box of money in place of the strike. (3) The Audit, with "No action" on it and a price of $10M or less. (4) Purgatory's line. (5) Whether Devotion at 53% is acceptable until Degen's cards arrive, or the hold or the box waits.
+
+### Lost Soul, built (2026-12-03): Degen's candle, and the second card that takes no action
+Michelle, of the trial above: "ok, i have art for 'Lost Soul' ready to plug in." Her name for it and her card.
+**The card.** Lost Soul · Opportunity · $10M · No. 89. "No action: light a candle. If your rival has more cash than you, light two." Flavor, a draft for her to change: "There are no atheists in a bear market." Her art (a ghost putting a match to a green candlestick) was placed and its face rendered while the rule was being built. It is not an apparition: Our Lady is not in the picture.
+**The rule.** It takes no action: one Lost Soul a turn, before or after the main action. One candle, or two while a rival holds more cash than you (as you stand when you play it, before its $10M is paid), and never past the shrine's three. It cannot be played with three candles lit, nor by The Octobot (no religious observances). The Inferno does not stop it: it is not a Grace.
+**Where.** Two copies in Degen (31 cards) and one in the General shuffle (75 cards), as every card is. Two, because one copy is drawn in six games in ten and only nudges Degen: the second holds the place of a second card with a candle (Day of the Dead, if it is made).
+**In the code.** The set: `designs.js` (`free`, `lights`, `behind`), `numbers.js` (89), `faces.js`. The engine: `noAction(c)` is true of The Short and of any `free` card; each such card is a kind of its own in the turn (`catOf`: `'free:<key>'`), one a turn (`p.freeTurn`), and not counted by the turn's loop; `candlesFrom(p, c, paid)`; the bots play it first in the turn, or hold it while it would light one and could light two. The table (`soul_edits.py`): its button ("Spend $10M → light two candles (no action)"), why it cannot be played, the Coach's lines, and three sentences of the Rules.
+**Measured.** The built engine gives the trial's line "Degen + two Lost Souls" to the digit, on both sets of seeds. 12,000 bot games each (before in brackets): Devotion wins 50.1% · 50.7% (50.2% · 51.0%); 6.38 · 6.37 rounds (6.44 · 6.41); over by round 4 9.4% · 9.1% (8.4% · 8.5%). Degen lights 1.62 candles a game (0.27), prays 1.30 times (0.94) to Devotion's 1.18, and is answered 0.57 times (0.34). By Trader (20,000 games): Devotion 49.9% (50.7%), the starter decks' Traders 46% to 54% (46% to 53%): Eugene 54 (48: a candle puts him back in good standing, and his unsold Assets count again), Brent Crude 53, Saint GR80 52, Virgil 51, Garth Gila 50, The Influencer 50, Byzantine General 50, The Gambler 50, The Octobot 47 (49: two cards it cannot play), Connor 47, Marisol 46. General shuffle: 6.26 rounds, first player 50.5%, Traders 41% to 62%. The 4,000-game check on the standard seeds read Devotion 52.4% (50.4%); the three larger runs say the split has not moved.
+**Checked in the browser** at 1440×860 and 375×623, storage writes blocked (the stored binder and sound setting were the same afterwards). The button says one candle or two as the cash stands. Played while behind: two candles, $10M paid, and Buy, Sell and Play all unspent. The second copy was refused ("One Lost Soul a turn. This one can be played next turn.") and could be played the turn after; three lit candles and The Octobot each give their own reason. The Coach's list, the Rules, the deck lists (Degen · 31 cards, General shuffle · 75 cards), the gallery and the binder (86 cards) all have it, and BOT's Lost Soul is shown with its picture. Bot-driven games to the end at both sizes: no console error, and the phone's page was never taller than its screen. Lint: 0 errors. Not tested on a real phone.
+**Side effects.** The set is 89 designs, so a face's collector line reads "/ 89" when it is next rendered; the pictures on file say "/ 88" (Lost Soul's says 89 / 89). `pt3-trial-newcards.mjs` now carries the decks as they stood at the trial and plays its own stand-in for Lost Soul; `--now` plays the game as it is.
+**Open.** Whether the second copy stays once another candle card exists. The Octobot holds a card it cannot play (it sells a Grace; this is an Opportunity). The other four lines of the trial are not built.
+
+### Day of the Dead, built (2026-12-03): Degen's second candle card
+Michelle, of the trial above: "ok, "Day of the Dead" is ready - I'll put in the 'day-of-the-dead' folder", then "ok, art is in." Her name for it and her card.
+**The card.** Day of the Dead · Opportunity · $10M · No. 90. "No action: light a candle for each Calamity in your discard pile." Flavor, a draft for her to change: "A candle for every scheme laid to rest." Her art (a calavera in a purple suit lighting candles at an altar of red cards) was placed and its face rendered while the rule was being built. It is not an apparition: Our Lady is not in the picture.
+**The rule.** It takes no action: one Day of the Dead a turn, before or after the main action, and it may share a turn with Lost Soul (each card that takes no action is a kind of its own). One candle for each Calamity in its player's own discard pile, never past the shrine's three. A Calamity is in that pile once it is done with: a one-time hit that landed, one that was turned away, one that has since been cleared, or one discarded from the hand. One still lying on the rival's desk is not there. With none in the pile it cannot be played, nor with three candles lit, nor by The Octobot (no religious observances); The Inferno does not stop it. The pile is not spent: a Day of the Dead brought back (The Visitor, in the General shuffle) counts the same Calamities again.
+**Where.** One in Degen, in the second Lost Soul's place (one of each; Degen is still 31 cards), and one in the General shuffle (76 cards), as every card is. That answers what the entry above left open about the second copy.
+**In the code.** The set: `designs.js` (`lights: 'dead'`), `numbers.js` (90), `faces.js`. The engine: `deadCount(p)`; `candlesFrom` counts the pile for `lights: 'dead'`; its plays are counted in `stats.deadDays`; the bots hold it while it would light one candle, there is room for two and the game is not near its end, as they hold Lost Soul for its second. The table (`dead_edits.py`): why it cannot be played ("Day of the Dead lights a candle for each Calamity in your discard pile, and none is there yet."), and the Rules: "Four things cost no action, each once a turn…", what counts as in the pile, and the list of what lights a candle. Its button, the Coach's lines and "One Day of the Dead a turn" are Lost Soul's code, which was written for any card of the kind.
+**Measured.** With two Days of the Dead in the trial's decks the built engine gives the trial's line to the digit, on both sets of seeds (`--native`). "One of each" comes out 0.1 point from the trial's line (Devotion 50.6% for 50.5%, 51.8% for 51.7%): the engine lets both be played in one turn, and the trial's stand-ins shared one kind. 12,000 bot games on each set of seeds (two Lost Souls in brackets): Devotion wins 50.0% · 50.8% (50.1% · 50.7%); 6.38 · 6.37 rounds (the same); over by round 4 9.1% · 8.7% (9.4% · 9.1%). Degen lights 1.57 · 1.55 candles a game (1.62), prays 1.31 · 1.30 times (1.30) to Devotion's 1.18 · 1.19, and is answered 0.57 · 0.56 times (0.57). The two cards, per game for Degen: Lost Soul is drawn in 60% of games and played in 49%, about round 3.4, for 1.41 candles a play (two, 41% of the time). Day of the Dead is drawn in 58% and played in 43%, about round 4.7, for 1.42 candles a play (one 64%, two 30%, three 6%) with 1.5 Calamities in the pile; it is still in the hand at the end of 14% of games, in 4% with nothing in the pile. Both in one turn: 3% to 4% of games. One or the other is played in two games in three. By Trader (20,000 games): Devotion 49.8% (49.9%), the starter decks' Traders 46% to 55% (46% to 54%): Eugene 55, Brent Crude 52, Saint GR80 52, Virgil 51, Garth Gila 51, Byzantine General 50, The Influencer 50, The Gambler 49, The Octobot 47, Connor 46, Marisol 46. General shuffle: 6.22 rounds, Traders 38% to 64% (41% to 62%): Eugene 64, Garth Gila 57, The Octobot 55, Connor 55, The Influencer 52, Brent Crude 51, Byzantine General 47, Marisol 45, Virgil 43, The Gambler 42, Saint GR80 38.
+**Checked in the browser** at 1440×860 and 375×623, storage writes blocked (the stored binder and sound setting were the same afterwards). With no Calamity in the pile the card is dim and says why. With two it reads "Spend $10M → light two candles (no action)", with three "light three candles", and the button fits the phone's width. Played: the candles lit, $10M paid, and Buy, Sell and Play all unspent; Lost Soul was played after it in the same turn; a second Day of the Dead was refused ("One Day of the Dead a turn. This one can be played next turn."). Three lit candles and The Octobot each give their own reason. The Coach's list ("Play Day of the Dead (no action): light two candles"), the Rules, the deck lists (Degen · 31 cards, General shuffle · 76 cards), the gallery and the binder (87 cards) all have it. Bot-driven games to the end, one from each side: on the phone the Degen side played both cards through the table (10 rounds); on the desktop BOT played both, Lost Soul in round 1 and Day of the Dead in round 4 for two candles, and the feed and "Last turn" name the card ("🕯 BOT lights a candle (Day of the Dead) → 2 of 3"). No console error. The phone's page was never taller than its screen (1,399 samples); in four rounds it was up to 6 points wider for a moment, which is the drawn card's flight, already on the list. Lint: 0 errors. Not tested on a real phone.
+**Side effects.** The set is 90 designs, so a face's collector line reads "/ 90" when it is next rendered; on file Day of the Dead says 90 / 90, Lost Soul 89 / 89 and the rest "/ 88". `pt3-trial-newcards.mjs`: `--native` plays the trial's lines with the engine's own two cards in the stand-ins' place. A comment added there with `--now` had cut two tallies off the end of its line (The Audit's and The Offering's "in the hand at the end"); no figure in this log was run with it, and it is mended (The Audit as a main action reads 0.49 again).
+**Open.** Day of the Dead pays for Calamities already spent, so it does not make Degen attack more or sooner; whether it should also count the ones still on the rival's desk is for play to say. The Octobot holds two cards it cannot play (47%). Eugene is the top Trader in both formats (55% with his starter deck, 64% in the General shuffle). The other three lines of the trial (The Audit, The Offering's box, Purgatory's hold) are not built, and Devotion's two stand-ins remain.
+
+### The Audit, The Offering and Purgatory, built (2026-12-03): Devotion's own three lines, and the stand-ins go home
+Michelle, of the three lines the trial left: "ok, yes, i meant for you to add 'The Audit', and 'The Purgatory', etc. - whatever is needed to achieve the balance and optimal gameplay." All three are her cards and her pictures, which were on file.
+
+| the card | what it is | its line |
+|---|---|---|
+| **The Audit** | Devotion · Opportunity · $10M · No. 91 (a Relic until 2026-11-21) | No action: look at your rival's hand and discard one Calamity from it. |
+| **The Offering** | Devotion · Grace · $10M · No. 92 (out of the set since 2026-12-01) | Light a candle. Pass the box: your rival pays you $10M for each candle you have lit. |
+| **Purgatory** | Devotion · Grace · $10M · No. 79 | Light a candle. One of your rival's Assets waits: it cannot be sold on their next turn. |
+
+Flavor: The Offering's and Purgatory's are hers, as they were. The Audit's is a draft for her to change, "She read the fine print. Then she read yours." (as a Relic it read "She read the fine print. There was no rug."). None is an apparition.
+**The rules.**
+- *The Audit* takes no action: one a turn, before or after the main action. The rival must hold a card. Their hand is laid open to its player, who picks the Calamity that goes if there are several; it goes to its owner's own discard pile, so it counts for their Day of the Dead. With no Calamity in the hand nothing is discarded, and the hand has still been seen.
+- *The Offering* is a Grace: the main action, not with three candles lit, stopped by The Inferno, sold by The Octobot. It lights its candle, and then the rival pays its player $10M for each candle that player has lit, the new one counted: $10M at an empty shrine, $30M as the third candle. A rival short of it pays what they have. It is a payment from one player to the other, so a Liquidity Trap does not hold it.
+- *Purgatory* lights its candle, and then one of the rival's Assets waits: one that is out of cold storage and not waiting already, the player's choice. Its owner cannot sell it until the end of their next turn. It is not protected: a Rug Pull, a crash or a default still takes it, a Short on it still pays, and The Cellar can still be uncorked. With no Asset to hold, the card is its candle.
+
+**The decks: every stand-in goes home.** The trial's finding was that the stand-ins were costing Devotion two points and the three lines add more: built into the decks as they stood, Devotion wins 53%. The answer taken is the plain one. Tax Collector and Scandal leave Devotion (The Audit and The Offering have their places); Dashboard Mary and The Tattoo, which had left Devotion to make room for the stand-ins, are back; and Degen has again the second Tax Collector and Rug Pull it gave up when Devotion borrowed those cards. **Devotion 35 cards, Degen 33**, and no card in either deck is standing in for another. Cards that reach the rival: Devotion six of its own (The Audit, The Offering, Purgatory, The Short, Liquidity Trap, Rug Pull), Degen ten (eight Calamities, two Shorts).
+**Choosing the numbers.** 12,000 bot games a line on each of two sets of seeds (a share is good to about 0.9 points); `pt3-trial-newcards.mjs` and its stand-ins, before the engine had the cards.
+
+| the line | Devotion wins |
+|---|---|
+| the three lines in the decks as they stood (33 and 31; The Audit and the box at $20M) | 53.4% · 53.3% |
+| and Degen's two Calamities back (33 and 33) | 52.4% |
+| and Devotion's two Relics back, without Degen's two (35 and 31) | 51.0% |
+| both (35 and 33) | 49.9% · 48.9% |
+| the same, The Audit at $10M and the box a flat $10M | 49.5% · 48.9% |
+| **the same, The Audit at $10M and the box $10M a candle** | **50.2% · 49.6%** |
+| that, without Purgatory's hold | 49.1% · 48.5% |
+| that, and Day of the Dead also counting Calamities still on the rival's desk | 50.3% · 49.7% |
+
+- *The two Relics are worth 2.5 points against their own deck, and Degen's two Calamities 1.1.* Seven Relics for two slots take main actions that Graces and the prayer want; that is what evens the decks, not the new cards' prices.
+- *The Audit at $10M*, where the trial found the price and the play even. *The box at $10M a candle* moves the same money as a flat $20M ($9M a game) and gives its player a reason to pass it before praying.
+- *The hold stays*: it is the difference between 49% and 50%, and the line that hands the rival a problem.
+- *Day of the Dead is left as it is*: counting the Calamities still on a desk changes nothing on the bots.
+
+**Measured, as built.** With the decks listed in their own order the trial's line is Devotion 50.0% · 50.6%, and the built engine gives that line to the digit on both sets of seeds (12,000 games each). Before is the game with Day of the Dead, the entry above.
+
+| Devotion / Degen, a player a game | before | built |
+|---|---|---|
+| Devotion wins | 50.0% · 50.8% | 50.0% · 50.6% |
+| rounds | 6.38 · 6.37 | 6.58 · 6.55 |
+| over by round 4 | 9.1% · 8.7% | 8.4% · 8.6% |
+| turns that touch the rival | 31% / 45% | 37% / 49% |
+| candles lit | 1.88 / 1.57 | 2.40 / 1.67 |
+| prayers | 1.18 / 1.31 | 1.42 / 1.35 |
+| prayers answered | 0.65 / 0.57 | 0.80 / 0.58 |
+
+The Offering is played 0.46 times a game and moves $9M a game. The Audit is played 0.56 times and discards a Calamity 0.45 times. Purgatory holds an Asset 0.41 times; in 0.26 that is a sale the rival would have made on their next turn, and in one game in twenty-two it keeps them from selling their way to $1B on that turn. Calamities that land: Devotion 0.25, Degen 1.59; Shorts played 0.66 and 1.13. The game is a fifth of a round longer, which is Degen's two Calamities.
+By Trader (20,000 games): 6.55 rounds, Devotion 49.9%, the starter decks' Traders 45% to 55%: Eugene 55, Virgil 53, Brent Crude 53, Saint GR80 52, Garth Gila 51, Byzantine General 51, The Influencer 48, Connor 48, The Gambler 48, The Octobot 47, Marisol 45. General shuffle (78 cards): 6.36 rounds (6.22), first player 49.5%, Traders 40% to 63% (38% to 64%): Eugene 63, Garth Gila 56, The Octobot 55, Connor 55, The Influencer 54, Brent Crude 51, Byzantine General 49, Marisol 45, Saint GR80 41, The Gambler 40, Virgil 40; there a player plays The Audit 0.30 times a game, The Offering 0.25, and holds an Asset 0.22 times.
+**In the code.** The set: `designs.js` (`audit` with `free`; `ofrenda` with `box`), `numbers.js` (91, 92), `faces.js` (two faces, and Purgatory's line), `trinity.js` (the line frame 3 prints for Purgatory). The engine: `PT3.anima.holds`; `holdable(p)`, `boxFor(p, c, t)`; a waiting Asset (`a.waits`) is not offered for sale, and is let go at the end of its owner's turn; The Audit in the Event's play, the box and the hold in the Grace's; `p.cal0`, the Calamities a deck starts with; a card's draw is stamped (`c.drawn`). The bots: The Audit while the rival's hand more likely than not holds a Calamity, counted from what the table shows (`auditOdds`); the Asset worth most at next round's market (`holdPick`); The Visitor does not go back for The Audit. The table (`three_edits.py`), below.
+**At the table.**
+- *The Audit.* The button reads "Spend $10M → open BOT's hand (no action)". The hand is laid out with its Calamities lit and the rest dimmed, the names under the row, and the Coach's pick ringed when there are several: "The Audit · BOT's hand, 7 cards. Tap one Calamity to discard it." On a phone the whole hand is on one screen: four small cards to a row, five from the ninth card on. Afterwards the cards seen are face up in the fan of BOT's hand for as long as BOT holds them; a tap on the fan lays them out again (on a phone there is also a note in BOT's opened desk). A seen card that goes back into the deck and is drawn again is a new card: the engine's stamp tells them apart. (This is the old X-Ray Glasses' list, `S.known`, which nothing had fed since that Relic left.)
+- *Purgatory.* "Spend $10M → a candle, and an Asset waits". With more than one Asset to choose from the table asks which, each with its price today and the Coach's pick named. The Asset wears a band, WAITS, on your desk and an amber edge in BOT's portfolio; yours is not offered a sale, and says why ("It waits in Purgatory: you cannot sell it until your next turn is over.").
+- *The Offering.* "Spend $10M → a candle, and BOT pays $20M", the sum as it would be now.
+- *What happened*, in the feed, on BOT's turn and in "Last turn": "BOT played The Audit and looked through your hand: Rug Pull is discarded." · "You played The Offering and lit a candle. BOT put $20M in the box." · "BOT played Purgatory and lit a candle. Your Blue Chip waits, and cannot be sold on your next turn."
+- *The Coach*, the Rules ("A coin in the vending machine costs no action, and neither do four cards, each once a turn: The Short, The Audit, Lost Soul and Day of the Dead."; a sentence each for The Audit, the box and the hold) and the deck lists (Devotion · 35 cards, Degen · 33 cards, General shuffle · 78 cards; the binder has 89 pockets).
+
+**Checked in the browser** at 1440×860 and 375×623, storage writes blocked (the stored binder and sound setting were the same afterwards). Each card was played by hand at both sizes and the engine read at each step: The Offering with one candle lit took $20M from BOT; The Audit left Buy, Sell and Play unspent and put the Rug Pull in BOT's discard pile; with Purgatory on BOT's Blue Chip, BOT's legal sales went from two to one, BOT sold the other, and the Blue Chip was BOT's to sell again a turn later. BOT played The Audit and Purgatory on me from a hand I had set (the lines above, the band on my holding, one sale offered where there were two), and The Offering in the bot-driven games. Those games, to the end: on the phone Devotion twice and Degen once, on the desktop Devotion and Degen; in one Devotion game at each size the three cards were put in my hand at the start and played through the table's own windows. No console error. The phone's page was never taller than its screen (about 3,200 samples over the three games); it was up to 26 points wider for a moment while a drawn card flew in, which is on the list. Lint: 0 errors. Michelle rendered all 92 faces during the build, and the three read as above ("91 / 92", "92 / 92", "79 / 92"). Not tested on a real phone.
+**Found in the check, and fixed: three lines on a phone's desk.** A Seed Round, The Nativity and a Short in effect together (all three Devotion's; The Nativity has had a line of its own since the cut list) were 25 points past a 375×623 window, with the hand squeezed to cards 37 points wide. On the fullest desk (`.tighter`) what is in effect now stands two to a row, a planted Event named with its rounds ("Seed Round · 4 rounds", "The Nativity · 3 rounds") and The Short keeping its words: the page fits and the hand's cards are 55 points wide.
+**Seen, and not changed.** (1) That desk with a Calamity, a Trader in scandal and a news line as well is still 13 points too tall on the phone (it was 47). (2) On a 1440×860 desktop the foot of your panel is 2 to 10 points below the window on your own turn once the news line shows; an ordinary play does it, the cards themselves are inside the window, and the lists under the table are below it there in any case. (3) BOT's opened desk on a phone makes the page longer, as it is meant to; the note for The Audit adds a line to it.
+**Side effects.** The set is 92 designs and every face says "/ 92". `pt3-trial-newcards.mjs`: its old lines still give their logged figures (Purgatory's hold, now the engine's, is switched off there unless a line asks for it), and its last line is this game on the file's stand-ins (Devotion 49.9% · 50.6%: the candle cards share a kind there). `pt3-trial-interaction.mjs` is as it was.
+**Not measured.** People. What a person does with the rival's hand open is the point of The Audit and the bots do nothing with it. Whether a held Asset feels like a problem set or like a turn taken away. Whether "$10M for each candle you have lit" is read as counting the new candle.
+**Open.** Devotion 35 and Degen 33, for forty. Eugene (55% with his deck, 63% in the General shuffle) and Marisol (45%). The Octobot, which can play neither Grace nor either candle card. A Remedy that answers from the hand, the interaction trial's best tension, which was waiting for even decks.

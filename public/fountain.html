@@ -5956,7 +5956,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						scale: 0.7,
 						yawBias: 0,   // extra turn (radians) on top of facing the camera
 						sign: null,
-						links: { Sign_1: '/trade', Sign_2: '/hailmary', Sign_Extra: '/exlibris' }, // board mesh name -> route
+						links: { Sign_1: '/trade', Sign_2: '/hailmary', Sign_Extra: '/playtest3' }, // board mesh name -> route
 						linkMeshes: [],   // raycast targets (each mesh.userData.href)
 						hovered: null,
 						// Hover motion: the board under the mouse eases out toward the camera and
@@ -6064,10 +6064,14 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					const missionSignLoader = new GLTFLoader();
 					missionSignLoader.setDRACOLoader(missionSignDraco);
 					// Bump ?v= on every re-export: /models is served immutable, so browsers keep the old file otherwise.
-					missionSignLoader.load('/models/mission_sign.glb?v=3', (gltf) => {
+					missionSignLoader.load('/models/mission_sign.glb?v=1', (gltf) => {
 						gltf.scene.traverse((node) => {
 							if (!node.isMesh) return;
-							node.castShadow = true;
+							// The lettering decals are alpha-blended planes parented to their board.
+							// Shadow maps ignore alpha, so a casting decal would stamp a solid dark
+							// rectangle onto the board behind it — let the board cast instead.
+							const isDecal = node.parent?.isMesh && node.material?.transparent;
+							node.castShadow = !isDecal;
 							// Boards that are links (tolerant of GLTFLoader's `_N` collision suffix).
 							// Each gets its own material so hover can brighten one board alone.
 							const href = missionSign.links[node.name.replace(/_\d+$/, '')] || missionSign.links[node.name];
@@ -6080,6 +6084,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							node.geometry.computeBoundingBox();
 							const c = node.geometry.boundingBox.getCenter(new THREE.Vector3());
 							node.geometry.translate(-c.x, -c.y, -c.z);
+							// Children (the lettering decals) live in the board's local space, so
+							// they must slide with the geometry or they'd stay put while the board
+							// moves out from under them.
+							for (const child of node.children) child.position.sub(c);
 							node.position.add(c.multiply(node.scale).applyQuaternion(node.quaternion));
 							node.userData.restPos = node.position.clone();    // hover motion returns here
 							node.userData.restQuat = node.quaternion.clone(); // wobble rotates from here
