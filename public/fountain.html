@@ -5957,6 +5957,18 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						yawBias: 0,   // extra turn (radians) on top of facing the camera
 						sign: null,
 						links: { Sign_1: '/trade', Sign_2: '/hailmary', Sign_Extra: '/playtest3' }, // board mesh name -> route
+						// Per-board base-colour multiplier. Sign_1's cream patch of the shared
+						// carnival texture sails past the bloom threshold (0.85) in direct sun and
+						// reads as if it were emissive. Keep the multiplier NEUTRAL (grey): a warm
+						// tint would also knock the blue out of the board's border.
+						boardTint: { Sign_1: 0xc6c6c6 },
+						// Self-lit pieces: emissiveIntensity multiplier on top of what the GLB
+						// exports. The heart's emissive is the colour atlas at strength 1, which
+						// under exposure 0.5 + ACES never clears the bloom threshold (0.85); and
+						// its red is weak in luminance, so it needs a real push. toneMapped is
+						// turned off on these so values above 1.0 survive into the bloom pass
+						// (same trick as the votive flames).
+						glow: { Sign_Ornate_Heart: 2 },
 						linkMeshes: [],   // raycast targets (each mesh.userData.href)
 						hovered: null,
 						// Hover motion: the board under the mouse eases out toward the camera and
@@ -6064,7 +6076,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					const missionSignLoader = new GLTFLoader();
 					missionSignLoader.setDRACOLoader(missionSignDraco);
 					// Bump ?v= on every re-export: /models is served immutable, so browsers keep the old file otherwise.
-					missionSignLoader.load('/models/mission_sign.glb?v=1', (gltf) => {
+					// Use a date stamp, never a counter: a value reused from an earlier session (v=1, v=2…) is
+					// still in the browser cache and serves THAT old export.
+					missionSignLoader.load('/models/mission_sign.glb?v=20261203c', (gltf) => {
 						gltf.scene.traverse((node) => {
 							if (!node.isMesh) return;
 							// The lettering decals are alpha-blended planes parented to their board.
@@ -6072,6 +6086,13 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							// rectangle onto the board behind it — let the board cast instead.
 							const isDecal = node.parent?.isMesh && node.material?.transparent;
 							node.castShadow = !isDecal;
+							const glow = missionSign.glow[node.name.replace(/_\d+$/, '')] ?? missionSign.glow[node.name];
+							if (glow !== undefined && node.material?.emissiveMap) {
+								node.material = node.material.clone();
+								node.material.emissiveIntensity *= glow;
+								node.material.toneMapped = false;
+								node.material.needsUpdate = true;
+							}
 							// Boards that are links (tolerant of GLTFLoader's `_N` collision suffix).
 							// Each gets its own material so hover can brighten one board alone.
 							const href = missionSign.links[node.name.replace(/_\d+$/, '')] || missionSign.links[node.name];
@@ -6094,6 +6115,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							node.userData.wobble = { angle: 0, vel: 0, dir: 1 };
 							node.material = node.material.clone();
 							node.material.userData = {};
+							const tint = missionSign.boardTint[node.name.replace(/_\d+$/, '')] ?? missionSign.boardTint[node.name];
+							if (tint !== undefined) node.material.color.set(tint);
 							node.material.emissive = new THREE.Color(0xffffff);
 							node.material.emissiveMap = node.material.map;
 							node.material.emissiveIntensity = 0;

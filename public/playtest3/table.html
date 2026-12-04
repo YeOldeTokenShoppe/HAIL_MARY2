@@ -416,6 +416,27 @@ button:disabled{opacity:.4;cursor:default}
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#0a0618d9;padding:18px}
 .box{background:var(--felt2);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:540px;width:100%;display:grid;gap:12px;max-height:85dvh;overflow:auto}
 .box .call{font-family:var(--display);font-size:1.7rem;color:var(--gold);text-wrap:balance}
+/* ENDINGS (2026-12-03): the result. Both desks, the winner's first and lit; how it was won over them; the binder's part under the buttons. */
+.box.endbox{max-width:min(40rem,100%);gap:.7rem}
+.endbox .call{font-size:2.3rem;line-height:1.05}
+.endbox.loss .call{color:var(--ink)}
+.end-how{margin:0;line-height:1.4}
+.end-desks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.end-desk{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;align-items:center;padding:.55rem .65rem;border:1px solid var(--line);border-radius:.6rem;background:#0000002e}
+.end-desk.won{border-color:var(--gold);background:#e8b84b14;box-shadow:0 0 .9rem #e8b84b3d}
+.end-desk img{display:block;width:3.6rem;border-radius:.3rem}
+.end-desk figcaption{display:grid;gap:.12rem;min-width:0}
+.end-desk .who{color:var(--muted);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.end-desk .who b{color:var(--ink)}
+.end-desk .sum{font:400 1.55rem/1.1 var(--display);color:var(--ink)}
+.end-desk.won .sum{color:var(--gold)}
+.end-desk small{color:var(--muted);font-size:.76rem;line-height:1.3}
+.end-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.bell-more{min-width:2.4rem;padding:0 .4rem;border:1px dashed var(--line);border-radius:.22rem;background:none;color:var(--muted);font-size:.85rem;cursor:pointer}
+.bell-awards .more{color:var(--muted);font-size:.85rem}
+#passBtn.asking{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px #e8b84b59} /* END TURN, WITH A PLAY LEFT: tapped once, it asks */
+@media(prefers-reduced-motion:no-preference){.endbox .call{animation:endCall .5s cubic-bezier(.2,1.4,.4,1) both}}
+@keyframes endCall{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 .box .kind{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .box .alt-lead{margin-top:.15rem;color:var(--muted);font-size:.92rem}
 .box .alt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
@@ -430,6 +451,46 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .playbanner .card{width:calc(var(--cw)*0.8);min-height:calc(var(--cw)*0.85)}
 .playbanner .what{display:grid;gap:4px;min-width:0}
 .playbanner .who{font-family:var(--display);font-size:.85rem;color:var(--gold)}
+/* BOT'S TURN AT READING PACE (2026-12-03, night). A notice that leaves by itself (.paced) takes the pointer: held, it stays; tapped,
+   it goes. The line along its foot is the time it has left; it stops, pale, while the notice is held. A notice about you (.you) has
+   a rose edge, and a teal one when it paid you (.gain). */
+.playbanner.paced{pointer-events:auto;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hail-reveal.paced{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.playbanner.paced:has(ul),.hail-reveal.paced{touch-action:pan-y}
+.paced img{-webkit-user-drag:none}
+.pace-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold);transform-origin:0 50%;animation:paceDrain linear both;pointer-events:none}
+@keyframes paceDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.playbanner.you{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose),0 10px 32px #000b,0 0 24px #e4567b55}
+.playbanner.you .who{color:#ff8fab}
+.playbanner.you>.pace-line{background:var(--rose)}
+.playbanner.you.gain{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 10px 32px #000b,0 0 24px #4fc3a155}
+.playbanner.you.gain .who{color:var(--teal)}
+.playbanner.you.gain>.pace-line{background:var(--teal)}
+.paced.held>.pace-line{animation-play-state:paused;background:var(--ink)}
+.pace-hint{color:var(--muted);font-size:.72rem;line-height:1.25}
+/* THE WHOLE TURN, KEPT: the line that opens it (under BOT's cash; the news line when your turn begins), and the list */
+#feed.turn,[data-turn]{cursor:pointer}
+#feed.turn>b{color:var(--gold);font-weight:600}
+#feed.turn>i,[data-turn]>i{font-style:normal;color:var(--gold)}
+.tb.you{color:#ffc2cf;font-weight:600}
+.rival-updates>.last-turn{margin-top:6px}
+.board.duel.drawer-open:not(.awaiting-deal) .rival-updates>.last-turn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* with your desk out their column is narrow, and this line is under everything in it: two lines, as one sentence took, and never the seven the whole turn could run to (the column's foot, and the board's, went down with it) */
+.box.turn-box{max-width:min(36rem,100%)}
+.turn-list{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.turn-list li{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:.75rem;align-items:center;padding:.4rem .6rem;border-left:3px solid var(--line);border-radius:.3rem;background:#1c152d}
+.turn-list li.you{border-left-color:var(--rose)}
+.turn-list li.no-card{grid-template-columns:minmax(0,1fr)}
+.turn-list li>.card{width:3.4rem;min-height:0}
+.turn-list li>.card :is(.zoom,.chips){display:none}
+.turn-list li>p{margin:0;line-height:1.35}
+@media(max-width:40rem){.box.turn-box{padding:.85rem .9rem;gap:.55rem;max-height:calc(100dvh - 36px)}.turn-list li{grid-template-columns:2.9rem minmax(0,1fr);gap:.6rem;padding:.35rem .5rem}.turn-list li>.card{width:2.9rem}.turn-list li>p{font-size:.86rem}}
+/* TABLE SETTINGS, OPENED FROM A PHONE'S MENU (found 2026-12-03, night, looking for the new setting): the panel stood behind the
+   menu's three lists (Table history, Deck lists, All cards), which covered the deck, the Trader, the seed and half of the row under
+   them. The bar and the lists were on one level, and the lists come later; with its settings open the bar now stands over them.
+   And the open settings took the whole of the bar's one row (a desk-width rule, for a bar that wraps), pushing the title, Rules,
+   the Binder and the sound button out of it: on a phone the panel is its own box, so the gear keeps its place. */
+@media(max-width:40rem){body.menu-open:has(#board.duel:not(.awaiting-deal)) #gameBar:not([hidden]):has(#tableSettings[open]){z-index:45}
+ #gameBar #tableSettings[open]{flex-basis:auto}}
 .panel.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;background:var(--gold);color:#2a2040;font-weight:600;border-radius:7px;padding:9px 15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);display:flex;gap:10px;align-items:center}
 .toast.show{pointer-events:auto}
@@ -1640,6 +1701,18 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  .audit-box #pickRow{--cw:calc((100vw - 84px - 1.05rem)/4);gap:.35rem}
  .audit-box:has(#pickRow>.card:nth-child(9)) #pickRow{--cw:calc((100vw - 84px - 1.4rem)/5)}
  .audit-box .audit-names{font-size:.82rem;line-height:1.35}
+ /* ENDINGS on a phone: the result on one screen. The desks are two rows, the sum beside the name; the binder's part is one award and one row of cards. */
+ .box.endbox{padding:.85rem .9rem;gap:.5rem;max-height:calc(100dvh - 36px)}
+ .endbox .call{font-size:1.9rem}
+ .end-how{font-size:.92rem;line-height:1.35}
+ .end-desks{grid-template-columns:minmax(0,1fr);gap:.4rem}
+ .end-desk{padding:.4rem .55rem;gap:.55rem}
+ .end-desk img{width:2.5rem}
+ .end-desk figcaption{grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;align-items:baseline}
+ .end-desk .sum{grid-column:2;grid-row:1;font-size:1.25rem}
+ .end-desk small{grid-column:1/-1;font-size:.72rem}
+ .endbox .bell-binder{gap:.4rem;padding-top:.55rem}
+ .endbox .bell-awards{font-size:.84rem}
  #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card.shorted::after{padding:0 .28rem;border-radius:.34rem 0 .34rem 0;font-size:.45rem;line-height:1.5;letter-spacing:.05em}
  #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card .synmarks{left:.08rem;top:26%;gap:.08rem}
  #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card .synmarks span{font-size:.46em}
@@ -1931,7 +2004,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
   <select id="meDeck"><option value="devotion" selected>Your deck: Devotion</option><option value="degen">Your deck: Degen</option><option value="shuffle">General shuffle: one shared deck</option></select>
   <select id="meStarter" aria-label="Your Trader"></select>
   <label class="note">Seed <input id="seed" type="number" placeholder="random" min="1" style="width:76px"></label>
-  <label class="note"><input type="checkbox" id="slowMode" checked> Pause for events and bot actions</label>
+  <label class="note pace-pick" title="Read along: each thing BOT does stays up long enough to read. Hold it to keep it up; tap it to move on. Step by step: press Continue after each one. Quick: about half the time."><select id="pace" aria-label="How BOT’s turn is shown"><option value="read" selected>BOT’s turn: read along</option><option value="step">BOT’s turn: step by step</option><option value="quick">BOT’s turn: quick</option></select></label>
   <label class="note"><input type="checkbox" id="coachMode" checked> Coach</label>
   <label class="note"><input type="checkbox" id="revealHands"> Show rival hands</label>
   </div></details>
@@ -3899,6 +3972,10 @@ class Game {
   netWorth(p) { return p.cash + this.portfolioValue(p); }
   // The win is read when the round is complete (RULES.finishRound): anyone at the goal, the richest of
   // them takes it (the player whose turn it was breaks a tie).
+  // THE LAST TURN OF THE GAME (2026-12-03, Endings): true when the win will be read as this turn ends (turn(), below) and someone is at
+  // the goal. Nothing is discarded then: trimming a hand to its limit is a chore with no turn after it. (A player who gets there first
+  // in the round still discards: their rival has a turn to come, and the game is not over until it is.)
+  endsGame(p) { return !(p.extraTurns > 0) && (!this.rules.finishRound || p === this.order[this.order.length - 1]) && this.players.some((q) => this.netWorth(q) >= this.winAt); }
   checkWin(active) {
     if (this.over) return; this.settleShorts();
     const there = this.players.filter((q) => this.netWorth(q) >= this.winAt).sort((x, y) => this.netWorth(y) - this.netWorth(x) || (x === active ? -1 : y === active ? 1 : 0));
@@ -4831,8 +4908,8 @@ class Game {
         if (extra.t !== 'pass') { const b2 = this.hooks?.beforeAction?.(); const r2 = await this.act(p, extra); p.stats.armsSells = (p.stats.armsSells || 0) + 1; await this.hooks?.onAction?.(p, extra, b2, r2); } }
       this.armsOnly = false;
     }
-    if (p.cdEnd) { p.cdEnd = false; if (p.hand.length) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); this.log(`${p.name} comes down from the sugar and discards a card`); } }
-    while (p.hand.length > this.handLimit(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); p.stats.discards++; }
+    if (p.cdEnd) { p.cdEnd = false; if (p.hand.length && !this.endsGame(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); this.log(`${p.name} comes down from the sugar and discards a card`); } }
+    while (!this.endsGame(p) && p.hand.length > this.handLimit(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); p.stats.discards++; }
     for (const a of waiting) delete a.waits; // PURGATORY: the turn they waited through is over
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
@@ -6355,6 +6432,7 @@ function cardInspect(lb) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const soundFiles = {
   opening: ['/audio/churchBell.mp3'],
+  choir: ['/audio/choir1.mp3'], // THE CLOSING BELL (2026-12-03): a win is the bell and then this (endSound)
   parade: ['/playtest2/audio/saints_go_marching_in.mp3'],
   // Card and chip samples from Kenney Casino Audio (CC0).
   collect: ['/playtest2/audio/chipsStack1.ogg', '/playtest2/audio/chipsStack2.ogg'],
@@ -6423,6 +6501,18 @@ function playSound(kind) {
   source.start();
   return source;
 }
+// THE CLOSING BELL (2026-12-03, Endings; Michelle: "the bell followed by choir1.mp3 should be just right"). The deal opens on the church
+// bell, and the result closes on it. A win: the bell, and the choir coming in under its ring (the file swells for five seconds and
+// fades by itself; it is a good deal louder than the bell, hence its gain). A loss: the bell once, lower and quieter, and nothing after.
+// END_SOUND holds the numbers, to be tuned by ear: seconds before the choir, its level, and the losing bell's pitch and level.
+const END_SOUND = { choirAfter: .6, choirGain: .6, lossRate: .8, lossGain: .75 };
+let endVoices = [];
+function stopEndSound() { for (const v of endVoices) { try { v.stop(); } catch {} } endVoices = []; }
+function endSound(won) { stopEndSound(); if (!soundEnabled || audioContext?.state !== 'running') return;
+  const voice = (name, { at = 0, gain = 1, rate = 1 } = {}) => { const buffer = samples.get(name); if (!buffer) return; const src = audioContext.createBufferSource(), g = audioContext.createGain();
+    src.buffer = buffer; src.playbackRate.value = rate; g.gain.value = gain; src.connect(g); g.connect(tableGain); src.start(audioContext.currentTime + at); endVoices.push(src); };
+  if (won) { voice(soundFiles.opening[0]); voice(soundFiles.choir[0], { at: END_SOUND.choirAfter, gain: END_SOUND.choirGain }); }
+  else voice(soundFiles.opening[0], { rate: END_SOUND.lossRate, gain: END_SOUND.lossGain }); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FX = { unicornio: 'Compound Interest: at turn start, if you have at least 100 banked Prosperity, bank 25 more', gato: 'Clean Sweep: when seated, and at the start of each turn on a roll of 4+, knock one Calamity off your table, free', monje: 'When you light a candle, bank $25M', diablito: 'Devil’s Wager: at turn start, flip a coin — heads gains $10M; tails loses 1 CRED', celebridad: 'The influencer: pay 1 when banking from a card, +$25M', abuela: 'The gambler: your gambles moon on 4+ instead of 5+', prospector: 'Assets you buy cost 1 less', bluechip: 'Sell on a later turn for $250M.', crash: 'Fires when drawn: everyone holding $80M or more loses a quarter of it, and it is a bear market: this round every Asset sells for $50M less. A Quicksilver holder loses no cash, and collects $25M', investigadora: 'Due Diligence: the top card of your deck is face up to you — once on your turn, you may put it on the bottom', infierno: 'Hellfire: they cannot attempt the Hail Mary or offer a Grace until cleared', ponzi: 'New money pays the old: bank 25 for every Asset your rivals hold — then every rival collects 1', catedral: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', feast: 'Fires when drawn: feast day — every player lights a candle', general: 'Fault Tolerance: when a Calamity fails against your Equanimity, collect $10M', bot: 'Eight Arms: goes first, opens with eight cards and holds eight. No religious observances: it sells a Grace for $30M', motherboard: 'Expansion slots: the board takes no Relic slot, and you may hold a third Relic', geometry: 'Everything aligns: the Events you play (Seed Round, The Inheritance, The Ponzi) pay $25M more', anima: 'To the shrine: light a candle, and return the most recently discarded Trader with 5 Credibility to your empty seat or to your hand', virtual: 'Fires when drawn: she flickers on every screen — every player shuffles their hand into their deck and draws that many', fall: 'Fires when drawn: every Trader takes a strike — good standing falls to scandal', techwreck: 'Fires when drawn: the bubble bursts — each player’s most valuable Asset is wrecked, scrapped for $10M', tech: 'Sell on a later turn for $100M.', meme: 'Sell for $40M — or roll the die for Prosperity: 5+ moons for 125, else zero', moon: 'A bull market: this round, every Asset sells for $50M more', squeeze: 'The shorts are squeezed, a bull market: this round, every Asset sells for $50M more', unlock: 'Supply floods in, a bear market: this round, every Asset sells for $50M less', bull: 'A bull market: this round, every Asset sells for $50M more', inherit: 'Take $50M now, or put it in trust: five rounds on, collect $100M', taxman: 'They pay 1 to the bank at the start of each turn', escandalo: 'Scandal: their seated Trader loses 5 Credibility when it breaks, 2 more each turn', catacumbas: 'Cold storage: once on your turn, send one Asset down or bring one up. Down there nothing can touch it, and it cannot be sold', tortilla: 'Clears any one Calamity', heart: 'A shield, not a cure: while equipped, discard it to cancel a Calamity AS it lands — it cannot clear one already on you', rosary: 'Your candles do not burn when you pray the Hail Mary. Draw a card when you light a candle', grail: 'Gem mint: sells for $100M — or $250M while you hold three lit candles', enigma: 'Intercept: when you turn a Market Report, you may discard the Machine — that Market Report is cancelled for everyone', fountain: 'Toss in $20M: your Hail Mary odds rise one step, even past the shrine’s three', rideordie: 'Ride or die: while the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by', lottery: 'Scratch it at the start of each turn: roll the die — a 6 wins $150M, and the Ticket is spent', tattoo: 'Inked devotion: at the start of your turn, your seated Trader regains 1 Credibility', nacimiento: 'Build it: a figure at the start of each turn; at the third the Niño arrives at midnight — light a candle and bank 75, then it is packed away', stablecoin: 'While held: collect $10M at the start of your turn', confession: 'To the shrine: light a candle, and your seated Trader returns to good standing, even under a Scandal. The Inferno cannot stop it, and it lifts The Inferno', ofrenda: 'To the shrine: light a candle. Pass the box: your rival pays you $10M for each candle you have lit', limit: 'When the market offers less than an Asset’s price, play this: the sale goes through at the price instead', moneda: 'Turned up as the Market Report: every player holding at least one Asset collects $20M', map: 'X marks the spot: whenever you sell an Asset, draw a card', mine: 'Sell on a later turn for $75M, and $25M more for each round held.', oil: 'Sell for Prosperity: a die decides — 3+ gushes for 175, else it runs dry for 25', cava: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle', plata: 'Flight to safety: in a Flash Crash you lose nothing, and bank 25', semilla: 'Plant it: four rounds on, it blooms — bank 150', ballena: 'Fires when drawn: the richest portfolio’s best Asset moves to the poorest player', rueda: 'Fires when drawn: the two players swap portfolios (the Classic Car keeps its owner’s Assets, and then nothing moves)', singular: 'Fires when drawn: time folds. From now on, every player takes one more action of any kind each turn', skull: 'Whenever any player sells an Asset, collect $30M — your own sales included', illuminati: 'Fires when drawn: the drawer is initiated — each rival passes them one random card', moralhazard: 'Fires when drawn: the bailout — the poorest player collects 5; the richest loses 2', mardigras: 'Fires when drawn: every player rolls the die and collects $10M for each point rolled', rose: 'Offer it to a rival: if they accept, they keep it (worth $50M) and you light a candle — your Hail Mary odds rise' };
 
@@ -6947,6 +7037,17 @@ function cardEl(c, deskCard = false) {
   }
   return el;
 }
+// BOT'S TURN AT READING PACE (2026-12-03, night; Michelle: "i had added [Continue] because the info was often going by too fast to
+// read"). One setting where "Pause for events and bot actions" was (#pace, kept in this browser): read along, step by step (Continue
+// after each notice, as the pause did), or quick. The times are here, in one place, to be tuned by eye. A notice stays `base` plus
+// `perChar` for each character of its words (the gold note's own rate), never under `min` nor over `max`; a notice about you stays
+// `you` longer; quick is all of that times `quick`. tap: a press shorter than this is a tap. guard: a tap this soon after a notice
+// came up is not counted (it was meant for the one before). hints: how many notices say the two gestures, unless one has been used.
+// youWait: true makes a notice about you wait for Continue, as every notice does step by step.
+const PACE = { key: 'rl80.tcg.pace', base: 1200, perChar: 55, min: 2200, max: 9000, you: 1200, quick: .55, quickMin: 1300, tap: 320, guard: 350, hints: 3, youWait: false };
+let PACE_HINTS = 0, PACE_KNOWN = false;
+try { const v = localStorage.getItem(PACE.key); if (['read', 'step', 'quick'].includes(v)) $('pace').value = v; } catch {}
+$('pace').onchange = () => { try { localStorage.setItem(PACE.key, $('pace').value); } catch {} };
 $('coachMode').onchange = coachTips;
 $('revealHands').onchange = () => { if (S) render(); };
 for (const button of document.querySelectorAll('[data-rules]')) {
@@ -7053,7 +7154,7 @@ $('enterTable').onclick = () => {
 };
 $('deal').onclick = async () => {
   if (S?.running || $('deal').disabled) return;
-  $('deal').disabled = true; toastHide(); // a note left from the last game goes
+  $('deal').disabled = true; toastHide(); stopEndSound(); // a note left from the last game goes, and so does its choir
   const audioReady = prepareSounds();
   $('board').classList.remove('awaiting-deal');
   const introHeight = $('scoreboard').classList.contains('matchup') ? $('scoreboard').offsetHeight : 0;
@@ -7065,8 +7166,7 @@ $('deal').onclick = async () => {
   $('gameBar').insertBefore($('deal'), $('tableSound'));
   $('deal').hidden = true;
   $('deal').textContent = 'Deal again';
-  $('feed').hidden = true;
-  $('feed').textContent = '';
+  feedLine(''); $('feed').hidden = true;
   const seed = +$('seed').value > 0 ? +$('seed').value : 1 + Math.floor(Math.random() * 999983);
   $('seed').placeholder = 'last: ' + seed;
   $('board').classList.add('duel');
@@ -7087,7 +7187,7 @@ $('deal').onclick = async () => {
     onDraw: (p, card) => { if (p === S.me) S.drawnCards.add(card); },
     onMiracle: (p, card) => { playSound('collect'); toast(p === S.me ? `✦ You witnessed an apparition: ${card.name}. Miracle +1.` : `✦ ${p.name} witnessed an apparition: ${card.name}.`); },
     render: async () => { render();
-      if (S.running && S.dealt && g.active && g.active !== S.lastActive) { S.lastActive = g.active; if (g.active !== S.me) await showTurnCard(g.active); }
+      if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) await showTurnCard(g.active); else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
       if (g.active !== S.me) await sleep(240); },
     onHailResult: showHailResult,
     onPull: (p) => (p === S.me && S.vendHold) || null, // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
@@ -7112,14 +7212,23 @@ $('deal').onclick = async () => {
       const defended = a.t === 'play' && a.c.type === 'hazard' && result === true && p.discard.includes(a.c) && !a.c.landed; // a fraud that lands is discarded too
       const extra = p !== S.me && a.t !== 'pass' && (g.secondAction || g.bonusAction) && !g.slots ? `${extraWhy}, one more action: ` : '';
       const line = extra + youSay(defended ? lines.join(' ') : actionOutcome(p, a, before.balances[p.idx], result, lines));
+      for (const q of g.players) if (before.balances[q.idx].pros < g.winAt && q.pros >= g.winAt) (S.crossed ||= {})[q.idx] = { line: a.t === 'pass' ? null : line, round: g.turnNo }; // ENDINGS: the play that took a player past the goal, in its own sentence
+      // BOT'S TURN AT READING PACE (2026-12-03, night). A rival's action is about you when its sentence says so ("you", "your") or when
+      // your money moved; `you` is then 'you', or 'gain' when it paid you. It goes on that rival's list for the turn before the table
+      // is drawn, so the line under their cash grows as they play.
+      const mine = before.balances[S.me.idx], named = /\byou(r)?\b/i.test(line), dCash = Math.round((S.me.liq - mine.liq) * RATE), dWorth = Math.round(S.me.pros - mine.pros); // both in $M
+      const you = p !== S.me && (named || dCash || dWorth) ? (dWorth > 0 ? 'gain' : 'you') : '';
+      // Your money moved and their sentence does not say so (a Short of yours paid when they sold; The Ponzi pays its rivals too): it is
+      // said, after their sentence and in the few words for the turn's line.
+      const yours = !you || named ? '' : lines.some((l) => /pays: .* and YOU collects/.test(l)) && dCash > 0 ? `Your Short pays you ${usd(dCash)}.` : dCash > 0 ? `You collected ${usd(dCash)}.` : dCash < 0 ? `You lost ${usd(-dCash)}.` : `Your holdings are worth ${usd(Math.abs(dWorth))} ${dWorth > 0 ? 'more' : 'less'}.`;
+      const said = yours ? `${line} ${yours}` : line;
+      if (p !== S.me) noteTurn(g, p, a, said, !!you, briefOf(p, a, before.balances[p.idx], result, lines, line, defended) + (yours ? (dCash > 0 ? `, you +${usd(dCash)}` : dCash < 0 ? `, you −${usd(-dCash)}` : `, your holdings ${dWorth > 0 ? '+' : '−'}${usd(Math.abs(dWorth))}`) : ''));
       if (a.t !== 'pass') tick(headline(line));
       render();
-      $('feed').hidden = false;
-      $('feed').textContent = line;
+      feedLine(said);
       if (defended) {
-        if (p !== S.me) p.lastLine = line;
-        await presentNotice(a.c.name + ' blocked', line, a.c, false, 5000, p === S.me);
-      } else if (p !== S.me && S.running && a.t !== 'hail') await showPlay(g, p, a, line);
+        await presentNotice(a.c.name + ' blocked', said, a.c, false, 5000, p === S.me, null, you ? 'gain' : ''); // a rival's Calamity, stopped at your desk
+      } else if (p !== S.me && S.running && a.t !== 'hail') await showPlay(g, p, a, said, you);
     },
     onEvent: (p, c, result) => { if (S.fateOpen && S.fateOpen.now.card === c) return finishFate(c, result); render(); { const gone = liquidatedSay(S.g, c); if (gone) toast('A bear market. ' + gone, 9000); } tick('MARKET WIRE · ' + (c.name + ': ' + fxText(c)).toUpperCase()); return showEvent(p, c, result); },
   };
@@ -7364,16 +7473,51 @@ async function showHailResult(p, { rolls, winningFaces, ok, banked, cleared, bur
   button.onclick = () => dialog.close();
   if (dialog.open) {
     await new Promise(resolve => {
-      let timer;
-      dialog.addEventListener('close', () => { clearTimeout(timer); resolve(); }, {once:true});
-      if (p !== S.me && !$('slowMode').checked) timer = setTimeout(() => dialog.close(), 3400);
+      let pace = null; // BOT'S TURN AT READING PACE: a rival's roll stays for the time its words take, and is held and sent on as a notice is
+      dialog.addEventListener('close', () => { if (pace) pace.stop(); resolve(); }, {once:true});
+      if (p !== S.me && paceMode() !== 'step') { pace = paced(dialog, readMs(dialog.querySelector('strong').textContent + ' ' + detail.textContent, false, 3400)); pace.done.then(() => { if (dialog.open) dialog.close(); }); }
     });
   }
   dialog.remove();
 }
-async function presentNotice(heading, line, card, isEvent, duration, waitForPlayer = false, details = null) {
+// HOW LONG A NOTICE STAYS (read along, quick): the time its words take to read. `floor`: a notice with something to watch (dice, a
+// parade) stays at least that long.
+function paceMode() { const v = $('pace').value; return v === 'step' || v === 'quick' ? v : 'read'; }
+function readMs(text, you = false, floor = 0) { const n = String(text || '').replace(/\s+/g, ' ').trim().length, quick = paceMode() === 'quick';
+  const ms = Math.min(PACE.max, Math.max(PACE.min, PACE.base + PACE.perChar * n)) + (you ? PACE.you : 0);
+  return Math.round(Math.max(quick ? Math.max(PACE.quickMin, ms * PACE.quick) : ms, quick ? floor * PACE.quick : floor)); }
+// A NOTICE THAT LEAVES BY ITSELF, AND WAITS WHEN ASKED. The line along its foot is the time it has left. The notice stays while a
+// finger or the mouse button is down on it, while the pointer is moved over it and rests there (a notice that comes up under a
+// pointer at rest is not held: nobody asked), while its card is open large, and while the page is out of sight. A tap or a click
+// sends it on at once (not on its card, which opens large), and so does Escape. paced() returns { done, stop }: done resolves when
+// the notice should go; stop() ends it from outside.
+function paced(el, ms) { let finish = () => {};
+  const done = new Promise((resolve) => { const ac = new AbortController(), on = (t, type, fn) => t.addEventListener(type, fn, { signal: ac.signal });
+    const line = document.createElement('i'); line.className = 'pace-line'; line.style.animationDuration = ms + 'ms'; el.appendChild(line); el.classList.add('paced');
+    let left = ms, since = 0, timer = 0, over = false, down = null, at = null; const holds = new Set(), born = performance.now(), mouse = (e) => e.pointerType === 'mouse';
+    const end = () => { if (over) return; over = true; clearTimeout(timer); ac.abort(); el.classList.remove('held'); resolve(); };
+    const run = () => { if (over || holds.size || since) return; since = performance.now(); timer = setTimeout(end, left); el.classList.remove('held'); };
+    const hold = (why) => { if (over) return; holds.add(why); if (since) { clearTimeout(timer); left = Math.max(0, left - (performance.now() - since)); since = 0; } el.classList.add('held'); };
+    const free = (why) => { if (over || !holds.delete(why) || holds.size) return; run(); };
+    on(el, 'pointermove', (e) => { if (!mouse(e)) return; if (!at) at = { x: e.clientX, y: e.clientY }; else if (!holds.has('over') && Math.hypot(e.clientX - at.x, e.clientY - at.y) > 3) { PACE_KNOWN = true; hold('over'); } });
+    on(el, 'pointerleave', (e) => { if (mouse(e)) { at = null; down = null; free('over'); free('press'); } }); // a mouse button let go somewhere else is never heard of here
+    on(el, 'pointerdown', (e) => { if (e.button > 0) return; down = { at: performance.now(), x: e.clientX, y: e.clientY }; hold('press'); });
+    on(el, 'pointerup', (e) => { const d = down; down = null; free('press'); if (!d) return; const long = performance.now() - d.at >= PACE.tap; if (long) PACE_KNOWN = true;
+      if (!long && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && performance.now() - born > PACE.guard && !e.target.closest('.card, button, a')) { PACE_KNOWN = true; end(); } });
+    on(el, 'pointercancel', () => { down = null; free('press'); });
+    on(el, 'contextmenu', (e) => e.preventDefault()); // a long press is the hold, not a menu
+    on(el, 'click', (e) => { if (!e.target.closest('.card')) return; setTimeout(() => { const lb = document.getElementById('lightbox'); if (over || !lb || !lb.firstElementChild) return; hold('look'); // its card, opened large: the notice waits under it
+      const mo = new MutationObserver(() => { if (!lb.firstElementChild) { mo.disconnect(); free('look'); } }); mo.observe(lb, { childList: true }); }, 0); });
+    on(document, 'visibilitychange', () => { if (document.hidden) hold('away'); else free('away'); }); if (document.hidden) hold('away');
+    on(document, 'keydown', (e) => { if (e.defaultPrevented || document.querySelector('dialog[open], #overlayHost .overlay, #lightbox .lightbox')) return; const a = document.activeElement;
+      if (e.key === 'Escape' || ((!a || a === document.body) && (e.key === 'Enter' || e.key === ' '))) { e.preventDefault(); end(); } });
+    finish = end; run(); });
+  return { done, stop: () => finish() }; }
+// `duration` was how long the notice slept with the pause off; it is now the least a timed notice stays (0: its words decide).
+// `you`: '' or 'you' (the notice is about you: marked, and longer) or 'gain' (it paid you).
+async function presentNotice(heading, line, card, isEvent, duration, waitForPlayer = false, details = null, you = '') {
   const banner = document.createElement('section');
-  banner.className = isEvent ? 'playbanner event' : 'playbanner';
+  banner.className = (isEvent ? 'playbanner event' : 'playbanner') + (you ? ' you' + (you === 'gain' ? ' gain' : '') : '');
   banner.setAttribute('aria-label', heading);
   const content = document.createElement('div');
   content.className = 'what';
@@ -7383,7 +7527,7 @@ async function presentNotice(heading, line, card, isEvent, duration, waitForPlay
   banner.appendChild(content);
   document.body.appendChild(banner);
   requestAnimationFrame(() => banner.classList.add('show'));
-  if (waitForPlayer || $('slowMode').checked) {
+  if (waitForPlayer || paceMode() === 'step' || (you && PACE.youWait)) {
     banner.classList.add('wait');
     const button = document.createElement('button');
     button.className = 'primary';
@@ -7392,7 +7536,8 @@ async function presentNotice(heading, line, card, isEvent, duration, waitForPlay
     button.focus({preventScroll:true});
     await new Promise(resolve => button.addEventListener('click', resolve, {once:true}));
   } else {
-    await sleep(duration);
+    if (!PACE_KNOWN && PACE_HINTS++ < PACE.hints) content.insertAdjacentHTML('beforeend', `<small class="pace-hint">${matchMedia('(hover: hover) and (pointer: fine)').matches ? 'It stays while the pointer is on it. Click to move on.' : 'Hold to keep it up. Tap to move on.'}</small>`);
+    await paced(banner, readMs(line + ' ' + (details ? details.textContent : ''), !!you, duration)).done;
   }
   banner.remove();
 }
@@ -7504,6 +7649,7 @@ function showEvent(p, c, {transfers, rolls, swan}) {
 function youSay(text) {
   const verb = (v) => v === 'is' ? 'are' : v === 'has' ? 'have' : v === 'does' ? 'do' : v === 'goes' ? 'go' : /(?:ss|sh|ch|x|z)es$/.test(v) ? v.slice(0, -2) : /[^aeiou]ies$/.test(v) ? v.slice(0, -3) + 'y' : v.slice(0, -1);
   return String(text)
+    .replace(/\bYOU(?:'|’)s The (?=[A-Z])/g, 'your ') // "your Cellar", as it is said: not "your The Cellar" (2026-12-03, night)
     .replace(/\bYOU(?:'|’)s\b/g, 'your')
     .replace(/\bYOU ([a-z]+s)\b(?! (?:WIN|WINS))/g, (m, v) => /^(?:as|is|has|this|its|plus|versus|always|perhaps|across)$/.test(v) && v !== 'is' && v !== 'has' ? m : 'you ' + verb(v))
     .replace(/\b(you [a-z]+ and )([a-z]+s)\b/g, (m, lead, v) => lead + verb(v))
@@ -7550,8 +7696,59 @@ function actionOutcome(p, a, before, result, lines) {
   if (a.t === 'hail') return `${actor} attempted a Hail Mary${result ? ' and collected ' + usd(banked) : ' and the prayer went unanswered'}.`;
   return lines.filter(line => !line.startsWith('***')).at(-1) || `${actor} finished the action.`;
 }
-async function showPlay(g, p, a, line) {
-  const card = a.c || a.a || a.h || null;
+// THE WHOLE TURN, KEPT (2026-12-03, night). "Last turn:" under BOT's cash held one sentence, the last one, and after a turn that ended
+// in a pass that sentence was "BOT passed." Now each thing a rival does in a turn is kept (S.turns, by seat, until that seat's next
+// turn begins): the sentence it was given, its card, whether it was about you, and a few words for it (briefOf). The line under
+// BOT's cash is the turn in those few words, and so is the news line when your turn begins; either opens the whole turn as a list.
+function turnOf(q) { return (S && S.turns && S.turns[q.idx]) || null; }
+function noteTurn(g, p, a, line, you, brief) { const all = (S.turns ||= {}); let t = all[p.idx];
+  if (!t || t.round !== g.turnNo) t = all[p.idx] = { round: g.turnNo, items: [] };
+  if (a.t === 'pass') { t.passed = true; return; }
+  t.items.push({ line, brief, you, card: a.c || a.a || a.h || null }); }
+function briefOf(p, a, bal, result, lines, line, defended) { const banked = p.pros - bal.pros, gain = banked > 0 ? ' +' + usd(banked) : '';
+  const of = (q, c) => `${q === S.me ? 'your' : q.name + '’s'} ${c.name.replace(/^The /, '')}`; // the article goes: "your Cellar" is how it is said
+  if (a.t === 'sell') return result === false ? `kept ${a.a.name}` : `sold ${a.a.name}${gain}`;
+  if (a.t === 'hail') return result ? `Hail Mary answered${gain}` : 'Hail Mary unanswered';
+  if (a.t === 'pull') { const o = p.lastPull && p.lastPull.out, say = { eat: 'nothing', refund: 'coins back', coffee: 'a coffee', energy: 'an RL80 Energy', beer: 'a beer', candle: 'a candle', jackpot: 'the jackpot' }[o];
+    return `vending machine: ${say || (o && !p.lastPull.kept ? 'a can, lost' : 'a can')}${gain}`; }
+  if (a.t === 'payclear' && a.h) return `paid to clear ${a.h.name}`;
+  if (a.t === 'sellgrace' && a.c) return `sold ${a.c.name}${gain}`;
+  if (a.t === 'uncork' && a.a) return `uncorked ${a.a.name}`;
+  if (a.t === 'candle') return 'bought a candle';
+  if (a.t === 'can') return 'took a can';
+  if (a.t === 'treat' && a.target) return `a can for ${a.target === S.me ? 'you' : a.target.name}`;
+  if (a.t === 'play') { const c = a.c, t = a.choice && a.choice.target, on = t && t !== p ? ' on ' + (t === S.me ? 'you' : t.name) : '';
+    if (result === false || defended || lines.some((l) => l.includes(' cancels ') || l.includes('no CONSENSUS'))) return `${c.name}${on}, blocked`;
+    if (c.audit && c.auditOn) return `${c.name}: ${c.found ? c.found.name + ' discarded' : 'no Calamity found'}`;
+    if (c.box && c.boxFrom) return `${c.name}: ${c.boxPaid ? (c.boxFrom === S.me ? 'you' : c.boxFrom.name) + ' paid ' + usd(c.boxPaid) : 'nothing for the box'}`;
+    if (c.holds && c.heldAsset && lines.some((l) => l.includes(' waits, and cannot be sold'))) return `${c.name}: ${of(c.heldOf, c.heldAsset)} waits`;
+    if (c.short && c.on && c.onPlayer) return `${c.name} on ${of(c.onPlayer, c.on)}`;
+    if (c.type === 'asset') return `added ${c.name}`;
+    if (c.type === 'location') return `visited ${c.name}`;
+    if (c.type === 'trader') return `seated ${c.name}`;
+    return `${c.name}${on}${gain}`; }
+  let s = String(line).replace(/^\W+/, '').replace(p.name + ' ', '').replace(/\.$/, ''); const cut = s.search(/[.:] /); if (cut > 12) s = s.slice(0, cut); // any other kind of action: the head of its sentence
+  return s.length > 46 ? s.slice(0, 44).replace(/\s+\S*$/, '') + '…' : s; }
+function turnBriefHTML(t) { const first = t.items.filter((x) => x.you), rest = t.items.filter((x) => !x.you); // what was done to you comes first: the line is cut where its room ends, and the list has the order
+  return t.items.length ? [...first, ...rest].map((x) => `<span class="tb${x.you ? ' you' : ''}">${esc(x.brief)}</span>`).join(' · ') : 'passed'; }
+function lastTurnHTML(g, q, tag, cls) { const t = turnOf(q); if (!t) return ''; const now = g.active === q && S.running && t.round === g.turnNo;
+  return `<${tag} class="${cls}" data-turn role="button" tabindex="0" title="${esc(q.name)}’s ${now ? 'turn so far' : 'last turn'}, in full">${now ? 'This turn' : 'Last turn'} <i aria-hidden="true">▸</i> ${turnBriefHTML(t)}</${tag}>`; }
+function feedLine(line) { const f = $('feed'); f.hidden = false; f.classList.remove('turn'); f.removeAttribute('tabindex'); f.removeAttribute('title'); f.onclick = f.onkeydown = null; f.textContent = line; }
+function feedTurn(g, q) { const f = $('feed'), t = turnOf(q); if (!t || t.round < g.turnNo - 1) return; const open = () => showTurn(g, q);
+  f.hidden = false; f.classList.add('turn'); f.tabIndex = 0; f.title = `${q.name}’s last turn, in full`;
+  f.innerHTML = `<b>${esc(q.name)}’s turn</b> <i aria-hidden="true">▸</i> ${turnBriefHTML(t)}`;
+  f.onclick = open; f.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; }
+function showTurn(g, q) { const t = turnOf(q), host = $('overlayHost'); if (!t || host.innerHTML) return;
+  const now = g.active === q && S.running && t.round === g.turnNo;
+  host.innerHTML = `<div class="overlay"><div class="box turn-box"><div class="kind">${esc(`${q.name}’s ${now ? 'turn so far' : 'last turn'} · round ${t.round}`)}</div><ol class="turn-list"></ol><button class="primary" id="turnDone">Close</button></div></div>`;
+  const list = host.querySelector('.turn-list');
+  for (const x of t.items) { const li = document.createElement('li'); li.className = (x.you ? 'you' : '') + (x.card ? '' : ' no-card'); if (x.card) { const el = cardEl(x.card); el.title = x.card.name; li.appendChild(el); }
+    const p = document.createElement('p'); p.textContent = x.line; li.appendChild(p); list.appendChild(li); }
+  if (!t.items.length) list.innerHTML = `<li class="no-card"><p>${esc(q.name)} passed.</p></li>`;
+  const shut = () => { host.innerHTML = ''; }; host.querySelector('#turnDone').onclick = shut; host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) shut(); }; }
+async function showPlay(g, p, a, line, you = '') {
+  const card = a.c || a.a || a.h || null, turn = turnOf(p);
+  if (a.t === 'pass' && turn && turn.items.length) return; // BOT'S TURN AT READING PACE: "BOT passed." after a turn of plays you have just read is nothing to read (it was a notice of its own, and a Continue)
   if (a.t === 'play' && card) {
     const src = panelOf(p); const from = (src && src.querySelector('.minihand')) || src;
     const tgt = a.choice && a.choice.target;
@@ -7561,11 +7758,25 @@ async function showPlay(g, p, a, line) {
     } else if (tgt && (card.type === 'remedy' || card.type === 'grace')) to = panelOf(tgt);
     await flyFace(card, from, to);
   }
-  p.lastLine = line;
-  await presentNotice(p.name, line, card, false, a.t === 'pass' ? 1100 : 2600);
+  await presentNotice(p.name + (you ? ' → you' : ''), line, card, false, 0, false, null, you);
 }
-function bell(r) { const host = $('overlayHost'); const rows = S.g.players.map((q) => `<div>${esc(q.name)}${q.trader ? ' · ' + esc(q.trader.name) : ''} — <b>${usd(q.cash)}${S.g.netWorth(q) > q.cash ? ' + ' + usd(S.g.netWorth(q) - q.cash) + ' on paper' : ''}</b>, ${q.deeds} candle${q.deeds === 1 ? '' : 's'}${q.hailUsed ? ', Hail Mary spent' : ''}</div>`).join('');
-  host.innerHTML = `<div class="overlay"><div class="box"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div>${rows}<button class="primary" id="again">Deal again</button><button id="review">Review the table</button>${binderBell()}</div></div>`;
+// THE RESULT (2026-12-03, Endings; it was a heading, a line a player and two buttons). Both desks, the winner's first and lit: the
+// Trader, what the desk is worth, and three counts from the game. Over them, how it was won: the play that took the winner past the
+// goal, in the sentence the table gave it at the time (S.crossed), and how far the other finished from it. Under them the two buttons
+// side by side, and what the binder gained, kept to what one screen holds (the rest is in the binder, a tap away).
+function bell(r) { const host = $('overlayHost'), g = S.g, me = S.me, goal = g.winAt, goalSay = goal === 1000 ? '$1 billion' : usd(goal), W = g.winner || null;
+  const worth = (q) => g.netWorth(q), count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const desk = (q) => { const f = q.trader && FACES[q.trader.key], paper = worth(q) - q.cash, st = q.stats;
+    const bits = [count(st.sells || 0, 'Asset sold', 'Assets sold'), st.hail ? `${st.hailWon || 0} of ${count(st.hail, 'prayer', 'prayers')} answered` : 'no prayers', count(st.hazPlayed || 0, 'Calamity landed', 'Calamities landed')];
+    return `<figure class="end-desk${q === W ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="">` : '<span></span>'}<figcaption><span class="who"><b>${esc(q.name)}</b>${q.trader ? ' · ' + esc(q.trader.name) : ''}</span><strong class="sum">${usd(worth(q))}</strong><small>${paper > 0 ? usd(paper) + ' of it on paper · ' : ''}${bits.join(' · ')}</small></figcaption></figure>`; };
+  const cross = W && (S.crossed || {})[W.idx], L = W && g.players.find((q) => q !== W);
+  const how = !W ? `Nobody reached ${goalSay} in ${r.turns} rounds.` : cross && cross.line ? `${cross.line} That took ${W === me ? 'you' : W.name} past ${goalSay} in round ${cross.round}.` : `${W === me ? 'You' : W.name} passed ${goalSay} in round ${cross ? cross.round : r.turns}.`;
+  const gap = !L ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${usd(worth(W) - worth(L))} behind: the richer desk takes it.` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
+  host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">Deal again</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
+  if (W) endSound(W === me); // THE CLOSING BELL
+  { const lim = PHONE.matches ? [6, 1] : [14, 3], nb = host.querySelector('.bell-new'), ul = host.querySelector('.bell-awards'); // one screen: the rest is in the binder
+    if (nb && nb.children.length > lim[0] + 1) { const more = nb.children.length - lim[0]; [...nb.children].slice(lim[0]).forEach((e) => e.remove()); nb.insertAdjacentHTML('beforeend', `<button type="button" class="bell-more" aria-label="${more} more new cards: open your binder">+${more}</button>`); nb.lastElementChild.onclick = () => binderOpen('cards'); }
+    if (ul && ul.children.length > lim[1]) { const more = ul.children.length - lim[1]; [...ul.children].slice(lim[1]).forEach((e) => e.remove()); ul.insertAdjacentHTML('beforeend', `<li class="more">and ${more} more award${more === 1 ? '' : 's'}, in your binder</li>`); } }
   host.querySelector('#again').onclick = () => { host.innerHTML = ''; $('deal').click(); };
   host.querySelector('#review').onclick = () => { host.innerHTML = ''; const h = $('hist'); h.open = true; render(); h.scrollIntoView({ behavior: 'smooth' }); };
   host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) host.querySelector('#review').click(); };
@@ -7734,6 +7945,14 @@ function markCoachPick(action) {
   });
 }
 // THE FINAL TURN: while the round is being played out with someone at the goal. null when nobody is there (or the game is over).
+// END TURN, WITH A PLAY LEFT (2026-12-03, Endings). playLeft(): what the Coach would still do this turn (the play a bot in your seat
+// would make before passing), or null. Only then does End turn ask: on a turn the Coach would end itself, one tap ends it. The ask is
+// the button's own second tap, within six seconds and before anything else is done (endAsking); no window to dismiss.
+function playLeft() { const g = S.g, me = S.me; if (!S.running || !S.mainResolve) return null;
+  const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) return null; // you have your billion: ending the turn is the play
+  const best = acts().filter((a) => a.t !== 'pass' && a.t !== 'pull' && !COACH.holdsFor(g, me, a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s)[0];
+  return best && best.s > 1 ? best.a : null; }
+function endAsking(g, me) { const a = S.endAsk; return !!a && a.g === g && a.turn === g.turnNo && a.acts === (me.stats.acts || 0) && Date.now() - a.at < 6000; }
 function finalTurn(g) { if (!S || !S.running || !g || g.over || !g.rules.finishRound) return null;
   const there = g.players.filter((q) => g.netWorth(q) >= g.winAt); if (!there.length) return null;
   const top = [...there].sort((x, y) => g.netWorth(y) - g.netWorth(x))[0];
@@ -7770,7 +7989,8 @@ function coachTips() {
   const holdTip = held.length ? `Hold ${heldNames.slice(0, 2).join(' and ')}${heldNames.length > 2 ? ' and the rest' : ''}: ${g.nextFate().name} next round is the better market` : '';
   const scored = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the vending machine is a temptation, not advice (2026-11-28) */ && !held.includes(a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
   markCoachPick(scored[0]?.a);
-  if (!scored.length) { $('coachTxt').textContent = holdTip ? holdTip + '. End your turn.' : 'Nothing playable — pass and bank up next turn.'; return; }
+  if (!scored.length) { if (holdTip) $('coachTxt').innerHTML = `<strong id="coachPickText">Hold, and end your turn.</strong><span class="coach-outcome">${esc(holdTip)}.</span>`; // 2026-12-03 (night): it was one sentence of three lines on a phone, and the page was 13px too tall
+    else $('coachTxt').textContent = 'Nothing playable — pass and bank up next turn.'; return; }
   const seen = new Set(); const tips = [];
   for (const x of scored) { if (tips.length && x.s <= 8) break; const l = cap(coachLabel(g, me, x.a)); if (!seen.has(l)) { seen.add(l); tips.push(l); } if (tips.length === 3) break; }
   if (holdTip) tips.splice(1, 0, holdTip); // first among the other plays
@@ -7986,6 +8206,7 @@ function renderEffectList(area, effects) {
 }
 function render() {
   if (!S) return; const g = S.g, me = S.me; const mine = !!S.mainResolve; const A = acts();
+  { const C = (S.crossed ||= {}); for (const q of g.players) { if (g.netWorth(q) < g.winAt) delete C[q.idx]; else if (!C[q.idx]) C[q.idx] = { line: null, round: g.turnNo }; } } // ENDINGS: when each player passed the goal (a Market Report or a payout at the start of a turn has no sentence of its own); forgotten if they fall back under it
   // The drawer: your desk pulls out over your rival's on your turn and slides back on theirs.
   // The handle overrides that until the turn changes hands.
   if (S.drawerTurn !== g.active) { S.drawerTurn = g.active; S.drawerPulled = null; }
@@ -8062,12 +8283,12 @@ function render() {
       <button type="button" class="rival-more" aria-expanded="${S.rivalOpen ? 'true' : 'false'}" aria-label="${S.rivalOpen ? 'Close' : 'Open'} ${esc(q.name)}’s desk"></button>
       <figure class="rival-deck"><img src="/TCG/rcana/cardBack.webp" alt=""><figcaption>Deck · ${q.deck.length}</figcaption></figure>
       <div class="phead"><span class="stat"><span class="coinrow"><span class="coin five" aria-hidden="true"></span> <b>${usd(q.cash)}</b></span></span>
-      <span class="stat" title="${q.deeds} of 3 candles lit">${shrineHTML(q, 'small')}</span><span class="stat">${q.hailUsed ? 'Hail Mary: spent' : g.rules.rekindle && (q.prayers || 0) > 0 && q.deeds < g.rules.rekindle.need ? 'Hail Mary: candles out' : `Hail Mary: ${g.odds(q)}/${HAIL_DIE_SIDES}`}</span>${q.lastLine ? `<span class="stat last-line">Last turn: ${esc(q.lastLine)}</span>` : '' /* BOT'S TURN FITS THE WINDOW (2026-12-02): the line in .rival-updates below, again, where it costs the desks no row (CSS shows one or the other) */}</div>
+      <span class="stat" title="${q.deeds} of 3 candles lit">${shrineHTML(q, 'small')}</span><span class="stat">${q.hailUsed ? 'Hail Mary: spent' : g.rules.rekindle && (q.prayers || 0) > 0 && q.deeds < g.rules.rekindle.need ? 'Hail Mary: candles out' : `Hail Mary: ${g.odds(q)}/${HAIL_DIE_SIDES}`}</span>${lastTurnHTML(g, q, 'span', 'stat last-line') /* BOT'S TURN FITS THE WINDOW (2026-12-02): the line in .rival-updates below, again, where it costs the desks no row (CSS shows one or the other). 2026-12-03: it is the whole turn in brief, and opens it (lastTurnHTML) */}</div>
       <div class="rival-mini" aria-label="${esc(q.name)}’s portfolio and Relics"></div>
       <section class="trader-seat" aria-label="${esc(q.name)}’s Trader seat"><h3>Trader seat</h3>
         <div class="seat-layout"><div class="trader-card"></div><div><div class="trader-stats"></div><div class="seat-hazards" hidden></div></div><div class="coaster-spot"><button type="button" class="coaster"></button><span class="coaster-tag"></span></div></div></section>
       <div class="rival-updates">${seenOf(q).length && matchMedia('(max-width:40rem)').matches ? `<button type="button" class="chip eye" data-seen title="Look again at what The Audit showed">\uD83D\uDC41 ${seenOf(q).length} seen in The Audit</button>` : '' /* a phone's note, in their opened desk; on a desktop the fan of their hand is large enough to tap, and a line here would cost the desk its one screen */}
-      ${q.lastLine ? `<div class="note" style="margin-top:6px">Last turn: ${esc(q.lastLine)}</div>` : ''}
+      ${lastTurnHTML(g, q, 'div', 'note last-turn')}
 
       </div>`;
     d.insertAdjacentHTML('beforeend', `<div class="holdings-row">
@@ -8077,6 +8298,7 @@ function render() {
       </section></div>`);
     if (seenOf(q).length) { const again = (e) => { e.stopPropagation(); showSeen(g, q); }, mh = d.querySelector('.minihand'), chip = d.querySelector('[data-seen]'); // THE AUDIT: tap their hand, or the note, to look again
       if (mh) { mh.style.cursor = 'pointer'; mh.title = 'Face up: the cards The Audit showed you. Tap to look again.'; mh.onclick = again; } if (chip) chip.onclick = again; }
+    for (const el of d.querySelectorAll('[data-turn]')) { const open = (e) => { e.stopPropagation(); showTurn(g, q); }; el.onclick = open; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } }; } // THE WHOLE TURN, KEPT: the line opens the list
     renderPlayerEffects(d.querySelector('.rival-effects'), g, q);
     renderTraderSeat(d.querySelector('.trader-seat'), q, g);
     renderCoaster(d.querySelector('.coaster'), d.querySelector('.coaster-tag'), q, g, A);
@@ -8288,7 +8510,11 @@ function render() {
       const j = await askMany(`Your price for ${c.name}`, `${held ? 'Sold on the market it brings you about' : 'Played yourself it is worth about'} ${usd(v)}. ${rival.name} has ${usd(rival.cash)}.`, prices.map((x) => usd(x)), 'Never mind'); if (j == null) return;
       const ok = await g.offerSale(me, c, prices[j]);
       await askMany('Your offer', ok ? `${rival.name} buys ${c.name} for ${usd(prices[j])}.` : ok === false ? (rival.cash < prices[j] ? `${rival.name} cannot pay ${usd(prices[j])}.` : `${rival.name} turns down ${c.name} at ${usd(prices[j])}. That was your offer for this turn.`) : 'No offer could be made.', [], 'OK'); render(); }; }
-  $('passBtn').disabled = !mine; $('passBtn').onclick = () => resolveMain({ t: 'pass' });
+  { const b = $('passBtn'), asking = mine && endAsking(g, me); b.disabled = !mine; b.textContent = asking ? 'End turn?' : 'End turn'; b.classList.toggle('asking', asking);
+    b.onclick = () => { const left = asking ? null : playLeft(); // END TURN, WITH A PLAY LEFT (Endings)
+      if (left) { S.endAsk = { g, turn: g.turnNo, acts: me.stats.acts || 0, at: Date.now() }; toast(`You can still ${coachLabel(g, me, left).split(':')[0]}. Tap End turn again to end your turn anyway.`, 6000); render();
+        setTimeout(() => { if (S && S.endAsk && Date.now() - S.endAsk.at >= 5900) { S.endAsk = null; render(); } }, 6050); return; }
+      S.endAsk = null; resolveMain({ t: 'pass' }); }; }
   // The verb, then the rest in an <i>: with your desk out the three stand on one line, and the <i> is left to screen readers (2026-12-02).
   { const note = $('slotNote'); const show = mine && !!g.slots; note.hidden = !show;
     if (show) { const sold = g.rules.sells > 1 ? g.soldNow || 0 : 0; // any number of sales a turn (2026-12-03): Sell is not struck out by a sale; it counts them

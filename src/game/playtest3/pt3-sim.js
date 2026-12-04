@@ -378,6 +378,10 @@ export class Game {
   netWorth(p) { return p.cash + this.portfolioValue(p); }
   // The win is read when the round is complete (RULES.finishRound): anyone at the goal, the richest of
   // them takes it (the player whose turn it was breaks a tie).
+  // THE LAST TURN OF THE GAME (2026-12-03, Endings): true when the win will be read as this turn ends (turn(), below) and someone is at
+  // the goal. Nothing is discarded then: trimming a hand to its limit is a chore with no turn after it. (A player who gets there first
+  // in the round still discards: their rival has a turn to come, and the game is not over until it is.)
+  endsGame(p) { return !(p.extraTurns > 0) && (!this.rules.finishRound || p === this.order[this.order.length - 1]) && this.players.some((q) => this.netWorth(q) >= this.winAt); }
   checkWin(active) {
     if (this.over) return; this.settleShorts();
     const there = this.players.filter((q) => this.netWorth(q) >= this.winAt).sort((x, y) => this.netWorth(y) - this.netWorth(x) || (x === active ? -1 : y === active ? 1 : 0));
@@ -1310,8 +1314,8 @@ export class Game {
         if (extra.t !== 'pass') { const b2 = this.hooks?.beforeAction?.(); const r2 = await this.act(p, extra); p.stats.armsSells = (p.stats.armsSells || 0) + 1; await this.hooks?.onAction?.(p, extra, b2, r2); } }
       this.armsOnly = false;
     }
-    if (p.cdEnd) { p.cdEnd = false; if (p.hand.length) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); this.log(`${p.name} comes down from the sugar and discards a card`); } }
-    while (p.hand.length > this.handLimit(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); p.stats.discards++; }
+    if (p.cdEnd) { p.cdEnd = false; if (p.hand.length && !this.endsGame(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); this.log(`${p.name} comes down from the sugar and discards a card`); } }
+    while (!this.endsGame(p) && p.hand.length > this.handLimit(p)) { const d = await p.policy.discardOne(this, p); p.hand.splice(p.hand.indexOf(d), 1); p.discard.push(d); p.stats.discards++; }
     for (const a of waiting) delete a.waits; // PURGATORY: the turn they waited through is over
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }

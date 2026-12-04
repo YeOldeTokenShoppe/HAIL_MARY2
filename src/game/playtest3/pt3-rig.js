@@ -6,7 +6,9 @@
 //   1. open a tab on a plain file of the same origin:  http://localhost:3000/TCG/rcana/cardBack.webp
 //   2. run this whole file in that tab (paste it in the console, or send it through a browser tool)
 //   3. await __rig(1440, 860)            the desktop table        ·  await __rig(375, 623)   an iPhone 13 mini
-//      await __start('devotion', 'monje') deck and Trader key; deals and stops (decks: devotion, degen, shuffle)
+//      await __start('devotion', 'monje') deck and Trader key; deals and stops (decks: devotion, degen, shuffle). A third argument
+//                                         is how BOT's turn is shown: 'read', 'step' or 'quick' (the default here); __fast() first
+//                                         makes the timed notices go by in a blink
 //      await __playOn(3, 30000)           plays up to 3 rounds or 30 s, the bots' policy choosing for YOU; returns __state()
 //      await __playOn(3, 30000, true)     the same, but YOUR coins are left alone, to try the vending machine by hand (#vendChip,
 //                                         then .tri-c[data-pick=coffee|liquid80|energy] in #overlayHost, then .vend-leave)
@@ -26,9 +28,9 @@ window.__rig = async (w, h) => {
   document.documentElement.style.background = '#222'; document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#222';
   let html = await (await fetch('/playtest3/table.html', { cache: 'no-store' })).text();
   const m = html.indexOf('<script type="module">'); if (m < 0) throw new Error('no module script'); const e = html.indexOf('</scr' + 'ipt>', m);
-  const hook = '\n;window.__T = { get S() { return S; }, get byKey() { return byKey; }, get RULES() { return RULES; }, get FACES() { return FACES; }, get ROSTER() { return ROSTER; }, get RECIPES() { return RECIPES; }, get BINDER_SET() { return BINDER_SET; }, get AWARDS() { return AWARDS; }, get BINDER() { return BINDER; }, get EVENT_SUBTYPES() { return EVENT_SUBTYPES; }, get TRINITY_TEXT() { return TRINITY_TEXT; }, acts: () => acts(), fxText, render, resolveMain, GreedyBot, Game, handPlayReason, binderCount };\n';
+  const hook = '\n;window.__T = { get S() { return S; }, get byKey() { return byKey; }, get RULES() { return RULES; }, get FACES() { return FACES; }, get ROSTER() { return ROSTER; }, get RECIPES() { return RECIPES; }, get BINDER_SET() { return BINDER_SET; }, get AWARDS() { return AWARDS; }, get BINDER() { return BINDER; }, get EVENT_SUBTYPES() { return EVENT_SUBTYPES; }, get TRINITY_TEXT() { return TRINITY_TEXT; }, acts: () => acts(), get PACE() { return typeof PACE === "undefined" ? null : PACE; }, paceMode: () => paceMode(), readMs: (t, y, f) => readMs(t, y, f), turnOf: (q) => turnOf(q), showTurn: (g, q) => showTurn(g, q), presentNotice: (...a) => presentNotice(...a), fxText, render, resolveMain, GreedyBot, Game, handPlayReason, binderCount };\n';
   html = html.slice(0, e) + hook + html.slice(e);
-  const guard = '<base href="/playtest3/table.html"><scr' + 'ipt>(function(){ var no = function(){ throw new Error("storage blocked by the rig"); }; Storage.prototype.setItem = no; Storage.prototype.removeItem = no; Storage.prototype.clear = no; window.__errs = []; window.addEventListener("error", function(ev){ window.__errs.push(String(ev.message || ev.error)); }); window.addEventListener("unhandledrejection", function(ev){ window.__errs.push("rej: " + String((ev.reason && ev.reason.stack) || ev.reason).slice(0, 400)); }); HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; })();</scr' + 'ipt>';
+  const guard = '<base href="/playtest3/table.html"><scr' + 'ipt>(function(){ var no = function(){ throw new Error("storage blocked by the rig"); }; Storage.prototype.setItem = no; Storage.prototype.removeItem = no; Storage.prototype.clear = no; window.__errs = []; window.addEventListener("error", function(ev){ window.__errs.push(String(ev.message || ev.error)); }); window.addEventListener("unhandledrejection", function(ev){ window.__errs.push("rej: " + String((ev.reason && ev.reason.stack) || ev.reason).slice(0, 400)); }); HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; try { Object.defineProperty(document, "hidden", { configurable: true, get: function(){ return !!window.__away; } }); } catch (e) {} })();</scr' + 'ipt>';
   html = html.replace('<head>', '<head>' + guard);
   const f = document.createElement('iframe'); f.id = 'rig'; f.style.cssText = 'width:' + w + 'px;height:' + h + 'px;border:0;display:block;background:#000'; document.body.appendChild(f);
   const doc = f.contentDocument; doc.open(); doc.write(html); doc.close();
@@ -43,7 +45,8 @@ window.__step = async () => {
   const host = d.getElementById('overlayHost');
   if (host && host.children.length) {
     const yes = host.querySelector('#aYes'); if (yes) { yes.click(); return 'offer:yes'; }
-    const row = host.querySelector('#pickRow .card, #peekRow .card'); if (row) { row.click(); return 'pick:card'; }
+    const audit = host.querySelector('.audit-box'); // The Audit shows a hand: only a Calamity in it can be picked (a tap on another card opens it large), and then the books are closed
+    const row = audit ? audit.querySelector('#pickRow .card.playable') : host.querySelector('#pickRow .card, #peekRow .card'); if (row) { row.click(); return 'pick:card'; }
     const b = host.querySelector('button.primary') || host.querySelector('button'); if (b) { b.click(); return 'overlay:' + b.textContent.trim().slice(0, 28); }
   }
   const lb = d.querySelector('#lightbox'); if (lb && lb.children.length) { const c = lb.querySelector('.lbx') || lb.querySelector('button'); if (c) { c.click(); return 'lightbox:close'; } }
@@ -54,11 +57,14 @@ window.__step = async () => {
 window.__state = () => { const S = W().__T.S, g = S.g; if (!g) return { noGame: true };
   const pl = (p) => p && ({ name: p.name, trader: p.trader && p.trader.key, cash: p.cash, purse: p.purse, pulls: p.stats.pulls || 0, sips: p.sips || {}, hand: p.hand.map((c) => c.key), invest: p.invest.map((c) => c.key), arts: p.artifacts.map((c) => c.key), seeds: p.seeds.map((c) => c.key), standing: (p.standing || []).map((c) => c.key), haz: p.hazards.map((c) => c.key), deeds: p.deeds, miracles: p.miracles, deck: p.deck.length, scandal: !!(p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) });
   return { round: g.turnNo, over: g.over, winner: g.winner && g.winner.name, active: g.active && g.active.name, drawResolve: !!S.drawResolve, mainResolve: !!S.mainResolve, me: pl(S.me), bot: pl(g.players.find((q) => q !== S.me)), errs: __realErrs() }; };
-// Enter the table, choose the deck and the Trader, switch the pauses off, deal.
-window.__start = async (deck, starter) => { const d = D(); if (__shown(__q('#enterTable'))) { __q('#enterTable').click(); await __wait(500); }
+// Enter the table, choose the deck and the Trader, set how BOT's turn is shown (quick unless told), deal.
+// __fast(): the timed notices of BOT's turn go by in a blink (for playing games through); it lasts until the rig is loaded again.
+window.__fast = () => { const P = W().__T.PACE; if (P) { P.quick = .02; P.quickMin = 60; } return P; };
+window.__start = async (deck, starter, pace) => { const d = D(); if (__shown(__q('#enterTable'))) { __q('#enterTable').click(); await __wait(500); }
   if (deck) { const sel = d.getElementById('meDeck'); sel.value = deck; sel.dispatchEvent(new Event('change', { bubbles: true })); await __wait(300); }
   if (starter) { const st = d.getElementById('meStarter'); st.value = starter; st.dispatchEvent(new Event('change', { bubbles: true })); await __wait(200); }
-  const slow = d.getElementById('slowMode'); if (slow && slow.checked) { slow.checked = false; slow.dispatchEvent(new Event('change', { bubbles: true })); }
+  const slow = d.getElementById('slowMode'); if (slow && slow.checked) { slow.checked = false; slow.dispatchEvent(new Event('change', { bubbles: true })); } // a build from before 2026-12-03 (night)
+  const pc = d.getElementById('pace'); if (pc) { pc.value = pace || 'quick'; pc.dispatchEvent(new Event('change', { bubbles: true })); } // BOT's turn: 'read', 'step' or 'quick' (the rig's default)
   d.getElementById('deal').click(); await __wait(1200); return __state(); };
 // Play on: the table's prompts are stepped through, and on YOUR main action the bots' policy (GreedyBot) chooses.
 window.__playOn = async (rounds, maxMs, noPull) => { const T = W().__T, t0 = Date.now(); let S = T.S; const start = S.g ? S.g.turnNo : 0; let idle = 0;
