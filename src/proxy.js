@@ -1,7 +1,16 @@
+import { NextResponse } from 'next/server'
 import { clerkMiddleware } from '@clerk/nextjs/server'
 
 // Simple Clerk middleware - all routes are public by default
-export default clerkMiddleware()
+const withClerk = clerkMiddleware()
+
+export default function proxy(request, event) {
+  // This public, browser-only demonstration does not use Clerk or real wallets.
+  if (request.nextUrl.pathname === '/sanctuary' || request.nextUrl.pathname === '/sanctuary/') {
+    return NextResponse.next()
+  }
+  return withClerk(request, event)
+}
 
 export const config = {
   matcher: [
