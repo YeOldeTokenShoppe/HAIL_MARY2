@@ -396,6 +396,10 @@ button:disabled{opacity:.4;cursor:default}
 .vend-attrs .tri-pathos span,.vend-attrs .tri-logos span{top:calc(100% + .1rem)}.vend-attrs .tri-pathos em,.vend-attrs .tri-logos em{top:calc(100% + 1.2rem)}
 .vend-attrs .tri-c:hover b,.vend-attrs .tri-c:focus-visible b{transform:scale(1.08);box-shadow:0 0 0 3px #3ff3ff88}.vend-attrs .tri-c:focus-visible{outline:none}.vend-attrs .tri-c:active b{transform:scale(.96)}
 .vend-attrs .tri-c.full em{background:#ff9a8f}
+/* THE COACH'S PICK on the machine (2026-12-04): the trait whose drink it would press, ringed in the Coach's teal as its pick is in The Audit */
+.vend-attrs .tri-c.coach b{box-shadow:0 0 0 3px var(--teal),0 0 .6rem #4fc3a1aa}
+.vend-attrs .tri-c.coach em{box-shadow:0 0 0 2px var(--teal)}
+.vend-attrs.spent .tri-c.coach b,.vend-attrs.spent .tri-c.coach em{box-shadow:none}
 .vend-attrs.spent .tri-c{cursor:default}.vend-attrs.spent .tri-c em{opacity:.35}.vend-attrs.spent .tri-c:hover b{transform:none;box-shadow:none}
 .vend-cap:empty{display:none}
 .vend-cap b{font-size:.98rem;letter-spacing:.04em;color:#fff}
@@ -944,6 +948,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 .box.offer .hail-die.parade-die{width:4.2rem;font-size:1.6rem}.box.offer .offer-line strong{font-size:1.35rem}.offer-up{color:#8fe3a0}.offer-down{color:#ff9a8f}.offer-note{display:block;opacity:.75;margin-top:.4rem}.offer-note.offer-ahead{opacity:1;color:#ffe9a8}
 .parade-rolls{list-style:none;padding:0;margin:.55rem 0;display:grid;gap:.35rem;max-height:40dvh;overflow:auto}
 .parade-rolls li{display:flex;gap:.6rem;align-items:center;font-size:.85rem;line-height:1.3}
+.parade-rolls li.level{display:block;text-align:center} /* THE BLACK SWAN, LEVEL (2026-12-04): no die, so no row to keep */
 .hail-die.parade-die{flex:none;width:2.8rem;margin:0;font-size:1.15rem}
 .parade-rolls.rolling li>span:last-child{color:transparent}
 .parade-rolls strong{color:var(--paper)}
@@ -2096,16 +2101,16 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <h3>Your turn</h3>
     <ol>
       <li><strong>Draw two cards.</strong> Tap your deck. Just before you draw, anything standing on your desk acts by itself: a Stablecoin pays, a planted Seed Round blooms, the Niño arrives at The Nativity.</li>
-      <li><strong>Do up to three things, in any order.</strong> <b>Buy</b> one Asset. <b>Sell</b> as many of your Assets as you like. The price on the card is not a promise: when you go to sell, the d8 is rolled and the market makes its offer (1: $100M under, 2: $50M under, 3: $25M under, 4 and 5: the printed price, 6: $25M over, 7: $50M over, 8: $100M over). Take it, or hold: the Asset stays with you, and you may ask about your others this turn, but not that one again until your next turn. Meme Coin, Racehorse and Oil Field Claim keep their own roll; a sold Asset goes to your discard pile, and comes round again when the deck is reshuffled. And take one <b>main action</b>: play any other card, pay $30M to clear one of your Calamities, or attempt a Hail Mary. A coin in the vending machine costs no action, and neither do four cards, each once a turn: The Short, The Audit, Lost Soul and Day of the Dead. You may do all three, some, or none; select <b>End turn</b> when you are done. Reading a card is free.</li>
+      <li><strong>Do up to three things, in any order.</strong> <b>Buy</b> one Asset. <b>Sell</b> as many of your Assets as you like. The price on the card is not a promise: when you go to sell, the d8 is rolled and the market makes its offer (1: $100M under, 2: $50M under, 3: $25M under, 4 and 5: the printed price, 6: $25M over, 7: $50M over, 8: $100M over). Take it, or hold: the Asset stays with you, and you may ask about your others this turn, but not that one again until your next turn. Meme Coin, Racehorse and Oil Field Claim keep their own roll; a sold Asset goes to your discard pile, and comes round again when the deck is reshuffled. And take one <b>main action</b>: play any other card, pay $30M to clear one of your Calamities, or attempt a Hail Mary. Four cards are <b>bonus plays</b>: The Short, The Audit, Lost Soul and Day of the Dead. A bonus play does not use up your main action, so you may make it as well; each of the four may be played once a turn. A coin in the vending machine does not use it up either. You may do all three, some, or none; select <b>End turn</b> when you are done. Reading a card is free.</li>
       <li><strong>Finish your turn.</strong> If you have more than seven cards in hand, choose cards to discard until you have seven (eight, as The Octobot).</li>
     </ol>
     <p><strong>Winning.</strong> The round is always played out. When it ends, anyone holding $1 billion or more wins; if both players are there, the richer one takes it.</p>
-    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever plays as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for its player (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4, and each does one thing. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails.</p>
+    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever plays as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for its player (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4, and each does one thing. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails, and it goes back to your rival’s hand with the money it cost them. It has cost them their action for the turn, and they may play it again on a later one.</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike, and a strike puts your Trader in scandal: they draw blind, the top card of the deck with no choice. A second strike changes nothing more. Lighting a candle returns a Trader to good standing, but not while a Scandal sits on your desk.</p></details>
     <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates Perpetuals: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Stablecoin) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
-    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul takes no action: it lights a candle, or two if your rival has more cash than you. Day of the Dead takes none either: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was turned away, or has since been cleared; one still on your rival’s desk is not there). The Audit takes no action either: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. <strong>Special Offer</strong> halves the price of every Asset for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action each turn, after their usual three, for the rest of the game. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: each lights a candle. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
-    <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and takes no action, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
-    <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it costs no action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink raises one of your three traits by a point, for the rest of the game: <strong>Coffee</strong>, see clearly (Insight); <strong>Fluid80 Tea</strong>, keep your cool (Nerve); <strong>Hopium Hops</strong>, create a buzz (Influence). You can win without going near it.</p></details>
+    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart, or has since been cleared; one that Nerve turned away is back in your hand, and one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash (as you do when it is the first Market Report of the game) there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves the price of every Asset for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action each turn, after their usual three, for the rest of the game. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: each lights a candle. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
+    <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and is a bonus play, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
+    <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink raises one of your three traits by a point, for the rest of the game: <strong>Coffee</strong>, see clearly (Insight); <strong>Fluid80 Tea</strong>, keep your cool (Nerve); <strong>Hopium Hops</strong>, create a buzz (Influence). Which is worth most depends on the game: Tea when your rival’s deck is full of Calamities, as Degen’s is, and Coffee in the General shuffle, where the cards you look at and leave are your rival’s next draws. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Fire Horse, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble, the Hail Mary, or your Trader’s Nerve), you may spend a Miracle to roll it again.</p></details>
     <details><summary>Candles and the Hail Mary</summary><p>Candles are lit by Graces, the Feast, The Nativity, Lost Soul and Day of the Dead, up to three. You may spend your main action to attempt a Hail Mary. <strong>The prayer burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may pray again. (While The Rosary is equipped your candles do not burn.) Your first prayer pays $200M if it is answered; any later one pays $100M. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. The Gambler’s Lucky Streak adds one more. Your desk shows the odds after card effects. An answered prayer also clears your Calamities. On a miss you may spend a Miracle to roll again.</p></details>
     <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Most awards give one card an <strong>engraved gold frame</strong>, in your binder and whenever you enlarge it (tap a card in the binder to see it large). It is a finish: it never changes what the card does. Your binder is kept in this browser.</p></details>
@@ -3134,15 +3139,15 @@ const DESIGNS = [
   // LOST SOUL (2026-12-03; Michelle's name and her card: Degen's candle). An Opportunity that takes no action (`free`: one a turn, beside
   // the main action, as The Short is). It lights `lights` candles, or `behind` of them while a rival holds more cash than its player.
   // The trial (PLAYTEST3.md, "five new lines for cards"): a candle that costs the main action is not prayed on; this one is.
-  D('lostsoul', 'Lost Soul', 'event', 1, { played: true, free: true, lights: 1, behind: 2, text: 'No action: light a candle. If your rival has more cash than you, light two' }),
+  D('lostsoul', 'Lost Soul', 'event', 1, { played: true, free: true, lights: 1, behind: 2, text: 'Bonus play: light a candle. If your rival has more cash than you, light two' }), // "Bonus play" since 2026-12-04, here and on the two cards below: they said "No action" (Michelle: "will probably not be understood")
   // DAY OF THE DEAD (2026-12-03; Michelle's name and her card: Degen's second candle). No action, as Lost Soul. It lights a candle for
   // each Calamity in its player's discard pile (`lights: 'dead'`): the frauds they have played, and the Calamities of theirs that were
   // turned away or have been cleared. One still sitting on a rival is not in the pile.
-  D('muertos', 'Day of the Dead', 'event', 1, { played: true, free: true, lights: 'dead', text: 'No action: light a candle for each Calamity in your discard pile' }),
+  D('muertos', 'Day of the Dead', 'event', 1, { played: true, free: true, lights: 'dead', text: 'Bonus play: light a candle for each Calamity in your discard pile' }),
   // THE AUDIT (back in the set on 2026-12-03, as an Opportunity; it was a Relic until 2026-11-21, kept on file below). Devotion's look
   // at the rival's hand: it takes no action (`free`), opens the hand to its player, and one Calamity found there is discarded (`audit`),
   // to its owner's own discard pile. In the trial it had to take no action and be cheap to be played at all.
-  D('audit', 'The Audit', 'event', 1, { played: true, free: true, audit: true, text: 'No action: look at your rival’s hand and discard one Calamity from it' }),
+  D('audit', 'The Audit', 'event', 1, { played: true, free: true, audit: true, text: 'Bonus play: look at your rival’s hand and discard one Calamity from it' }),
   // LIMIT ORDER (2026-12-01, Michelle's pick for The Offering's place): the first card that plays with the market's offer. It is not
   // played as an action: when the die offers less than an Asset's price, discard this from your hand and the sale fills
   // at the price: the die is ignored (`limit`; sellAsset() in the engine). As a sell limit works. Free.
@@ -3515,10 +3520,14 @@ const TRINITY = {
 //   ethos   INFLUENCE  a Calamity you play that your rival's Nerve would turn away lands anyway on a d8 roll of this or lower
 //   pathos  NERVE      a Calamity played on you fails on a d8 roll of this or lower; and when the market's offer die shows
 //                      less than this, it is rolled again (you hold out for a second offer)
+//                      (since 2026-12-04 the Calamity that fails goes back to its owner's hand with its price: pt3-sim.js, rules.nerveBack)
 // Liquidity is gone from the traits: every player starts with the same money. The Influence numbers were dealt afresh to suit
 // (pt3-trial-trait3.mjs: FIT_INFL), so a Trader's three no longer add up to eight.
 const ATTRS = {
-  investigadora: { logos: 4, ethos: 2, pathos: 1 }, // Marisol: she reads everything
+  // MARISOL'S NERVE IS 2 (2026-12-04; it was 1). At 1 she was the last of the eleven with her own deck: 45% against 50 to 53 for
+  // Devotion's other four, and still four or five behind them when every one of them drank the Tea. At 2 she stands with them
+  // (PLAYTEST3.md, "Trials for Nerve and Insight" and "The vending machine in the trials"). The Influencer keeps her 1: she holds 50%.
+  investigadora: { logos: 4, ethos: 2, pathos: 2 }, // Marisol: she reads everything
   bot:           { logos: 4, ethos: 1, pathos: 3 }, // The Octobot: all calculation, no name to lose
   celebridad:    { logos: 3, ethos: 4, pathos: 1 }, // The Influencer: her name is the product
   unicornio:     { logos: 3, ethos: 3, pathos: 2 }, // Eugene
@@ -3563,7 +3572,8 @@ const TRINITY_TEXT = {
   garth: "In a bear market, your Assets sell for more instead of less.",
   general: "When a Calamity fails against your Nerve, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
-  unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $50M.",
+  // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
+  unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $25M.",
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset sells for $50M more.",
@@ -3581,7 +3591,7 @@ const TRINITY_TEXT = {
   mine: "Every second round held: worth $25M more.",
   // THE SHORT takes no action since 2026-12-03 (pt3-sim.js: rules.shortFree): one a turn, beside the main action. Its printed line was
   // "Pin to a rival's Asset. When it goes, collect $100M; a bull market voids it."
-  short: "No action: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.",
+  short: "Bonus play: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.", // "Bonus play" since 2026-12-04: it said "No action" (Michelle: "will probably not be understood")
   perp: "Leverage: it sells for double. A bear market liquidates it.",
   stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
@@ -3708,7 +3718,12 @@ PT3.cava = { ...(PT3.cava || {}), uncork: false, text: 'Vintage: it sells for $2
 // "ok change the text for now". The cards' own lines are TRINITY_TEXT (trinity.js); these are the engine's and the table's words.
 PT3.bono = { ...(PT3.bono || {}), text: 'Grandmother’s gift: worth $25M more every second round held, and a bear market does not lower its price' };
 PT3.mine = { ...(PT3.mine || {}), text: 'Every second round held, worth $25M more' };
-PT3.short = { ...(PT3.short || {}), text: 'No action: play it on an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }; // rules.shortFree (2026-12-03)
+PT3.short = { ...(PT3.short || {}), text: 'Bonus play: pin it to an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }; // rules.shortFree (2026-12-03); "Bonus play" since 2026-12-04 (it said "No action")
+// EUGENE'S SPECTACLE COUNTS $25M ON EACH UNSOLD ASSET (2026-12-04). It was $50M, which designs.js keeps for Playtest 2. He headed both
+// tables: 55% with his own deck and 63% in the General shuffle; at $25M, 51 and 61 (PLAYTEST3.md, "Trials for Nerve and Insight").
+// With Nerve's new rule and Marisol's Nerve at 2 (below, and trinity.js) all eleven Traders stand between 46 and 52. The card's own
+// line is TRINITY_TEXT.unicornio; this is the engine's number and the table's words.
+PT3.unicornio = { ...(PT3.unicornio || {}), premium: 25, text: 'In good standing, each unsold Asset counts toward your billion at its sale price plus $25M' };
 PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle. One of your rival’s Assets waits: it cannot be sold on their next turn', holds: true }; // PURGATORY's second line (2026-12-03, night): `holds`
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
@@ -3901,7 +3916,10 @@ const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
 const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
+const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+  nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
+  botDrink: true /* a bot chooses its drink at the vending machine (GreedyBot.picks, 2026-12-04). false: Hopium Hops every time, as before */,
+  botNerve: true /* a bot weighs a Calamity against the Nerve it will really meet, and knows what comes back to it (GreedyBot.score, 2026-12-04). false: the number printed on the Trader, and a Calamity turned away counted as lost, as before */ };
 const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -4009,6 +4027,9 @@ class Game {
   // rolled again and the second roll stands. 'infl' INFLUENCE: see where a Calamity meets Nerve. `rules.third`: { traderKey: n }
   // re-deals the number; without it the Trader's old Liquidity number is used.
   third(p) { const t = p.trader; if (!t) return 0; const T = this.rules.third; return (T && T[t.key] != null ? T[t.key] : t.ethos || 0) + this.sip(p, 'ethos'); }
+  // NERVE, as a Calamity played on t meets it: the Trader's own, a Relic's (The Talisman), The Gambler's Lucky Streak and the Tea drunk
+  // at the vending machine; 0 with no Trader seated. The roll is in playCard, and the bots weigh a Calamity by this (GreedyBot.score).
+  nerveOf(t) { return t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) + this.sip(t, 'pathos') : 0; }
   warded(p, key) { return p.artifacts.some((a) => a.wards && a.wards.includes(key)); }
   // Can this Calamity be played on t? A condition, if t does not already have it; a hit (a fraud), if there
   // is something for it to take. Never through a Relic that wards it.
@@ -4113,12 +4134,18 @@ class Game {
       // the drawer rolls. At the low end the richest player (each, if tied) loses; at the high end the poorest gains;
       // on any other face nothing happens. `lose` and `gain` are a share of their cash (0.5, 1 = half, double) or, with
       // `flat`, an amount in coins. Without c.tails it is the first rule: the richest loses c.swan coins.
+      // LEVEL (2026-12-04): with every player on the same cash there is no richest and no poorest, so nothing happens and no roll
+      // is shown or counted (SW.level, for the table). Until then both were "the richest": a 1 on the first Market Report took
+      // everything from both. With three or more players, those level at the top or the bottom while another is not are each
+      // still hit. The die is thrown all the same, unseen, so that every game the rule does not touch is the game it was.
+      // rules.swanLevel: false is the rule as it was, for the old lines of the trial files (pt3-trial-newcards, pt3-trial-interaction).
       const cash = this.players.map((q) => q.cash), top = Math.max(...cash), bottom = Math.min(...cash);
       if (!c.tails) { for (const q of this.players.filter((x) => x.cash === top)) { const n = Math.min(c.swan * this.rules.rate, q.cash); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.log(`THE BLACK SWAN — ${q.name}, the richest, loses $${n}M`); } }
-      else { const T = c.tails; let roll = this.roll(); const SW = this.swanRoll = { hits: [] }; /* for the table: the roll is shown (onEvent) */ p.stats.swanRolls = (p.stats.swanRolls || 0) + 1;
+      else { const T = c.tails; let roll = this.roll(); const level = top === bottom && this.rules.swanLevel !== false, SW = this.swanRoll = level ? { hits: [], level: true, cash: top } : { hits: [] }; /* for the table: the roll is shown, or that there was none (onEvent) */ if (!level) p.stats.swanRolls = (p.stats.swanRolls || 0) + 1;
         if (this.lucky(p) && top !== bottom && ((p.cash === top && roll === (T.low ?? 1)) || (p.cash === bottom && roll === this.rules.die - (T.high ?? 1)))) { roll++; this.log(`LUCKY STREAK — ${p.name}'s die counts as ${roll}`); }
-        SW.roll = roll;
-        if (roll <= (T.low ?? 1)) for (const q of this.players.filter((x) => x.cash === top)) { const n = T.flat ? Math.min(T.lose * this.rules.rate, q.cash) : Math.round(q.cash * T.lose); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.swanHit = { idx: q.idx, kind: 'lost' }; SW.hits.push({ idx: q.idx, kind: 'lost', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the richest, loses $${n}M`); }
+        if (!level) SW.roll = roll;
+        if (level) this.log(`THE BLACK SWAN — the players are level at $${top}M: nobody is the richest or the poorest, and nothing happens`);
+        else if (roll <= (T.low ?? 1)) for (const q of this.players.filter((x) => x.cash === top)) { const n = T.flat ? Math.min(T.lose * this.rules.rate, q.cash) : Math.round(q.cash * T.lose); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.swanHit = { idx: q.idx, kind: 'lost' }; SW.hits.push({ idx: q.idx, kind: 'lost', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the richest, loses $${n}M`); }
         else if (roll > this.rules.die - (T.high ?? 1)) for (const q of this.players.filter((x) => x.cash === bottom)) { const n = T.flat ? T.gain * this.rules.rate : Math.round(q.cash * T.gain); q.cash += n; q.stats.swanWon = (q.stats.swanWon || 0) + n; this.swanHit = { idx: q.idx, kind: 'won' }; SW.hits.push({ idx: q.idx, kind: 'won', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the poorest, gains $${n}M`); }
         else this.log(`THE BLACK SWAN — the die shows ${roll}: the market shrugs`); } }
     if (c.key === 'moneda') { // THE AIRDROP (2026-11-25): it goes to holders. Every player with at least one Asset (cold storage counts) collects $20M.
@@ -4405,13 +4432,21 @@ class Game {
         const heart = t.artifacts.find((a) => a.key === 'heart');
         if (heart && await t.policy.useHeart(this, t, c, p)) { t.artifacts.splice(t.artifacts.indexOf(heart), 1); t.discard.push(heart); p.discard.push(c); this.log(`${t.name} spent ${heart.name} to block ${c.name}. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); return true; }
         // EQUANIMITY: a seated Trader's composure. The Calamity fails on a roll of eq or lower — a stat, so a Quantum Hack does not switch it off.
-        const eq = t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) + this.sip(t, 'pathos') : 0; // THE TALISMAN: one more Pathos
+        const eq = this.nerveOf(t); // THE TALISMAN: one more Pathos
         if (eq > 0) { let roll = this.roll();
           if (roll > eq && await this.miracle(t, { kind: 'pathos', name: `${t.trader.name}'s roll against ${c.name}`, roll })) roll = this.roll();
           // INFLUENCE (trial, rules.trait3 'infl'): the attacker's third trait. A Calamity that Nerve would turn away lands all the
           // same on a d8 roll of the attacker's Influence or lower.
           if (roll <= eq && this.rules.trait3 === 'infl' && this.rules.inflCarry && p.trader && !p.trader.disgraced) { const inf = this.third(p), r2 = this.roll(); if (r2 <= inf) { p.stats.inflWins = (p.stats.inflWins || 0) + 1; this.log(`${t.name}'s Nerve holds (${roll}), but ${p.name}'s INFLUENCE ${inf} carries it (${r2}): ${c.name} lands`); roll = 99; } }
-          if (roll <= eq) { p.discard.push(c); this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
+          // A CALAMITY THAT NERVE TURNS AWAY GOES BACK TO ITS OWNER'S HAND, WITH WHAT IT COST (rules.nerveBack 'refund', 2026-12-04). Until
+          // then it went to their discard pile and the money was gone: the card, $20M or $30M and the action, for nothing, 1.3 times a
+          // game for Degen once Devotion's player drank the Tea. Now the turn's action is all it costs, and the card can be played again.
+          // Bot games, Devotion on Tea and Degen on Hops (PLAYTEST3.md, "The vending machine in the trials"): Devotion 52.9% as it was and
+          // 49.6% with this; with Marisol's Nerve at 2 and Eugene's premium at $25M as well, 51.0%, and every Trader between 46 and 52.
+          // A refund, not income: a Liquidity Trap does not catch it. A Sacred Heart or a can that stops a Calamity still discards it.
+          if (roll <= eq) { const back = this.rules.nerveBack, paid = back === 'refund' ? cost : 0, whose = p.policy.human ? 'your' : p.name + "’s";
+            if (back) { p.hand.push(c); p.liq += paid; p.stats.calBack = (p.stats.calBack || 0) + 1; } else p.discard.push(c);
+            this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${back ? `${c.name} is back in ${whose} hand${paid ? `, and its ${this.m(paid)} with it` : ''}.` : `${c.name} went to ${whose} discard pile.`}`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
             if (this.is(t, 'general')) { this.collect(t, 1); this.log(`FAULT TOLERANCE — ${t.name} collects ${this.m(1)}`); } return true; }
           this.log(`the die shows ${roll} against ${this.rules.attrs ? 'NERVE' : 'EQUANIMITY'} ${eq} — ${c.name} lands`); }
         if (await this.canStops(t, c, p)) { p.discard.push(c); return true; } // A CAN ON THE DESK: it stops the next Calamity
@@ -4982,6 +5017,18 @@ class GreedyBot {
   // drink or a jackpot is worth more the sooner it comes (pt3-trial-loosechange.mjs: +2.6 points spent at once, +1.8 kept for when behind),
   // so with a purse and a machine that takes no money the bot spends one a turn from its first turn.
   pulls(g, p, lead) { if (g.rules.purse != null && !g.rules.slot.stake) return true; return !!lead && g.netWorth(p) < g.netWorth(lead); }
+  // WHICH DRINK (2026-12-04). Until then a bot pressed Hopium Hops every time, and so did every trial. Measured, 20,000 games a line
+  // (PLAYTEST3.md, "The vending machine in the trials"): Fluid80 Tea is worth two and a half points to the player whose rival holds
+  // the Calamities (Devotion against Degen: 52.4% on Tea, 49.9% on Hops, 49.6% on Coffee); no button is worth more than another to
+  // Degen; and from a shared deck Coffee is worth four (54.1% against a rival on Hops, Tea 50.4%), because the cards Insight passes
+  // over there are the rival's next draws. So: Coffee in the General shuffle; Tea when the rivals' decks were dealt five Calamities
+  // or more between them (p.cal0: Degen has eight, Devotion two); Hops otherwise. A trait the machine can raise no further gives way
+  // to the next. rules.botDrink: false is Hops every time, for the old lines of the trial files. The table's Coach is this bot,
+  // and names the drink it would press.
+  picks(g, p) { const s = g.rules.slot || {}; if (g.rules.botDrink === false) return s.botPick || 'energy';
+    const at = s.attr || {}, room = (k) => !s.stack || ((p.sips || {})[at[k]] || 0) < s.stack;
+    const want = g.shared ? 'coffee' : g.rivals(p).reduce((n, q) => n + (q.cal0 || 0), 0) >= 5 ? 'liquid80' : 'energy';
+    return room(want) ? want : ['energy', 'liquid80', 'coffee'].find(room) || want; }
   constructor() {}
   pickDraw(g, p, seen) { return [...seen].sort((a, b) => g.drawWorth(p, b) - g.drawWorth(p, a))[0]; }
   useHeart() { return true; }
@@ -5093,6 +5140,10 @@ class GreedyBot {
     const wins = (gain) => (nw(p) + gain >= g.winAt ? 9999 : 0);
     const price = a.t === 'play' ? g.costOf(p, a.c) * R : 0;
     const spend = price * 0.5;
+    // THE NERVE A CALAMITY WILL REALLY MEET (rules.botNerve, 2026-12-04): the target's number as the roll counts it (Game.nerveOf: the
+    // Tea, a Relic and the Lucky Streak included). Until then the bots read the number printed on the Trader. And since a Calamity
+    // that Nerve turns away comes back with its price (rules.nerveBack), that share of the price is not spent: added back at the end.
+    const nerveOn = (t) => (!t.trader ? 0 : g.rules.botNerve === false ? t.trader.eq || 0 : Math.min(g.rules.die, g.nerveOf(t)));
     const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
     const winningFaces = g.odds(p); const hailEV = (winningFaces / HAIL_DIE_SIDES) * 200;
     let s = 0;
@@ -5133,10 +5184,10 @@ class GreedyBot {
       s = counts ? 25 + (now - price) + later * 0.7 + wins(now - price) : 25 + (now - price) * 0.6 + later * 0.7; // cash only: the profit is a second action away
       const cp = g.comp(p, x.key); if (cp) s += cp.kind === 'sale' ? cp.amount * 0.6 : 25; if (x.set && p.invest.some((y) => y.set === x.set)) s += SET_BONUS * 0.6; // a companion, or the second card of a set
     }
-    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? (a.choice.target.trader.eq || 0) * 4 : 0) - spend;
+    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? nerveOn(a.choice.target) * 4 : 0) - spend;
     // A fraud is worth what it takes: the Asset it zeroes, the cash it moves (twice over when it comes to you).
     if (a.t === 'play' && a.c.type === 'hazard' && a.c.hit) { const t = a.choice.target; const take = a.c.key === 'rug' ? g.prosOf(g.exposed(t)[g.exposed(t).length - 1]) * 0.7 : a.c.steal ? Math.min(a.c.steal, t.cash) * 2 : Math.min(a.c.loss || 0, t.cash);
-      s = take * (1 - (t.trader ? (t.trader.eq || 0) / g.rules.die : 0)) * 0.7 - spend; }
+      s = take * (1 - (t.trader ? nerveOn(t) / g.rules.die : 0)) * 0.7 - spend; }
     if (a.t === 'play' && a.c.key === 'rug') { const hot = g.exposed(a.choice.target), x = hot[hot.length - 1], mine = x && p.shorts.find((c) => c.on === x); if (mine) s += mine.short * R; } // short it, then pull the rug
     if (a.t === 'sell' && a.a.shortBy != null && s < 9000 && !(g.saleBonus() > 0)) s -= 60; // a shorted Asset: selling outside a bull market pays the rival
     const inGood = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred);
@@ -5175,6 +5226,7 @@ class GreedyBot {
     if (a.t === 'pull') s = this.pulls(g, p, lead) ? 96 : 0; // before anything else: it costs no action, and an energy drink is one more
     if (a.t === 'pass') s = 1;
     if (a.t === 'play' && a.c.apparition && g.active === p && (g.rules.apparitionGift || '').startsWith('action')) s += 18; // an apparition gives its action back
+    if (a.t === 'play' && a.c.type === 'hazard' && g.rules.nerveBack === 'refund' && g.rules.botNerve !== false && a.choice.target.trader) s += spend * (nerveOn(a.choice.target) / g.rules.die); // what Nerve turns away comes back with its price
     return s;
   }
   // THE VENDING MACHINE: scored with the other actions (score, below).
@@ -6614,8 +6666,8 @@ class HumanPolicy {
     // later, the first time you could have a go, the table asks whether you would like to try it. "Not now" and it never asks again.
     if (S.vendAskedFor !== g && g.rules.bar && g.rules.slot && g.turnNo >= 2 && !(p.stats.pulls > 0) && g.canPull(p)) { S.vendAskedFor = g;
       setTimeout(async () => { if (S.mainResolve !== res || $('overlayHost').innerHTML || document.querySelector('dialog[open]')) return;
-        const yes = await ask('Have you tried the vending machine?', hasPurse(g) ? `It is up beside the Market Report. You have ${purseSay(g.coinsLeft(p))} for it, and there are no more. Put one in and press a drink: each drink raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out ${coins(g.rules.slot.jackpot)}. Once a turn, and it costs no action.` : `It is up beside the Market Report. Put ${coins(g.rules.slot.stake)} in and press a drink: each one raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out a jackpot. Once a turn, and it costs no action.`, 'Try it', 'Not now');
-        if (yes && S.mainResolve === res) openSlot(g, p); }, 700); } }); }
+        const yes = await ask('Have you tried the vending machine?', hasPurse(g) ? `It is up beside the Market Report. You have ${purseSay(g.coinsLeft(p))} for it, and there are no more. Put one in and press a drink: each drink raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out ${coins(g.rules.slot.jackpot)}. Once a turn, on top of your other plays.` : `It is up beside the Market Report. Put ${coins(g.rules.slot.stake)} in and press a drink: each one raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out a jackpot. Once a turn, on top of your other plays.`, 'Try it', 'Not now');
+        if (yes && S.mainResolve === res) openSlot(g, p); else if (!yes) (S.coachVend ||= { told: 0, passed: 0 }).passed = 9; /* "Not now": the Coach's line says no more of the machine this game (2026-12-04) */ }, 700); } }); }
   discardOne(g, p) { return new Promise((res) => pickCard(`Discard down to ${g.handLimit(p) === 8 ? 'eight' : 'seven'} — tap a card to let go`, p.hand, res)); }
   // LOGOS: you see that many cards from the top of the deck and draw one of them.
   pickDraw(g, p, seen) { return new Promise((res) => pickCard(`${p.trader.name} · Insight ${seen.length}: these are the top ${seen.length} cards of the deck. Tap the one to draw. ${g.is(p, 'investigadora') ? 'The others go to the bottom of the deck.' : 'The others stay on top, in this order.'}`, seen, res, (() => { const pick = COACH.pickDraw(g, p, seen); return pick ? { card: pick, why: drawReason(g, p, pick) } : null; })())); }
@@ -6693,19 +6745,20 @@ const VEND_3D = true;
 const VEND_WAIT = 1400; // ms the machine works on it before the result shows: room for the coin and the rattle (WAIT in vending3d.html is the same)
 const VEND_3D_URL = '/playtest3/vending3d.html?v=' + Date.now(); // a fresh address each time the table is loaded, so an edited machine page is never a stale copy
 function openSlot(g, me) { return new Promise((res) => { const host = $('overlayHost'), s = g.rules.slot, stake = coins(s.stake), purse = hasPurse(g), left = () => (purse ? g.coinsLeft(me) : 0), putIn = purse ? 'a coin' : stake;
-  const idleSay = () => (purse ? purseLeftSay(left()) + ' ' : '') + 'Press a drink on the machine, or tap a trait.'; // LOOSE CHANGE: what the window says before a go
+  const coachSay = () => { const k = ready() ? coachDrink(g, me) : null; return k ? ` The Coach would press ${DRINK_NAMES[k]}.` : ''; }; // the Coach's pick in words (2026-12-04): it is ringed on the triangle too
+  const idleSay = () => (purse ? purseLeftSay(left()) + ' ' : '') + 'Press a drink on the machine, or tap a trait.' + coachSay(); // LOOSE CHANGE: what the window says before a go
   const whyNot = () => purse && left() <= 0 ? 'You have no coins left.' : me.pulledTurn === g.turnNo ? 'One go a turn. Come back next turn.' : me.liq < s.stake ? `You need ${stake} to play.` : 'Wait for your turn.';
   const ready = () => !!S.mainResolve && g.canPull(me);
   const can = (it) => `<button type="button" class="vend-can can-${it[0]}" data-art="${it[1]}" data-pick="${it[0]}" title="Put ${putIn} in" aria-label="Put ${putIn} in: ${esc(DRINK_NAMES[it[0]] || it[1])}" style="left:${it[2]}%;bottom:${it[3]}%;width:${it[4]}%"><i>${esc(it[1])}</i><img src="/TCG/rcana/vending/${it[1]}.webp" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></button>`;
   const desk = sipLine(me) ? ` So far: ${esc(sipLine(me))}.` : me.drink && me.drink.m ? ` On your desk: ${esc(DRINK_NAMES[me.drink.k])}, ${usd(me.drink.m)} more on your next sale.` : '';
   // YOUR TRADER'S THREE NUMBERS, beside the machine (2026-12-01): what each stands at now (the Trader's own plus the drinks so far),
   // which drink raises it and what a point is worth, so the button is chosen knowingly. Rows in the order of the machine's buttons.
-  const attrsHTML = () => { if (!s.attr) return ''; const t = me.trader || {}, base = { ethos: t.ethos || 0, logos: t.logos || 1, pathos: t.eq || 0 }, max = s.stack || 3;
+  const attrsHTML = () => { if (!s.attr) return ''; const t = me.trader || {}, base = { ethos: t.ethos || 0, logos: t.logos || 1, pathos: t.eq || 0 }, max = s.stack || 3, tip = ready() ? coachDrink(g, me) : null; // tip: the Coach's pick, ringed (2026-12-04)
     const does = { ethos: (n) => `on a roll of ${n} or lower, an offer is $${RULES.inflOffer}M better`, logos: (n) => `look at ${n} card${n === 1 ? '' : 's'} when you draw${n >= 4 && !RULES.forecast ? ', and read the next Market Report' : ''}`, pathos: (n) => n ? `a Calamity played on you fails on a roll of ${n} or lower` : 'no roll against Calamities yet' };
     // AS ON THE CARD (2026-12-01; the discs since that night): each trait is a navy disc with its gilt icon, the number in a coloured badge at its shoulder. Before: the triangle from the Trader's face, Ethos at the top, Pathos lower left, Logos lower right, each
     // number as it stands now. Each corner is a button for the drink that raises it; what the number is worth is its tooltip.
     const corner = (k) => { const a = s.attr[k], cashy = a === 'ethos' && g.rules.liquidity && !g.rules.trait3, n = cashy ? 0 : (me.sips || {})[a] || 0, tot = base[a] + n, name = ATTR_NAME[a];
-      return `<button type="button" class="tri-c tri-${a}${n >= max ? ' full' : ''}" data-pick="${k}" title="${esc(name + ' ' + tot + ': ' + does[a](tot) + (n ? ` (${n} of ${max} from drinks)` : ''))}" aria-label="${esc(name + ' ' + tot + '. Press ' + DRINK_NAMES[k])}"><b>${ATTR_ICON[a].replace(/style="color:[^"]+"/, '').replace('attr-ico', 'disc-ico')}<i class="bdg bdg-${a}">${tot}</i></b><span>${name}${n ? ` <small>+${n}</small>` : ''}</span><em>${esc(DRINK_NAMES[k].replace(' drink', ''))}${cashy ? ' · cash' : ''}</em></button>`; };
+      return `<button type="button" class="tri-c tri-${a}${n >= max ? ' full' : ''}${k === tip ? ' coach' : ''}" data-pick="${k}" title="${esc(name + ' ' + tot + ': ' + does[a](tot) + (n ? ` (${n} of ${max} from drinks)` : '') + (k === tip ? '. The Coach’s pick' : ''))}" aria-label="${esc(name + ' ' + tot + '. Press ' + DRINK_NAMES[k])}"><b>${ATTR_ICON[a].replace(/style="color:[^"]+"/, '').replace('attr-ico', 'disc-ico')}<i class="bdg bdg-${a}">${tot}</i></b><span>${name}${n ? ` <small>+${n}</small>` : ''}</span><em>${esc(DRINK_NAMES[k].replace(' drink', ''))}${cashy ? ' · cash' : ''}</em></button>`; };
     return `<div class="kind">${esc(t.name || 'Your Trader')} now</div><p class="how">${esc(idleSay())}</p><div class="tri"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,6 12,74 88,74" fill="none" stroke="#b9892f" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${['liquid80', 'energy', 'coffee'].filter((k) => s.attr[k]).map(corner).join('')}</div>`; };
   const idle = ''; // nothing to read before a go (2026-12-01): the price is on the tags and the panel beside the machine says the rest
   host.innerHTML = `<div class="overlay vend-ov"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="Vending machine">
@@ -6792,7 +6845,7 @@ function renderCoaster(el, tag, owner, g, A) { if (!el) return; const me = S.me,
   const offers = mineSeat ? takes : treats, canAct = mineTurn && offers.length > 0; el.classList.add(canAct ? 'open' : 'idle');
   const left = slot || g.canLeft(me) > 0 || g.canCandle(me);
   const why = canAct ? '' : !left ? ' You have had your one pick from the machine this game.' : !mineTurn || g.active !== me ? ' Wait for your turn.' : slot ? (hasPurse(g) && g.coinsLeft(me) <= 0 ? ' You have no coins left for the machine.' : me.pulledTurn === g.turnNo ? ' You have had your go at the machine this turn.' : ` The machine wants ${hasPurse(g) ? 'a coin' : coins(slot.stake)}.`) : ' Your Play a card action is spent this turn.';
-  const label = mineSeat ? `Your coaster is empty: ${canAct ? 'tap to visit the ' + (slot ? `vending machine (${hasPurse(g) ? 'a coin' : coins(slot.stake)} a go, no action)` : (meRobot ? 'charging station' : 'vending machine') + ' (your Play a card action)') : (slot ? 'nothing on it.' : 'no can.') + why}`
+  const label = mineSeat ? `Your coaster is empty: ${canAct ? 'tap to visit the ' + (slot ? `vending machine (${hasPurse(g) ? 'a coin' : coins(slot.stake)} a go, once a turn)` : (meRobot ? 'charging station' : 'vending machine') + ' (your Play a card action)') : (slot ? 'nothing on it.' : 'no can.') + why}`
     : `${owner.name}’s coaster is empty.${used}`;
   el.title = label; el.setAttribute('aria-label', label); if (tag) tag.textContent = mineSeat ? (canAct ? (meRobot && !slot ? 'Charging station' : 'Vending machine') : 'Coaster') : canAct ? 'Buy a drink' : '';
   el.onclick = () => { if (!canAct) { toast(label); return; } visit(offers, mineSeat ? null : owner); }; }
@@ -6874,8 +6927,11 @@ function showAudit(g, p, t, cals, advice = null) { return new Promise((res) => {
 // WHAT THE AUDIT SHOWED, AFTERWARDS. seenOf(q): the cards of q's hand you have seen and q still holds (S.known, forgotten as a card
 // leaves the hand). They are face up in the fan of q's hand; showSeen lays them out again, to be read.
 function seenOf(q) { if (S.known) S.known = S.known.filter((k) => S.g.players[k.idx].hand.includes(k.c) && k.c.drawn === k.drawn); return (S.known || []).filter((k) => k.idx === q.idx).map((k) => k.c); }
-function showSeen(g, q) { const cards = seenOf(q), host = $('overlayHost'); if (!cards.length || host.innerHTML) return; const n = cards.length;
-  host.innerHTML = `<div class="overlay"><div class="box audit-box"><div class="kind">${esc(`${q.name}’s hand · ${n === q.hand.length ? (n === 1 ? 'its one card' : `all ${n} cards`) : `${n} of its ${q.hand.length} cards`}, as The Audit showed ${n === 1 ? 'it' : 'them'}`)}</div><div class="cards" id="pickRow"></div><div class="note audit-names">${cards.map((c) => esc(c.name)).join(' · ')}</div><button class="primary" id="auditDone">Close</button></div></div>`;
+// How you came to see them (2026-12-04): The Audit showed them ('audit'), or your Nerve turned a Calamity away and it went back to their hand
+// in front of you ('nerve'), or some of each ('both').
+function seenHow(q) { const mine = (S.known || []).filter((k) => k.idx === q.idx && q.hand.includes(k.c)), back = mine.filter((k) => k.back).length; return !back ? 'audit' : back === mine.length ? 'nerve' : 'both'; }
+function showSeen(g, q) { const cards = seenOf(q), host = $('overlayHost'); if (!cards.length || host.innerHTML) return; const n = cards.length, how = seenHow(q);
+  host.innerHTML = `<div class="overlay"><div class="box audit-box"><div class="kind">${esc(`${q.name}’s hand · ${n === q.hand.length ? (n === 1 ? 'its one card' : `all ${n} cards`) : `${n} of its ${q.hand.length} cards`}, ${how === 'audit' ? `as The Audit showed ${n === 1 ? 'it' : 'them'}` : how === 'nerve' ? 'turned away by your Nerve' : 'which you have seen'}`)}</div><div class="cards" id="pickRow"></div><div class="note audit-names">${cards.map((c) => esc(c.name)).join(' · ')}</div><button class="primary" id="auditDone">Close</button></div></div>`;
   const row = host.querySelector('#pickRow'); cards.forEach((c) => { const el = cardEl(c); el.title = c.name; row.appendChild(el); });
   const shut = () => { host.innerHTML = ''; }; host.querySelector('#auditDone').onclick = shut; host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) shut(); }; }
 // `advice` (optional): { card, why } — the Coach's pick among the cards, shown in the box (the table behind it is dimmed) and ringed.
@@ -6890,8 +6946,8 @@ function pickCard(title, cards, done, advice = null) { const host = $('overlayHo
 function drawReason(g, p, c) {
   const can = g.costOf(p, c) * g.rules.rate <= p.cash, price = usd(g.costOf(p, c) * g.rules.rate);
   if (c.type === 'asset') return can ? `An Asset you can buy now for ${price}.` : `An Asset worth having, though at ${price} you cannot afford it yet.`;
-  if (c.lights) return can ? 'It lights a candle, and takes no action.' : `It lights a candle, though at ${price} you cannot afford it yet.`;
-  if (c.audit) return can ? 'It opens your rival’s hand and takes a Calamity out of it, and takes no action.' : `It opens your rival’s hand, though at ${price} you cannot afford it yet.`;
+  if (c.lights) return can ? 'It lights a candle, and is a bonus play.' : `It lights a candle, though at ${price} you cannot afford it yet.`;
+  if (c.audit) return can ? 'It opens your rival’s hand and takes a Calamity out of it, and is a bonus play.' : `It opens your rival’s hand, though at ${price} you cannot afford it yet.`;
   if (c.box) return 'It lights a candle, and your rival pays into the box.';
   if (c.holds) return 'It lights a candle, and holds one of your rival’s Assets back for a turn.';
   if (c.type === 'event') return can ? 'An opportunity that pays when you play it.' : `An opportunity, though at ${price} you cannot afford it yet.`;
@@ -7209,7 +7265,11 @@ $('deal').onclick = async () => {
       if (a.t === 'pass' && a.endsThree) { render(); if (p === S.me) toast(`${nextWhy}: you have one more action of any kind. Take it, or end your turn.`); else await presentNotice(p.name, `${nextWhy}: ${p.name} takes one more action.`, null, false, 1700); return; }
       if (a.t === 'play') playSound('card');
       const lines = g.lines.slice(before.logStart).map(line => line.replace(/^\[T\d+\] /, ''));
-      const defended = a.t === 'play' && a.c.type === 'hazard' && result === true && p.discard.includes(a.c) && !a.c.landed; // a fraud that lands is discarded too
+      // A CALAMITY THAT DID NOT LAND. Nerve turned it away: since 2026-12-04 it is back in its owner's hand with its price (pt3-sim.js:
+      // rules.nerveBack). Or a Sacred Heart stopped it: it is in their discard pile. Either way the notice is the engine's own sentences.
+      // One that went back to a rival's hand went back in front of you, so it is a card of theirs you have seen (S.known, `back`).
+      const defended = a.t === 'play' && a.c.type === 'hazard' && result === true && !a.c.landed && (p.discard.includes(a.c) || p.hand.includes(a.c)); // a fraud that lands is discarded too
+      if (defended && p !== S.me && p.hand.includes(a.c)) { S.known = (S.known || []).filter((k) => k.c !== a.c); S.known.push({ idx: p.idx, c: a.c, drawn: a.c.drawn, back: true }); }
       const extra = p !== S.me && a.t !== 'pass' && (g.secondAction || g.bonusAction) && !g.slots ? `${extraWhy}, one more action: ` : '';
       const line = extra + youSay(defended ? lines.join(' ') : actionOutcome(p, a, before.balances[p.idx], result, lines));
       for (const q of g.players) if (before.balances[q.idx].pros < g.winAt && q.pros >= g.winAt) (S.crossed ||= {})[q.idx] = { line: a.t === 'pass' ? null : line, round: g.turnNo }; // ENDINGS: the play that took a player past the goal, in its own sentence
@@ -7382,7 +7442,8 @@ const liquidatedSay = (g, c) => { const L = g.fateNow && g.fateNow.card === c &&
 function closeFate() { const f = S.fateOpen; if (!f) return; S.fateOpen = null; return fateContinue(f.dialog, f.now); }
 async function finishFate(c, result) { const f = S.fateOpen, g = S.g; S.fateOpen = null; const { dialog, forPlayer, now } = f, mine = forPlayer === S.me;
   const who = (i) => g.players[i] === S.me ? 'You' : g.players[i].name; let roll = null, outcome = '';
-  if (c.key === 'swan' && result.swan) { roll = result.swan.roll; outcome = !result.swan.hits.length ? 'Nothing happens. The market shrugs.'
+  const level = c.key === 'swan' && !!result.swan && !!result.swan.level; // THE BLACK SWAN, LEVEL (2026-12-04): no richest, no poorest, no roll
+  if (c.key === 'swan' && result.swan && !level) { roll = result.swan.roll; outcome = !result.swan.hits.length ? 'Nothing happens. The market shrugs.'
     : result.swan.hits.map((h) => h.kind === 'lost' ? `${who(h.idx)}, the richest, ${g.players[h.idx] === S.me ? 'lose' : 'loses'} ${usd(h.n)}.` : `${who(h.idx)}, the poorest, ${g.players[h.idx] === S.me ? 'collect' : 'collects'} ${usd(h.n)}.`).join(' '); }
   else if (c.key === 'holyroller' && g.fateRoll && g.fateRoll.key === c.key) { roll = g.fateRoll.roll; const m = g.market || 0; outcome = m ? `A ${m > 0 ? 'bull' : 'bear'} market: every Asset sells for ${usd(Math.abs(m))} ${m > 0 ? 'more' : 'less'} this round.` : 'The market does not move.'; { const gone = liquidatedSay(g, c); if (gone) outcome += ' ' + gone; } }
   // WHAT CHANGED HANDS (2026-12-01): The Wheel and The Whale move Assets between the players. Both directions are listed, by name
@@ -7391,6 +7452,7 @@ async function finishFate(c, result) { const f = S.fateOpen, g = S.g; S.fateOpen
     const pic = (x) => { const f = FACES[x.key]?.face; return `<span class="fate-moved">${f ? `<img src="${esc(f)}" alt="">` : ''}${esc(x.name)}</span>`; };
     const row = (label, arr) => `<li><span><strong>${esc(label)}</strong><br>${arr.length ? arr.map((m) => pic(m.card)).join('') : 'Nothing.'}</span></li>`;
     list.innerHTML = M.length ? row(`You gave ${rival.name}`, M.filter((m) => g.players[m.from] === S.me)) + row(`${rival.name} gave you`, M.filter((m) => g.players[m.to] === S.me)) : '<li><span><strong>No Asset changed hands.</strong></span></li>'; }
+  if (level && dialog.isConnected) { const list = dialog.querySelector('.fate-roll'); list.hidden = false; list.innerHTML = swanLevelHTML(result.swan); }
   if (roll != null && dialog.isConnected) { const list = dialog.querySelector('.fate-roll'); list.hidden = false;
     list.innerHTML = `<li><span class="hail-die parade-die" aria-hidden="true">${d8Art}<span></span></span><span class="fate-out" style="visibility:hidden"><strong>${mine ? 'You roll' : esc(forPlayer.name) + ' rolls'} ${roll}</strong><br>${esc(outcome)}</span></li>`;
     const face = list.querySelector('.hail-die span'); playSound('spend');
@@ -7604,7 +7666,12 @@ async function showParade(drawer, card, rolls) {
 const eventBy = (p) => S.g.fates ? 'Market Report · turned by ' + (p === S.me ? 'you' : p.name) : 'drawn by ' + p.name;
 // THE BLACK SWAN rolls a die, and the roll decides everything: show the die and what came of it, and wait for the player.
 // (Until 2026-11-27 a Swan turned from The Fates rolled out of sight: its panel closed and only the log said what happened.)
+// THE BLACK SWAN, WITH THE PLAYERS LEVEL (2026-12-04). It hits the richest on a 1 and lifts the poorest on an 8. With everyone on
+// the same cash there is neither (the engine: SW.level, and the cash they are level at): no die is rolled, and the window says why.
+// It was "each, if tied": as round 1's Market Report, with both players on $150M, a 1 took everything from both.
+function swanLevelHTML(sw) { return `<li class="level"><span><strong>${S.g.players.length === 2 ? 'You are level' : 'Everyone is level'} at ${usd(sw.cash)}</strong><br>Nobody is the richest and nobody the poorest: no roll, and nothing happens.</span></li>`; }
 async function showSwan(p, c, sw) {
+  if (sw.level) { const even = document.createElement('ul'); even.className = 'parade-rolls'; even.innerHTML = swanLevelHTML(sw); return presentNotice(c.name + ' · ' + eventBy(p), fxText(c), c, true, 0, true, even); }
   const list = document.createElement('ul'); list.className = 'parade-rolls';
   const row = document.createElement('li'), die = document.createElement('span');
   die.className = 'hail-die parade-die'; die.innerHTML = d8Art + '<span></span>'; die.setAttribute('aria-hidden', 'true');
@@ -7709,8 +7776,9 @@ function briefOf(p, a, bal, result, lines, line, defended) { const banked = p.pr
   const of = (q, c) => `${q === S.me ? 'your' : q.name + '’s'} ${c.name.replace(/^The /, '')}`; // the article goes: "your Cellar" is how it is said
   if (a.t === 'sell') return result === false ? `kept ${a.a.name}` : `sold ${a.a.name}${gain}`;
   if (a.t === 'hail') return result ? `Hail Mary answered${gain}` : 'Hail Mary unanswered';
-  if (a.t === 'pull') { const o = p.lastPull && p.lastPull.out, say = { eat: 'nothing', refund: 'coins back', coffee: 'a coffee', energy: 'an RL80 Energy', beer: 'a beer', candle: 'a candle', jackpot: 'the jackpot' }[o];
-    return `vending machine: ${say || (o && !p.lastPull.kept ? 'a can, lost' : 'a can')}${gain}`; }
+  if (a.t === 'pull') { const lp = p.lastPull || {}, o = lp.out, say = { eat: 'nothing', refund: 'coins back', coffee: 'a coffee', energy: 'an RL80 Energy', beer: 'a beer', candle: 'a candle', jackpot: 'the jackpot' }[o];
+    if (lp.attr && DRINK_NAMES[o]) return `vending machine: ${DRINK_NAMES[o]}, ${lp.kept ? ATTR_NAME[lp.attr] + ' +1' : 'one too many'}`; // the drinks by their names, and the trait each raised (2026-12-04: Hopium Hops was still "an RL80 Energy" here, and Fluid80 Tea "a can")
+    return `vending machine: ${say || (o && !lp.kept ? 'a can, lost' : 'a can')}${gain}`; }
   if (a.t === 'payclear' && a.h) return `paid to clear ${a.h.name}`;
   if (a.t === 'sellgrace' && a.c) return `sold ${a.c.name}${gain}`;
   if (a.t === 'uncork' && a.a) return `uncorked ${a.a.name}`;
@@ -7733,11 +7801,12 @@ function turnBriefHTML(t) { const first = t.items.filter((x) => x.you), rest = t
   return t.items.length ? [...first, ...rest].map((x) => `<span class="tb${x.you ? ' you' : ''}">${esc(x.brief)}</span>`).join(' · ') : 'passed'; }
 function lastTurnHTML(g, q, tag, cls) { const t = turnOf(q); if (!t) return ''; const now = g.active === q && S.running && t.round === g.turnNo;
   return `<${tag} class="${cls}" data-turn role="button" tabindex="0" title="${esc(q.name)}’s ${now ? 'turn so far' : 'last turn'}, in full">${now ? 'This turn' : 'Last turn'} <i aria-hidden="true">▸</i> ${turnBriefHTML(t)}</${tag}>`; }
-function feedLine(line) { const f = $('feed'); f.hidden = false; f.classList.remove('turn'); f.removeAttribute('tabindex'); f.removeAttribute('title'); f.onclick = f.onkeydown = null; f.textContent = line; }
+function feedLine(line) { const f = $('feed'); f.hidden = false; f.classList.remove('turn'); f.removeAttribute('tabindex'); f.removeAttribute('title'); f.onclick = f.onkeydown = null; f.textContent = line;
+  phoneFit(); } // THE NEWS LINE IS WRITTEN AFTER render() HAS MEASURED THE PHONE'S TABLE (onAction), so the table is measured again here. Without it, a two-line note on a desk that only just fitted (BOT's Short pinned above it, say) left the page 9 to 11 points taller than the window for as long as your own play was being shown (seen 2026-12-04).
 function feedTurn(g, q) { const f = $('feed'), t = turnOf(q); if (!t || t.round < g.turnNo - 1) return; const open = () => showTurn(g, q);
   f.hidden = false; f.classList.add('turn'); f.tabIndex = 0; f.title = `${q.name}’s last turn, in full`;
   f.innerHTML = `<b>${esc(q.name)}’s turn</b> <i aria-hidden="true">▸</i> ${turnBriefHTML(t)}`;
-  f.onclick = open; f.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; }
+  f.onclick = open; f.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }; phoneFit(); }
 function showTurn(g, q) { const t = turnOf(q), host = $('overlayHost'); if (!t || host.innerHTML) return;
   const now = g.active === q && S.running && t.round === g.turnNo;
   host.innerHTML = `<div class="overlay"><div class="box turn-box"><div class="kind">${esc(`${q.name}’s ${now ? 'turn so far' : 'last turn'} · round ${t.round}`)}</div><ol class="turn-list"></ol><button class="primary" id="turnDone">Close</button></div></div>`;
@@ -7771,7 +7840,7 @@ function bell(r) { const host = $('overlayHost'), g = S.g, me = S.me, goal = g.w
     return `<figure class="end-desk${q === W ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="">` : '<span></span>'}<figcaption><span class="who"><b>${esc(q.name)}</b>${q.trader ? ' · ' + esc(q.trader.name) : ''}</span><strong class="sum">${usd(worth(q))}</strong><small>${paper > 0 ? usd(paper) + ' of it on paper · ' : ''}${bits.join(' · ')}</small></figcaption></figure>`; };
   const cross = W && (S.crossed || {})[W.idx], L = W && g.players.find((q) => q !== W);
   const how = !W ? `Nobody reached ${goalSay} in ${r.turns} rounds.` : cross && cross.line ? `${cross.line} That took ${W === me ? 'you' : W.name} past ${goalSay} in round ${cross.round}.` : `${W === me ? 'You' : W.name} passed ${goalSay} in round ${cross ? cross.round : r.turns}.`;
-  const gap = !L ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${usd(worth(W) - worth(L))} behind: the richer desk takes it.` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
+  const gap = !L ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${worth(W) === worth(L) ? 'and level with ' + (W === me ? 'you' : W.name) + ': a tie goes to the desk that played last in the round.' : usd(worth(W) - worth(L)) + ' behind: the richer desk takes it.'}` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
   host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">Deal again</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
   if (W) endSound(W === me); // THE CLOSING BELL
   { const lim = PHONE.matches ? [6, 1] : [14, 3], nb = host.querySelector('.bell-new'), ul = host.querySelector('.bell-awards'); // one screen: the rest is in the binder
@@ -7904,6 +7973,11 @@ function explainCard(c, describe) {
 }
 function acts() { return S.mainResolve ? S.g.legalActions(S.me) : []; }
 const COACH = new GreedyBot();
+// THE COACH'S DRINK (2026-12-04): the button the bots press, and for the same reasons (pt3-sim.js: GreedyBot.picks). Fluid80 Tea when your
+// rival's deck holds the Calamities, Coffee in the General shuffle, Hopium Hops otherwise. At the machine the pick is ringed and named
+// (openSlot); on the Coach's bar the machine is mentioned with it when the Coach has no other play for you (coachTips).
+// Null with the Coach switched off, or if the machine's drinks are not traits.
+const coachDrink = (g, p) => ($('coachMode').checked && g.rules.slot && g.rules.slot.attr && COACH.picks ? COACH.picks(g, p) : null);
 function coachLabel(g, p, a) {
   if (a.t === 'hail') return `attempt the Hail Mary at ${g.odds(p)}/${HAIL_DIE_SIDES}`;
   if (a.t === 'payclear') return `pay 3 to clear ${a.h.name}`;
@@ -7911,15 +7985,15 @@ function coachLabel(g, p, a) {
   if (a.t === 'gift') return `offer ${a.c ? a.c.name : 'a card'} as a gift — a candle if they accept`;
   if (a.t === 'uncork') return `uncork ${a.a.name} to light a candle`;
   if (a.t === 'sellgrace') return `sell ${a.c.name}: no religious observances`;
-  if (a.t === 'pull') return `put ${hasPurse(g) ? 'a coin' : coins(g.rules.slot.stake)} in the vending machine (tap it, beside the Market Report): no action, and no telling what drops`;
+  if (a.t === 'pull') return `put ${hasPurse(g) ? 'a coin' : coins(g.rules.slot.stake)} in the vending machine (tap it, beside the Market Report): once a turn, and no telling what drops`;
   if (a.t === 'candle') return `buy the votive candle from the vending machine (tap your coaster): it lights at once`;
   if (a.t === 'can') return `take ${g.aCan(p, a.k)} from the ${p.trader && p.trader.key === 'bot' ? 'charging station' : 'vending machine'} (tap your coaster): it ${DRINKS[a.k].short}`;
   if (a.t === 'treat') return `buy ${a.target.name} a drink (tap their coaster; ${g.drinkName(p, a.k)}): a halo if they accept`;
   const c = a.c, t = a.choice && a.choice.target;
-  if (c.short) return `short one of your rival’s Assets${g.rules.shortFree ? ' (no action)' : ''}: ${coins(c.short + ((g.comp(p, c.key) || {}).more || 0))} when it leaves their portfolio`;
+  if (c.short) return `short one of your rival’s Assets${g.rules.shortFree ? ' (bonus play)' : ''}: ${coins(c.short + ((g.comp(p, c.key) || {}).more || 0))} when it leaves their portfolio`;
   if (c.standing) return `play ${c.name}: one more card at every draw, for the rest of the game`;
-  if (c.lights) return `play ${c.name} (no action): light ${candlesSay(g.candlesFrom(p, c))}`;
-  if (c.audit) return `play ${c.name} (no action): open your rival’s hand, and discard a Calamity from it`;
+  if (c.lights) return `play ${c.name} (bonus play): light ${candlesSay(g.candlesFrom(p, c))}`;
+  if (c.audit) return `play ${c.name} (bonus play): open your rival’s hand, and discard a Calamity from it`;
   if (c.box) return `offer ${c.name}: a candle, and your rival puts ${usd(g.boxFor(p, c, g.rivals(p)[0]))} in the box`;
   if (c.holds && g.holdable(p).length) return `offer ${c.name}: a candle, and one of your rival’s Assets waits a turn`;
   if (c.type === 'event' && c.candle) return `set out ${c.name}: a candle and ${usd(g.eventPayout(p, c))} in ${c.bloom} rounds`;
@@ -7987,10 +8061,24 @@ function coachTips() {
   const actions = acts();
   const held = actions.filter((a) => COACH.holdsFor(g, me, a)), heldNames = [...new Set(held.map((a) => a.a.name))]; // sales the coach would keep for next round (2026-12-03)
   const holdTip = held.length ? `Hold ${heldNames.slice(0, 2).join(' and ')}${heldNames.length > 2 ? ' and the rest' : ''}: ${g.nextFate().name} next round is the better market` : '';
-  const scored = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the vending machine is a temptation, not advice (2026-11-28) */ && !held.includes(a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
+  const scored = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the machine is not ranked with the plays (2026-11-28: "a temptation, not advice"); since 2026-12-04 it is mentioned apart, below */ && !held.includes(a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
   markCoachPick(scored[0]?.a);
-  if (!scored.length) { if (holdTip) $('coachTxt').innerHTML = `<strong id="coachPickText">Hold, and end your turn.</strong><span class="coach-outcome">${esc(holdTip)}.</span>`; // 2026-12-03 (night): it was one sentence of three lines on a phone, and the page was 13px too tall
-    else $('coachTxt').textContent = 'Nothing playable — pass and bank up next turn.'; return; }
+  // THE COACH MENTIONS THE MACHINE (2026-12-04; Michelle: "let the coach mention it without nagging too much"). A go costs no action and
+  // a coin not spent by the end is worth nothing, so while you could have one the Coach says so, with the drink it would press
+  // (coachDrink): on its own line only when it has no other play for you this turn, and as the last of "Other plays" the rest of the
+  // time. End two turns with the machine on its line and no coin spent, or answer "Not now" when the table asks whether you have tried
+  // the machine, and it stops putting it on its line for the rest of the game (S.coachVend.passed); "Other plays" still lists it.
+  const vendKey = actions.some((a) => a.t === 'pull') ? coachDrink(g, me) : null, V = (S.coachVend ||= { told: 0, passed: 0 });
+  if (V.told && V.told < g.turnNo) { if (me.pulledTurn !== V.told) V.passed++; V.told = 0; } // a turn that ended with the machine on the Coach's line: was the coin spent?
+  const vendTip = vendKey ? `Also: spend a coin on ${DRINK_NAMES[vendKey]} at the vending machine` : ''; // "Also": it is beside your other plays, not instead of one. (It said "(no action)"; Michelle, 2026-12-04: "the term 'No action' will probably not be understood. We should either clarify or omit that part.")
+  if (!scored.length) { const wasOpen = $('coachTxt').querySelector('details')?.open;
+    if (holdTip) $('coachTxt').innerHTML = `<strong id="coachPickText">Hold, and end your turn.</strong><span class="coach-outcome">${esc(holdTip)}.</span>`; // 2026-12-03 (night): it was one sentence of three lines on a phone, and the page was 13px too tall
+    else if (vendKey && V.passed < 2) { V.told = g.turnNo; // nothing else to do: the machine, on the Coach's own line, and a tap on it opens the machine
+      $('coachTxt').innerHTML = `<button type="button" id="coachPickText" title="Open the vending machine">Spend a coin on ${esc(DRINK_NAMES[vendKey])}</button><span class="coach-outcome">At the vending machine: <strong>${esc(ATTR_NAME[g.rules.slot.attr[vendKey]])} +1</strong> if it drops</span>`; // the drink is in the line itself: on a phone's full desk (.tight) the second line gives way
+      $('coachPickText').onclick = () => openSlot(g, me); return; }
+    else $('coachTxt').textContent = 'Nothing playable — pass and bank up next turn.';
+    if (vendTip) { const more = document.createElement('details'); more.open = !!wasOpen; more.innerHTML = `<summary>Other plays</summary><div>${esc(vendTip)}</div>`; $('coachTxt').appendChild(more); }
+    return; }
   const seen = new Set(); const tips = [];
   for (const x of scored) { if (tips.length && x.s <= 8) break; const l = cap(coachLabel(g, me, x.a)); if (!seen.has(l)) { seen.add(l); tips.push(l); } if (tips.length === 3) break; }
   if (holdTip) tips.splice(1, 0, holdTip); // first among the other plays
@@ -8002,9 +8090,9 @@ function coachTips() {
     const title = (card.candle ? 'Set out ' : card.bloom ? 'Plant ' : card.type === 'asset' ? 'Invest in ' : 'Play ') + card.name; // an Asset is invested in, not played (2026-11-28)
     const cost = g.costOf(me, card);
     let effect = card.type === 'asset' ? 'Add it to your portfolio' : esc(tips[0]);
-    if (card.short) effect = `Collect <strong>${coins(card.short + ((g.comp(me, card.key) || {}).more || 0))}</strong> when the Asset you choose leaves their portfolio${g.rules.shortFree ? '. No action: one Short a turn' : ''}`;
-    else if (card.lights) effect = `Light <strong>${candlesSay(g.candlesFrom(me, card))}</strong>. No action: one ${esc(card.name)} a turn`;
-    else if (card.audit) effect = 'Open your rival’s hand, and discard a Calamity from it. No action: one Audit a turn';
+    if (card.short) effect = `Collect <strong>${coins(card.short + ((g.comp(me, card.key) || {}).more || 0))}</strong> when the Asset you choose leaves their portfolio${g.rules.shortFree ? '. Bonus play: one Short a turn' : ''}`;
+    else if (card.lights) effect = `Light <strong>${candlesSay(g.candlesFrom(me, card))}</strong>. Bonus play: one ${esc(card.name)} a turn`;
+    else if (card.audit) effect = 'Open your rival’s hand, and discard a Calamity from it. Bonus play: one Audit a turn';
     else if (card.box) effect = `Light a candle, and your rival pays you <strong>${usd(g.boxFor(me, card, g.rivals(me)[0]))}</strong>: $10M for each candle you will have lit`;
     else if (card.holds && g.holdable(me).length) effect = 'Light a candle, and one of your rival’s Assets waits: they cannot sell it on their next turn';
     else if (card.type === 'event' && card.played) {
@@ -8018,10 +8106,10 @@ function coachTips() {
     text.innerHTML = `<strong id="coachPickText">${esc(tips[0])}</strong>`;
   }
   const ready = new Set(actions.filter(action => action.t === 'sell').map(action => action.a));
-  if (tips.length === 1 && !ready.size) return;
+  if (tips.length === 1 && !ready.size && !vendTip) return;
   const more = document.createElement('details');
   more.open = !!wasOpen;
-  more.innerHTML = '<summary>Other plays</summary>' + tips.slice(1).map(tip => `<div>${esc(tip)}</div>`).join('');
+  more.innerHTML = '<summary>Other plays</summary>' + [...tips.slice(1), ...(vendTip ? [vendTip] : [])].map(tip => `<div>${esc(tip)}</div>`).join(''); // the machine, last (2026-12-04)
   text.appendChild(more);
   for (const asset of ready) {
     const line = document.createElement('span');
@@ -8163,7 +8251,7 @@ function renderPlayerEffects(area, game, player) {
       for (const card of player.shorts || []) byRival.set(card.onPlayer, [...(byRival.get(card.onPlayer) || []), card]);
       for (const [rival, cards] of byRival) {
         const yours = rival === S.me, pays = cards.map((c) => c.pays ?? c.short), same = pays.every((x) => x === pays[0]);
-        const names = cards.map((c, i) => c.on.name + (same ? '' : ` (${coins(pays[i])})`));
+        const names = cards.map((c, i) => c.on.name.replace(/^The /, '') + (same ? '' : ` (${coins(pays[i])})`)); // "Against your Cellar", not "your The Cellar" (seen 2026-12-04)
         const list = names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
         effects.push({card: cards[0], scope, text:`Against ${yours ? 'your' : rival.name + '’s'} ${list}: ${same ? (cards.length > 1 ? 'each pays ' : 'pays ') + coins(pays[0]) : 'paid'} when it leaves ${yours ? 'your' : 'their'} portfolio, unless ${yours ? 'you sell' : 'they sell'} it in a bull market.`, duration:''});
       }
@@ -8287,7 +8375,7 @@ function render() {
       <div class="rival-mini" aria-label="${esc(q.name)}’s portfolio and Relics"></div>
       <section class="trader-seat" aria-label="${esc(q.name)}’s Trader seat"><h3>Trader seat</h3>
         <div class="seat-layout"><div class="trader-card"></div><div><div class="trader-stats"></div><div class="seat-hazards" hidden></div></div><div class="coaster-spot"><button type="button" class="coaster"></button><span class="coaster-tag"></span></div></div></section>
-      <div class="rival-updates">${seenOf(q).length && matchMedia('(max-width:40rem)').matches ? `<button type="button" class="chip eye" data-seen title="Look again at what The Audit showed">\uD83D\uDC41 ${seenOf(q).length} seen in The Audit</button>` : '' /* a phone's note, in their opened desk; on a desktop the fan of their hand is large enough to tap, and a line here would cost the desk its one screen */}
+      <div class="rival-updates">${seenOf(q).length && matchMedia('(max-width:40rem)').matches ? `<button type="button" class="chip eye" data-seen title="${seenHow(q) === 'audit' ? 'Look again at what The Audit showed' : 'Look again at the cards of theirs you have seen'}">\uD83D\uDC41 ${seenOf(q).length} seen in ${seenHow(q) === 'audit' ? 'The Audit' : 'their hand'}</button>` : '' /* a phone's note, in their opened desk; on a desktop the fan of their hand is large enough to tap, and a line here would cost the desk its one screen */}
       ${lastTurnHTML(g, q, 'div', 'note last-turn')}
 
       </div>`;
@@ -8297,7 +8385,7 @@ function render() {
         <header><h3></h3><span class="relic-count"></span></header><div class="cards relic-cards"></div>
       </section></div>`);
     if (seenOf(q).length) { const again = (e) => { e.stopPropagation(); showSeen(g, q); }, mh = d.querySelector('.minihand'), chip = d.querySelector('[data-seen]'); // THE AUDIT: tap their hand, or the note, to look again
-      if (mh) { mh.style.cursor = 'pointer'; mh.title = 'Face up: the cards The Audit showed you. Tap to look again.'; mh.onclick = again; } if (chip) chip.onclick = again; }
+      if (mh) { mh.style.cursor = 'pointer'; mh.title = { audit: 'Face up: the cards The Audit showed you. Tap to look again.', nerve: 'Face up: what your Nerve turned away, back in their hand. Tap to look again.', both: 'Face up: the cards of theirs you have seen. Tap to look again.' }[seenHow(q)]; mh.onclick = again; } if (chip) chip.onclick = again; }
     for (const el of d.querySelectorAll('[data-turn]')) { const open = (e) => { e.stopPropagation(); showTurn(g, q); }; el.onclick = open; el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } }; } // THE WHOLE TURN, KEPT: the line opens the list
     renderPlayerEffects(d.querySelector('.rival-effects'), g, q);
     renderTraderSeat(d.querySelector('.trader-seat'), q, g);
@@ -8433,9 +8521,9 @@ function render() {
       if (c.type === 'event' && c.played) label = c.choice ? (x.choice.cash ? `Take ${coins(c.cash)} now` : c.trust ? `Put it in trust: ${usd(c.pros)} in ${c.trust} rounds` : `Collect ${usd(c.pros)}`) : `Spend ${coins(g.costOf(me, c))} → collect ${usd(g.eventPayout(me, c))}${c.rivalsCollect ? ` (rivals collect ${coins(c.rivalsCollect)})` : ''}`;
       if (c.candle) label = `Set it out (${coins(g.costOf(me, c))}): a candle and ${usd(g.eventPayout(me, c))} in ${c.bloom} rounds`;
       if (c.standing) label = `Play (${coins(g.costOf(me, c))}): one more card at every draw`;
-      if (c.short) label = `Spend ${coins(g.costOf(me, c))} → short one of your rival’s Assets${g.rules.shortFree ? ' (no action)' : ''}`;
-      if (c.lights) label = `Spend ${coins(g.costOf(me, c))} → light ${candlesSay(g.candlesFrom(me, c))} (no action)`; // LOST SOUL: two when your rival has more cash than you
-      if (c.audit) label = `Spend ${coins(g.costOf(me, c))} → open ${g.rivals(me)[0].name}’s hand (no action)`; // THE AUDIT
+      if (c.short) label = `Spend ${coins(g.costOf(me, c))} → short one of your rival’s Assets${g.rules.shortFree ? ' (bonus play)' : ''}`;
+      if (c.lights) label = `Spend ${coins(g.costOf(me, c))} → light ${candlesSay(g.candlesFrom(me, c))} (bonus play)`; // LOST SOUL: two when your rival has more cash than you
+      if (c.audit) label = `Spend ${coins(g.costOf(me, c))} → open ${g.rivals(me)[0].name}’s hand (bonus play)`; // THE AUDIT
       if (c.box) { const t = g.rivals(me)[0]; label = `Spend ${coins(g.costOf(me, c))} → a candle, and ${t.name} pays ${usd(g.boxFor(me, c, t))}`; } // THE OFFERING: the box, as it would be filled now
       if (c.holds) label = g.holdable(me).length ? `Spend ${coins(g.costOf(me, c))} → a candle, and an Asset waits` : `Spend ${coins(g.costOf(me, c))} → light a candle`; // PURGATORY
       if (c.key === 'heart') label = `Equip — shields you against the NEXT Calamity (${coins(g.costOf(me, c))})`;
@@ -8497,9 +8585,9 @@ function render() {
     if (slot) { const go = !!S.mainResolve && A.some((x) => x.t === 'pull'), sl = sipLine(me), had = me.pulledTurn === g.turnNo, purse = hasPurse(g), left = purse ? g.coinsLeft(me) : 0, price = purse ? 'a coin' : coins(slot.stake);
       const why = go ? '' : purse && left <= 0 ? 'You have no coins left for the machine.' : g.active !== me ? 'Wait for your turn.' : !S.mainResolve ? 'Draw your card first.' : had ? 'You have had your go at the machine this turn.' : `The machine wants ${price}.`;
       // LOOSE CHANGE: the disc counts the coins; the words name them until there are drinks to list instead (never longer than the three drinks were)
-      vc.classList.toggle('open', go); vc.querySelector('small').textContent = purse ? (left ? cap(purseSay(left)) + (sl ? ' · ' + sl : go ? ' · no action' : '') : sl || 'No coins left') : sl || (go ? `${price} a go · no action` : had ? 'Once a turn' : `${price} a go`);
+      vc.classList.toggle('open', go); vc.querySelector('small').textContent = purse ? (left ? cap(purseSay(left)) + (sl ? ' · ' + sl : '') : sl || 'No coins left') : sl || (had ? 'Once a turn' : `${price} a go`);
       const disc = $('vendPurse'); if (disc) { disc.textContent = purse ? left : ''; disc.classList.toggle('none', purse && left <= 0); }
-      vc.title = go ? `Visit the vending machine: ${purse ? `you have ${purseSay(left)}, ` : ''}${price} a go, once a turn, no action.` : why; vc.setAttribute('aria-label', 'Vending Machine. ' + vc.title + (purse && !go && left > 0 ? ` You have ${purseSay(left)}.` : '') + (sl ? ' Your drinks: ' + sl + '.' : ''));
+      vc.title = go ? `Visit the vending machine: ${purse ? `you have ${purseSay(left)}, ` : ''}${price} a go, once a turn.` : why; vc.setAttribute('aria-label', 'Vending Machine. ' + vc.title + (purse && !go && left > 0 ? ` You have ${purseSay(left)}.` : '') + (sl ? ' Your drinks: ' + sl + '.' : ''));
       vc.onclick = () => { if (!go) { toast(why); return; } openSlot(g, me); }; } }
   // TRADING: once a turn, offer the rival one card at a price. The engine is waiting on your main action meanwhile, so nothing else moves.
   { const tb = $('tradeBtn'); tb.hidden = !g.rules.trade; tb.disabled = !mine || !g.canOffer(me) || !g.tradeable(me).length;

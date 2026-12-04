@@ -115,12 +115,16 @@ class Bot extends GreedyBot {
 const plus = (...keys) => (r) => [...r, ...keys.map((k) => [k, 1])];
 const swap = (from, to) => (r) => r.map(([k, n]) => (k === from ? [to, n] : [k, n])); // in its place, so the shuffle deals the rest alike
 const both = (...fs) => (r) => fs.reduce((x, f) => f(x), r);
+// 2026-12-04: a bot chooses its drink and weighs Nerve as the roll does, a Calamity that Nerve turns away goes back to its owner's hand
+// with its price, Marisol's Nerve is 2 and Eugene's premium is $25M. This file's lines are from before all five: the three rules are
+// switched off for them (series, below) and the two numbers are put back on the seated Traders.
+const asItWas = (g) => { for (const p of g.players) { const t = p.trader; if (t && t.key === 'investigadora') t.eq = 1; if (t && t.key === 'unicornio') t.premium = 50; } };
 async function series({ dev = (r) => r, deg = (r) => r, lab = {}, rules = {} }, games = GAMES, log = 0) { const freeKind = (R) => R.some(([k]) => byKey[k].lab === 'soul' || byKey[k].lab === 'dead' || (byKey[k].lab === 'audit' && lab.auditFree));
-  const decks = { devotion: dev(NOW ? RECIPES.devotion : THEN.devotion), degen: deg(NOW ? RECIPES.degen : THEN.degen) }; const R = { ...rules, lab, ...(freeKind(decks.devotion) || freeKind(decks.degen) || rules.slots ? { slots: rules.slots || 4 } : {}) };
+  const decks = { devotion: dev(NOW ? RECIPES.devotion : THEN.devotion), degen: deg(NOW ? RECIPES.degen : THEN.degen) }; const R = { ...(NOW || NATIVE ? {} : { swanLevel: false, nerveBack: false, botDrink: false, botNerve: false }) /* The Black Swan hit both of two level players until 2026-12-04, and see asItWas: this file's lines are from before */, ...rules, lab, ...(freeKind(decks.devotion) || freeKind(decks.degen) || rules.slots ? { slots: rules.slots || 4 } : {}) };
   const D = { devotion: {}, degen: {} }; const add = (r, k, v = 1) => { D[r][k] = (D[r][k] || 0) + v; }; let n = 0, rounds = 0, r4 = 0, devWins = 0, first = 0; const lines = [];
   for (let i = 0; i < games; i++) { const [da, db] = [['devotion', 'degen'], ['degen', 'devotion']][Math.floor(i / 2) % 2];
     const A = { name: 'A', recipe: da, policy: new Bot() }, B = { name: 'B', recipe: db, policy: new Bot() }; const keep = { devotion: RECIPES.devotion, degen: RECIPES.degen }; RECIPES.devotion = decks.devotion; RECIPES.degen = decks.degen;
-    let g; try { g = new Lab({ players: i % 2 ? [B, A] : [A, B], seed: SEED + i, rules: R }); if (i < log) g.keep = []; } finally { RECIPES.devotion = keep.devotion; RECIPES.degen = keep.degen; }
+    let g; try { g = new Lab({ players: i % 2 ? [B, A] : [A, B], seed: SEED + i, rules: R }); if (!(NOW || NATIVE)) asItWas(g); if (i < log) g.keep = []; } finally { RECIPES.devotion = keep.devotion; RECIPES.degen = keep.degen; }
     for (const p of g.players) p._cal0 = [...p.deck, ...p.hand].filter((c) => c.type === 'hazard').length;
     const r = await g.run(); if (i < log) lines.push(...g.keep.filter((l) => /LOST SOUL|DAY OF THE DEAD|THE OFFERING|THE AUDIT|PURGATORY|Lost Soul|Day of the Dead|HAIL MARY|IN SCANDAL/.test(l)).map((l) => `  g${i} ${l}`));
     if (!r.winner) continue; n++; rounds += r.turns; if (r.turns <= 4) r4++; if (r.winnerIdx === 0) first++; if (g.players.find((p) => p.name === r.winner).recipe === 'devotion') devWins++;

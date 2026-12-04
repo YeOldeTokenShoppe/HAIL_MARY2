@@ -1267,7 +1267,7 @@ export const FACES = [
     number: 89,
     rarity: "Common",
     // An Opportunity that takes no action: a candle, and a second for whoever is behind. The design's line, broken for the frame.
-    ability: "No action: light a candle. If your rival\nhas more cash than you, light two.",
+    ability: "Bonus play: light a candle. If your rival\nhas more cash than you, light two.", // "Bonus play" since 2026-12-04 (it said "No action")
     // DRAFT: Michelle's to change.
     flavor: "There are no atheists in a bear market.",
     printed: {},
@@ -1279,7 +1279,7 @@ export const FACES = [
     number: 90,
     rarity: "Common",
     // An Opportunity that takes no action: a candle for each Calamity in its player's discard pile. The design's line, broken for the frame.
-    ability: "No action: light a candle for each\nCalamity in your discard pile.",
+    ability: "Bonus play: light a candle for each\nCalamity in your discard pile.", // "Bonus play" since 2026-12-04
     // DRAFT: Michelle's to change.
     flavor: "A candle for every scheme laid to rest.",
     printed: {},
@@ -1292,7 +1292,7 @@ export const FACES = [
     number: 91,
     rarity: "Uncommon",
     // An Opportunity that takes no action: the rival's hand is opened, and one Calamity in it is discarded. The design's line, broken for the frame.
-    ability: "No action: look at your rival's hand\nand discard one Calamity from it.",
+    ability: "Bonus play: look at your rival's hand\nand discard one Calamity from it.", // "Bonus play" since 2026-12-04
     // DRAFT: Michelle's to change. The Relic's line was "She read the fine print. There was no rug."
     flavor: "She read the fine print. Then she read yours.",
     printed: {},

@@ -114,7 +114,12 @@ PT3.cava = { ...(PT3.cava || {}), uncork: false, text: 'Vintage: it sells for $2
 // "ok change the text for now". The cards' own lines are TRINITY_TEXT (trinity.js); these are the engine's and the table's words.
 PT3.bono = { ...(PT3.bono || {}), text: 'Grandmother’s gift: worth $25M more every second round held, and a bear market does not lower its price' };
 PT3.mine = { ...(PT3.mine || {}), text: 'Every second round held, worth $25M more' };
-PT3.short = { ...(PT3.short || {}), text: 'No action: play it on an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }; // rules.shortFree (2026-12-03)
+PT3.short = { ...(PT3.short || {}), text: 'Bonus play: pin it to an Asset your rival holds. When it leaves their portfolio, collect $100M, unless they sold it in a bull market' }; // rules.shortFree (2026-12-03); "Bonus play" since 2026-12-04 (it said "No action")
+// EUGENE'S SPECTACLE COUNTS $25M ON EACH UNSOLD ASSET (2026-12-04). It was $50M, which designs.js keeps for Playtest 2. He headed both
+// tables: 55% with his own deck and 63% in the General shuffle; at $25M, 51 and 61 (PLAYTEST3.md, "Trials for Nerve and Insight").
+// With Nerve's new rule and Marisol's Nerve at 2 (below, and trinity.js) all eleven Traders stand between 46 and 52. The card's own
+// line is TRINITY_TEXT.unicornio; this is the engine's number and the table's words.
+PT3.unicornio = { ...(PT3.unicornio || {}), premium: 25, text: 'In good standing, each unsold Asset counts toward your billion at its sale price plus $25M' };
 PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle. One of your rival’s Assets waits: it cannot be sold on their next turn', holds: true }; // PURGATORY's second line (2026-12-03, night): `holds`
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 export const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
@@ -307,7 +312,10 @@ export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
 export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */ };
+export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+  nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
+  botDrink: true /* a bot chooses its drink at the vending machine (GreedyBot.picks, 2026-12-04). false: Hopium Hops every time, as before */,
+  botNerve: true /* a bot weighs a Calamity against the Nerve it will really meet, and knows what comes back to it (GreedyBot.score, 2026-12-04). false: the number printed on the Trader, and a Calamity turned away counted as lost, as before */ };
 export const ODDS = [1, 2, 3, 4, 5]; // winning faces, by recorded deeds (cap 3); the fifth rung is only reached by The Fountain
 // The starting Trader (2026-11-16): before the deal, every player chooses one Trader from their deck
 // and seats them, free. Only a junior may open at the desk — cost STARTER_MAX_COST or less; the
@@ -415,6 +423,9 @@ export class Game {
   // rolled again and the second roll stands. 'infl' INFLUENCE: see where a Calamity meets Nerve. `rules.third`: { traderKey: n }
   // re-deals the number; without it the Trader's old Liquidity number is used.
   third(p) { const t = p.trader; if (!t) return 0; const T = this.rules.third; return (T && T[t.key] != null ? T[t.key] : t.ethos || 0) + this.sip(p, 'ethos'); }
+  // NERVE, as a Calamity played on t meets it: the Trader's own, a Relic's (The Talisman), The Gambler's Lucky Streak and the Tea drunk
+  // at the vending machine; 0 with no Trader seated. The roll is in playCard, and the bots weigh a Calamity by this (GreedyBot.score).
+  nerveOf(t) { return t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) + this.sip(t, 'pathos') : 0; }
   warded(p, key) { return p.artifacts.some((a) => a.wards && a.wards.includes(key)); }
   // Can this Calamity be played on t? A condition, if t does not already have it; a hit (a fraud), if there
   // is something for it to take. Never through a Relic that wards it.
@@ -519,12 +530,18 @@ export class Game {
       // the drawer rolls. At the low end the richest player (each, if tied) loses; at the high end the poorest gains;
       // on any other face nothing happens. `lose` and `gain` are a share of their cash (0.5, 1 = half, double) or, with
       // `flat`, an amount in coins. Without c.tails it is the first rule: the richest loses c.swan coins.
+      // LEVEL (2026-12-04): with every player on the same cash there is no richest and no poorest, so nothing happens and no roll
+      // is shown or counted (SW.level, for the table). Until then both were "the richest": a 1 on the first Market Report took
+      // everything from both. With three or more players, those level at the top or the bottom while another is not are each
+      // still hit. The die is thrown all the same, unseen, so that every game the rule does not touch is the game it was.
+      // rules.swanLevel: false is the rule as it was, for the old lines of the trial files (pt3-trial-newcards, pt3-trial-interaction).
       const cash = this.players.map((q) => q.cash), top = Math.max(...cash), bottom = Math.min(...cash);
       if (!c.tails) { for (const q of this.players.filter((x) => x.cash === top)) { const n = Math.min(c.swan * this.rules.rate, q.cash); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.log(`THE BLACK SWAN — ${q.name}, the richest, loses $${n}M`); } }
-      else { const T = c.tails; let roll = this.roll(); const SW = this.swanRoll = { hits: [] }; /* for the table: the roll is shown (onEvent) */ p.stats.swanRolls = (p.stats.swanRolls || 0) + 1;
+      else { const T = c.tails; let roll = this.roll(); const level = top === bottom && this.rules.swanLevel !== false, SW = this.swanRoll = level ? { hits: [], level: true, cash: top } : { hits: [] }; /* for the table: the roll is shown, or that there was none (onEvent) */ if (!level) p.stats.swanRolls = (p.stats.swanRolls || 0) + 1;
         if (this.lucky(p) && top !== bottom && ((p.cash === top && roll === (T.low ?? 1)) || (p.cash === bottom && roll === this.rules.die - (T.high ?? 1)))) { roll++; this.log(`LUCKY STREAK — ${p.name}'s die counts as ${roll}`); }
-        SW.roll = roll;
-        if (roll <= (T.low ?? 1)) for (const q of this.players.filter((x) => x.cash === top)) { const n = T.flat ? Math.min(T.lose * this.rules.rate, q.cash) : Math.round(q.cash * T.lose); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.swanHit = { idx: q.idx, kind: 'lost' }; SW.hits.push({ idx: q.idx, kind: 'lost', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the richest, loses $${n}M`); }
+        if (!level) SW.roll = roll;
+        if (level) this.log(`THE BLACK SWAN — the players are level at $${top}M: nobody is the richest or the poorest, and nothing happens`);
+        else if (roll <= (T.low ?? 1)) for (const q of this.players.filter((x) => x.cash === top)) { const n = T.flat ? Math.min(T.lose * this.rules.rate, q.cash) : Math.round(q.cash * T.lose); q.cash -= n; q.stats.swanLost = (q.stats.swanLost || 0) + n; this.swanHit = { idx: q.idx, kind: 'lost' }; SW.hits.push({ idx: q.idx, kind: 'lost', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the richest, loses $${n}M`); }
         else if (roll > this.rules.die - (T.high ?? 1)) for (const q of this.players.filter((x) => x.cash === bottom)) { const n = T.flat ? T.gain * this.rules.rate : Math.round(q.cash * T.gain); q.cash += n; q.stats.swanWon = (q.stats.swanWon || 0) + n; this.swanHit = { idx: q.idx, kind: 'won' }; SW.hits.push({ idx: q.idx, kind: 'won', n }); this.log(`THE BLACK SWAN — the die shows ${roll}: ${q.name}, the poorest, gains $${n}M`); }
         else this.log(`THE BLACK SWAN — the die shows ${roll}: the market shrugs`); } }
     if (c.key === 'moneda') { // THE AIRDROP (2026-11-25): it goes to holders. Every player with at least one Asset (cold storage counts) collects $20M.
@@ -811,13 +828,21 @@ export class Game {
         const heart = t.artifacts.find((a) => a.key === 'heart');
         if (heart && await t.policy.useHeart(this, t, c, p)) { t.artifacts.splice(t.artifacts.indexOf(heart), 1); t.discard.push(heart); p.discard.push(c); this.log(`${t.name} spent ${heart.name} to block ${c.name}. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); return true; }
         // EQUANIMITY: a seated Trader's composure. The Calamity fails on a roll of eq or lower — a stat, so a Quantum Hack does not switch it off.
-        const eq = t.trader && !t.trader.disgraced ? (t.trader.eq || 0) + t.artifacts.reduce((n, x) => n + (x.pathos || 0), 0) + this.lucky(t) + this.sip(t, 'pathos') : 0; // THE TALISMAN: one more Pathos
+        const eq = this.nerveOf(t); // THE TALISMAN: one more Pathos
         if (eq > 0) { let roll = this.roll();
           if (roll > eq && await this.miracle(t, { kind: 'pathos', name: `${t.trader.name}'s roll against ${c.name}`, roll })) roll = this.roll();
           // INFLUENCE (trial, rules.trait3 'infl'): the attacker's third trait. A Calamity that Nerve would turn away lands all the
           // same on a d8 roll of the attacker's Influence or lower.
           if (roll <= eq && this.rules.trait3 === 'infl' && this.rules.inflCarry && p.trader && !p.trader.disgraced) { const inf = this.third(p), r2 = this.roll(); if (r2 <= inf) { p.stats.inflWins = (p.stats.inflWins || 0) + 1; this.log(`${t.name}'s Nerve holds (${roll}), but ${p.name}'s INFLUENCE ${inf} carries it (${r2}): ${c.name} lands`); roll = 99; } }
-          if (roll <= eq) { p.discard.push(c); this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${c.name} went to ${p.policy.human ? 'your' : p.name + "’s"} discard pile.`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
+          // A CALAMITY THAT NERVE TURNS AWAY GOES BACK TO ITS OWNER'S HAND, WITH WHAT IT COST (rules.nerveBack 'refund', 2026-12-04). Until
+          // then it went to their discard pile and the money was gone: the card, $20M or $30M and the action, for nothing, 1.3 times a
+          // game for Degen once Devotion's player drank the Tea. Now the turn's action is all it costs, and the card can be played again.
+          // Bot games, Devotion on Tea and Degen on Hops (PLAYTEST3.md, "The vending machine in the trials"): Devotion 52.9% as it was and
+          // 49.6% with this; with Marisol's Nerve at 2 and Eugene's premium at $25M as well, 51.0%, and every Trader between 46 and 52.
+          // A refund, not income: a Liquidity Trap does not catch it. A Sacred Heart or a can that stops a Calamity still discards it.
+          if (roll <= eq) { const back = this.rules.nerveBack, paid = back === 'refund' ? cost : 0, whose = p.policy.human ? 'your' : p.name + "’s";
+            if (back) { p.hand.push(c); p.liq += paid; p.stats.calBack = (p.stats.calBack || 0) + 1; } else p.discard.push(c);
+            this.log(`${t.name} blocked ${c.name}. ${t.trader.name} rolled ${roll} on a d${this.rules.die}. ${this.rules.attrs ? 'Nerve' : 'Equanimity'} ${eq} blocks on ${eq} or lower. ${back ? `${c.name} is back in ${whose} hand${paid ? `, and its ${this.m(paid)} with it` : ''}.` : `${c.name} went to ${whose} discard pile.`}`); t.stats.eqSaves = (t.stats.eqSaves || 0) + 1;
             if (this.is(t, 'general')) { this.collect(t, 1); this.log(`FAULT TOLERANCE — ${t.name} collects ${this.m(1)}`); } return true; }
           this.log(`the die shows ${roll} against ${this.rules.attrs ? 'NERVE' : 'EQUANIMITY'} ${eq} — ${c.name} lands`); }
         if (await this.canStops(t, c, p)) { p.discard.push(c); return true; } // A CAN ON THE DESK: it stops the next Calamity
@@ -1388,6 +1413,18 @@ export class GreedyBot {
   // drink or a jackpot is worth more the sooner it comes (pt3-trial-loosechange.mjs: +2.6 points spent at once, +1.8 kept for when behind),
   // so with a purse and a machine that takes no money the bot spends one a turn from its first turn.
   pulls(g, p, lead) { if (g.rules.purse != null && !g.rules.slot.stake) return true; return !!lead && g.netWorth(p) < g.netWorth(lead); }
+  // WHICH DRINK (2026-12-04). Until then a bot pressed Hopium Hops every time, and so did every trial. Measured, 20,000 games a line
+  // (PLAYTEST3.md, "The vending machine in the trials"): Fluid80 Tea is worth two and a half points to the player whose rival holds
+  // the Calamities (Devotion against Degen: 52.4% on Tea, 49.9% on Hops, 49.6% on Coffee); no button is worth more than another to
+  // Degen; and from a shared deck Coffee is worth four (54.1% against a rival on Hops, Tea 50.4%), because the cards Insight passes
+  // over there are the rival's next draws. So: Coffee in the General shuffle; Tea when the rivals' decks were dealt five Calamities
+  // or more between them (p.cal0: Degen has eight, Devotion two); Hops otherwise. A trait the machine can raise no further gives way
+  // to the next. rules.botDrink: false is Hops every time, for the old lines of the trial files. The table's Coach is this bot,
+  // and names the drink it would press.
+  picks(g, p) { const s = g.rules.slot || {}; if (g.rules.botDrink === false) return s.botPick || 'energy';
+    const at = s.attr || {}, room = (k) => !s.stack || ((p.sips || {})[at[k]] || 0) < s.stack;
+    const want = g.shared ? 'coffee' : g.rivals(p).reduce((n, q) => n + (q.cal0 || 0), 0) >= 5 ? 'liquid80' : 'energy';
+    return room(want) ? want : ['energy', 'liquid80', 'coffee'].find(room) || want; }
   constructor() {}
   pickDraw(g, p, seen) { return [...seen].sort((a, b) => g.drawWorth(p, b) - g.drawWorth(p, a))[0]; }
   useHeart() { return true; }
@@ -1499,6 +1536,10 @@ export class GreedyBot {
     const wins = (gain) => (nw(p) + gain >= g.winAt ? 9999 : 0);
     const price = a.t === 'play' ? g.costOf(p, a.c) * R : 0;
     const spend = price * 0.5;
+    // THE NERVE A CALAMITY WILL REALLY MEET (rules.botNerve, 2026-12-04): the target's number as the roll counts it (Game.nerveOf: the
+    // Tea, a Relic and the Lucky Streak included). Until then the bots read the number printed on the Trader. And since a Calamity
+    // that Nerve turns away comes back with its price (rules.nerveBack), that share of the price is not spent: added back at the end.
+    const nerveOn = (t) => (!t.trader ? 0 : g.rules.botNerve === false ? t.trader.eq || 0 : Math.min(g.rules.die, g.nerveOf(t)));
     const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
     const winningFaces = g.odds(p); const hailEV = (winningFaces / HAIL_DIE_SIDES) * 200;
     let s = 0;
@@ -1539,10 +1580,10 @@ export class GreedyBot {
       s = counts ? 25 + (now - price) + later * 0.7 + wins(now - price) : 25 + (now - price) * 0.6 + later * 0.7; // cash only: the profit is a second action away
       const cp = g.comp(p, x.key); if (cp) s += cp.kind === 'sale' ? cp.amount * 0.6 : 25; if (x.set && p.invest.some((y) => y.set === x.set)) s += SET_BONUS * 0.6; // a companion, or the second card of a set
     }
-    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? (a.choice.target.trader.eq || 0) * 4 : 0) - spend;
+    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? nerveOn(a.choice.target) * 4 : 0) - spend;
     // A fraud is worth what it takes: the Asset it zeroes, the cash it moves (twice over when it comes to you).
     if (a.t === 'play' && a.c.type === 'hazard' && a.c.hit) { const t = a.choice.target; const take = a.c.key === 'rug' ? g.prosOf(g.exposed(t)[g.exposed(t).length - 1]) * 0.7 : a.c.steal ? Math.min(a.c.steal, t.cash) * 2 : Math.min(a.c.loss || 0, t.cash);
-      s = take * (1 - (t.trader ? (t.trader.eq || 0) / g.rules.die : 0)) * 0.7 - spend; }
+      s = take * (1 - (t.trader ? nerveOn(t) / g.rules.die : 0)) * 0.7 - spend; }
     if (a.t === 'play' && a.c.key === 'rug') { const hot = g.exposed(a.choice.target), x = hot[hot.length - 1], mine = x && p.shorts.find((c) => c.on === x); if (mine) s += mine.short * R; } // short it, then pull the rug
     if (a.t === 'sell' && a.a.shortBy != null && s < 9000 && !(g.saleBonus() > 0)) s -= 60; // a shorted Asset: selling outside a bull market pays the rival
     const inGood = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred);
@@ -1581,6 +1622,7 @@ export class GreedyBot {
     if (a.t === 'pull') s = this.pulls(g, p, lead) ? 96 : 0; // before anything else: it costs no action, and an energy drink is one more
     if (a.t === 'pass') s = 1;
     if (a.t === 'play' && a.c.apparition && g.active === p && (g.rules.apparitionGift || '').startsWith('action')) s += 18; // an apparition gives its action back
+    if (a.t === 'play' && a.c.type === 'hazard' && g.rules.nerveBack === 'refund' && g.rules.botNerve !== false && a.choice.target.trader) s += spend * (nerveOn(a.choice.target) / g.rules.die); // what Nerve turns away comes back with its price
     return s;
   }
   // THE VENDING MACHINE: scored with the other actions (score, below).

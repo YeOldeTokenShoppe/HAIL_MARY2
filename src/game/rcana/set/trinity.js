@@ -38,10 +38,14 @@ export const TRINITY = {
 //   ethos   INFLUENCE  a Calamity you play that your rival's Nerve would turn away lands anyway on a d8 roll of this or lower
 //   pathos  NERVE      a Calamity played on you fails on a d8 roll of this or lower; and when the market's offer die shows
 //                      less than this, it is rolled again (you hold out for a second offer)
+//                      (since 2026-12-04 the Calamity that fails goes back to its owner's hand with its price: pt3-sim.js, rules.nerveBack)
 // Liquidity is gone from the traits: every player starts with the same money. The Influence numbers were dealt afresh to suit
 // (pt3-trial-trait3.mjs: FIT_INFL), so a Trader's three no longer add up to eight.
 export const ATTRS = {
-  investigadora: { logos: 4, ethos: 2, pathos: 1 }, // Marisol: she reads everything
+  // MARISOL'S NERVE IS 2 (2026-12-04; it was 1). At 1 she was the last of the eleven with her own deck: 45% against 50 to 53 for
+  // Devotion's other four, and still four or five behind them when every one of them drank the Tea. At 2 she stands with them
+  // (PLAYTEST3.md, "Trials for Nerve and Insight" and "The vending machine in the trials"). The Influencer keeps her 1: she holds 50%.
+  investigadora: { logos: 4, ethos: 2, pathos: 2 }, // Marisol: she reads everything
   bot:           { logos: 4, ethos: 1, pathos: 3 }, // The Octobot: all calculation, no name to lose
   celebridad:    { logos: 3, ethos: 4, pathos: 1 }, // The Influencer: her name is the product
   unicornio:     { logos: 3, ethos: 3, pathos: 2 }, // Eugene
@@ -86,7 +90,8 @@ export const TRINITY_TEXT = {
   garth: "In a bear market, your Assets sell for more instead of less.",
   general: "When a Calamity fails against your Nerve, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
-  unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $50M.",
+  // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
+  unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $25M.",
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset sells for $50M more.",
@@ -104,7 +109,7 @@ export const TRINITY_TEXT = {
   mine: "Every second round held: worth $25M more.",
   // THE SHORT takes no action since 2026-12-03 (pt3-sim.js: rules.shortFree): one a turn, beside the main action. Its printed line was
   // "Pin to a rival's Asset. When it goes, collect $100M; a bull market voids it."
-  short: "No action: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.",
+  short: "Bonus play: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.", // "Bonus play" since 2026-12-04: it said "No action" (Michelle: "will probably not be understood")
   perp: "Leverage: it sells for double. A bear market liquidates it.",
   stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75

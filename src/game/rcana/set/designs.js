@@ -97,15 +97,15 @@ export const DESIGNS = [
   // LOST SOUL (2026-12-03; Michelle's name and her card: Degen's candle). An Opportunity that takes no action (`free`: one a turn, beside
   // the main action, as The Short is). It lights `lights` candles, or `behind` of them while a rival holds more cash than its player.
   // The trial (PLAYTEST3.md, "five new lines for cards"): a candle that costs the main action is not prayed on; this one is.
-  D('lostsoul', 'Lost Soul', 'event', 1, { played: true, free: true, lights: 1, behind: 2, text: 'No action: light a candle. If your rival has more cash than you, light two' }),
+  D('lostsoul', 'Lost Soul', 'event', 1, { played: true, free: true, lights: 1, behind: 2, text: 'Bonus play: light a candle. If your rival has more cash than you, light two' }), // "Bonus play" since 2026-12-04, here and on the two cards below: they said "No action" (Michelle: "will probably not be understood")
   // DAY OF THE DEAD (2026-12-03; Michelle's name and her card: Degen's second candle). No action, as Lost Soul. It lights a candle for
   // each Calamity in its player's discard pile (`lights: 'dead'`): the frauds they have played, and the Calamities of theirs that were
   // turned away or have been cleared. One still sitting on a rival is not in the pile.
-  D('muertos', 'Day of the Dead', 'event', 1, { played: true, free: true, lights: 'dead', text: 'No action: light a candle for each Calamity in your discard pile' }),
+  D('muertos', 'Day of the Dead', 'event', 1, { played: true, free: true, lights: 'dead', text: 'Bonus play: light a candle for each Calamity in your discard pile' }),
   // THE AUDIT (back in the set on 2026-12-03, as an Opportunity; it was a Relic until 2026-11-21, kept on file below). Devotion's look
   // at the rival's hand: it takes no action (`free`), opens the hand to its player, and one Calamity found there is discarded (`audit`),
   // to its owner's own discard pile. In the trial it had to take no action and be cheap to be played at all.
-  D('audit', 'The Audit', 'event', 1, { played: true, free: true, audit: true, text: 'No action: look at your rival’s hand and discard one Calamity from it' }),
+  D('audit', 'The Audit', 'event', 1, { played: true, free: true, audit: true, text: 'Bonus play: look at your rival’s hand and discard one Calamity from it' }),
   // LIMIT ORDER (2026-12-01, Michelle's pick for The Offering's place): the first card that plays with the market's offer. It is not
   // played as an action: when the die offers less than an Asset's price, discard this from your hand and the sale fills
   // at the price: the die is ignored (`limit`; sellAsset() in the engine). As a sell limit works. Free.
