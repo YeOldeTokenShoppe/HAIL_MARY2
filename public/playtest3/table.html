@@ -244,6 +244,8 @@ button:disabled{opacity:.4;cursor:default}
 .fates-zone .fates-now img{display:block;width:100%;aspect-ratio:1027/1424;object-fit:cover}
 .fates-zone .fates-now p{margin:0;min-width:0;font-size:.85rem;line-height:1.25;color:var(--ink)}
 .fates-zone .fates-now b{color:var(--gold);font-family:var(--display);font-weight:400;font-size:.98rem}
+.fates-zone .fates-now.shut b{color:#d8c8ee} /* round 1, the market not yet open (2026-12-04): its words are not a report's, and are not gold */
+.fates-zone .fates-now.shut .brief{display:none} /* "Closed · Opens round 2", for a phone under 600 points wide held sideways, where this has 85 points (land.css) */
 .fates-zone .fates-next{display:flex;align-items:center;gap:.5rem;flex:none;padding-left:.8rem;border-left:1px solid #ffffff24}
 .fates-zone .fates-next p{margin:0;font-size:.82rem;line-height:1.2;color:#cdbfe6}.fates-zone .fates-next b{color:#fff0c8;font-weight:600}
 .fates-zone .fates-next button{flex:none;padding:0;border:0;background:none;cursor:zoom-in;width:1.9rem;border-radius:.2rem;overflow:hidden;box-shadow:0 0 0 1px #9fdcff}
@@ -450,7 +452,7 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .playbanner{position:fixed;top:calc(4.6rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-8px);z-index:55;display:flex;gap:14px;align-items:center;background:var(--felt2);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;box-shadow:0 10px 32px #000b;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;max-width:min(40rem,calc(100vw - 32px))}
 .playbanner{box-sizing:border-box;width:max-content;max-height:calc(100dvh - 5.5rem - env(safe-area-inset-top,0px));overflow:auto}
 .playbanner .what button{justify-self:start;margin-top:.45rem}
-@media(max-width:40rem){.playbanner{align-items:flex-start;--cw:6.2rem}.playbanner>.card{flex:none}}
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){.playbanner{align-items:flex-start;--cw:6.2rem}.playbanner>.card{flex:none}}
 .playbanner.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .playbanner .card{width:calc(var(--cw)*0.8);min-height:calc(var(--cw)*0.85)}
 .playbanner .what{display:grid;gap:4px;min-width:0}
@@ -487,13 +489,13 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .turn-list li>.card{width:3.4rem;min-height:0}
 .turn-list li>.card :is(.zoom,.chips){display:none}
 .turn-list li>p{margin:0;line-height:1.35}
-@media(max-width:40rem){.box.turn-box{padding:.85rem .9rem;gap:.55rem;max-height:calc(100dvh - 36px)}.turn-list li{grid-template-columns:2.9rem minmax(0,1fr);gap:.6rem;padding:.35rem .5rem}.turn-list li>.card{width:2.9rem}.turn-list li>p{font-size:.86rem}}
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){.box.turn-box{padding:.85rem .9rem;gap:.55rem;max-height:calc(100dvh - 36px)}.turn-list li{grid-template-columns:2.9rem minmax(0,1fr);gap:.6rem;padding:.35rem .5rem}.turn-list li>.card{width:2.9rem}.turn-list li>p{font-size:.86rem}}
 /* TABLE SETTINGS, OPENED FROM A PHONE'S MENU (found 2026-12-03, night, looking for the new setting): the panel stood behind the
    menu's three lists (Table history, Deck lists, All cards), which covered the deck, the Trader, the seed and half of the row under
    them. The bar and the lists were on one level, and the lists come later; with its settings open the bar now stands over them.
    And the open settings took the whole of the bar's one row (a desk-width rule, for a bar that wraps), pushing the title, Rules,
    the Binder and the sound button out of it: on a phone the panel is its own box, so the gear keeps its place. */
-@media(max-width:40rem){body.menu-open:has(#board.duel:not(.awaiting-deal)) #gameBar:not([hidden]):has(#tableSettings[open]){z-index:45}
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){body.menu-open:has(#board.duel:not(.awaiting-deal)) #gameBar:not([hidden]):has(#tableSettings[open]){z-index:45}
  #gameBar #tableSettings[open]{flex-basis:auto}}
 .panel.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:35;background:var(--gold);color:#2a2040;font-weight:600;border-radius:7px;padding:9px 15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);display:flex;gap:10px;align-items:center}
@@ -672,7 +674,7 @@ button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transpar
 #coachTxt details{grid-column:2;grid-row:1;justify-self:end;font-size:.8rem}
 #coachTxt details[open]{grid-column:1/-1;grid-row:3;justify-self:stretch}
 #coachTxt details[open]>div,#coachTxt details[open]>span{padding:.2rem 0}
-@media(max-width:40rem){#coachTxt{grid-template-columns:minmax(0,1fr)}#coachTxt details{grid-column:1;grid-row:3;justify-self:start}}
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){#coachTxt{grid-template-columns:minmax(0,1fr)}#coachTxt details{grid-column:1;grid-row:3;justify-self:start}}
 
 .rivals .panel.hot{box-shadow:inset 0 0 0 1px var(--gold)}
 .rivals .opponent-head{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;list-style:none;padding:.15rem 0}
@@ -941,7 +943,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 .playbanner:has(.parade-rolls){display:grid;grid-template-columns:auto minmax(0,31rem);width:max-content;max-width:min(52rem,calc(100vw - 32px))}
 .playbanner:has(.parade-rolls)>.card.printed{align-self:stretch;aspect-ratio:1027/1424;width:auto;min-width:0}
 .playbanner:has(.parade-rolls)>.card.printed .face{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-@media(max-width:40rem){
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){
  .playbanner:has(.parade-rolls){width:calc(100vw - 24px);grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:.65rem;padding:.65rem}
  .playbanner:has(.parade-rolls)>.card.printed{width:100%;align-self:center}
 }
@@ -1435,8 +1437,8 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
    under the table (history, deck lists, all cards) are in the menu, so the page is exactly one screen and cannot be pulled
    up. Both turns look the same: nothing moves when the
    turn changes hands. The start page is the same idea: three modes side by side, the Traders in a row to swipe through,
-   as tall as the window leaves. Under 36rem tall a few lines give way (the second block). Phones held sideways are not
-   done: over 40rem wide the table is as it was. Tablets held upright get the desktop table, scaled by the page that
+   as tall as the window leaves. Under 36rem tall a few lines give way (the second block). Phones held sideways have
+   their own block after this one (A PHONE HELD SIDEWAYS, 2026-12-04). Tablets held upright get the desktop table, scaled by the page that
    frames this one (src/app/playtest3/page.js). */
 .phone-menu,.rival-more,.lbtext,.lb-zoom{display:none}
 /* THE MARKET REPORT'S CARD (2026-12-02, later; Michelle, of the window a round's Market Report is shown in: "the card is too
@@ -1457,7 +1459,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
 .fate-reveal .fate-zoom{position:absolute;right:4%;top:3%;width:clamp(1.5rem,14%,2.1rem);aspect-ratio:1;border:1px solid #fff6;border-radius:50%;opacity:0;transition:opacity .3s;
   background:#0a0618cc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/%3E%3C/svg%3E") center/56% no-repeat}
 .fate-reveal .fate-flip.can-zoom .fate-zoom{opacity:.92}
-@media(max-width:40rem){
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){
  body{padding:.4rem .5rem max(.4rem,env(safe-area-inset-bottom,0px))}
  details.history{margin-top:.5rem}
  details.history:not([open]){float:left;margin-right:1.1rem}
@@ -1530,6 +1532,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #fatesZone .fates-now p{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #fatesZone .fates-now p>b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  #fatesZone .fates-now p>br{display:none}
+ #fatesZone .fates-now.shut .more{display:none} /* round 1 on a phone: "Market closed" over "Opens in round 2." */
  #fatesZone .fates-now .fates-market{margin:0 .3rem 0 0;padding:.02rem .4rem;white-space:nowrap;vertical-align:.1em}
  #fatesZone .fates-now .fates-market b{font-size:.7rem}
  #vendChip:not([hidden]){flex:none;flex-direction:column;justify-content:center;margin-left:0;padding:.1rem .4rem;gap:.05rem}
@@ -1898,7 +1901,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  .welcome h1{font-size:clamp(1.9rem,8.5vw,3.5rem)}
  .welcome .welcome-actions{gap:.5rem;margin:.7rem 0}
 }
-@media(max-width:40rem) and (prefers-reduced-motion:reduce){
+@media(max-width:40rem) and (prefers-reduced-motion:reduce),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem) and (prefers-reduced-motion:reduce){
  #board.duel:not(.awaiting-deal) .panel.me #meHand.fanned>.card{transition:none}
 }
 @media(max-width:40rem) and (max-height:36rem){
@@ -1908,6 +1911,319 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
 }
 @media(max-width:40rem) and (max-height:42rem){
  #board.awaiting-deal .opening-table #coach{display:none} /* on the start page of a phone under 672px tall the coach's welcome gives its lines to the Traders */
+}
+@media (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem), (max-width:40rem) and (min-aspect-ratio:3/2){
+/* A PHONE HELD SIDEWAYS (2026-12-04; Michelle: "And the sideways phone layout."). A window wider than a phone held upright
+   and too short for the desktop table: 667 to 932 points wide and 300 to 430 tall on the phones there are, and anything up to
+   1,023 by 699. It has everything the upright phone has (the rules above this block are its rules too), laid out for a
+   screen that is wide and short. Height is what there is least of, so nothing here is stacked that can stand side by side:
+   1. THE SCOREBOARD IS ONE ROW: the round, the two seats, the Market Report, next round's, the Vending Machine, the menu.
+   2. THE TABLE IS TWO COLUMNS. Left, top to bottom: BOT's strip, your Trader and deck, Hail Mary and End turn, your
+      portfolio and Relics; all of a fixed size. Right: the news line, any Calamity on your desk, what is in effect, the
+      coach, and your hand, which takes all the height that is left, so its cards are larger than on the upright phone
+      (seven cards: 133 by 174 points in a 712 by 325 window, to 105 by 136 for the same hand upright) and it is the hand
+      that gives way when a Calamity or an effect takes a row. A window too short for the left column (under about 320 points) is marked .tight and
+      then .tighter by phoneFit(), as upright: the Trader's card and the holdings are smaller.
+   BOT's desk, opened, lies over the left column and scrolls in itself; the page stays one screen.
+   3. THE START PAGE is two columns: the mode and Deal on the left, the Traders on the right, as tall as the screen allows.
+   4. THE WINDOWS (a card opened large, the Market Report, the vending machine, The Audit, the ending) put the picture
+      on the left, at the screen's full height, and the words and buttons on the right. */
+ body{padding:.3rem max(.5rem,env(safe-area-inset-right,0px)) max(.3rem,env(safe-area-inset-bottom,0px)) max(.5rem,env(safe-area-inset-left,0px))}
+ /* Table settings, opened: two columns, and never past the foot of the screen */
+ #tableSettings[open]>.table-options{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:.4rem .8rem;max-height:calc(100dvh - var(--above,4rem) - 4.6rem);overflow-y:auto;padding:.55rem .7rem}
+ #tableSettings[open]>.table-options>select{width:100%;min-width:0}
+ /* 1. the scoreboard: one row */
+ #scoreboard{margin-bottom:.3rem}
+ .scoreboard:not(.matchup){display:grid;grid-template-columns:auto minmax(0,17rem) minmax(0,1fr)}
+ .scoreboard:not(.matchup)>header{grid-area:1/1;place-self:stretch;z-index:auto;display:grid;place-items:center;box-sizing:border-box;width:min-content;min-width:2.7rem;padding:0 .4rem;border:0;border-right:1px solid #ffffff24;border-radius:0;background:none;font-size:.6rem;line-height:1.2;text-align:center;text-transform:uppercase;white-space:normal}
+ .scoreboard:not(.matchup)>header>#bank{display:none}
+ .scoreboard:not(.matchup)>.score-seats{grid-area:1/2;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scoreboard:not(.matchup)>.report-row{grid-area:1/3;border-top:0;border-left:1px solid #ffffff24}
+ .scoreboard:not(.matchup) .score-seat:is(:first-child,:last-child){padding:.15rem .5rem .38rem}
+ .scoreboard:not(.matchup) .score-seat h2{font-size:.8rem}
+ .scoreboard:not(.matchup) .score-seat h2 .seat-deck{display:none} /* "YOU", without the deck's name: the seat is 136 points wide */
+ .scoreboard:not(.matchup) .score-turn{font-size:.6rem;white-space:nowrap}
+ .scoreboard:not(.matchup) .score-seat dd{font-size:1.1rem}
+ /* A NARROWER SCREEN (under 704 points: a 667-point phone, and the small ones of 568 and 640): this round's Market Report had 110
+    points, and on the smallest none at all, "Next" lying over the Vending Machine. The machine's chip says "Vending", and
+    under 640 points the seats are narrower. */
+ @media (max-width:43.99rem){
+  #vendChip:not([hidden]){padding-inline:.35rem}
+  #vendChip b{font-size:0}
+  #vendChip b::after{content:"Vending";font-size:.56rem}
+  #board.duel:not(.awaiting-deal) .panel.me .folio h3{font-size:0} /* "Portfolio": "Your portfolio" was cut short beside "2 holdings" */
+  #board.duel:not(.awaiting-deal) .panel.me .folio h3::before{content:"Portfolio";font-size:.7rem}
+ }
+ @media (max-width:37.49rem){ /* under 600 points wide (568 by 320): round 1's "Market closed · Opens in round 2" has 85 points, and says "Closed · Opens round 2" */
+  #fatesZone .fates-now.shut .wide{display:none}
+  #fatesZone .fates-now.shut .brief{display:inline}
+  #fatesZone .fates-now.shut p{font-size:.64rem} /* "Opens round 2." in 73 points */
+ }
+ @media (max-width:40rem){
+  .scoreboard:not(.matchup){grid-template-columns:auto minmax(0,14rem) minmax(0,1fr)}
+  .scoreboard:not(.matchup) .score-seat:is(:first-child,:last-child){padding-inline:.35rem}
+  .scoreboard:not(.matchup) .score-seat dd{font-size:1rem}
+  .scoreboard:not(.matchup)>header{min-width:2.4rem;padding:0 .25rem}
+ }
+ /* 2. the table: two columns. BOT's strip lies over the head of the left one (--lead is its height), and what is in effect
+    for everyone over the head of the right one; the desk under them keeps those rows clear. */
+ #board.duel:not(.awaiting-deal){--lcol:clamp(17.5rem,43vw,21rem);--lead:2.5rem;display:grid;grid-template-columns:var(--lcol) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0}
+ #board.duel:not(.awaiting-deal)>#rivals{grid-area:1/1;align-self:start;z-index:3;min-width:0;margin:.3rem 0 0 calc(3px + .4rem)}
+ #board.duel:not(.awaiting-deal) #rivals>.panel{box-sizing:border-box;min-height:var(--lead);padding-block:.1rem}
+ #board.duel:not(.awaiting-deal) #rivals .rival-more{min-height:2.2rem}
+ #board.duel:not(.awaiting-deal) #rivals .seated-as{display:none} /* the strip is 300 points wide: "BOT · Connor" */
+ #board.duel:not(.awaiting-deal) #rivals .opponent-stats>span>small{display:none} /* ...and the backs of their cards say what the number beside them counts */
+ #board.duel:not(.awaiting-deal,.rival-open) #rivals .rival-effects{display:none} /* what is in effect on BOT's desk: there when their desk is opened */
+ #board.rival-open:not(.awaiting-deal)>#rivals{max-height:calc(100dvh - var(--above,4rem) - .6rem);overflow-y:auto;border-radius:.8rem;box-shadow:0 .8rem 2rem #000d}
+ #board.duel:not(.awaiting-deal)>#sharedEffects:not([hidden]){grid-area:1/2;align-self:start;z-index:3;flex-wrap:nowrap;min-width:0;margin:.3rem .4rem 0 .5rem}
+ #board.duel:not(.awaiting-deal)>#sharedEffects .table-effect{flex:1 1 0}
+ #board.duel:not(.awaiting-deal)>.toast{left:calc(var(--lcol) + 1rem)}
+ #board.duel:not(.awaiting-deal)>.panel.me{--f:1.8rem;--sh:0rem;grid-area:1/1/2/3;display:grid;grid-template-columns:calc(var(--lcol) - 3px - .4rem) minmax(0,1fr);grid-template-rows:var(--lead) auto auto minmax(0,1fr);gap:0 .5rem;padding:.3rem .4rem}
+ #board.duel:not(.awaiting-deal)>.panel.me:has(>#feed[hidden]){--f:0rem}
+ #board.duel:not(.awaiting-deal):has(>#sharedEffects:not([hidden]))>.panel.me{--sh:1.85rem}
+ #board.duel:not(.awaiting-deal)>.panel.me>.phead:has(#meHaz:not(:empty)){grid-area:4/1;align-self:start;margin-top:.25rem}
+ #board.duel:not(.awaiting-deal)>.panel.me>.active-seat{grid-area:2/1;margin-top:.25rem}
+ #board.duel:not(.awaiting-deal)>.panel.me>.holdings-row{grid-area:3/1;align-self:start;margin-top:.25rem}
+ /* the right column. The news line (one line) and the Calamities on your desk lie over the head of the hand's zone, which
+    keeps them clear: --sh is the room of what is in effect for everyone, --f the news line's, and --desk-fx the Calamities',
+    which phoneFit() measures. */
+ #board.duel:not(.awaiting-deal)>.panel.me>#feed:not([hidden]){grid-area:1/2;align-self:start;display:block;margin-top:var(--sh);white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:none;line-clamp:none}
+ #board.duel:not(.awaiting-deal)>.panel.me>#deskEffects{grid-area:1/2;align-self:start;z-index:1;margin-top:calc(var(--sh) + var(--f))}
+ #board.duel:not(.awaiting-deal) #meHazards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #board.duel:not(.awaiting-deal) #meHazards figure:only-child{grid-column:1/-1}
+ #board.duel:not(.awaiting-deal) .panel.me .hand-zone{grid-area:1/2/-1/3;display:flex;flex-direction:column;gap:.25rem;min-width:0;min-height:0;padding-top:calc(var(--sh) + var(--f) + var(--desk-fx,0px))}
+ #board.duel:not(.awaiting-deal) .panel.me :is(#myEffects,#coach):not([hidden]){flex:none}
+ #board.duel:not(.awaiting-deal) .panel.me #myEffects .table-effect{box-sizing:border-box;flex:1 1 calc(50% - 2px)}
+ /* your Trader: its traits are their marks and numbers (a tap on one says its name and what it does), as on a full desk upright */
+ #board.duel:not(.awaiting-deal) .panel.me .trader-seat .trader-card:has(>.card){width:2.5rem}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait{gap:0;padding:.14rem .42rem;font-size:0}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait .attr-ico{width:.9rem;height:.9rem;margin-right:.2rem}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait b{margin-left:0;font-size:.86rem}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait::after{content:attr(aria-label);font-size:.8rem}
+ /* the state a Trader is in ("In scandal · draws blind until a candle is lit") stands beside the name, as far as it fits: on a
+    line of its own it made the left column 15 points taller than a 325-point window. How to light a candle is the candles' tooltip. */
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:0 .45rem}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats>strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats>.traits{grid-area:2/1/3/3}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats>small{grid-area:1/2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.7rem}
+ #board.duel:not(.awaiting-deal) .panel.me .trader-stats>small.how{display:none}
+ #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:2.5rem}
+ #board.duel:not(.awaiting-deal) .panel.me #mePiles{--cw:1.7rem}
+ #board.duel:not(.awaiting-deal) .panel.me #mePiles figcaption{margin-top:.1rem}
+ #board.duel.tight:not(.awaiting-deal) .panel.me .trader-seat .trader-card:has(>.card){width:2.1rem}
+ #board.duel.tight:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:2.1rem}
+ #board.duel.tight:not(.awaiting-deal) .panel.me #mePiles{--cw:1.4rem}
+ #board.duel.tight.tighter:not(.awaiting-deal) .panel.me .trader-seat .trader-card:has(>.card){width:1.8rem}
+ #board.duel.tight.tighter:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:1.8rem}
+ #board.duel.tight.tighter:not(.awaiting-deal) .panel.me #mePiles{--cw:1.2rem}
+ /* the coach: one line */
+ #board.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]) .coach-id{gap:0;font-size:0}
+ #board.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.5rem;height:1.5rem}
+ #board.duel:not(.awaiting-deal) .panel.me #coachTxt{grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
+ #board.duel:not(.awaiting-deal) .panel.me .coach-outcome{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #board.duel:not(.awaiting-deal) .panel.me #coachTxt details{grid-column:3}
+ #board.duel:not(.awaiting-deal) .panel.me #coachTxt details[open]{grid-column:1/-1;grid-row:2}
+ #board.duel:not(.awaiting-deal) .panel.me .hand-mat{flex:1 1 6rem;min-height:6rem}
+ /* 3. THE START PAGE: the mode and Deal on the left, the Traders on the right, as tall as the screen allows. The bar is the
+    one row above it; the matchup (BOT's deck and yours, "First to $1 billion") gives its row to the Traders, and the three
+    lists (Table history, Deck lists, All cards) stand in the bar's row, between the title and its buttons. */
+ .scoreboard.matchup{display:none}
+ #board.awaiting-deal .opening-table{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:.3rem .9rem;justify-items:stretch;height:calc(100dvh - var(--above,4rem));min-height:0;padding:.5rem .7rem .55rem;border-radius:1rem}
+ #board.awaiting-deal .opening-table::before{border-radius:.65rem}
+ #board.awaiting-deal .opening-table>h2{grid-area:1/1;align-self:center;font-size:1rem}
+ #board.awaiting-deal .deck-choices{grid-area:2/1;align-self:start}
+ #board.awaiting-deal .deck-choices strong{font-size:.84rem}
+ #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:4/1;align-self:end}
+ #board.awaiting-deal #starterHeading{grid-area:1/2;align-self:center;margin:0}
+ #board.awaiting-deal .starter-note{display:none}
+ #board.awaiting-deal #starterPick{grid-area:2/2/4/3;min-height:0;max-height:none}
+ #board.awaiting-deal #starterPick .starter{width:calc((100cqh - 2rem)/1.3866 + .6rem)}
+ #board.awaiting-deal .starter-col>.anatomy{grid-area:4/2;justify-self:center}
+ #board.awaiting-deal .opening-table #coach{display:none}
+ #board.awaiting-deal .opening-table:has(.anatomy[open]){height:auto;grid-template-rows:auto auto 9.5rem auto auto} /* "How to read a Trader card", opened: under the Traders, and the page may be scrolled to it */
+ #board.awaiting-deal .starter-col>.anatomy[open]{grid-area:5/1/6/-1;justify-self:stretch}
+ body:has(#board.awaiting-deal:not([hidden])) details.history:not([open],[hidden]){position:fixed;z-index:11;top:.3rem;float:none;margin:0}
+ body:has(#board.awaiting-deal:not([hidden])) details.history:not([open])>summary{display:flex;align-items:center;min-height:2.75rem;font-size:.78rem;white-space:nowrap}
+ body:has(#board.awaiting-deal:not([hidden])) details.history:not([open])>summary::before{content:"\25B8\00A0"}
+ body:has(#board.awaiting-deal:not([hidden])) #decksD:not([open]){left:7.2rem}
+ body:has(#board.awaiting-deal:not([hidden])) #galleryD:not([open]){left:12.6rem}
+ body:has(#board.awaiting-deal:not([hidden])) #galleryD:not([open])>summary{font-size:0}
+ body:has(#board.awaiting-deal:not([hidden])) #galleryD:not([open])>summary::before{content:"\25B8\00A0 All cards";font-size:.78rem}
+ body:has(#board.awaiting-deal:not([hidden])) #hist:not([open]){left:17.4rem}
+ body:has(#board.awaiting-deal:not([hidden])) details.history[open]:not([hidden]){display:block;float:none;clear:none;position:fixed;z-index:60;inset:.5rem;max-width:none;margin:0;padding:0 .8rem .8rem;overflow:auto;border:1px solid var(--line);border-radius:.7rem;background:#1a1429;box-shadow:0 1rem 2.5rem #000d}
+ body:has(#board.awaiting-deal:not([hidden])) details.history[open]>summary{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;min-height:2.75rem;padding:.3rem 0;background:#1a1429;font-size:1rem;color:var(--ink)}
+ body:has(#board.awaiting-deal:not([hidden])) details.history[open]>summary::after{content:"Close \2715";font-size:.85rem;color:var(--gold)}
+ /* the welcome: the words on the left, the three Traders on the right (--sh is a card's height there: two thirds of the
+    screen's, or what three overlapping cards have room for across) */
+ .welcome{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto;align-items:center;align-content:center;gap:.8rem;box-sizing:border-box;min-height:calc(100dvh - .6rem);margin:0;padding:.6rem 1rem}
+ .welcome .brand{margin:0 0 .25rem;font-size:.8rem}
+ .welcome h1{margin:0;font-size:clamp(1.6rem,9vh,2.5rem)}
+ .welcome p{max-width:none;margin:.4rem 0 0;font-size:.95rem;line-height:1.35}
+ .welcome .welcome-actions{flex-wrap:nowrap;gap:.4rem;margin:.6rem 0 .3rem}
+ .welcome:has(details[open]) p{display:none} /* Table settings, opened, take the place of the lines above and below the title */
+ .welcome .welcome-options{margin-top:.4rem;gap:.4rem .7rem}
+ .welcome .welcome-actions button{padding:.4rem .7rem;white-space:nowrap}
+ .welcome .sample-hand{--sh:min(66dvh,calc(40vw / 2.4 * 1424 / 1027));grid-row:auto;width:auto;box-sizing:border-box;padding:0;justify-self:stretch}
+ .welcome .sample-hand button{width:auto;height:var(--sh)}
+ .welcome .sample-hand button+button{margin-left:calc(var(--sh) * -.3 * 1027 / 1424)}
+ .welcome .sample-hand img{width:auto;height:100%}
+ body:has(#welcome:not([hidden])) details.history{display:none} /* the three lists are on the start page, one tap on */
+ /* 4. THE WINDOWS: the picture on the left at the screen's height, the words and buttons on the right. */
+ /* a card opened large (--lh is the card's height). Enlarge is not offered: the card is already as large as the screen allows,
+    and a card that was enlarged upright is shown this way too. */
+ .lightbox{--lh:min(calc(100dvh - 3.4rem),calc(40vw * 1424 / 1027));display:grid;grid-template-columns:auto minmax(0,27rem);grid-template-rows:minmax(0,1fr) auto auto auto;justify-content:center;align-items:center;gap:.4rem 1.2rem;padding:.7rem 3.3rem;overflow:hidden}
+ .lightbox::before,.lightbox::after{content:none}
+ .lightbox .lbcard,.lightbox:has(.inspect-actions) .lbcard,.lightbox:has(.play-reason:not([hidden])) .lbcard,.lightbox:has(.lbtext:not([hidden])) .lbcard,#lightbox .lightbox.inspect .lbcard{grid-area:1/1/-1/2;height:var(--lh)}
+ .lightbox>.card,.lightbox:has(.inspect-actions)>.card{grid-area:1/1/-1/2;max-height:calc(100dvh - 2rem)}
+ .lightbox .lbtext:not([hidden]),#lightbox .lightbox.inspect .lbtext:not([hidden]){grid-area:1/2;display:grid;align-self:center;max-width:none;max-height:100%;overflow-y:auto}
+ .lightbox .cap,#lightbox .lightbox.inspect .cap{grid-area:2/2;display:block}
+ .lightbox .play-reason:not([hidden]),#lightbox .lightbox.inspect .play-reason:not([hidden]){grid-area:3/2;display:block;max-width:none;padding:.35rem .7rem;font-size:.9rem}
+ .lightbox .inspect-actions,#lightbox .lightbox.inspect .inspect-actions{grid-area:4/2;display:flex;position:static;max-width:none;max-height:none;overflow:visible;padding:0;background:none}
+ .lightbox .inspect-actions .syn-note{font-size:.8rem;line-height:1.3}
+ .lightbox .lb-zoom:not([hidden]),#lightbox .lightbox.inspect .lb-zoom:not([hidden]){display:none}
+ .lightbox .lbx{top:.5rem;right:.5rem}
+ .lb-page button,.lightbox:has(.lbtext:not([hidden])) .lb-page button,#lightbox .lightbox.inspect .lb-page button{top:calc(50dvh - 1.375rem)}
+ #lightbox .lightbox.inspect .lb-page .lb-prev{left:.2rem}
+ #lightbox .lightbox.inspect .lb-page .lb-next{right:.2rem}
+ .lb-page span{top:.5rem;left:.4rem;padding:.1rem .45rem;font-size:.7rem}
+ /* the Market Report (--fh is its card's height) */
+ .fate-reveal[open]{--fh:min(calc(100dvh - 2.6rem),calc(38vw * 1424 / 1027));display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:.3rem 1.2rem;box-sizing:border-box;width:min(calc(100vw - 1rem),46rem);max-height:calc(100dvh - 1rem);padding:.7rem 1rem}
+ .fate-reveal .fate-stage{grid-area:1/1/-1/2;flex:none;display:block;width:calc(var(--fh) * 1027 / 1424);height:var(--fh);min-height:0;margin:0;container-type:normal}
+ .fate-reveal .fate-stage>.fate-flip{width:100%;height:100%}
+ .fate-reveal>h2{grid-area:1/2}
+ .fate-reveal>div[aria-live]{grid-area:2/2;align-self:center;max-height:100%;overflow-y:auto}
+ .fate-reveal>button.primary{grid-area:3/2;justify-self:center;margin-top:0}
+ /* the die: the die, or the two, on the left; what is rolled for and what came of it on the right */
+ .hail-reveal:not(.fate-reveal)[open]{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 1.3rem;box-sizing:border-box;width:min(calc(100vw - 1rem),40rem);max-width:none;max-height:calc(100dvh - 1rem);padding:.5rem 1.1rem}
+ .hail-reveal:not(.fate-reveal)>*{grid-column:2}
+ .hail-reveal:not(.fate-reveal) h2{margin:.1rem 0;line-height:1.2}
+ .hail-reveal:not(.fate-reveal) p{margin:.22rem 0}
+ .hail-reveal:not(.fate-reveal)>button.primary{margin-top:.55rem}
+ .hail-reveal:not(.fate-reveal)>:is(.hail-die,div:has(.hail-die),figure:has(.hail-die)){grid-column:1;grid-row:1/span 8}
+ /* what BOT has just done: under the scoreboard, which is one row here */
+ .playbanner{top:3.5rem;max-height:calc(100dvh - 4rem)}
+ .playbanner:has(.parade-rolls){width:min(calc(100vw - 1.5rem),42rem);grid-template-columns:calc((100dvh - 6.5rem) * 1027 / 1424) minmax(0,1fr)} /* a Market Report that rolls dice: its card by the screen's height, not by a third of its width */
+ /* a window with a question or a choice: as tall as the screen at most (it scrolls in itself past that), and wider */
+ .overlay{padding:.5rem}
+ .overlay>.box{box-sizing:border-box;max-width:min(40rem,100%);max-height:calc(100dvh - 1rem);padding:.8rem 1.1rem;gap:.55rem}
+ /* ...with cards to choose from: one row, the cards sized by the screen's height and, from six cards, by its width too
+    ("Discard down to seven": nine cards across the screen, 68 by 95 points in a 712-point window) */
+ .overlay>.box :where(#pickRow,#peekRow){--cw:min(clamp(6rem,4rem + 6vw,9rem),calc((100dvh - 11.5rem)/1.3866));flex-wrap:nowrap;overflow-x:auto}
+ .overlay>.box:not(.audit-box):has(>#pickRow>.card:nth-child(6)){max-width:100%}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(6)) #pickRow{--cw:min(calc((100dvh - 11.5rem)/1.3866),calc((100vw - 3.4rem - 6*.35rem)/7));gap:.35rem}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(8)) #pickRow{--cw:min(calc((100dvh - 11.5rem)/1.3866),calc((100vw - 3.4rem - 8*.35rem)/9))}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(10)) #pickRow{--cw:min(calc((100dvh - 11.5rem)/1.3866),calc((100vw - 3.4rem - 11*.35rem)/12))}
+ .overlay>.box :where(#pickRow,#peekRow)>.card{flex:none}
+ .overlay>.box :where(#pickRow,#peekRow)>.card:first-child{margin-left:auto}
+ .overlay>.box :where(#pickRow,#peekRow)>.card:last-child{margin-right:auto}
+ .box .alt-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem} /* a pile to choose from (The Visitor's discard pile): four names to a row */
+ .box .alt-list>button{padding:.3rem .25rem;font-size:.84rem;line-height:1.2}
+ /* ...with two answers or more: the answers side by side (two or three to a row; four are two rows of two) */
+ .overlay>.box:where(:not(.offer,.endbox)):where(:has(>button:nth-of-type(2))){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.6rem}
+ .overlay>.box:where(:not(.offer,.endbox)):where(:has(>button:nth-of-type(3))){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .overlay>.box:where(:not(.offer,.endbox)):where(:has(>button:nth-of-type(4))){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .overlay>.box:where(:not(.offer,.endbox)):where(:has(>button:nth-of-type(2)))>:where(:not(button)){grid-column:1/-1}
+ /* THE MARKET'S OFFER: with everything it can have to say (the die, a Short, Influence, next round, what holding means and a
+    Limit Order) it was 440 points tall. Here it is the screen's width: the Asset's name beside the heading, a smaller die,
+    each note on its line, and the answers in one row, the Limit Order with them. */
+ .overlay>.box.offer{max-width:min(44rem,100%);grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem .5rem;padding:.5rem .9rem}
+ .overlay>.box.offer>:where(:not(#aYes,#aNo,#aLim)){grid-column:1/-1}
+ .overlay>.box.offer>.kind{grid-area:1/1/2/3;align-self:center}
+ .overlay>.box.offer>.kind+div{grid-area:1/3/2/-1}
+ .overlay>.box.offer>:where(#aYes,#aNo){grid-column:span 3}
+ .overlay>.box.offer:where(:has(>#aLim))>:where(#aYes,#aNo,#aLim){grid-column:span 2;padding-inline:.3rem}
+ .box.offer .parade-rolls{margin:.1rem 0}
+ .box.offer .hail-die.parade-die{width:3.1rem;font-size:1.25rem}
+ .box.offer .offer-note{margin-top:0;font-size:.76rem;line-height:1.3}
+ /* THE AUDIT: the whole hand in one row, the cards as large as six, eight or eleven across allow */
+ .audit-box #pickRow{--cw:min(calc((100vw - 5rem)/6),calc((100dvh - 10.5rem)/1.3866));gap:.3rem}
+ .audit-box:has(#pickRow>.card:nth-child(7)) #pickRow{--cw:min(calc((100vw - 5rem)/8),calc((100dvh - 10.5rem)/1.3866))}
+ .audit-box:has(#pickRow>.card:nth-child(9)) #pickRow{--cw:min(calc((100vw - 5rem)/11),calc((100dvh - 10.5rem)/1.3866))}
+ .overlay>.box.audit-box{max-width:100%}
+ /* BOT's whole turn, kept (a tap on the news line): two columns of what it did, so that five things fit the screen (they were
+    433 points in a box of 307); a longer turn scrolls in the box, as upright */
+ .overlay>.box.turn-box{max-width:100%}
+ .box.turn-box .turn-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem .5rem}
+ .box.turn-box .turn-list li{grid-template-columns:2.4rem minmax(0,1fr);gap:.5rem;padding:.25rem .45rem}
+ .box.turn-box .turn-list li.no-card{grid-template-columns:minmax(0,1fr)}
+ .box.turn-box .turn-list li>.card{width:2.4rem}
+ .box.turn-box .turn-list li>p{font-size:.84rem;line-height:1.3}
+ /* THE VENDING MACHINE: the machine at the left, as tall as the screen (--mh; its cabinet is four fifths as wide as it is
+    tall, --mw); the words in the middle with the way out under them; the Trader's traits at the right. Every size is
+    written out from the screen's, so nothing is left to how a browser sizes a frame. 250 by 312 points in a 712 by 325
+    window (it was 684 by 192, most of it empty, with the rest below).
+    (This block was lost for some hours on 2026-12-04: it stood after the ending's rules and was cut away with them when
+    those were rewritten. The machine then had the upright phone's arrangement in a sideways window, a short wide frame
+    with everything else a scroll below it. Michelle, on the phone: "the machine is too small and the rest of the page
+    has to be scrolled to see." land_edits.py now refuses to build if a window's block is missing.)
+    The selectors are longer than the desk-width table's own (.vend.is3d ..., from 52rem wide), which would otherwise
+    put the words and the way out in rows this grid does not have. */
+ .overlay.vend-ov,.overlay.vend-ov:has(.is3d){align-items:center;justify-content:center;overflow:hidden;padding:.4rem}
+ .overlay.vend-ov>.vend{--gw:min(calc(100vw - .8rem),48rem);--mh:calc(100dvh - .8rem);--mw:min(calc(var(--mh) * .8),calc(var(--gw) - 20rem));display:grid;grid-template-columns:var(--mw) minmax(0,1fr) 10.6rem;grid-template-rows:minmax(0,1fr) 2.75rem;align-items:stretch;gap:.35rem .7rem;box-sizing:border-box;width:var(--gw);max-width:none;height:var(--mh);margin:0} /* --gw: the window's width; the words keep 8rem of it at the least */
+ .overlay.vend-ov>.vend:not(.is3d){--mw:min(calc(var(--mh) * 1448 / 1086),calc(var(--gw) - 20rem))} /* the drawn machine, which stands in when the model cannot be shown, is wider than it is tall */
+ .overlay.vend-ov>.vend>.vend-3d{grid-area:1/1/-1/2;place-self:center;width:var(--mw);height:min(var(--mh),calc(var(--mw) * 1.25));min-height:0;max-width:none;aspect-ratio:auto}
+ .overlay.vend-ov>.vend>.vend-m:not([hidden]){grid-area:1/1/-1/2;place-self:center;width:var(--mw)}
+ .overlay.vend-ov>.vend>.vend-cap,.overlay.vend-ov>.vend>.vend-cap:empty{grid-area:1/2;margin:0;max-width:none}
+ .overlay.vend-ov>.vend>.vend-leave{grid-area:2/2;align-self:stretch;justify-self:stretch;margin:0}
+ .overlay.vend-ov>.vend>.vend-attrs{grid-area:1/3/-1/4;align-self:center;margin:0;max-width:none}
+ /* the Rules: the screen's width and height, less a margin */
+ #rules{width:min(46rem,calc(100vw - 1rem));max-height:calc(100dvh - 1rem)}
+ #rules header{padding:.45rem 1rem}
+ /* THE ENDING: the result on the left (who won beside the heading, the two desks side by side, the buttons), the binder's part
+    on the right. Deal again is on the screen without scrolling. */
+ .overlay>.box.endbox{max-width:min(46rem,100%);gap:.3rem 1rem;padding:.5rem .9rem}
+ .end-how{font-size:.88rem;line-height:1.3}
+ .box.endbox:has(>.bell-binder){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .box.endbox:has(>.bell-binder)>*{grid-column:1}
+ .box.endbox>.kind{grid-area:1/1;justify-self:end;align-self:center;max-width:58%;text-align:right}
+ .box.endbox>.call{grid-area:1/1;font-size:1.45rem}
+ .box.endbox:has(>.bell-binder)>.bell-binder{grid-area:1/2/span 6/3;align-self:center;padding:0 0 0 1rem;border-top:0;border-left:1px solid var(--line)}
+ .end-desks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .end-desk{padding:.3rem .45rem;gap:.45rem}
+ .end-desk img{width:2rem}
+ .end-desk .sum{font-size:1.1rem}
+ .end-desk figcaption{grid-template-columns:minmax(0,1fr);gap:.05rem} /* the name has a line of its own: beside the sum, half a desk wide, it was cut to "BOT ·…" */
+ .end-desk .sum{grid-column:1;grid-row:auto}
+ @media (max-width:40rem){ /* the ending, in a window this narrow, was 8 points taller than its box (the sentence of how it ended takes three lines) */
+  .overlay>.box.endbox{padding-block:.4rem;row-gap:.22rem}
+  .end-desk small{font-size:.66rem;line-height:1.2}
+  .end-actions button{padding-block:.3rem}
+  .endbox .bell-binder{gap:.2rem}
+  .endbox .bell-awards{font-size:.8rem;line-height:1.25}
+  .endbox .bell-binder>button{padding-block:.2rem}
+ }
+}
+@media (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem) and (max-height:18.5rem), (max-width:40rem) and (min-aspect-ratio:3/2) and (max-height:18.5rem){
+ /* UNDER 296 POINTS TALL (a 360-point phone on its side, with the browser's bars): the left column, already at its
+    smallest (.tighter), was 13 points too tall for a 280-point window. A few points each from the margins, BOT's strip
+    and the two buttons. */
+ body{padding-block:.15rem}
+ #scoreboard{margin-bottom:.15rem}
+ #board.duel:not(.awaiting-deal){--lead:2.25rem}
+ #board.duel:not(.awaiting-deal) #rivals .rival-more{min-height:2rem}
+ #board.duel:not(.awaiting-deal) #rivals .opponent-avatar{width:1.7rem;height:1.7rem}
+ #board.duel:not(.awaiting-deal)>.panel.me{padding-block:.2rem}
+ #board.duel:not(.awaiting-deal)>#rivals{margin-top:.2rem}
+ #board.duel:not(.awaiting-deal) .panel.me :is(#tradeBtn,#passBtn,#hailBtn){min-height:2.5rem}
+ .end-desk figcaption{grid-template-columns:minmax(0,1fr) auto;gap:.12rem .5rem} /* the ending: the name beside the sum again, to keep Deal again on the screen */
+ .end-desk .sum{grid-column:2;grid-row:1}
+ .hail-reveal:not(.fate-reveal)[open]{padding:.45rem 1rem}
+ .hail-reveal:not(.fate-reveal) h2{margin:0;font-size:1.2rem;line-height:1.2}
+ .hail-reveal:not(.fate-reveal)>button.primary{margin-top:.4rem}
+ .overlay>.box.offer{padding:.4rem .9rem;gap:.22rem .5rem}
+}
+/* FOUND ON THE UPRIGHT PHONE WHILE CHECKING THE SIDEWAYS LAYOUT (2026-12-04). Upright only: the sideways layout has its own rules for both.
+   1. A full desk with Eugene at the table: a seat with Assets "on paper" has a third line on the scoreboard, and the fullest
+      desk (.tighter) was 5 points taller than a 623-point window. Its rows stand 2 points apart, not 4.
+   2. A picker of many cards fits its box, as on the desktop: "Discard down to seven" showed nine cards two to a row, 995
+      points of cards in a box 574 tall. From five cards, three to a row; from ten, four.
+   3. A picker with the Coach's line in it (the three cards Insight 3 looks at) was 6 points taller than its box: the box may
+      be as tall as the screen less its margin. */
+@media(max-width:40rem) and (max-aspect-ratio:149/100){
+ #board.duel.tight.tighter:not(.awaiting-deal)>.panel.me{gap:.12rem}
+ .box:has(>#pickRow){max-height:calc(100dvh - 36px)}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(5)) #pickRow{--cw:min(calc((100vw - 84px - .7rem - 1px)/3),calc((85dvh - 11rem)/4.16));gap:.35rem;justify-content:center}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(10)) #pickRow{--cw:calc((100vw - 84px - 1.05rem - 1px)/4)}
 }
 /* THE BINDER AND AWARDS (2026-12-02): the Binder buttons, the binder (a dialog of pockets and awards), an award's note, the bell's lines */
 :root{--foil:repeating-linear-gradient(45deg,#fff8d6 0 1px,#f2b705 1px 2.6px,#a06a00 2.6px 3.6px)} /* the award's finish, small: engraved gold. It was the rainbow, which is Our Lady's (2026-12-02) */
@@ -2097,7 +2413,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <p>Choose how to play: a starter deck (<strong>Devotion</strong> or <strong>Degen</strong>), or the <strong>General shuffle</strong>, where both players draw from one shared deck of every card. Press <strong>Start Game</strong>, then select <strong>Deal opening hand</strong>. Before the deal, choose your <strong>Trader</strong>: one of your deck’s own, or any of the eleven in the General shuffle (a Trader your rival takes is no longer on offer). That is who you play as, from the first turn to the last: a Trader is not a card in the deck, and you do not change Traders during a game. Each player is then dealt five cards (eight for The Octobot).</p>
     <p><strong>The opening roll.</strong> Before the first turn each player rolls the die: the highest number goes first, and the other player starts with two candles already lit, so their Hail Mary begins at 3 in 8. A tie is rolled again. (The Octobot goes first whatever the dice say.) Each player starts with $150M and three coins for the vending machine.</p>
     <h3>The Market Report</h3>
-    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. At the start of every round its top card turns face up as that round’s <strong>Market Report</strong> and it happens to both of you: a windfall, a shake-up, or Our Lady herself. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset sells for $50M more that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) for $50M less. Fire Horse is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. Next round’s Market Report lies face up beside this one, for both of you to read: you can see a bull or a bear market coming, and sell now or hold for it. A few Market Reports single one player out, and the rounds take turns for that, yours and then your rival’s: that player witnesses the apparition, rolls for The Black Swan, is initiated by The Illumin80. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
+    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. Its top card lies face up for both of you to read. <strong>The market opens in round 2</strong>: round 1 has no Market Report, because nobody holds anything yet for one to act on. From round 2, at the start of every round, the face-up card becomes that round’s <strong>Market Report</strong> and happens to both of you: a windfall, a shake-up, or Our Lady herself. The next card is then turned face up in its place. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset sells for $50M more that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) for $50M less. Fire Horse is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. Next round’s Market Report lies face up beside this one, for both of you to read: you can see a bull or a bear market coming, and sell now or hold for it. A few Market Reports single one player out, and the rounds take turns for that, beginning in round 2 with whoever went second: that player witnesses the apparition, rolls for The Black Swan, is initiated by The Illumin80. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
     <h3>Your turn</h3>
     <ol>
       <li><strong>Draw two cards.</strong> Tap your deck. Just before you draw, anything standing on your desk acts by itself: a Stablecoin pays, a planted Seed Round blooms, the Niño arrives at The Nativity.</li>
@@ -2108,7 +2424,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever plays as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for its player (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4, and each does one thing. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails, and it goes back to your rival’s hand with the money it cost them. It has cost them their action for the turn, and they may play it again on a later one.</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike, and a strike puts your Trader in scandal: they draw blind, the top card of the deck with no choice. A second strike changes nothing more. Lighting a candle returns a Trader to good standing, but not while a Scandal sits on your desk.</p></details>
     <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates Perpetuals: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Stablecoin) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
-    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart, or has since been cleared; one that Nerve turned away is back in your hand, and one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash (as you do when it is the first Market Report of the game) there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves the price of every Asset for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action each turn, after their usual three, for the rest of the game. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: each lights a candle. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
+    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart, or has since been cleared; one that Nerve turned away is back in your hand, and one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves the price of every Asset for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: each lights a candle. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
     <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and is a bonus play, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink raises one of your three traits by a point, for the rest of the game: <strong>Coffee</strong>, see clearly (Insight); <strong>Fluid80 Tea</strong>, keep your cool (Nerve); <strong>Hopium Hops</strong>, create a buzz (Influence). Which is worth most depends on the game: Tea when your rival’s deck is full of Calamities, as Degen’s is, and Coffee in the General shuffle, where the cards you look at and leave are your rival’s next draws. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Fire Horse, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble, the Hail Mary, or your Trader’s Nerve), you may spend a Miracle to roll it again.</p></details>
@@ -3917,6 +4233,8 @@ const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots,
 const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
 const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+  extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
+  marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
   botDrink: true /* a bot chooses its drink at the vending machine (GreedyBot.picks, 2026-12-04). false: Hopium Hops every time, as before */,
   botNerve: true /* a bot weighs a Calamity against the Nerve it will really meet, and knows what comes back to it (GreedyBot.score, 2026-12-04). false: the number printed on the Trader, and a Calamity turned away counted as lost, as before */ };
@@ -4766,7 +5084,10 @@ class Game {
   // THE OFFERING (`box`, in coins a candle; 2026-12-03, night): what rival t would put in the box if p played it now. $10M for each candle p
   // will then have lit, the card's own counted, and never more than t has.
   boxFor(p, c, t) { return !c.box || this.soulless(p) || p.deeds >= 3 ? 0 : Math.min(c.box * (p.deeds + 1) * this.rules.rate, t.cash); }
-  legalActions(p) { const A = this.legalActionsAll(p); return this.slots ? A.filter((a) => a.t === 'pass' || !this.slots[this.catOf(a)]) : A; }
+  // While a free action is unspent (freeNow, set in the turn's loop), a kind already used this turn is open again: the free action is "of any kind".
+  // The cards that are one a turn by their own rule (The Short, Lost Soul, Day of the Dead, The Audit) and the vending machine are not reopened.
+  legalActions(p) { const A = this.legalActionsAll(p); if (!this.slots) return A; const free = this.freeNow > 0;
+    return A.filter((a) => { if (a.t === 'pass') return true; const k = this.catOf(a); return !this.slots[k] || (free && (k === 'buy' || k === 'sell' || k === 'main')); }); }
   legalActionsAll(p) {
     const A = [];
     for (const c of p.hand) {
@@ -4921,21 +5242,27 @@ class Game {
     // One main action; two once THE SINGULAR80 has fired (this.accelerated). The second is a full main action, and is skipped when there is nothing to do with it.
     this.soldNow = 0; // SELLS A TURN (rules.sells; any number since 2026-12-03, 1 before): how many Assets may be sold in one turn's Sell
     const S0 = this.rules.slots || 0; // the fuller turn: S0 kinds of action, then the free ones (The Singular80, Speed, an apparition)
-    for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) && !this.over; n++) {
+    // THE FREE ACTION AT ANY POINT OF THE TURN (rules.extraAnytime, 2026-12-04). It came after the usual three: at the table that meant
+    // pressing End turn, which did not end the turn, to be offered it. Now, while one is unspent (freeNow), legalActions opens the
+    // kinds already used, an action of a used kind spends it (`early`), and a pass ends the turn. With no free action in a turn
+    // (every game without The Singular80, so both starter decks always) nothing here differs from the loop as it was.
+    const ANY = !!S0 && this.rules.extraAnytime !== false; let early = 0;
+    for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) - early && !this.over; n++) {
       this.slots = S0 && n < S0 ? (this.slots || {}) : null;
+      this.freeNow = ANY && this.slots ? this.mainActions(p) - 1 + (p.extraActions || 0) - early : 0;
       this.secondAction = S0 ? n >= S0 : n > 0; this.bonusAction = n >= (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)); // bonusAction: this one is an apparition's gift
       this.speedAction = !S0 && n > 0 && !this.bonusAction && this.speedy(p) && n === this.mainActions(p) - 1; // the one Speed adds
       if (n > 0 && !this.legalActions(p).some((a) => a.t !== 'pass')) break;
       const action = await p.policy.main(this, p) || { t: 'pass' };
       const before = this.hooks?.beforeAction?.();
       const result = await this.act(p, action); if (action.t !== 'pass') p.stats.acts = (p.stats.acts || 0) + 1;
-      if (this.slots) { if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
+      if (this.slots) { if (action.t === 'pass' && ANY) { n = 1e9; this.slots = null; /* End turn ends the turn: a free action not taken by now is given up */ } else if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else if (ANY && this.slots[this.catOf(action)]) { early++; n--; p.stats.secondActions = (p.stats.secondActions || 0) + 1; /* a kind already used: this is the free action, taken among the three */ } else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
       if ((S0 ? n >= S0 : n > 0) && action.t !== 'pass') p.stats.secondActions = (p.stats.secondActions || 0) + 1;
       await this.hooks?.onAction?.(p, action, before, result);
       if (action.t === 'pull' && result) n--; // the slot machine takes no action
       if (result && action.t === 'play' && this.noAction(action.c)) n--; // nor does a card that takes none: THE SHORT (one a turn: p.shortTurn), LOST SOUL (p.freeTurn)
     }
-    this.slots = null; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
+    this.slots = null; this.freeNow = 0; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
     // EIGHT ARMS (The Octobot, 2026-11-20): after its main action it may also buy or sell one Asset (armsBuy on the design; without it, sell only).
     if (!this.over && this.is(p, 'bot') && p.trader.arms !== false) {
       this.armsOnly = true;
@@ -4984,7 +5311,7 @@ class Game {
   async run() {
     this.order = this.order || this.seatOrder();
     if (this.rules.prayer && !this.prayed) await this.openingPrayer();
-    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.fates && this.rules.fates.per !== 'turn') { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
+    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.fates && this.rules.fates.per !== 'turn') { if (this.turnNo >= (this.rules.marketFrom || 1)) { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } else { const nx = this.nextFate(); this.log(`THE MARKET opens in round ${this.rules.marketFrom}${nx ? `: ${nx.name} is next` : ''}`); /* rules.marketFrom: nothing is turned before the market opens; who turns each report goes by the round's number, as before, so the second player turns the first */ } } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
     if (this.verbose) { this.lines.forEach((l) => console.log(l)); console.log(`END turn ${this.turnNo}: ${this.players.map((q) => `${q.name} $${q.pros}M net ($${q.cash}M cash)/${q.deeds}d`).join(' · ')}`); }
     return { winner: this.winner ? this.winner.name : null, winnerIdx: this.winner ? this.winner.idx : -1, turns: this.turnNo,
       players: this.players.map((q) => ({ name: q.name, recipe: q.recipe, trader: q.trader ? q.trader.key : null, starter: q.starter || null, pros: q.pros, cash: q.cash, paper: q.invest.reduce((s, a) => s + this.paperValue(a), 0), ...q.stats })) };
@@ -6326,18 +6653,20 @@ addEventListener('resize', dockHand);
 // THE TABLE ON A PHONE (2026-12-02). Under 40rem wide the table is one screen tall: the window, less whatever stands above
 // the table (the scoreboard; on the start page, the bar too). phoneFit() measures that and hands it to the page as --above.
 // It reads only where the table starts, which nothing it sets can move, so it cannot feed itself.
-const PHONE = matchMedia('(max-width:40rem)');
+const PHONE = matchMedia('(max-width:40rem), (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem)'), LAND = matchMedia('(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem), (max-width:40rem) and (min-aspect-ratio:3/2)'); // LAND: a phone held sideways (2026-12-04)
 function phoneFit() {
   const root = document.documentElement, board = $('board');
-  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('tight', 'tighter'); return; }
+  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('tight', 'tighter'); board.style.removeProperty('--desk-fx'); return; }
+  const deskFx = () => { if (!LAND.matches) { board.style.removeProperty('--desk-fx'); return; } // A PHONE HELD SIDEWAYS (2026-12-04)
+    const fx = $('deskEffects'), h = fx && fx.offsetHeight ? fx.offsetHeight + 4 + 'px' : '0px'; if (board.style.getPropertyValue('--desk-fx') !== h) board.style.setProperty('--desk-fx', h); };
   const above = Math.ceil(board.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0)) + 'px';
   if (root.style.getPropertyValue('--above') !== above) root.style.setProperty('--above', above);
   // A FULL DESK ON A SMALL PHONE (2026-12-02, later): the table is laid out in full and measured; only if that is taller than
   // the window is it marked .tight, and the CSS lets the least needed give way. Decided afresh each time from the full
   // layout, so it cannot flicker between the two. Not while BOT's desk is open: then the page is meant to be longer.
-  if (!board.classList.contains('rival-open')) { board.classList.remove('tight', 'tighter');
-    if (board.classList.contains('duel') && !board.classList.contains('awaiting-deal') && root.scrollHeight > innerHeight + 1) { board.classList.add('tight');
-      if (root.scrollHeight > innerHeight + 1) board.classList.add('tighter'); } } // still too tall when tight (three Calamities on a full desk): the CSS has a few points more to give
+  if (!board.classList.contains('rival-open')) { board.classList.remove('tight', 'tighter'); deskFx();
+    if (board.classList.contains('duel') && !board.classList.contains('awaiting-deal') && root.scrollHeight > innerHeight + 1) { board.classList.add('tight'); deskFx();
+      if (root.scrollHeight > innerHeight + 1) { board.classList.add('tighter'); deskFx(); } } } else deskFx(); // still too tall when tight (three Calamities on a full desk): the CSS has a few points more to give
   fanHand();
 }
 // THE HAND IS THE DESKTOP'S FAN, FOR A FINGER (2026-12-02, later; Michelle: "why can't we do the same dynamic fan as
@@ -6356,7 +6685,8 @@ function fanHand() {
   if (W < 40 || H < 40) return;
   const TALL = 1424 / 1027, arc = Math.min(12, n * 1.8), swing = 1 + 2 * 1.3 * TALL * Math.sin(arc / 2 * Math.PI / 180); // the arc, end to end, and the width it takes in card widths
   const cw = Math.min(H / TALL, 10 * rem, W / (swing + (n - 1) * .3)), step = n > 1 ? Math.min(cw * .62, (W - cw * swing) / (n - 1)) : 0;
-  const up = Math.max(1.12, Math.min(10.5 * rem, W * .5) / cw); // a card that is up is about half the desk wide, whatever it was
+  const up0 = Math.max(1.12, Math.min(10.5 * rem, W * .5) / cw); // a card that is up is about half the desk wide, whatever it was
+  const up = LAND.matches ? Math.max(1.05, Math.min(up0, (mat.getBoundingClientRect().bottom - board.getBoundingClientRect().top - 6) / (cw * TALL))) : up0; // ...and, on a phone held sideways, no taller than the table (2026-12-04)
   hand.classList.add('fanned');
   hand.style.setProperty('--cw', cw.toFixed(1) + 'px'); hand.style.setProperty('--step', step.toFixed(2) + 'px'); hand.style.setProperty('--arc', arc.toFixed(1) + 'deg'); hand.style.setProperty('--up', up.toFixed(3));
   hand._fan = { n, cw, step, up, wide: W + 2, left: (W + 2 - cw) / 2 - (n - 1) / 2 * step };
@@ -6844,7 +7174,7 @@ function renderCoaster(el, tag, owner, g, A) { if (!el) return; const me = S.me,
     el.title = say[0] + ': tap to see the can'; el.setAttribute('aria-label', el.title); el.onclick = () => showCan(say[0], say[1], art, mineSeat && mineTurn && takes.length ? ['Visit the vending machine', () => visit(takes, null)] : null); if (tag) tag.textContent = mineSeat ? name : robot ? 'A charge' : 'A can'; return; }
   const offers = mineSeat ? takes : treats, canAct = mineTurn && offers.length > 0; el.classList.add(canAct ? 'open' : 'idle');
   const left = slot || g.canLeft(me) > 0 || g.canCandle(me);
-  const why = canAct ? '' : !left ? ' You have had your one pick from the machine this game.' : !mineTurn || g.active !== me ? ' Wait for your turn.' : slot ? (hasPurse(g) && g.coinsLeft(me) <= 0 ? ' You have no coins left for the machine.' : me.pulledTurn === g.turnNo ? ' You have had your go at the machine this turn.' : ` The machine wants ${hasPurse(g) ? 'a coin' : coins(slot.stake)}.`) : ' Your Play a card action is spent this turn.';
+  const why = canAct ? '' : !left ? ' You have had your one pick from the machine this game.' : !mineTurn || g.active !== me ? ' Wait for your turn.' : slot ? (hasPurse(g) && g.coinsLeft(me) <= 0 ? ' You have no coins left for the machine.' : me.pulledTurn === g.turnNo ? ' You have already visited the vending machine this turn.' : ` The machine wants ${hasPurse(g) ? 'a coin' : coins(slot.stake)}.`) : ' Your Play a card action is spent this turn.';
   const label = mineSeat ? `Your coaster is empty: ${canAct ? 'tap to visit the ' + (slot ? `vending machine (${hasPurse(g) ? 'a coin' : coins(slot.stake)} a go, once a turn)` : (meRobot ? 'charging station' : 'vending machine') + ' (your Play a card action)') : (slot ? 'nothing on it.' : 'no can.') + why}`
     : `${owner.name}’s coaster is empty.${used}`;
   el.title = label; el.setAttribute('aria-label', label); if (tag) tag.textContent = mineSeat ? (canAct ? (meRobot && !slot ? 'Charging station' : 'Vending machine') : 'Coaster') : canAct ? 'Buy a drink' : '';
@@ -7011,6 +7341,9 @@ const moneyText = (text) => String(text || '')
 // A Fate is turned, not drawn: its text loses "Fires when drawn" and speaks of the player it is turned for.
 const fateWords = (t) => t.replace(/^Fires (?:when drawn|on draw)[:,]?\s*/i, '').replace(/\b([Tt])he drawer[’']s\b/g, (_, t) => t + 'he turning player’s').replace(/\b([Tt])he drawer\b/g, (_, t) => t + 'he player who turned it').replace(/^./, (ch) => ch.toUpperCase());
 const candlesSay = (n) => (n > 1 ? `${NUM_WORD[n]} candles` : 'a candle');
+// THE TABLE HISTORY'S LINE FOR A MARKET REPORT (2026-12-04): the card's words as the table prints them (fxText), in place of the design's
+// own that the engine logs ("the richest player loses 20 Liquidity", for a Black Swan that now rolls a die for $200M).
+const histLine = (l) => String(l).replace(/^((?:\[T\d+\] )?✦ EVENT — )(.+?)( \(drawn by [^)]*\)): .*$/, (m, head, name, by) => { const c = Object.values(byKey).find((d) => d.name === name && d.type === 'event'); return c ? `${head}${name}${by}: ${fxText(c)}` : m; });
 const fxText = (c) => fateWords(TRINITY_TEXT[c.key] || moneyText(FX[c.key] || c.text || '')) + (c.savingGrace ? ' · SAVING FACE: discard from your hand when your seated Trader would be disgraced — they stay in scandal instead' : '');
 // A Calamity lying on a desk: its own line, in $M (2026-12-02; it was shown as the set wrote it: "Pay 1 to the bank").
 const hazText = (h) => moneyText(h.text) || fxText(h);
@@ -7234,7 +7567,7 @@ $('deal').onclick = async () => {
   // ONE MONEY FIGURE A SEAT (2026-12-02): its Cash. "To $1 billion" was the same figure taken from a billion; the race is now a
   // bar along the seat's foot, and what is left to go is the bar's tooltip (render() keeps both).
   $('scoreSeats').innerHTML = seats.map(q => `<section id="score-seat-${q.idx}" class="score-seat${q === S.me ? ' mine' : ''}">
-    <div><h2>${esc(q.name)}${q === S.me ? ' · ' + esc(deckName(q.recipe)) : ''}</h2>
+    <div><h2>${esc(q.name)}${q === S.me ? '<span class="seat-deck"> · ' + esc(deckName(q.recipe)) + '</span>' : ''}</h2>
     <span class="score-turn">${q === S.me ? 'Your turn' : 'Playing'}</span></div>
     <dl><div><dt>Cash</dt><dd id="score-pros-${q.idx}"></dd></div>
     <div><dt>Miracles</dt><dd class="miracles" id="score-mir-${q.idx}"></dd></div></dl>
@@ -7889,7 +8222,7 @@ function handPlayReason(c) {
   if (acts().some(a => a.t === 'play' && a.c === c)) return '';
   if (c.short && g.rules.shortFree && me.shortTurn === g.turnNo) return 'One Short a turn. This one can be played next turn.'; // THE SHORT takes no action (2026-12-03), and is one a turn
   if (c.free && me.freeTurn && me.freeTurn[c.key] === g.turnNo) return `One ${c.name.replace(/^The /, '')} a turn. This one can be played next turn.`; // LOST SOUL takes none either, and is one a turn
-  if (g.slots && g.slots[c.type === 'asset' ? 'buy' : 'main'] && !g.noAction(c)) return c.type === 'asset' ? 'You have already bought an Asset this turn.' : 'You have already played a card this turn. You may still buy or sell an Asset.';
+  if (g.slots && g.slots[c.type === 'asset' ? 'buy' : 'main'] && !g.noAction(c) && !(g.freeNow > 0)) return c.type === 'asset' ? 'You have already bought an Asset this turn.' : 'You have already played a card this turn. You may still buy or sell an Asset.';
   switch (c.type) {
     case 'hazard': { const ward = g.rivals(me).flatMap((r) => r.artifacts).find((a) => a.wards && a.wards.includes(c.key));
       if (ward) return `${ward.name} protects your rival from ${c.name}.`;
@@ -7928,7 +8261,7 @@ function assetSaleNote(asset, options = S.g.legalActions(S.me)) {
   if (!me.invest.includes(asset)) return 'This Asset has left your portfolio.';
   if (asset.waits) return 'It waits in Purgatory: you cannot sell it until your next turn is over.';
   if (asset.bornTurn === g.turnNo && !g.quick(me, asset)) return 'Sell next turn.';
-  if (g.slots && g.slots.sell) return 'You have already sold an Asset this turn.';
+  if (g.slots && g.slots.sell && !(g.freeNow > 0)) return 'You have already sold an Asset this turn.';
   if (g.isCold(me, asset)) return 'In cold storage in The Catacombs. Bring it up at the start of a turn to sell it.';
   if (asset.bullOnly && !(g.saleBonus() > 0)) return 'Fine Art can only be sold in a bull market. Wait for a bull market.';
   if (g.hasHaz(me, 'rug')) return 'Rug Pull blocks sales. Clear it to sell this Asset.';
@@ -8231,7 +8564,7 @@ function renderSharedEffects(game, me) {
         text:key === 'godcandle' ? `Sell an Asset to earn +${usd(game.saleBonus())} on the sale.` : card.text,
         duration:effect.fate ? 'For this round.' : `Until the start of ${owner === me ? 'your' : owner.name + '’s'} next turn.`});
     }
-    if (game.accelerated) effects.push({card:byKey.singular, scope:'In effect for everyone', text:'Every player takes one more action of any kind each turn, after their usual three.', duration:'For the rest of the game.'});
+    if (game.accelerated) effects.push({card:byKey.singular, scope:'In effect for everyone', text:'Every player takes one more action of any kind each turn, on top of their usual three: buy, sell or play once more.', duration:'For the rest of the game.'});
   }
   renderEffectList($('sharedEffects'), effects);
 }
@@ -8324,8 +8657,9 @@ function render() {
       // market or a special offer is a small tag after the name. The next Fate shows only to a player who can read it.
       const tag = now && !now.cancelled ? (m ? `<span class="fates-market ${m > 0 ? 'bull' : 'bear'}"><b>${m > 0 ? 'Bull' : 'Bear'} ${m > 0 ? '+' : '−'}${usd(Math.abs(m))}</b></span>` : (g.sale || g.saleRate) ? `<span class="fates-market bull"><b>${g.saleRate ? (g.saleRate === 0.5 ? 'Half off' : `${Math.round(g.saleRate * 100)}% off`) : `${usd(g.sale * g.rules.rate)} off`}</b></span>` : '') : '';
       const peek = seeNext ? `<span class="fates-next">${nextFace ? `<button type="button" id="fateNext" aria-label="View ${esc(next.name)}"><img src="${esc(nextFace)}" alt=""></button>` : ''}<p><small>${g.rules.forecast ? 'Next round' : 'Next round · only you can see'}</small><br><b>${esc(next.name)}</b>${nextTag}</p></span>` : '';
-      zone.hidden = !c && !peek;
-      zone.innerHTML = (c ? `<span class="fates-now">${face ? `<button type="button" id="fateView" aria-label="View ${esc(c.name)}"><img src="${esc(face)}" alt=""></button>` : ''}<p><small>Round ${g.turnNo} Market Report · </small><b>${esc(c.name)}</b>${tag}${now.cancelled ? ' · intercepted by the Enigma Machine' : ''}<br>${esc(fxText(c))}</p></span>` : '') + peek;
+      const shut = !c && S.running && g.turnNo >= 1 && g.turnNo < (g.rules.marketFrom || 1); // THE MARKET OPENS IN ROUND 2 (2026-12-04): round 1 has no report of its own
+      zone.hidden = !c && !peek && !shut;
+      zone.innerHTML = (shut ? `<span class="fates-now shut"><p><small>Round ${g.turnNo} · </small><b><span class="wide">Market closed</span><span class="brief">Closed</span></b><br><span class="wide">Opens in round ${g.rules.marketFrom}</span><span class="brief">Opens round ${g.rules.marketFrom}</span><span class="more">, with the report shown as next</span>.</p></span>` : '') + (c ? `<span class="fates-now">${face ? `<button type="button" id="fateView" aria-label="View ${esc(c.name)}"><img src="${esc(face)}" alt=""></button>` : ''}<p><small>Round ${g.turnNo} Market Report · </small><b>${esc(c.name)}</b>${tag}${now.cancelled ? ' · intercepted by the Enigma Machine' : ''}<br>${esc(fxText(c))}</p></span>` : '') + peek;
       const view = zone.querySelector('#fateView'); if (view) view.onclick = () => showFace(FACES[c.key], c);
       const nv = zone.querySelector('#fateNext'); if (nv) nv.onclick = () => showFace(FACES[next.key], next); } }
   for (const q of g.players) {
@@ -8360,7 +8694,7 @@ function render() {
     if (g.active === q && S.running) d.classList.add('hot');
     d.innerHTML = `<header class="opponent-head">
       <span class="opponent-id">${portraitHTML(q.trader, rivalPortrait)}
-        <span><small>Computer opponent · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? 'Seated Trader · ' + esc(q.trader.name) : 'No Trader seated'}</small>
+        <span><small>Computer opponent · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? '<span class="seated-as">Seated Trader · </span>' + esc(q.trader.name) : 'No Trader seated'}</small>
         ${g.active === q && S.running ? '<small class="opponent-turn">Taking a turn</small>' : ''}</span></span>
       <div class="opponent-stats"><section class="rival-effects" aria-label="Events affecting ${esc(q.name)}" hidden></section><span><small>Cards in hand</small><b>${q.hand.length}</b><span class="minihand" aria-hidden="true">${Array.from({length: Math.min(9, q.hand.length)}, (_, i) => {
         const offset = i - (Math.min(9, q.hand.length) - 1) / 2;
@@ -8375,7 +8709,7 @@ function render() {
       <div class="rival-mini" aria-label="${esc(q.name)}’s portfolio and Relics"></div>
       <section class="trader-seat" aria-label="${esc(q.name)}’s Trader seat"><h3>Trader seat</h3>
         <div class="seat-layout"><div class="trader-card"></div><div><div class="trader-stats"></div><div class="seat-hazards" hidden></div></div><div class="coaster-spot"><button type="button" class="coaster"></button><span class="coaster-tag"></span></div></div></section>
-      <div class="rival-updates">${seenOf(q).length && matchMedia('(max-width:40rem)').matches ? `<button type="button" class="chip eye" data-seen title="${seenHow(q) === 'audit' ? 'Look again at what The Audit showed' : 'Look again at the cards of theirs you have seen'}">\uD83D\uDC41 ${seenOf(q).length} seen in ${seenHow(q) === 'audit' ? 'The Audit' : 'their hand'}</button>` : '' /* a phone's note, in their opened desk; on a desktop the fan of their hand is large enough to tap, and a line here would cost the desk its one screen */}
+      <div class="rival-updates">${seenOf(q).length && PHONE.matches ? `<button type="button" class="chip eye" data-seen title="${seenHow(q) === 'audit' ? 'Look again at what The Audit showed' : 'Look again at the cards of theirs you have seen'}">\uD83D\uDC41 ${seenOf(q).length} seen in ${seenHow(q) === 'audit' ? 'The Audit' : 'their hand'}</button>` : '' /* a phone's note, in their opened desk; on a desktop the fan of their hand is large enough to tap, and a line here would cost the desk its one screen */}
       ${lastTurnHTML(g, q, 'div', 'note last-turn')}
 
       </div>`;
@@ -8568,7 +8902,7 @@ function render() {
   }
   const drawPrompt = S.hasDrawn ? 'Your turn · draw from your deck' :
     `You hold ${usd(me.cash)}. Draw a card.`;
-  const turnNote = S.drawResolve ? drawPrompt : mine ? (g.armsOnly ? 'Eight Arms · you may also buy or sell one Asset, or pass' : g.bonusAction ? 'An apparition · you have one more action of any kind, or end your turn' : g.speedAction ? 'Speed · The Octobot takes a second main action, or pass' : g.secondAction ? 'The Singular80 · choose a second main action, or pass' : g.slots ? 'Your turn · you may still ' + [['buy', 'buy an Asset'], ['sell', g.rules.sells > 1 ? 'sell Assets' : 'sell an Asset'], ['main', 'play a card']].filter(([k]) => !g.slots[k]).map(([, t]) => t).join(', ') + ', or end your turn' : g.accelerated ? 'Your turn · choose the first of two main actions' : 'Your turn · choose one main action') : S.running ? (g.active && g.active !== me ? 'Turn over · ' + g.active.name + ' is playing…' : '') : '';
+  const turnNote = S.drawResolve ? drawPrompt : mine ? (g.armsOnly ? 'Eight Arms · you may also buy or sell one Asset, or pass' : g.bonusAction ? 'An apparition · you have one more action of any kind, or end your turn' : g.speedAction ? 'Speed · The Octobot takes a second main action, or pass' : g.secondAction ? 'The Singular80 · choose a second main action, or pass' : g.slots ? 'Your turn · you may still ' + [['buy', 'buy an Asset'], ['sell', g.rules.sells > 1 ? 'sell Assets' : 'sell an Asset'], ['main', 'play a card']].filter(([k]) => !g.slots[k] || g.freeNow > 0).map(([, t]) => t).join(', ') + (g.freeNow > 0 ? ', with one more action of any kind' + (g.accelerated ? ' from The Singular80' : '') : '') + ', or end your turn' : g.accelerated ? 'Your turn · choose the first of two main actions' : 'Your turn · choose one main action') : S.running ? (g.active && g.active !== me ? 'Turn over · ' + g.active.name + ' is playing…' : '') : '';
   const ftNote = FT && !S.drawResolve && g.active === me ? (FT.there.includes(me) && FT.top === me ? `You hold ${usd(g.netWorth(me))} · end your turn${g.order[g.order.length - 1] === me ? ' to win' : `, then ${FT.rivalOf(me).name} has one last turn`}`
     : `Final turn · ${FT.top.name} holds ${usd(g.netWorth(FT.top))}: finish with more to win`) : '';
   if ($('turnNote').textContent !== (ftNote || turnNote)) $('turnNote').textContent = ftNote || turnNote;
@@ -8583,7 +8917,7 @@ function render() {
   // THE VENDING MACHINE's chip, beside the Market Report: lit while you may have a go; otherwise a tap says why not.
   { const vc = $('vendChip'), slot = g.rules.bar && g.rules.slot; vc.hidden = !slot || !S.running;
     if (slot) { const go = !!S.mainResolve && A.some((x) => x.t === 'pull'), sl = sipLine(me), had = me.pulledTurn === g.turnNo, purse = hasPurse(g), left = purse ? g.coinsLeft(me) : 0, price = purse ? 'a coin' : coins(slot.stake);
-      const why = go ? '' : purse && left <= 0 ? 'You have no coins left for the machine.' : g.active !== me ? 'Wait for your turn.' : !S.mainResolve ? 'Draw your card first.' : had ? 'You have had your go at the machine this turn.' : `The machine wants ${price}.`;
+      const why = go ? '' : purse && left <= 0 ? 'You have no coins left for the machine.' : g.active !== me ? 'Wait for your turn.' : !S.mainResolve ? 'Draw your card first.' : had ? 'You have already visited the vending machine this turn.' : `The machine wants ${price}.`;
       // LOOSE CHANGE: the disc counts the coins; the words name them until there are drinks to list instead (never longer than the three drinks were)
       vc.classList.toggle('open', go); vc.querySelector('small').textContent = purse ? (left ? cap(purseSay(left)) + (sl ? ' · ' + sl : '') : sl || 'No coins left') : sl || (had ? 'Once a turn' : `${price} a go`);
       const disc = $('vendPurse'); if (disc) { disc.textContent = purse ? left : ''; disc.classList.toggle('none', purse && left <= 0); }
@@ -8606,9 +8940,10 @@ function render() {
   // The verb, then the rest in an <i>: with your desk out the three stand on one line, and the <i> is left to screen readers (2026-12-02).
   { const note = $('slotNote'); const show = mine && !!g.slots; note.hidden = !show;
     if (show) { const sold = g.rules.sells > 1 ? g.soldNow || 0 : 0; // any number of sales a turn (2026-12-03): Sell is not struck out by a sale; it counts them
-      note.innerHTML = [['buy', 'Buy', ' an Asset'], ['sell', 'Sell', g.rules.sells > 1 ? ' Assets, as many as you like' : ' an Asset'], ['main', 'Play', ' a card']].map(([k, verb, what]) => `<span class="${g.slots[k] ? 'used' : k === 'sell' && sold ? 'some' : ''}" title="${verb}${what}">${verb}${k === 'sell' && sold ? ' ×' + sold : ''}<i>${what}</i></span>`).join(''); } }
+      note.innerHTML = [['buy', 'Buy', ' an Asset'], ['sell', 'Sell', g.rules.sells > 1 ? ' Assets, as many as you like' : ' an Asset'], ['main', 'Play', ' a card']].map(([k, verb, what]) => `<span class="${g.slots[k] ? 'used' : k === 'sell' && sold ? 'some' : ''}" title="${verb}${what}">${verb}${k === 'sell' && sold ? ' ×' + sold : ''}<i>${what}</i></span>`).join('')
+        + (g.mainActions(me) - 1 + (me.extraActions || 0) > 0 ? `<span class="${g.freeNow > 0 ? '' : 'used'}" title="One more action of any kind, from ${g.accelerated ? 'The Singular80' : 'this turn'}: buy, sell or play once more">+1<i> more, of any kind</i></span>` : ''); } } // THE FREE ACTION (2026-12-04): a fourth mark, lit until it is spent
 
-  $('log').innerHTML = g.lines.map((l) => `<div>${esc(youSay(l))}</div>`).join(''); $('log').scrollTop = $('log').scrollHeight;
+  $('log').innerHTML = g.lines.map((l) => `<div>${esc(youSay(histLine(l)))}</div>`).join(''); $('log').scrollTop = $('log').scrollHeight;
   coachTips();
   phoneFit(); dockHand(); // THE DOCKED HAND (2026-12-02): measured here, with everything above the hand in place, and before a drawn card flies to it
   if (S.drawnCards.size) {

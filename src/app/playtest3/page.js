@@ -34,7 +34,8 @@ export const metadata = {
 // desktop table, scaled down: the frame is laid out 1024px wide or a little more and shrunk to fit, so the table inside
 // sees a desktop window and lays out both desks on one screen. Each step keeps the frame at least 1024px wide inside
 // (640 / .62 = 1032). A phone held upright (under 640px) gets the table's own phone layout, and a phone held sideways
-// (under 700px tall) is left as it was.
+// (under 700px tall) gets the table's own sideways layout (2026-12-04; pt3-table.src.html, "A PHONE HELD SIDEWAYS").
+// This frame leaves both as they are.
 const frameCss = `
 .pt3-main{height:100vh;height:100dvh;margin:0;background:#1b1430;overflow:hidden}
 .pt3-frame{width:100%;height:100%;border:0;display:block}

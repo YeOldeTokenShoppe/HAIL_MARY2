@@ -313,6 +313,8 @@ export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to th
 export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
 export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_COIN, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+  extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
+  marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
   botDrink: true /* a bot chooses its drink at the vending machine (GreedyBot.picks, 2026-12-04). false: Hopium Hops every time, as before */,
   botNerve: true /* a bot weighs a Calamity against the Nerve it will really meet, and knows what comes back to it (GreedyBot.score, 2026-12-04). false: the number printed on the Trader, and a Calamity turned away counted as lost, as before */ };
@@ -1162,7 +1164,10 @@ export class Game {
   // THE OFFERING (`box`, in coins a candle; 2026-12-03, night): what rival t would put in the box if p played it now. $10M for each candle p
   // will then have lit, the card's own counted, and never more than t has.
   boxFor(p, c, t) { return !c.box || this.soulless(p) || p.deeds >= 3 ? 0 : Math.min(c.box * (p.deeds + 1) * this.rules.rate, t.cash); }
-  legalActions(p) { const A = this.legalActionsAll(p); return this.slots ? A.filter((a) => a.t === 'pass' || !this.slots[this.catOf(a)]) : A; }
+  // While a free action is unspent (freeNow, set in the turn's loop), a kind already used this turn is open again: the free action is "of any kind".
+  // The cards that are one a turn by their own rule (The Short, Lost Soul, Day of the Dead, The Audit) and the vending machine are not reopened.
+  legalActions(p) { const A = this.legalActionsAll(p); if (!this.slots) return A; const free = this.freeNow > 0;
+    return A.filter((a) => { if (a.t === 'pass') return true; const k = this.catOf(a); return !this.slots[k] || (free && (k === 'buy' || k === 'sell' || k === 'main')); }); }
   legalActionsAll(p) {
     const A = [];
     for (const c of p.hand) {
@@ -1317,21 +1322,27 @@ export class Game {
     // One main action; two once THE SINGULAR80 has fired (this.accelerated). The second is a full main action, and is skipped when there is nothing to do with it.
     this.soldNow = 0; // SELLS A TURN (rules.sells; any number since 2026-12-03, 1 before): how many Assets may be sold in one turn's Sell
     const S0 = this.rules.slots || 0; // the fuller turn: S0 kinds of action, then the free ones (The Singular80, Speed, an apparition)
-    for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) && !this.over; n++) {
+    // THE FREE ACTION AT ANY POINT OF THE TURN (rules.extraAnytime, 2026-12-04). It came after the usual three: at the table that meant
+    // pressing End turn, which did not end the turn, to be offered it. Now, while one is unspent (freeNow), legalActions opens the
+    // kinds already used, an action of a used kind spends it (`early`), and a pass ends the turn. With no free action in a turn
+    // (every game without The Singular80, so both starter decks always) nothing here differs from the loop as it was.
+    const ANY = !!S0 && this.rules.extraAnytime !== false; let early = 0;
+    for (let n = 0; n < (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)) + (p.extraActions || 0) - early && !this.over; n++) {
       this.slots = S0 && n < S0 ? (this.slots || {}) : null;
+      this.freeNow = ANY && this.slots ? this.mainActions(p) - 1 + (p.extraActions || 0) - early : 0;
       this.secondAction = S0 ? n >= S0 : n > 0; this.bonusAction = n >= (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)); // bonusAction: this one is an apparition's gift
       this.speedAction = !S0 && n > 0 && !this.bonusAction && this.speedy(p) && n === this.mainActions(p) - 1; // the one Speed adds
       if (n > 0 && !this.legalActions(p).some((a) => a.t !== 'pass')) break;
       const action = await p.policy.main(this, p) || { t: 'pass' };
       const before = this.hooks?.beforeAction?.();
       const result = await this.act(p, action); if (action.t !== 'pass') p.stats.acts = (p.stats.acts || 0) + 1;
-      if (this.slots) { if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
+      if (this.slots) { if (action.t === 'pass' && ANY) { n = 1e9; this.slots = null; /* End turn ends the turn: a free action not taken by now is given up */ } else if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else if (ANY && this.slots[this.catOf(action)]) { early++; n--; p.stats.secondActions = (p.stats.secondActions || 0) + 1; /* a kind already used: this is the free action, taken among the three */ } else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
       if ((S0 ? n >= S0 : n > 0) && action.t !== 'pass') p.stats.secondActions = (p.stats.secondActions || 0) + 1;
       await this.hooks?.onAction?.(p, action, before, result);
       if (action.t === 'pull' && result) n--; // the slot machine takes no action
       if (result && action.t === 'play' && this.noAction(action.c)) n--; // nor does a card that takes none: THE SHORT (one a turn: p.shortTurn), LOST SOUL (p.freeTurn)
     }
-    this.slots = null; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
+    this.slots = null; this.freeNow = 0; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
     // EIGHT ARMS (The Octobot, 2026-11-20): after its main action it may also buy or sell one Asset (armsBuy on the design; without it, sell only).
     if (!this.over && this.is(p, 'bot') && p.trader.arms !== false) {
       this.armsOnly = true;
@@ -1380,7 +1391,7 @@ export class Game {
   async run() {
     this.order = this.order || this.seatOrder();
     if (this.rules.prayer && !this.prayed) await this.openingPrayer();
-    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.fates && this.rules.fates.per !== 'turn') { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
+    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.fates && this.rules.fates.per !== 'turn') { if (this.turnNo >= (this.rules.marketFrom || 1)) { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } else { const nx = this.nextFate(); this.log(`THE MARKET opens in round ${this.rules.marketFrom}${nx ? `: ${nx.name} is next` : ''}`); /* rules.marketFrom: nothing is turned before the market opens; who turns each report goes by the round's number, as before, so the second player turns the first */ } } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
     if (this.verbose) { this.lines.forEach((l) => console.log(l)); console.log(`END turn ${this.turnNo}: ${this.players.map((q) => `${q.name} $${q.pros}M net ($${q.cash}M cash)/${q.deeds}d`).join(' · ')}`); }
     return { winner: this.winner ? this.winner.name : null, winnerIdx: this.winner ? this.winner.idx : -1, turns: this.turnNo,
       players: this.players.map((q) => ({ name: q.name, recipe: q.recipe, trader: q.trader ? q.trader.key : null, starter: q.starter || null, pros: q.pros, cash: q.cash, paper: q.invest.reduce((s, a) => s + this.paperValue(a), 0), ...q.stats })) };
