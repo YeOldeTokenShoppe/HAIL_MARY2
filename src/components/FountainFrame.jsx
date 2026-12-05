@@ -46,12 +46,14 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick }, ref) => {
       }
       // A sign-post board was tapped inside the scene — same-origin, site-relative
       // paths only. Client-side navigation, so the music (MusicContext) plays through.
-      if (
-        event.data?.type === 'fountainNavigate' &&
-        event.origin === window.location.origin &&
-        /^\/(?!\/)[a-z0-9\-/]*$/i.test(event.data.href || '')
-      ) {
+      const sitePath = (h) => typeof h === 'string' && /^\/(?!\/)[a-z0-9\-/]*$/i.test(h);
+      if (event.data?.type === 'fountainNavigate' && event.origin === window.location.origin && sitePath(event.data.href)) {
         router.push(event.data.href);
+      }
+      // The scene names the boards' routes once the sign has loaded: warm them so a
+      // tap lands at once (prefetch is a no-op in development, real in production).
+      if (event.data?.type === 'fountainLinks' && event.origin === window.location.origin && Array.isArray(event.data.hrefs)) {
+        event.data.hrefs.filter(sitePath).forEach((h) => router.prefetch(h));
       }
     };
 

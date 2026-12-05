@@ -26,6 +26,10 @@ h1{font-family:var(--display);font-weight:400;color:var(--gold);font-size:1.45re
 .bar select,.bar input{background:var(--felt2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-family:var(--body)}
 button{background:var(--felt2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 14px;font-family:var(--body);font-size:.95rem;cursor:pointer}
 button.primary{background:var(--gold);color:#2a2040;border-color:var(--gold);font-weight:600}
+/* A link dressed as one of the buttons: the way back to the fountain (/fountain), in the lobby's row and the game bar.
+   target=_top so it leaves the whole page, not just this table's frame (/playtest3 shows the table in an iframe). */
+a.linkbtn{display:inline-flex;align-items:center;gap:.35em;background:var(--felt2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 14px;font-family:var(--body);font-size:.95rem;text-decoration:none;line-height:normal;cursor:pointer}
+a.linkbtn:hover,a.linkbtn:focus-visible{border-color:var(--gold);color:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
 .note{color:var(--muted);font-size:.92rem}
 .panel.me{container-type:inline-size}
@@ -619,7 +623,7 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .deck-choices small{line-height:1.25;color:#d3c4df}
 .welcome-options{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .welcome-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
-.welcome-actions button{min-height:44px;padding:.5rem 1rem}
+.welcome-actions button,.welcome-actions a.linkbtn{min-height:44px;padding:.5rem 1rem;box-sizing:border-box}
 .welcome-options{margin-top:.6rem}
 .sample-hand{display:flex;align-items:center;justify-content:center;padding:4% 3% 6%;isolation:isolate;min-width:0}
 .sample-hand button{padding:0;border:0;background:none;width:36%;flex:none;box-shadow:0 .7rem 1.4rem #100b1c99;cursor:zoom-in}
@@ -662,6 +666,7 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .titlecard .tc{background:var(--plum-dark);border-left:5px solid var(--plum-edge);border-radius:.3rem;padding:.4em .75em}
 .coachbar{display:flex;align-items:flex-start;gap:.65rem;margin:.35rem 0 .5rem;min-width:0}
 .coach-id{display:grid;justify-items:center;gap:.12rem;flex:none;color:var(--teal);font:400 .62rem/1.1 var(--display)}
+.calm-opt{display:none} /* THE CALM PHONE (2026-12-04): its switch is offered on an upright phone only */
 .coach-portrait{border:2px solid var(--teal);border-radius:50%;
  background:#17352e url("/TCG/rcana/la-investigadora/subject.webp") 50% 25% / 170% auto no-repeat}
 .coach-portrait{width:1.7rem;height:1.7rem}
@@ -2218,13 +2223,235 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
    2. A picker of many cards fits its box, as on the desktop: "Discard down to seven" showed nine cards two to a row, 995
       points of cards in a box 574 tall. From five cards, three to a row; from ten, four.
    3. A picker with the Coach's line in it (the three cards Insight 3 looks at) was 6 points taller than its box: the box may
-      be as tall as the screen less its margin. */
+      be as tall as the screen less its margin.
+   4. On a shorter phone (548 points tall): the box counts its own padding, a picker is three to a row from three cards, and
+      the ending leaves its row of new cards to the binder. */
 @media(max-width:40rem) and (max-aspect-ratio:149/100){
  #board.duel.tight.tighter:not(.awaiting-deal)>.panel.me{gap:.12rem}
- .box:has(>#pickRow){max-height:calc(100dvh - 36px)}
- .box:not(.audit-box):has(>#pickRow>.card:nth-child(5)) #pickRow{--cw:min(calc((100vw - 84px - .7rem - 1px)/3),calc((85dvh - 11rem)/4.16));gap:.35rem;justify-content:center}
+ .box:has(>#pickRow){box-sizing:border-box;max-height:calc(100dvh - 36px)}
+ .box:not(.audit-box):has(>#pickRow>.card:nth-child(3)) #pickRow{--cw:min(calc((100vw - 84px - .7rem - 1px)/3),calc((85dvh - 11rem)/4.16));gap:.35rem;justify-content:center}
  .box:not(.audit-box):has(>#pickRow>.card:nth-child(10)) #pickRow{--cw:calc((100vw - 84px - 1.05rem - 1px)/4)}
 }
+@media(max-width:40rem) and (max-aspect-ratio:149/100) and (max-height:36rem){
+ .endbox .bell-new{display:none}
+}
+@media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){
+ html{overflow-x:hidden} /* 5. the hand's end card swings past the edge for a moment as the fan settles: the page is not pulled sideways by it */
+}
+@media (max-width:40rem) and (max-aspect-ratio:149/100){
+/* THE CALM PHONE (2026-12-04). Michelle, of the upright phone: "you've organized mobile as well as possible, but it looks very busy
+   and cramped and i'm not sure what to do about that." It was not the arranging: the table showed everything at once, ten zones each in
+   its own outlined, tinted box, with the scoreboard taking 125 points of a 623-point screen and the hand what was left (cards under
+   50 points tall on a full desk). The calm layout shows less and frames less, and the room goes to the hand. A switch ("Calm phone
+   layout" in Table settings, body.calm) flips between the two. Upright phones only; a phone held sideways and the desktop are untouched.
+   1. THE SCOREBOARD is two slim rows: the two seats (name, cash, any Miracles as stars), and under them the round, this round's
+      Market Report, next round's, the Vending Machine and the menu. "The Bank · First to $1 billion" and the word "Miracles" are gone.
+   2. BOT is one quiet line with no box. Its desk still opens from the arrow.
+   3. YOUR DESK is one surface with no frame. The Trader, the deck, Hail Mary and End turn are ONE ROW, 77 points tall (--row):
+      the Trader as a portrait (the picture from its card, 66 by 77 points, with its name; a tap opens the card), its three
+      traits as marks and numbers (a tap on one says its name and what it does), the deck with its count on it, Hail Mary
+      with its candles and its odds, End turn with what is left to do. A state the Trader is in (in scandal, halo earned) is
+      a line under the row, only when there is one. On a desk too full for that (.tight, from phoneFit()) the row is 52 points:
+      the same things smaller, the candles beside "Hail Mary".
+      (The row was 52 points always, the Trader a whole card 30 points wide, for its first hour. Michelle, on her phone: "the
+      section near the top with the Trader's card, deck, candles, etc. seems pretty small, I can't really distinguish what is
+      on it". A whole card that small shows nothing; the portrait is the art alone, the figure two and a half times the size.)
+   4. THE PORTFOLIO AND THE RELICS are there only when they hold something, with no boxes and larger cards.
+   5. THE COACH points: a ring on what it would do (a card, a holding, Hail Mary, the deck, the Vending Machine, End turn) and its
+      portrait at the end of the news line, 37 points across (--co; it was 22: Michelle, "the tiny coach icon is still too tiny
+      before it is expanded"). The news line's row is that tall (--nr) whenever the Coach is switched on, so nothing moves when
+      the turn changes hands. Where that makes the desk taller than the window, the row gives its height back before anything
+      else does (.snug: a 22-point row, the portrait 30 points across over the gaps above and below it; 26 on the fullest desk).
+      A tap on the portrait opens its sentence as a row under the news line, the portrait staying where it is (it is placed
+      from the desk's corner, not from its row), and it stays open until tapped again. Before the first news line of a game the
+      portrait has that row to itself, and its sentence opens beside it. When there is nothing on the table to ring, the
+      sentence shows by itself (coachPoint(), #board[data-coach]).
+   6. YOUR HAND takes everything that is left: seven cards stay about 105 by 136 points on a full desk. */
+ .calm-opt{display:inline-block}
+ /* 1. the scoreboard */
+ body.calm .scoreboard:not(.matchup){display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:.3rem}
+ body.calm .scoreboard:not(.matchup)>.score-seats{grid-area:1/1/2/3}
+ body.calm .scoreboard:not(.matchup)>header{grid-area:2/1;display:grid;place-items:center;box-sizing:border-box;max-width:2.3rem;padding:0 .2rem;border-top:1px solid #ffffff1c;border-right:1px solid #ffffff24;background:#2b1d3d;font-size:.5rem;line-height:1.2;letter-spacing:0;text-align:center;text-transform:uppercase} /* "ROUND" over its number, as narrow as it goes: the Market Report's name needs the width */
+ body.calm .scoreboard:not(.matchup)>header>#bank{display:none}
+ body.calm .scoreboard:not(.matchup)>.report-row{grid-area:2/2;min-height:2.5rem}
+ body.calm .scoreboard:not(.matchup) .score-seat{padding:.12rem .5rem .34rem}
+ body.calm .scoreboard:not(.matchup) .score-seat h2{font-size:.8rem}
+ body.calm .scoreboard:not(.matchup) .score-turn{font-size:.58rem}
+ body.calm .scoreboard:not(.matchup) .score-seat dl{flex-direction:row;align-items:baseline;justify-content:flex-end;gap:.3rem}
+ body.calm .scoreboard:not(.matchup) .score-seat dl>div:last-child{order:-1}
+ body.calm .scoreboard:not(.matchup) .score-seat dl>div:last-child dt{display:none}
+ body.calm .scoreboard:not(.matchup) .score-seat dd.miracles[aria-label^="0 "]{display:none}
+ body.calm .scoreboard:not(.matchup) .score-seat dd{font-size:1.2rem}
+ body.calm #vendChip:not([hidden]){padding-inline:.35rem}
+ body.calm #vendChip b{font-size:0}
+ body.calm #vendChip b::after{content:"Vending";font-size:.56rem}
+ /* 2. BOT */
+ body.calm #board.duel:not(.awaiting-deal,.rival-open) #rivals>.panel{min-height:2rem;padding:0 0 0 .25rem;border-color:transparent;background:none;box-shadow:none}
+ body.calm #board.duel:not(.awaiting-deal) #rivals .opponent-avatar{width:1.5rem;height:1.5rem}
+ body.calm #board.duel:not(.awaiting-deal) #rivals .rival-more{min-height:2rem}
+ body.calm #board.duel:not(.awaiting-deal) #rivals :is(.seated-as,.opponent-stats>span>small){display:none}
+ body.calm #board.duel:not(.awaiting-deal,.rival-open) #rivals .rival-effects{display:none}
+ /* 3. your desk */
+ body.calm #board.duel:not(.awaiting-deal)>.panel.me{--co:2.3rem;--nr:var(--co);position:relative;gap:.3rem;padding:.1rem .1rem .2rem;border-color:transparent;background:none}
+ /* A FULLER DESK (.snug, set by phoneFit() before .tight): the news line's row gives its height back first, so that the desk's own row
+    keeps its size on as many turns as it did before the portrait grew. The portrait is then 30 points on a 22-point row, standing
+    over the gaps above and below it; on the fullest desk (.tighter), whose rows are 2 points apart, it is 26. */
+ body.calm #board.duel.snug:not(.awaiting-deal)>.panel.me{--co:1.9rem;--nr:1.4rem}
+ body.calm #board.duel.snug.tight.tighter:not(.awaiting-deal)>.panel.me{--co:1.6rem}
+ body.calm #board.duel:not(.awaiting-deal)>.panel.me>#feed:not([hidden]){padding:0 .25rem;border:0;background:none;color:#cfc3e6;font-size:.74rem;line-height:1.4rem;-webkit-line-clamp:1;line-clamp:1}
+ body.calm:has(#coachMode:checked) #board.duel:not(.awaiting-deal)>.panel.me>#feed:not([hidden]){line-height:var(--nr)} /* the row is as tall as the Coach's portrait (--nr; on a fuller desk it is not: .snug), on your turn and on BOT's */
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"]>.panel.me>#feed:not([hidden]){padding-right:calc(var(--co) + .5rem)} /* room for the Coach's portrait at the line's end */
+ body.calm #board.duel:not(.awaiting-deal)>.panel.me>.active-seat{--row:4.8rem;grid-template-columns:auto auto auto minmax(0,1.38fr) minmax(0,1fr);align-items:center;gap:.25rem .36rem}
+ body.calm #board.duel.tight:not(.awaiting-deal)>.panel.me>.active-seat{--row:3.25rem;gap:.25rem .32rem}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me :is(.trader-seat,.seat-layout,.seat-info,.trader-stats:not([hidden]),.turn-actions){display:contents}
+ /* the Trader: a portrait. The card's own picture, cut to its art (the top of the card, the middle of its width), in a box the row's height. */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #meTrader{grid-area:1/1;box-sizing:border-box;width:calc(var(--row)*.86);height:var(--row);overflow:hidden;border:1px solid #cda57299;border-radius:.5rem;background:#241c31;cursor:zoom-in}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #meTrader>.card{display:block;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #meTrader>.card>.zoom{display:none} /* a tap on the portrait opens the card */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #meTrader>.card>.face{width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover;object-position:center top;transform:scale(1.66);transform-origin:50% 21%}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats>strong{display:none}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me .trader-stats>strong{display:block;grid-area:1/1;align-self:end;justify-self:stretch;z-index:1;box-sizing:border-box;min-width:0;max-width:calc(var(--row)*.86);margin:0 1px 1px;padding:0 .15rem;border-radius:0 0 .45rem .45rem;background:#0a0618d9;color:#f3e6c4;font:600 .52rem/1.55 system-ui,sans-serif;letter-spacing:.01em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none} /* its name, on the portrait's foot */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats>.traits{grid-area:1/2;display:grid;align-self:stretch;align-content:space-evenly;gap:0;margin:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait{display:flex;align-items:center;gap:.22rem;padding:0;border:0;background:none;font-size:0;line-height:1}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait .attr-ico{width:1.1rem;height:1.1rem;margin:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait b{margin:0;font-size:1.12rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .trader-stats .trait{gap:.16rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .trader-stats .trait .attr-ico{width:.8rem;height:.8rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .trader-stats .trait b{font-size:.82rem}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats .trait::after{content:attr(aria-label);left:0;right:auto;width:15rem;font-size:.8rem}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats>small{grid-area:2/1/3/-1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.7rem;line-height:1.25}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats>small.how{display:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .seat-hazards:not([hidden]){grid-area:3/1/4/-1;margin:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .coaster-spot{display:none}
+ /* the deck: the row's height, its count on its foot (under it, the count was covered by the gold edge the deck has when it is time to draw) */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .piles-zone{grid-area:1/3;min-width:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #mePiles{--cw:calc(var(--row)*.72)}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #mePiles figure{position:relative}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #mePiles .back.drawable{outline-offset:1px} /* 3 points out, it lay over the traits' numbers beside it */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #mePiles figure+figure{display:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #mePiles figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:0;border-radius:0 0 .3rem .3rem;background:#0a0618d9;color:#f3e6c4;font:600 .56rem/1.55 system-ui,sans-serif;text-align:center;white-space:nowrap;pointer-events:none}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #mePiles figcaption{font-size:.46rem;line-height:1.5}
+ /* Hail Mary and End turn. With room: each the row's height, its words at the top; the candles under "Hail Mary" at 24 points each (they
+    were 17), the odds at its foot; what is left to do, in two lines, at the foot of End turn. */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .hail-choice{grid-area:1/4}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .turn-actions #passBtn,
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .turn-actions:has(#tradeBtn[hidden]) #passBtn{grid-area:1/5}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #slotNote:not([hidden]){grid-area:1/5}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me .hail-choice{align-self:stretch}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #hailBtn{box-sizing:border-box;height:var(--row);min-height:0;padding:.35rem .3rem calc(var(--row) - 1.62rem);font-size:.95rem;line-height:1.2;text-align:center}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #meDeeds{justify-self:center;align-self:start;margin:1.6rem 0 0;transform:none}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #meDeeds .shrine{gap:.2rem}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #meDeeds .votive{width:1.5rem}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #meHail{justify-self:stretch;align-self:end;margin:0 .2rem .32rem;font-size:.6rem;line-height:1.15;text-align:center;white-space:normal}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me .turn-actions #passBtn,
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me .turn-actions:has(#tradeBtn[hidden]) #passBtn{box-sizing:border-box;align-self:stretch;height:var(--row);min-height:0;padding:.38rem .15rem calc(var(--row) - 1.6rem);font-size:.88rem;line-height:1.2;white-space:nowrap}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #slotNote:not([hidden]){flex-wrap:wrap;justify-content:center;gap:.12rem .36rem;margin:0 .1rem .42rem;font-size:.62rem;line-height:1.15;white-space:normal}
+ body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #slotNote span{white-space:nowrap}
+ /* ...and on a full desk (.tight): the buttons 44 points tall, the candles beside "Hail Mary", what is left to do in one line */
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #hailBtn{padding-left:.4rem;font-size:.84rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #meDeeds{margin-right:.25rem;transform:scale(.5)}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #meHail{margin-inline:.4rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #slotNote:not([hidden]){gap:0 .3rem;font-size:.58rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #slotNote:not([hidden]):has(span:nth-child(4)){gap:0 .1rem;font-size:.52rem} /* a fourth mark (The Singular80's "+1"): the four were 3 points wider than the compact row's End turn */
+ /* 4. the portfolio and the Relics */
+ body.calm #board.duel:not(.awaiting-deal)>.panel.me>.holdings-row{display:flex;align-items:flex-end;gap:.8rem}
+ body.calm #board.duel:not(.awaiting-deal)>.panel.me>.holdings-row:has(#meInvest:empty):has(#meArts:empty),
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row #myPortfolio:has(#meInvest:empty),
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .relic-tray:has(#meArts:empty){display:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row #myPortfolio{flex:0 1 auto;min-width:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .relic-tray{flex:0 1 auto;min-width:0}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.relic-tray){padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.relic-tray)::before,
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.relic-tray)::after{content:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .folio-page{padding:0;border:0;background:none;box-shadow:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.relic-tray)>header{justify-content:flex-start;gap:.4rem;font-size:.56rem;color:#b7a9d3}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row h3{font:600 .58rem/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#b7a9d3}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row #myPortfolio header>span{display:none}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:3.3rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:2.7rem}
+ /* 5. the Coach */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]) .coach-id{gap:0;font-size:0;cursor:pointer}
+ body.calm #board.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{box-sizing:border-box;width:1.7rem;height:1.7rem}
+ /* with something to point at, the Coach is its portrait: in the news line's row, at its end, whether its sentence is shut or open */
+ /* Shut, it is no row at all (display:contents), and its portrait is placed from the desk's own corner, not from its row: so it stands
+    in one place shut or open, whatever the gap between the rows (a .tighter desk's is smaller: placed from the row, the portrait
+    moved 2 points as it opened, and the shut row's margin took more than the gap back). */
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"] .panel.me #coach:not([hidden]){order:1;display:contents}
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"] .panel.me #coach .coach-id{position:absolute;right:.2rem;top:calc(.1rem + (var(--nr) - var(--co)) / 2);z-index:6}
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"] .panel.me #coach .coach-portrait{width:var(--co);height:var(--co)}
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"]:not(.coach-open) .panel.me #coachTxt{display:none}
+ /* open: its sentence is a row under the news line */
+ body.calm #board.duel.coach-open:not(.awaiting-deal)[data-coach="points"] .panel.me #coach:not([hidden]){display:block;align-self:stretch;margin:0}
+ body.calm #board.duel.coach-open:not(.awaiting-deal)[data-coach="points"] .panel.me #coachTxt{padding:.05rem .2rem .05rem .55rem;border-left:.18rem solid var(--teal)}
+ /* no news line yet (your first turn of the game, going first): the portrait has a row of its own, where the news line will be */
+ body.calm #board.duel:not(.awaiting-deal)[data-coach="points"] .panel.me:has(>#feed[hidden]) #coach:not([hidden]){display:flex;flex-direction:row;align-items:center;align-self:stretch;box-sizing:border-box;min-height:var(--nr);margin:0;padding-right:calc(var(--co) + .5rem)}
+ body.calm .coach-point{outline:3px solid var(--teal);outline-offset:2px;box-shadow:0 0 .55rem #4fc3a180}
+ body.calm :is(#vendChip,.holdings-row .card).coach-point{outline-offset:-3px} /* inside their own edge: the scoreboard and the trays clip what is outside it */
+ body.calm #board .holdings-row .card.coach-point{outline:4px solid var(--teal);outline-offset:-4px} /* every holding you could sell has a gold edge: the Coach's is teal, with its tag */
+ body.calm #board .holdings-row .card.coach-point::before{content:"COACH";position:absolute;left:50%;bottom:1.05rem;transform:translateX(-50%);z-index:5;pointer-events:none;padding:.02rem .3rem;border-radius:.5rem;background:var(--teal);color:#06231b;font:700 .42rem/1.5 system-ui,sans-serif;letter-spacing:.08em}
+ body.calm :is(#hailBtn,#passBtn).coach-point{position:relative}
+ body.calm :is(#hailBtn,#passBtn).coach-point::after{content:"COACH";position:absolute;left:50%;top:-.5rem;transform:translateX(-50%);z-index:4;pointer-events:none;padding:.02rem .42rem;border-radius:.5rem;background:var(--teal);color:#06231b;font:700 .5rem/1.5 system-ui,sans-serif;letter-spacing:.1em}
+ /* 6. your hand */
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .hand-mat{flex:1 1 9.6rem;min-height:9.6rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .hand-mat{flex-basis:7.2rem;min-height:7.2rem}
+ /* a phone under 350 points wide (320): the row has no room for the traits' numbers, which are on the Trader's card, a tap away */
+ @media (max-width:21.85rem){
+  body.calm #board.duel:not(.awaiting-deal) .panel.me .trader-stats>.traits{display:none}
+  body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #meDeeds .votive{width:1.3rem}
+  body.calm #board.duel:not(.awaiting-deal,.tight) .panel.me #slotNote:not([hidden]){gap:.1rem .3rem;font-size:.58rem}
+  body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #slotNote:not([hidden]){gap:0 .2rem;font-size:.54rem}
+  body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #hailBtn{font-size:.78rem}
+  body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #meDeeds{transform:scale(.42)}
+ }
+}
+/* THE GUIDED FIRST GAME (2026-12-04, night). The Coach's line is a bubble: on the table (#board.guided #coach), in a window (.guide-say)
+   and on BOT's turn (.playbanner.coach-says). What she rings pulses, in every layout (the ring itself was the calm phone's only).
+   `body` before the bubble's rules: the calm phone's own rules for her portrait begin with body too, and without it they won by that one word. */
+.guide-say{display:flex;align-items:flex-start;gap:.5rem;box-sizing:border-box;margin:0 0 .6rem;padding:.4rem .55rem;border:1px solid var(--teal);border-left-width:.25rem;border-radius:.5rem;background:#0f2f33;color:#eafff8;font:400 .9rem/1.3 var(--body);text-align:left}
+.guide-say .coach-portrait{flex:none;box-sizing:border-box;width:1.8rem;height:1.8rem}
+.inspect-actions>.guide-say{flex:1 1 100%;grid-column:1/-1;order:-1;margin:0 0 .2rem}
+#board.guided .coach-point{outline:3px solid var(--teal);outline-offset:2px;animation:guide-pulse 1.5s ease-in-out infinite}
+#board.guided #meHand .card.coach-pick{animation:guide-pulse 1.5s ease-in-out infinite}
+@keyframes guide-pulse{0%,100%{box-shadow:0 0 .3rem #4fc3a166}50%{box-shadow:0 0 1.1rem .2rem #4fc3a1e6}}
+@media (prefers-reduced-motion:reduce){#board.guided .coach-point,#board.guided #meHand .card.coach-pick{animation:none;box-shadow:0 0 .7rem #4fc3a1b3}}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){align-items:flex-start;gap:.5rem;box-sizing:border-box;padding:.4rem .55rem;border:1px solid var(--teal);border-radius:.6rem;background:#0f2f33;box-shadow:0 .2rem .6rem #0006;transition:background-color .4s ease,border-color .4s ease}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{box-sizing:border-box;width:2.3rem;height:2.3rem}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt{display:block;min-width:0}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt strong{display:block;font:500 .92rem/1.3 var(--body);color:#eafff8;transition:color .4s ease}
+#board.guided .guide-skip{display:inline-block;min-height:0;margin:.3rem 0 0;padding:0;border:0;background:none;color:#9fd8c8;font:400 .72rem/1.2 var(--body);text-decoration:underline;cursor:pointer}
+.playbanner.coach-says{border-color:var(--teal);align-items:flex-start}
+.playbanner.coach-says .who{color:var(--teal)}
+.playbanner.coach-says .coach-portrait{flex:none;box-sizing:border-box;width:2.6rem;height:2.6rem}
+.playbanner.coach-says button{margin-top:.5rem}
+#overlayHost .box.offer:has(>.guide-say) .offer-note:last-child{display:none} /* "If you hold...": in the guide's offer there is no Hold */
+/* THE SPOTLIGHT (2026-12-04, late). Michelle, after her first guided game on the phone: "the first game sequence looks great, but it
+   gets a little lost in the busy table scene. Maybe we could make the coach's text box bright on the first sentence on the game
+   table, after the initial d8 roll, and darken the rest of the board, to help the user get oriented? Same with the card deck: when
+   the coach directs the user to tap it, maybe highlight it in the scene?"
+   #guideDim is one dark sheet over the whole table with a hole cut at her bubble and at whatever she rings (guideSpotFrame() cuts
+   them from where those stand, every frame, so it is right in every layout, while the desk settles and when the page is scrolled). It lies above the table
+   and the scoreboard (10, 11, 20) and under the toast, the windows, the menus and the notices (35 and up), and it takes no taps:
+   everything under it works as before, and a tap anywhere else lifts it. Each hole has a teal edge; the edge of the thing to tap
+   sends out a ring. While it is on (#board.spot) her bubble is light with dark words, the one bright thing on the table.
+   The deck sends out the same ring at every draw of the lesson, darkened table or not. */
+#guideDim{position:fixed;inset:0;z-index:30;pointer-events:none;background:#06030fb8;opacity:0;transition:opacity .4s ease}
+#guideDim.on{opacity:1}
+#guideDim>i{position:absolute;box-sizing:border-box;pointer-events:none;box-shadow:0 0 0 2px var(--teal),0 0 1.1rem .3rem #4fc3a1a6}
+#guideDim>i.tap{animation:guide-beacon 1.4s ease-out infinite}
+@keyframes guide-beacon{0%{box-shadow:0 0 0 2px var(--teal),0 0 0 0 #4fc3a1d9,0 0 1rem .25rem #4fc3a1a6}100%{box-shadow:0 0 0 2px var(--teal),0 0 0 1.1rem #4fc3a100,0 0 1rem .25rem #4fc3a1a6}}
+body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){background:#eafff6;border-color:#8ff0d4}
+body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coachTxt strong{color:#06231f}
+#board.guided.spot .guide-skip,body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coach .coach-id{color:#0d6b58}
+#board.guided #mePiles .coach-point{animation:guide-beacon-deck 1.4s ease-out infinite}
+@keyframes guide-beacon-deck{0%{box-shadow:0 0 0 0 #4fc3a1e6,0 0 .9rem .2rem #4fc3a1b3}100%{box-shadow:0 0 0 1.1rem #4fc3a100,0 0 .9rem .2rem #4fc3a1b3}}
+@media (prefers-reduced-motion:reduce){#guideDim{transition:none}#guideDim>i.tap{animation:none}#board.guided #mePiles .coach-point{animation:none;box-shadow:0 0 0 .25rem #4fc3a166,0 0 1rem .3rem #4fc3a1cc}}
+/* THE WELCOME'S ROW HAS A FIFTH BUTTON. On an upright phone the five stood in three rows and the page was a point taller than a
+   375 by 631 window. The four that are not Start Game are a little narrower, so Rules, Binder and Fountain share the second row
+   (315 points of 322), and the rows are a point and a half closer in case a wider font sends one down again. */
+@media (max-width:40rem){.welcome .welcome-actions{row-gap:.4rem}.welcome .welcome-actions>:not(.primary){padding-inline:.55rem}}
+@media (max-width:21.85rem){.welcome .welcome-actions a.linkbtn .lbl{display:none}} /* under 350 points wide the five were three rows and the page 33 points taller than a 320 by 568 window: the fountain's link is its mark alone there */
+/* WHILE phoneFit() MEASURES THE DESK (.fitting, 2026-12-04; the calm phone only) the hand's mat clips its cards: they are still the size the last layout gave them. */
+#board.fitting .panel.me .hand-mat{overflow:hidden!important}
 /* THE BINDER AND AWARDS (2026-12-02): the Binder buttons, the binder (a dialog of pockets and awards), an award's note, the bell's lines */
 :root{--foil:repeating-linear-gradient(45deg,#fff8d6 0 1px,#f2b705 1px 2.6px,#a06a00 2.6px 3.6px)} /* the award's finish, small: engraved gold. It was the rainbow, which is Our Lady's (2026-12-02) */
 [data-binder] .n{margin-left:.25em;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -2312,8 +2539,10 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <p>Face BOT at the trading desk. Build your portfolio, sell at the right moment, and be the first to hold $1 billion in cash.</p>
     <div class="welcome-actions">
       <button class="primary" id="enterTable" type="button">Start Game</button>
+      <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span aria-hidden="true">🎓</span> First game</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
+      <a class="linkbtn" href="/fountain" target="_top" title="Back to the fountain"><span aria-hidden="true">⛲</span> <span class="lbl">Fountain</span></a>
     </div>
     <details><summary>Table settings</summary><div class="welcome-options" id="welcomeOptions"></div></details>
   </div>
@@ -2328,6 +2557,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
   <label class="note pace-pick" title="Read along: each thing BOT does stays up long enough to read. Hold it to keep it up; tap it to move on. Step by step: press Continue after each one. Quick: about half the time."><select id="pace" aria-label="How BOT’s turn is shown"><option value="read" selected>BOT’s turn: read along</option><option value="step">BOT’s turn: step by step</option><option value="quick">BOT’s turn: quick</option></select></label>
   <label class="note"><input type="checkbox" id="coachMode" checked> Coach</label>
   <label class="note"><input type="checkbox" id="revealHands"> Show rival hands</label>
+  <label class="note calm-opt" title="The phone's table with less on it: a slim scoreboard, no boxes, the Coach as a ring, and the room given to your hand"><input type="checkbox" id="calmMode"> Calm phone layout</label>
   </div></details>
   <button class="primary" id="deal">Deal</button>
   <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
@@ -2421,10 +2651,10 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
       <li><strong>Finish your turn.</strong> If you have more than seven cards in hand, choose cards to discard until you have seven (eight, as The Octobot).</li>
     </ol>
     <p><strong>Winning.</strong> The round is always played out. When it ends, anyone holding $1 billion or more wins; if both players are there, the richer one takes it.</p>
-    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. Traders earn no salary: you start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever plays as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for its player (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4, and each does one thing. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: when you draw for your turn, you look at that many cards from the top of the deck and draw one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails, and it goes back to your rival’s hand with the money it cost them. It has cost them their action for the turn, and they may play it again on a later one.</p>
+    <details><summary>Traders and their traits</summary><p>A Trader is who you play as. You start with $150M, like your rival, and make money only by trading. Before the first turn you both roll the die: the highest number goes first, and the other player starts with two candles lit. Each Trader’s own ability is printed on their card; two change how the table itself works. <strong>The Octobot’s Eight Arms</strong> are its speed: whoever plays as The Octobot takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for its player (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in your hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, her Nerve, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine). Their character is three traits, each from 1 to 4, and each does one thing. At the table they are three chips beside the Trader, each with the number that counts now (a drink or a Relic included); point at a chip, or tap it, to read what its number does. <strong>Insight</strong>: each time you draw for your turn, you look at that many cards from the top of the deck and take one of them; the others stay on top. <strong>Influence</strong>: when the market makes you an offer, roll the d8; on your Trader’s Influence or lower you talk it up, and the offer is $25M better. <strong>Nerve</strong>: when a rival plays a Calamity on you, roll the d8; on your Trader’s Nerve or lower, the Calamity fails, and it goes back to your rival’s hand with the money it cost them. It has cost them their action for the turn, and they may play it again on a later one.</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike, and a strike puts your Trader in scandal: they draw blind, the top card of the deck with no choice. A second strike changes nothing more. Lighting a candle returns a Trader to good standing, but not while a Scandal sits on your desk.</p></details>
     <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates Perpetuals: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Stablecoin) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
-    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart, or has since been cleared; one that Nerve turned away is back in your hand, and one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves the price of every Asset for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: each lights a candle. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
+    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart, or has since been cleared; one that Nerve turned away is back in your hand, and one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, a Miracle Tortilla, or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, Exit Scam) hits once and is gone, so it cannot be cleared, only prevented. Exit Scam can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands and Nerve can make it fail. Several of the Market Reports are worth knowing. <strong>Tech Rekt</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves what every Asset costs to buy for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: most light a candle; The Fountain raises your Hail Mary odds a step instead. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
     <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and is a bonus play, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink raises one of your three traits by a point, for the rest of the game: <strong>Coffee</strong>, see clearly (Insight); <strong>Fluid80 Tea</strong>, keep your cool (Nerve); <strong>Hopium Hops</strong>, create a buzz (Influence). Which is worth most depends on the game: Tea when your rival’s deck is full of Calamities, as Degen’s is, and Coffee in the General shuffle, where the cards you look at and leave are your rival’s next draws. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Fire Horse, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble, the Hail Mary, or your Trader’s Nerve), you may spend a Miracle to roll it again.</p></details>
@@ -2447,6 +2677,41 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 <div id="overlayHost"></div>
 
 <script type="module">
+// THE GUIDED FIRST GAME (2026-12-04, night): see guideStart(). The lines are numbered as in the script Michelle read, and a
+// recording of line NN is /audio/coach/first-NN.mp3. `done` says a step is behind you, read from the game itself.
+const GUIDE = { on: false, shown: 0, said: new Set(), bye: false, hail: '', watch: null, clips: new Map(), mute: false, speaking: null, spot: null, lifted: new Set() };
+const GUIDE_SPOT = new Set([2]); // the lines at which the table is darkened around her bubble and what she rings (guideSpot): the first one said on the table
+const GUIDE_GAME = { deck: 'devotion', trader: 'monje', seed: 506709 };
+const GUIDE_LINES = {
+  1: "I’m your Coach. Roll the die: the higher roll goes first.",
+  2: "First to hold $1 billion in cash wins. Every turn starts here: tap your deck to draw two cards.",
+  3: "You have $150M. Buy an Asset: tap Blue Chip, then Invest. It costs $60M and sells for $250M.",
+  4: "It’s in your portfolio. You can’t sell an Asset the turn you buy it, so tap End turn.",
+  5: "BOT’s turn. It plays by the same rules you do.",
+  6: "From round 2 on, every round opens with a Market Report. Bull Run is a bull market: every Asset sells for $50M more this round.",
+  7: "Draw. Next round’s report is always showing beside this one, so you can see what’s coming.",
+  8: "Sell into the bull market: tap Blue Chip in your portfolio, then Get an offer.",
+  9: "The die sets the market’s offer, over the price or under it. This one is over. Take it.",
+  10: "$350M for a $60M card. Cash is the only score: an Asset counts for nothing until it’s sold. Now buy Gold Bar.",
+  11: "Each turn you can buy one Asset, sell any you hold, and take one main action. Use it now: play The Offering.",
+  12: "A candle is lit, and BOT paid into the box. Saint GR80 collects $10M whenever you light one: every Trader has an ability. End your turn.",
+  13: "The Feast lights a candle for everyone. That’s your second.",
+  14: "Draw.",
+  15: "Candles are for the Hail Mary, a prayer worth $200M. With two lit it answers on 3 rolls in 8. Tap Hail Mary.",
+  16: "Answered! It won’t always be, and praying burns your candles. More candles, better odds.",
+  17: "Put it to work: buy The Cellar. It’s worth more the longer you hold it.",
+  18: "End your turn.",
+  19: "That was a Calamity: BOT’s way of slowing you down. Saint GR80’s Nerve turned it away, this time.",
+  20: "You’re on your own. Each turn I ring the play I’d make; tap my portrait and I’ll say why. It’s a bull market: what would you sell?",
+};
+const GUIDE_PLAN = {
+  1: { draw: 2, acts: [{ say: 3, t: 'play', key: 'bluechip', todo: 'buy Blue Chip from your hand', done: (g, me) => me.invest.some((a) => a.key === 'bluechip') }, { say: 4, t: 'pass', todo: 'end your turn' }] },
+  2: { report: 6, draw: 7, acts: [{ say: 8, t: 'sell', key: 'bluechip', todo: 'sell Blue Chip from your portfolio', done: (g, me) => !me.invest.some((a) => a.key === 'bluechip') },
+    { say: 10, t: 'play', key: 'goldbar', todo: 'buy Gold Bar from your hand', done: (g, me) => me.invest.some((a) => a.key === 'goldbar') },
+    { say: 11, t: 'play', key: 'ofrenda', todo: 'play The Offering from your hand', done: (g, me) => !me.hand.some((c) => c.key === 'ofrenda') }, { say: 12, t: 'pass', todo: 'end your turn' }] },
+  3: { report: 13, draw: 14, acts: [{ say: 15, t: 'hail', todo: 'pray the Hail Mary', done: (g, me) => (me.prayers || 0) > 0 },
+    { say: 17, t: 'play', key: 'cava', todo: 'buy The Cellar from your hand', done: (g, me) => me.invest.some((a) => a.key === 'cava') }, { say: 18, t: 'pass', todo: 'end your turn' }] },
+};
 // canvas-confetti v1.9.4 built on 2025-10-25T05:14:56.640Z
 !(function (window, module) {
 // source content
@@ -6656,7 +6921,7 @@ addEventListener('resize', dockHand);
 const PHONE = matchMedia('(max-width:40rem), (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem)'), LAND = matchMedia('(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem), (max-width:40rem) and (min-aspect-ratio:3/2)'); // LAND: a phone held sideways (2026-12-04)
 function phoneFit() {
   const root = document.documentElement, board = $('board');
-  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('tight', 'tighter'); board.style.removeProperty('--desk-fx'); return; }
+  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('snug', 'tight', 'tighter'); board.style.removeProperty('--desk-fx'); return; }
   const deskFx = () => { if (!LAND.matches) { board.style.removeProperty('--desk-fx'); return; } // A PHONE HELD SIDEWAYS (2026-12-04)
     const fx = $('deskEffects'), h = fx && fx.offsetHeight ? fx.offsetHeight + 4 + 'px' : '0px'; if (board.style.getPropertyValue('--desk-fx') !== h) board.style.setProperty('--desk-fx', h); };
   const above = Math.ceil(board.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0)) + 'px';
@@ -6664,9 +6929,14 @@ function phoneFit() {
   // A FULL DESK ON A SMALL PHONE (2026-12-02, later): the table is laid out in full and measured; only if that is taller than
   // the window is it marked .tight, and the CSS lets the least needed give way. Decided afresh each time from the full
   // layout, so it cannot flicker between the two. Not while BOT's desk is open: then the page is meant to be longer.
-  if (!board.classList.contains('rival-open')) { board.classList.remove('tight', 'tighter'); deskFx();
-    if (board.classList.contains('duel') && !board.classList.contains('awaiting-deal') && root.scrollHeight > innerHeight + 1) { board.classList.add('tight'); deskFx();
-      if (root.scrollHeight > innerHeight + 1) { board.classList.add('tighter'); deskFx(); } } } else deskFx(); // still too tall when tight (three Calamities on a full desk): the CSS has a few points more to give
+  if (!board.classList.contains('rival-open')) { board.classList.remove('snug', 'tight', 'tighter'); deskFx();
+    const tall = () => root.scrollHeight > innerHeight + 1;
+    if (document.body.classList.contains('calm') && !LAND.matches) board.classList.add('fitting'); // THE CALM PHONE: the hand's cards, still the size the last layout gave them, are not part of the measure (the mat clips them: .fitting)
+    if (board.classList.contains('duel') && !board.classList.contains('awaiting-deal') && tall()) {
+      if (document.body.classList.contains('calm')) board.classList.add('snug'); // THE CALM PHONE: the news line's row gives its height back before the desk's own row does (the Coach's portrait is smaller)
+      if (!board.classList.contains('snug') || tall()) { board.classList.add('tight'); deskFx();
+        if (tall()) { board.classList.add('tighter'); deskFx(); } } }
+    board.classList.remove('fitting'); } else deskFx(); // still too tall when tight (three Calamities on a full desk): the CSS has a few points more to give
   fanHand();
 }
 // THE HAND IS THE DESKTOP'S FAN, FOR A FINGER (2026-12-02, later; Michelle: "why can't we do the same dynamic fan as
@@ -6994,7 +7264,7 @@ class HumanPolicy {
   main(g, p) { return new Promise((res) => { S.mainResolve = res; render();
     // MEET THE MACHINE (2026-12-01, night): the chip sits in a corner and is easy to miss, so once a game, on your second turn or
     // later, the first time you could have a go, the table asks whether you would like to try it. "Not now" and it never asks again.
-    if (S.vendAskedFor !== g && g.rules.bar && g.rules.slot && g.turnNo >= 2 && !(p.stats.pulls > 0) && g.canPull(p)) { S.vendAskedFor = g;
+    if (!GUIDE.on && S.vendAskedFor !== g && g.rules.bar && g.rules.slot && g.turnNo >= 2 && !(p.stats.pulls > 0) && g.canPull(p)) { S.vendAskedFor = g;
       setTimeout(async () => { if (S.mainResolve !== res || $('overlayHost').innerHTML || document.querySelector('dialog[open]')) return;
         const yes = await ask('Have you tried the vending machine?', hasPurse(g) ? `It is up beside the Market Report. You have ${purseSay(g.coinsLeft(p))} for it, and there are no more. Put one in and press a drink: each drink raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out ${coins(g.rules.slot.jackpot)}. Once a turn, on top of your other plays.` : `It is up beside the Market Report. Put ${coins(g.rules.slot.stake)} in and press a drink: each one raises one of your Trader’s traits by 1 for the rest of the game. It might eat your coin, or pay out a jackpot. Once a turn, on top of your other plays.`, 'Try it', 'Not now');
         if (yes && S.mainResolve === res) openSlot(g, p); else if (!yes) (S.coachVend ||= { told: 0, passed: 0 }).passed = 9; /* "Not now": the Coach's line says no more of the machine this game (2026-12-04) */ }, 700); } }); }
@@ -7034,6 +7304,7 @@ class HumanPolicy {
   acceptRose(g, p, by) { return ask(`${by.name} offers you THE ROSE`, 'Accept it and it joins your investments, worth $50M — and their candle lights. Refuse, and they keep it.', 'Accept the Rose', 'Refuse it'); }
 }
 function resolveMain(action) {
+  if (!guideGate(action)) return; // THE GUIDED FIRST GAME: only what the Coach has ringed, for its three rounds
   const resolve = S.mainResolve;
   S.mainResolve = null;
   $('overlayHost').innerHTML = '';
@@ -7437,6 +7708,13 @@ const PACE = { key: 'rl80.tcg.pace', base: 1200, perChar: 55, min: 2200, max: 90
 let PACE_HINTS = 0, PACE_KNOWN = false;
 try { const v = localStorage.getItem(PACE.key); if (['read', 'step', 'quick'].includes(v)) $('pace').value = v; } catch {}
 $('pace').onchange = () => { try { localStorage.setItem(PACE.key, $('pace').value); } catch {} };
+// THE CALM PHONE (2026-12-04): body.calm, from the switch in Table settings. Kept under its own key, like the pace; the CSS that
+// answers to it is for an upright phone only, so the switch changes nothing on a phone held sideways or on a desktop.
+const CALM_KEY = 'rl80.tcg.calm', CALM_DEFAULT = true;
+{ const box = $('calmMode'); let on = CALM_DEFAULT; try { const v = localStorage.getItem(CALM_KEY); if (v === 'on' || v === 'off') on = v === 'on'; } catch {}
+  const set = (v) => { box.checked = v; document.body.classList.toggle('calm', v); };
+  set(on); box.onchange = () => { try { localStorage.setItem(CALM_KEY, box.checked ? 'on' : 'off'); } catch {} set(box.checked); if (S && S.g) render(); else phoneFit(); };
+  $('coach').addEventListener('click', (e) => { if (!document.body.classList.contains('calm') || !e.target.closest('.coach-id')) return; $('board').classList.toggle('coach-open'); phoneFit(); }); } // the Coach's portrait opens and shuts its sentence
 $('coachMode').onchange = coachTips;
 $('revealHands').onchange = () => { if (S) render(); };
 for (const button of document.querySelectorAll('[data-rules]')) {
@@ -7576,9 +7854,9 @@ $('deal').onclick = async () => {
     onDraw: (p, card) => { if (p === S.me) S.drawnCards.add(card); },
     onMiracle: (p, card) => { playSound('collect'); toast(p === S.me ? `✦ You witnessed an apparition: ${card.name}. Miracle +1.` : `✦ ${p.name} witnessed an apparition: ${card.name}.`); },
     render: async () => { render();
-      if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) await showTurnCard(g.active); else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
+      if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) { await showTurnCard(g.active); await guideTurn(g); } else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
       if (g.active !== S.me) await sleep(240); },
-    onHailResult: showHailResult,
+    onHailResult: (p, r) => { if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
     onPull: (p) => (p === S.me && S.vendHold) || null, // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
     onPrayer: showPrayer,
     onFate: showFate,
@@ -7620,7 +7898,7 @@ $('deal').onclick = async () => {
       render();
       feedLine(said);
       if (defended) {
-        await presentNotice(a.c.name + ' blocked', said, a.c, false, 5000, p === S.me, null, you ? 'gain' : ''); // a rival's Calamity, stopped at your desk
+        await presentNotice(a.c.name + ' blocked', said, a.c, false, 5000, p === S.me, null, you ? 'gain' : ''); if (p !== S.me) await guideBlocked(); // a rival's Calamity, stopped at your desk
       } else if (p !== S.me && S.running && a.t !== 'hail') await showPlay(g, p, a, said, you);
     },
     onEvent: (p, c, result) => { if (S.fateOpen && S.fateOpen.now.card === c) return finishFate(c, result); render(); { const gone = liquidatedSay(S.g, c); if (gone) toast('A bear market. ' + gone, 9000); } tick('MARKET WIRE · ' + (c.name + ': ' + fxText(c)).toUpperCase()); return showEvent(p, c, result); },
@@ -8292,6 +8570,7 @@ function inspectPlayableCard(card, choices) {
   }
   if (minor.length) { const row = document.createElement('div'); row.className = 'minor-row'; row.append(...minor); actions.appendChild(row); } // lesser choices: small, under the main buttons
   { const marks = S && S.g && S.me ? synMarks(S.g, S.me, card, S.me.invest.includes(card)) : []; if (marks.length) { const note = document.createElement('p'); note.className = 'syn-note'; note.innerHTML = marks.map((m) => `<span class="${m.on ? 'on' : ''}${m.img ? ' face' : ''}">${synMarkHTML(m)}</span> ${esc(m.text)}`).join('<br>'); actions.appendChild(note); } }
+  guideInspect(card, actions);
   document.querySelector('#lightbox .lightbox').appendChild(actions);
   back.focus();
 }
@@ -8340,7 +8619,22 @@ function coachLabel(g, p, a) {
   if (c.type === 'grace') return c.key === 'rose' ? `offer the Rose to ${t.name} — a candle if accepted` : c.key === 'fountain' ? `toss $20M in the Fountain — Hail Mary odds rise a step` : `offer ${c.name} — light a candle, odds rise`;
   return c.name;
 }
-function markCoachPick(action) {
+let COACH_PICK = null; // what the Coach would do, as markCoachPick() was last told (null: nothing ranked)
+function coachPoint() {
+  for (const el of document.querySelectorAll('.coach-point')) el.classList.remove('coach-point');
+  const board = $('board'), shown = !$('coach').hidden && !!S && S.running && !board.classList.contains('awaiting-deal'); let el = null, inHand = false;
+  if (shown) { const a = COACH_PICK, me = S.me;
+    if (S.drawResolve) el = document.querySelector('#mePiles .drawable');
+    else if (S.mainResolve) {
+      if (a && a.t === 'play') inHand = !!$('meHand').querySelector('.coach-pick');
+      else if (a && a.a && me.invest.includes(a.a)) el = $('meInvest').children[me.invest.indexOf(a.a)] || null;
+      else if (a && a.t === 'hail') el = $('hailBtn');
+      else if (a && a.t === 'payclear') el = [...document.querySelectorAll('#seatHazards>div,#meHazards figure')].find((x) => x.textContent.includes(a.h.name)) || null;
+      else if (!a) el = $('coachPickText')?.tagName === 'BUTTON' ? $('vendChip') : $('passBtn'); } } // nothing ranked: the machine if that is its line, or End turn
+  if (el) el.classList.add('coach-point');
+  board.dataset.coach = !shown ? 'off' : el || inHand ? 'points' : 'says'; // 'says': nothing on the table to ring, so the calm layout shows the sentence
+}
+function markCoachPick(action) { COACH_PICK = action || null;
   const hand = $('meHand');
   const index = action?.t === 'play' ? S.me.hand.indexOf(action.c) : -1;
   Array.from(hand.children).forEach((card, i) => {
@@ -8372,7 +8666,135 @@ function shrineHTML(q, cls) { const all = (S.shrine ||= {}), now = Date.now(), b
   if (q.deeds !== st.n && !behind) { st.fx = { type: q.deeds > st.n ? 'catch' : 'out', lo: Math.min(q.deeds, st.n), hi: Math.max(q.deeds, st.n), at: now }; st.n = q.deeds; }
   const fx = st.fx && now - st.fx.at < 2000 ? st.fx : null, shown = st.n;
   return `<span class="shrine${cls ? ' ' + cls : ''}" role="img" aria-label="${shown} of 3 candles lit">${[0, 1, 2].map((i) => `<span class="votive${i < shown ? ' lit' : ''}${fx && i >= fx.lo && i < fx.hi ? ' ' + fx.type : ''}"${fx ? ` style="--el:-${now - fx.at}ms"` : ''}><img src="/TCG/rcana/vending/candle.webp" alt=""><i class="flame"></i><i class="smoke"></i></span>`).join('')}</span>`; }
-function coachTips() {
+function coachTips() { if (guideTips()) return; coachTipsSay(); coachPoint(); }
+// THE GUIDED FIRST GAME (2026-12-04, night). The step you are on is the first of the round's plan that the game does not show as done.
+function guideStepNow() { if (!GUIDE.on || !S || !S.g) return null; const plan = GUIDE_PLAN[S.g.turnNo]; return plan ? plan.acts.find((s) => !s.done || !s.done(S.g, S.me)) || null : null; }
+function guideAction(step) { const A = acts(); return step.t === 'pass' ? { t: 'pass' } : step.t === 'hail' ? A.find((x) => x.t === 'hail') : step.t === 'sell' ? A.find((x) => x.t === 'sell' && x.a.key === step.key && x.pros !== false) : A.find((x) => x.t === 'play' && x.c.key === step.key); }
+// May this be played now? Every play goes through resolveMain; the Hail Mary's button and the vending machine ask before they open.
+function guideGate(action) {
+  if (!GUIDE.on || !S || !S.g) return true;
+  if (S.g.turnNo >= 4) { GUIDE.bye = true; return true; } // round 4: your first play is the guide's goodbye
+  const step = guideStepNow(); if (!step) return true;
+  const ok = !!action && action.t === step.t && (step.t === 'pass' || step.t === 'hail' || (step.t === 'sell' ? !!action.a && action.a.key === step.key && action.pros !== false : !!action.c && action.c.key === step.key));
+  if (!ok) toast(`Not yet. First, ${step.todo}.`, 4000);
+  return ok;
+}
+function guideSay(n, last) { $('coach').hidden = false; const box = $('coachTxt');
+  if (GUIDE.shown !== n || !box.querySelector('.guide-line')) { GUIDE.shown = n;
+    box.innerHTML = `<strong id="coachPickText" class="guide-line">${esc(GUIDE_LINES[n])}</strong>${last ? '' : '<button type="button" class="guide-skip">Skip the guide</button>'}`;
+    const skip = box.querySelector('.guide-skip'); if (skip) skip.onclick = (e) => { e.stopPropagation(); guideEnd('skipped'); render(); };
+    guideVoice(n); } }
+// The Coach's line and her ring, in place of her own (coachTips). true: the guide has spoken, or has reason to keep her quiet.
+function guideTips() {
+  if (!GUIDE.on || !S || !S.running) return false;
+  const g = S.g, me = S.me, R = g.turnNo, plan = GUIDE_PLAN[R], board = $('board');
+  if (g.over) { guideEnd(); return false; }
+  if (R >= 4) { if (GUIDE.bye) { guideEnd(); return false; } if (!(S.mainResolve && g.active === me)) return false;
+    coachTipsSay(); guideSay(20, true); coachPoint(); board.dataset.coach = 'says'; return true; } // her own pick wears the ring, and the words are the goodbye
+  if (!S.dealt || R < 1 || !plan || g.active !== me) { $('coach').hidden = true; markCoachPick(null); coachPoint(); return true; } // the opening roll and BOT's turn: her line is in the window, or a notice
+  if (!S.drawResolve && !S.mainResolve) return true; // between two plays of yours: her last line stays
+  if (S.drawResolve) { markCoachPick(null); guideSay(plan.draw); coachPoint(); board.dataset.coach = 'says'; guideSpot(plan.draw); return true; }
+  const step = guideStepNow(), a = step && guideAction(step);
+  if (!a) { guideEnd('lost'); return false; } // the game is not where the plan expects: the engine has changed since the seed was chosen
+  markCoachPick(step.t === 'pass' ? null : a); guideSay(step.say); coachPoint(); board.dataset.coach = 'says'; guideSpot(step.say); return true;
+}
+// THE SPOTLIGHT (see #guideDim in the styles). guideTips() asks for it with the line it has just written on the table; it is given
+// at the lines in GUIDE_SPOT, once each. It ends by itself: at the frame after the deck is tapped or the play is made (nothing is
+// waiting on you any more), when her line changes, when the guide goes, and at a tap or a key anywhere but on what is lit.
+function guideSpot(n) {
+  if (!GUIDE_SPOT.has(n) || GUIDE.lifted.has(n)) { guideSpotOff(); return; }
+  if (GUIDE.spot && GUIDE.spot.n === n) return;
+  guideSpotOff();
+  if (!window.CSS || !CSS.supports('clip-path', 'path("M0 0H1V1H0Z")')) return; // a browser that cannot cut the holes gets no darkness: her bubble and her ring as they were
+  let el = $('guideDim'); if (!el) { el = document.createElement('div'); el.id = 'guideDim'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  GUIDE.spot = { n, el, sig: '', raf: 0 }; guideSpotFrame();
+}
+function guideSpotOff() { const sp = GUIDE.spot; if (!sp) return; GUIDE.spot = null; cancelAnimationFrame(sp.raf); sp.el.classList.remove('on'); $('board').classList.remove('spot'); }
+function guideSpotLit() { return [$('coach'), ...$('board').querySelectorAll('.coach-point, #meHand .card.coach-pick')].filter((e) => e && !e.hidden); } // her bubble first
+function guideSpotFrame() { const sp = GUIDE.spot; if (!sp) return;
+  if (!GUIDE.on || GUIDE.shown !== sp.n || !S || !S.running || !(S.drawResolve || S.mainResolve)) { guideSpotOff(); return; }
+  const L = sp.el.getBoundingClientRect(), boxes = [], sb = $('scoreboard'), over = sb && !sb.hidden ? sb.getBoundingClientRect() : null;
+  for (const e of guideSpotLit()) { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+    const cs = getComputedStyle(e), tap = e.id !== 'coach', pad = tap && cs.outlineStyle !== 'none' ? Math.max(0, (parseFloat(cs.outlineOffset) || 0) + (parseFloat(cs.outlineWidth) || 0)) : 0; // her ring is inside the hole
+    const b = { x: Math.round(r.left - L.left - pad), y: Math.round(r.top - L.top - pad), w: Math.round(r.width + 2 * pad), h: Math.round(r.height + 2 * pad), rad: (parseFloat(cs.borderTopLeftRadius) || 0) + pad, tap };
+    // On a page that is scrolled the scoreboard stays at the top, over whatever has gone under it: nothing is lit through the scoreboard.
+    if (over && b.y < over.bottom - L.top && b.y + b.h > over.top - L.top && b.x < over.right - L.left && b.x + b.w > over.left - L.left) { const cut = Math.round(over.bottom - L.top) - b.y; b.y += cut; b.h -= cut; }
+    boxes.push(b); }
+  // Two holes that overlapped would be dark again where they did: the later one stops where the earlier begins.
+  for (let i = 1; i < boxes.length; i++) for (let j = 0; j < i; j++) { const a = boxes[j], b = boxes[i];
+    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (ox <= 0 || oy <= 0) continue;
+    if (oy <= ox) { if (b.y >= a.y) b.y += oy; b.h -= oy; } else { if (b.x >= a.x) b.x += ox; b.w -= ox; } }
+  const lit = boxes.filter((b) => b.w >= 4 && b.h >= 4), sig = Math.round(L.width) + 'x' + Math.round(L.height) + lit.map((b) => `|${b.x},${b.y},${b.w},${b.h},${b.rad}`).join('');
+  if (sig !== sp.sig) { sp.sig = sig; let d = `M0 0H${Math.ceil(L.width)}V${Math.ceil(L.height)}H0Z`; // the sheet runs with the clock and each hole against it: a hole by either rule of filling
+    while (sp.el.children.length > lit.length) sp.el.lastChild.remove();
+    lit.forEach((b, k) => { const q = Math.max(0, Math.min(b.rad, b.w / 2, b.h / 2)), ring = sp.el.children[k] || sp.el.appendChild(document.createElement('i'));
+      d += `M${b.x + q} ${b.y}a${q} ${q} 0 0 0 ${-q} ${q}v${b.h - 2 * q}a${q} ${q} 0 0 0 ${q} ${q}h${b.w - 2 * q}a${q} ${q} 0 0 0 ${q} ${-q}v${2 * q - b.h}a${q} ${q} 0 0 0 ${-q} ${-q}Z`;
+      ring.className = b.tap ? 'tap' : ''; ring.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-radius:${q}px`; });
+    sp.el.style.clipPath = `path("${d}")`; }
+  const on = lit.length > 0; sp.el.classList.toggle('on', on); $('board').classList.toggle('spot', on); // nothing to light: no darkness either
+  sp.raf = requestAnimationFrame(guideSpotFrame);
+}
+function guideSpotLift(e) { const sp = GUIDE.spot; if (!sp) return; if (e.type === 'pointerdown' && guideSpotLit().some((el) => el.contains(e.target))) return; GUIDE.lifted.add(sp.n); guideSpotOff(); }
+addEventListener('pointerdown', guideSpotLift, true); addEventListener('keydown', guideSpotLift, true);
+// A card opened from the hand: the one she asked for says so, and any other cannot be played from here.
+function guideInspect(card, actions) { const step = guideStepNow(); if (!step) return;
+  const mine = step.t === 'play' && step.key === card.key, p = document.createElement('p'); p.className = 'guide-say';
+  p.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><span>${esc(mine ? 'This is the one. Tap the gold button.' : `Not this one yet. Go back, and ${step.todo}.`)}</span>`;
+  actions.prepend(p); if (!mine) for (const b of actions.querySelectorAll('button.primary, button.minor-act')) b.disabled = true; }
+// Her line in a window: the opening roll, a Market Report, the market's offer, the Hail Mary's die. Called on every change to the page
+// while the guide is on (a window is drawn again as its die rolls), and it writes nothing that is already there.
+function guideWindows() { if (!GUIDE.on || !S || !S.g) return; const g = S.g, R = g.turnNo, plan = GUIDE_PLAN[R] || {}, step = guideStepNow();
+  const strip = (host, n) => { if (!host) return; const t = GUIDE_LINES[n]; let p = host.querySelector(':scope>.guide-say'); if (p && p.dataset.t === t) return;
+    if (!p) { p = document.createElement('p'); p.className = 'guide-say'; host.prepend(p); } p.dataset.t = t; p.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><span>${esc(t)}</span>`; GUIDE.shown = n; guideVoice(n); };
+  const die = document.querySelector('dialog.hail-reveal[open]:not(.fate-reveal)'), fate = document.querySelector('dialog.fate-reveal[open]');
+  if (die && R === 0) strip(die, 1);
+  if (fate && plan.report) strip(fate, plan.report);
+  if (GUIDE.hail === 'miss') { guideEnd('lost'); return; } // the prayer the plan counts on was not answered: the engine has changed
+  if (die && R === 3 && g.active === S.me && GUIDE.hail === 'ok') strip(die, 16);
+  const offer = document.querySelector('#overlayHost .box.offer'); if (offer && step && step.t === 'sell') { strip(offer, 9); const no = offer.querySelector('#aNo'); if (no && !no.hidden) no.hidden = true; }
+  const kind = document.querySelector('#overlayHost .box:not(.offer)>.kind'); if (kind && step && step.t === 'hail' && /hail mary/i.test(kind.textContent)) { const no = kind.parentElement.querySelector('#aNo'); if (no && !no.hidden) no.hidden = true; }
+}
+// On BOT's turn her line is a notice of her own, and it waits for Continue.
+function guideNotice(n) { return new Promise((resolve) => { GUIDE.shown = n; const b = document.createElement('section'); b.className = 'playbanner coach-says wait'; b.setAttribute('aria-label', 'Coach');
+  b.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><div class="what"><div class="who">Coach</div><div>${esc(GUIDE_LINES[n])}</div><button class="primary" type="button">Continue</button></div>`;
+  document.body.appendChild(b); requestAnimationFrame(() => b.classList.add('show')); guideVoice(n);
+  const go = b.querySelector('button'); go.focus({ preventScroll: true }); go.addEventListener('click', () => { b.remove(); resolve(); }, { once: true }); }); }
+async function guideTurn(g) { if (GUIDE.on && g.turnNo === 1 && !GUIDE.said.has(5)) { GUIDE.said.add(5); await guideNotice(5); } }
+async function guideBlocked() { if (GUIDE.on && !GUIDE.said.has(19)) { GUIDE.said.add(19); await guideNotice(19); } }
+// HER VOICE (Michelle: "I can dub vocals if needed"). Line NN is /audio/coach/first-NN.mp3, played through the table's own sound when
+// it is switched on. They are not in the table's list of sounds: a file missing from that list switches every sound off. With no
+// recording of line 1 none are looked for; any other line without one is a line without a voice.
+async function guideVoice(n) {
+  if (!soundEnabled || GUIDE.mute || !audioContext || audioContext.state !== 'running') return;
+  try { let buf = GUIDE.clips.get(n);
+    if (buf === undefined) { GUIDE.clips.set(n, null); const r = await fetch(`/audio/coach/first-${String(n).padStart(2, '0')}.mp3`); if (!r.ok) { if (n === 1) GUIDE.mute = true; return; }
+      buf = await audioContext.decodeAudioData(await r.arrayBuffer()); GUIDE.clips.set(n, buf); }
+    if (!buf || !GUIDE.on || GUIDE.shown !== n) return; // the line has moved on while its recording loaded
+    if (GUIDE.speaking) { try { GUIDE.speaking.stop(); } catch {} }
+    const src = audioContext.createBufferSource(); src.buffer = buf; src.connect(audioContext.destination); src.start(); GUIDE.speaking = src;
+  } catch { /* a recording that will not load or decode is a line without a voice */ }
+}
+function guideEnd(why) { if (!GUIDE.on) return; GUIDE.on = false; GUIDE.shown = 0; guideSpotOff(); $('guideDim')?.remove(); $('board').classList.remove('guided');
+  if (GUIDE.watch) { GUIDE.watch.disconnect(); GUIDE.watch = null; } for (const p of document.querySelectorAll('.guide-say')) p.remove(); for (const b of document.querySelectorAll('#aNo[hidden]')) b.hidden = false;
+  if (GUIDE.speaking) { try { GUIDE.speaking.stop(); } catch {} GUIDE.speaking = null; }
+  if (why === 'skipped') toast('The guide is off. The Coach still rings her pick each turn.'); else if (why === 'lost') toast('The lesson ends here. The Coach still rings her pick each turn.'); }
+// "First game" on the welcome page: the table as Start Game sets it out, then the one deck, Trader and seed, dealt at once.
+function guideStart() {
+  if (S && S.running) return;
+  $('enterTable').onclick();
+  const deck = $('meDeck'), st = $('meStarter');
+  deck.value = GUIDE_GAME.deck; deck.dispatchEvent(new Event('change', { bubbles: true }));
+  st.value = GUIDE_GAME.trader; st.dispatchEvent(new Event('change', { bubbles: true }));
+  if (deck.value !== GUIDE_GAME.deck || st.value !== GUIDE_GAME.trader) return; // the decks or the roster have changed: an ordinary table is set out instead
+  $('coachMode').checked = true; $('seed').value = GUIDE_GAME.seed;
+  Object.assign(GUIDE, { on: true, shown: 0, said: new Set(), bye: false, hail: '', spot: null, lifted: new Set() });
+  $('board').classList.add('guided');
+  GUIDE.watch = new MutationObserver(guideWindows); GUIDE.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'class'] });
+  $('deal').click();
+  $('seed').value = ''; // "Deal again" is an ordinary game
+}
+$('firstGame').onclick = guideStart;
+function coachTipsSay() {
   const opening = $('board').classList.contains('awaiting-deal');
   const dealing = S?.running && !S.dealt;
   const drawing = S?.running && !!S.drawResolve;
@@ -8909,6 +9331,7 @@ function render() {
   const hailAct = A.find((x) => x.t === 'hail');
   $('hailBtn').disabled = !mine || !hailAct;
   $('hailBtn').onclick = async () => {
+    if (!guideGate(hailAct)) return;
     const commit = await ask(kindle ? 'Hail Mary' : 'Once per game · Hail Mary', `${hailTarget(winningFaces)} on an eight-sided die to clear your Calamities and bank ${usd(g.hailPay(me))}.${kindle ? ` Your candles burn out when you pray. Light ${kindle.need === 1 ? 'one' : kindle.need} and you may pray again, for ${usd(kindle.later)}.` : ''}`, 'Roll the die', 'Hold');
     if (commit) resolveMain(hailAct);
   };
@@ -8922,7 +9345,7 @@ function render() {
       vc.classList.toggle('open', go); vc.querySelector('small').textContent = purse ? (left ? cap(purseSay(left)) + (sl ? ' · ' + sl : '') : sl || 'No coins left') : sl || (had ? 'Once a turn' : `${price} a go`);
       const disc = $('vendPurse'); if (disc) { disc.textContent = purse ? left : ''; disc.classList.toggle('none', purse && left <= 0); }
       vc.title = go ? `Visit the vending machine: ${purse ? `you have ${purseSay(left)}, ` : ''}${price} a go, once a turn.` : why; vc.setAttribute('aria-label', 'Vending Machine. ' + vc.title + (purse && !go && left > 0 ? ` You have ${purseSay(left)}.` : '') + (sl ? ' Your drinks: ' + sl + '.' : ''));
-      vc.onclick = () => { if (!go) { toast(why); return; } openSlot(g, me); }; } }
+      vc.onclick = () => { if (!go) { toast(why); return; } if (!guideGate({ t: 'pull' })) return; openSlot(g, me); }; } }
   // TRADING: once a turn, offer the rival one card at a price. The engine is waiting on your main action meanwhile, so nothing else moves.
   { const tb = $('tradeBtn'); tb.hidden = !g.rules.trade; tb.disabled = !mine || !g.canOffer(me) || !g.tradeable(me).length;
     tb.title = !g.rules.trade ? '' : g.canOffer(me) ? 'Once a turn: offer your rival one card at a price you name' : 'You have made your offer for this turn';
@@ -8933,7 +9356,7 @@ function render() {
       const ok = await g.offerSale(me, c, prices[j]);
       await askMany('Your offer', ok ? `${rival.name} buys ${c.name} for ${usd(prices[j])}.` : ok === false ? (rival.cash < prices[j] ? `${rival.name} cannot pay ${usd(prices[j])}.` : `${rival.name} turns down ${c.name} at ${usd(prices[j])}. That was your offer for this turn.`) : 'No offer could be made.', [], 'OK'); render(); }; }
   { const b = $('passBtn'), asking = mine && endAsking(g, me); b.disabled = !mine; b.textContent = asking ? 'End turn?' : 'End turn'; b.classList.toggle('asking', asking);
-    b.onclick = () => { const left = asking ? null : playLeft(); // END TURN, WITH A PLAY LEFT (Endings)
+    b.onclick = () => { const left = asking || GUIDE.on ? null : playLeft(); // END TURN, WITH A PLAY LEFT (Endings); not while the guide is on
       if (left) { S.endAsk = { g, turn: g.turnNo, acts: me.stats.acts || 0, at: Date.now() }; toast(`You can still ${coachLabel(g, me, left).split(':')[0]}. Tap End turn again to end your turn anyway.`, 6000); render();
         setTimeout(() => { if (S && S.endAsk && Date.now() - S.endAsk.at >= 5900) { S.endAsk = null; render(); } }, 6050); return; }
       S.endAsk = null; resolveMain({ t: 'pass' }); }; }
@@ -8967,7 +9390,7 @@ function render() {
 function buildGallery() {
   const host = $('gallery');
   const rows = [
-    { cls: 'Trader', type: 'trader', label: 'Traders — who you play as, chosen before the deal and yours for the whole game. They earn no salary. Insight is how many cards they see when they draw, Influence is the d8 roll that talks a market offer up $25M, Nerve is the d8 roll that makes a Calamity played on you fail' },
+    { cls: 'Trader', type: 'trader', label: 'Traders — who you play as, chosen before the deal and yours for the whole game. Insight is how many cards they see when they draw, Influence is the d8 roll that talks a market offer up $25M, Nerve is the d8 roll that makes a Calamity played on you fail' },
     { cls: 'Asset', type: 'asset', label: 'Assets — buy now, sell later: only cash in hand counts toward the billion' },
     { cls: 'Event', subtype: 'Calamity', label: 'Calamities — losses: conditions sit on a rival until cleared, frauds hit a rival once, and market shocks come from the Market Report' },
     { cls: 'Event', subtype: 'Opportunity', label: 'Opportunities — windfalls: played from your hand when you choose, or turned up by the Market Report for the whole table' },

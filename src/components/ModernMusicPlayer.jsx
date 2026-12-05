@@ -40,10 +40,14 @@ const normalizePath = (p) => (p || "").replace(/^\//, "");
 // While mounted it keeps playback on the modern `non80sTracks` bucket, so mount
 // it on every viewport and use `visible` to hide the buttons (e.g. on phones);
 // the playlist rule then holds page-wide. `border` sets the ring to match the
-// host page's social buttons.
+// host page's social buttons. `vertical` stacks the open player (disc, skip,
+// close) downward instead of in a row, for a host that keeps it in a narrow
+// column (the rail beside the Playtest 3 table) where a row would run out
+// over the page's own controls.
 export default function ModernMusicPlayer({
   visible = true,
   border = GOLD_CONTROL.border,
+  vertical = false,
   className,
   style,
 }) {
@@ -151,6 +155,7 @@ export default function ModernMusicPlayer({
         <div
           style={{
             display: "flex",
+            flexDirection: vertical ? "column" : "row",
             alignItems: "center",
             gap: "var(--music-control-gap, 8px)",
           }}

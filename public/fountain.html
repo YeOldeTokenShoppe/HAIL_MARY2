@@ -3954,6 +3954,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						// Show UI elements after cinematic
 						showUIElementsAfterIntro();
 
+						// The sign post swings its boards once to show they are clickable.
+						window.__missionSign?.beckon();
+
 						// Drift into a slow orbit around the fountain until the
 						// user's first interaction (see render loop + onPointerDown).
 						startIntroOrbit();
@@ -5956,33 +5959,79 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						scale: 0.7,
 						yawBias: 0,   // extra turn (radians) on top of facing the camera
 						sign: null,
-						links: { Sign_1: '/trade', Sign_2: '/hailmary', Sign_Extra: '/playtest3' }, // board mesh name -> route
+						// Board mesh name -> route, top board down. Sign_1 goes home for now; its
+						// page is reserved.
+						links: { Sign_1: '/', Sign_2: '/hailmary', Sign_3: '/playtest3', Sign_4: '/trade' },
 						// Per-mesh base-colour multiplier (boards and lettering decals alike).
 						// Anything light-coloured sails past the bloom threshold (0.85) in direct
-						// sun and reads as if it were emissive — Sign_1's cream board, the pale
+						// sun and reads as if it were emissive — Sign_4's cream board, the pale
 						// Trading Cards lettering. Keep the multiplier NEUTRAL (grey): a warm tint
 						// would also knock the blue out of a board's border.
-						tint: { Sign_1: 0xc6c6c6 },
+						tint: { Sign_4: 0xc6c6c6 },
 						// Self-lit pieces: emissiveIntensity multiplier on top of what the GLB
 						// exports (<1 dims, >1 boosts). The heart's emissive is the colour atlas at
 						// strength 1, which under exposure 0.5 + ACES never clears the bloom
 						// threshold, and its red is weak in luminance, so it needs a real push.
 						// Boosted pieces also get toneMapped=false so values above 1.0 survive
 						// into the bloom pass (same trick as the votive flames).
-						glow: { Sign_Ornate_Heart: 2 },
+						glow: {},
+						// The sacred heart atop the post. The export's material is fully METALLIC
+						// (glTF's default when the factor is missing): a red metal has almost no
+						// diffuse colour, so it read as a dull slab, and emission on top only
+						// flattened its facets. Replaced with a lacquered gem — flat-shaded facets,
+						// a clearcoat that catches the sky, a dark-red glow floor, and a warm Fresnel
+						// rim on the silhouette.
+						gem: {
+							Sign_Ornate_Heart: {
+								color: 0xd4122e, emissive: 0x7a0014, glow: 1.2,
+								rim: [1.0, 0.5, 0.3], rimStrength: 1.4, rimPower: 2.5,
+								roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.6,
+							},
+						},
+						// The flame crown, once it is its own mesh (Sign_Ornate_Flame): lit by its own
+						// texture and left un-tone-mapped so it blooms like the votive candles.
+						flame: { Sign_Ornate_Flame: { intensity: 2.5 } },
 						// Lettering decals are lit by their OWN texture (emissive = map), replacing
 						// whatever emission the GLB exports, so all three boards shine alike no
 						// matter how each was authored. The value is absolute, not a multiplier,
 						// and it is per-decal because the texture colour sets how much push is
 						// needed: dark navy needs ~3 to lift to a readable blue and bloom a touch,
 						// while cream and yellow blow out past ~0.5.
-						letterGlow: { Sign1_Lettering: 0.01, Sign2_Lettering: 0.03, SignExtra_Lettering: 0.03 },
+						letterGlow: { Sign1_Lettering: 3, Sign2_Lettering: 0.03, Sign3_Lettering: 0.03, Sign4_Lettering: 0.01 },
 						letterGlowDefault: 0.03,
+						// Where a decal's glow is allowed, per decal: only texels at least this
+						// saturated (0..1, linear RGB max−min) emit; the rest of the picture stays
+						// as painted. Hail Mary's gold looks radiant because the bright yellow on
+						// red crosses the bloom threshold in sunlight on its own. The Sanctuary
+						// decal's gold is a darker mustard that never does, and its glow setting is
+						// no help — it lifts the cream background and the black outline just as
+						// much as the gold, so the whole board flattens before the gold shines.
+						// Gate the glow to the colourful parts and the glow can go high enough
+						// to bloom on the gold alone. In that decal the cream and off-white sit
+						// under 0.1 saturation and the gold (a dark 160,111,30) near 0.32, so the
+						// mask ramps from the value given to +0.12. The gold texel is dark, so the
+						// glow setting must be high (about 3) before the gold crosses into bloom.
+						letterSat: { Sign1_Lettering: 0.15 },
+						// Hover glow per board: emissiveIntensity while the pointer is on it. The
+						// glow is the board's own texture added back, so a dark or saturated board
+						// (Hail Mary's red, the navy Card Game) lights up at a little, while a cream
+						// board gains almost nothing visible until it is pushed — and past ~0.5 it
+						// crosses the bloom threshold and flares, so Sign_1 sits just under that.
+						hoverGlow: { Sign_1: 0.34 },
+						hoverGlowDefault: 0.18,
 						// Config lookup tolerant of the exporter's `.001` and GLTFLoader's `_1`
 						// collision suffixes: exact name, then with a trailing `_N` or `N` removed.
-						cfg(map, name) { return map[name] ?? map[name.replace(/_\d+$/, '')] ?? map[name.replace(/\d+$/, '')]; },
+						cfg(map, name) { name = name.replace(/\.\d+$/, ''); return map[name] ?? map[name.replace(/_\d+$/, '')] ?? map[name.replace(/\d+$/, '')]; }, // ".001" is a Blender duplicate suffix
 						linkMeshes: [],   // raycast targets (each mesh.userData.href)
 						hovered: null,
+						// Fade by viewing angle. The post is staged to frame the fountain and the
+						// mission from the RESTING camera; from anywhere else it stands in an odd
+						// spot. So it is fully there while the camera sees its front (within
+						// `fullDeg` of straight on — the arrival view), fades out by `goneDeg`, and
+						// is gone from the side and behind. Measured flat (yaw only), eased per frame.
+						fade: { fullDeg: 30, goneDeg: 55, ease: 6 },
+						opacity: 1,       // current eased visibility, 0..1 (read by hover/click)
+						fadeMats: [],     // every material in the post, with its authored opacity
 						// Hover motion: the board under the mouse eases out toward the camera and
 						// lifts a touch, then settles back. World units (post is ~0.7 scale).
 						hoverPush: 0,     // toward the camera (0 = off; the wobble below is the main effect)
@@ -5996,10 +6045,37 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						wobbleTilt: 0.05,       // held tilt while hovered (rad)
 						wobbleStiffness: 10,    // spring k (higher = faster swing)
 						wobbleDamping: 10,       // velocity damping (lower = swings longer)
+						// "Beckon": once the fly-in has settled, each board swings on its nail and
+						// lights for a moment, top to bottom — the hover motion, unprompted — so
+						// the post reads as clickable before anyone touches it. Runs once, when
+						// both the camera has stopped and the sign has loaded, whichever is later.
+						beckonKick: 1.4,      // angular impulse per board (rad/s); hover's is wobbleKick
+						beckonDelay: 300,     // ms after the camera stops before the first board
+						beckonStagger: 170,   // ms between boards
+						beckonGlowMs: 500,    // how long each board holds its hover glow
+						beckonPending: false,
+						beckoned: false,
+						beckon() {
+							if (missionSign.beckoned) return;
+							if (!missionSign.linkMeshes.length) { missionSign.beckonPending = true; return; }
+							missionSign.beckoned = true;
+							missionSign.beckonPending = false;
+							const { a, b } = missionSign._tmp;
+							const boards = [...missionSign.linkMeshes].sort((p, q) => q.getWorldPosition(a).y - p.getWorldPosition(b).y);
+							boards.forEach((m, i) => setTimeout(() => {
+								const w = m.userData.wobble;
+								if (!w) return;
+								w.dir = i % 2 ? 1 : -1;           // alternate sides down the post
+								w.vel += missionSign.beckonKick * w.dir;
+								if (m === missionSign.hovered) return;
+								m.material.emissiveIntensity = missionSign.cfg(missionSign.hoverGlow, m.name) ?? missionSign.hoverGlowDefault;
+								setTimeout(() => { if (m !== missionSign.hovered) m.material.emissiveIntensity = 0; }, missionSign.beckonGlowMs);
+							}, missionSign.beckonDelay + i * missionSign.beckonStagger));
+						},
 						// Desktop hover: pointer cursor + a slight glow on the board under the mouse.
 						hover(ndc) {
 							let rec = null, hit = null;
-							if (ndc && missionSign.linkMeshes.length) {
+							if (ndc && missionSign.linkMeshes.length && missionSign.opacity > 0.5) {
 								raycaster.setFromCamera(ndc, camera);
 								rec = raycaster.intersectObjects(missionSign.linkMeshes, false)[0] || null;
 								hit = rec?.object || null;
@@ -6007,7 +6083,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							if (hit === missionSign.hovered) return;
 							if (missionSign.hovered) missionSign.hovered.material.emissiveIntensity = 0;
 							if (hit) {
-								hit.material.emissiveIntensity = 0.18;
+								hit.material.emissiveIntensity = missionSign.cfg(missionSign.hoverGlow, hit.name) ?? missionSign.hoverGlowDefault;
 								// Which half of the board was touched? Board width runs along local X;
 								// a negative Y-rotation drops the +X side (local +Z is world down).
 								const w = hit.userData.wobble;
@@ -6022,15 +6098,45 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						},
 						// Tap a board -> go to its page. Returns true on a hit so the caller skips the toss.
 						click(ndc) {
-							if (!missionSign.linkMeshes.length) return false;
+							if (!missionSign.linkMeshes.length || missionSign.opacity <= 0.5) return false; // faded = not there
 							raycaster.setFromCamera(ndc, camera);
 							const hits = raycaster.intersectObjects(missionSign.linkMeshes, false);
 							if (!hits.length) return false;
-							const href = hits[0].object.userData.href;
-							// Inside the /fountain iframe the outer page owns navigation.
+							missionSign.depart(hits[0].object, hits[0].object.userData.href);
+							return true;
+						},
+						// Leave for a board's page. The tap must read at once — the next page can
+						// take a moment to arrive (a cold route, a big table) and a scene that just
+						// keeps playing feels like the tap missed. So: the board lights, the view
+						// cuts to black, and once black the render loop stops, which hands the
+						// main thread (shared with the outer page) to the page being loaded.
+						// If nothing has happened after a few seconds the scene comes back.
+						departing: false,
+						depart(board, href) {
+							if (missionSign.departing) return;
+							missionSign.departing = true;
+							board.material.emissiveIntensity = 0.45; // the board lights: "got it"
+							renderer.domElement.style.cursor = 'progress';
+							const veil = document.createElement('div');
+							veil.id = 'signDepartVeil';
+							veil.style.cssText = 'position:fixed;inset:0;z-index:20000;background:#000;opacity:0;transition:opacity .25s ease;pointer-events:none';
+							document.body.appendChild(veil);
+							requestAnimationFrame(() => { veil.style.opacity = '1'; });
+							// Inside the /fountain iframe the outer page owns navigation (client-side,
+							// so the music plays through); stand-alone, go there directly.
 							if (window.parent !== window) window.parent.postMessage({ type: 'fountainNavigate', href }, window.location.origin);
 							else window.location.assign(href);
-							return true;
+							const stopAt = setTimeout(() => { if (missionSign.departing) renderer.setAnimationLoop(null); }, 280);
+							setTimeout(() => {
+								if (!missionSign.departing || document.visibilityState === 'hidden') return;
+								// Still here: the navigation did not happen. Undo everything.
+								clearTimeout(stopAt);
+								missionSign.departing = false;
+								renderer.setAnimationLoop(animate);
+								renderer.domElement.style.cursor = '';
+								board.material.emissiveIntensity = 0;
+								veil.remove();
+							}, 5000);
 						},
 						place() {
 							const s = missionSign.sign;
@@ -6049,11 +6155,54 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							s.rotation.y = Math.atan2(e.x - s.position.x, e.z - s.position.z) + missionSign.yawBias;
 							s.scale.setScalar(missionSign.scale);
 						},
+						// How far round from its front the camera is (degrees, yaw only): 0 = the
+						// post squarely faces the lens, 180 = seen from behind.
+						viewAngle() {
+							const s = missionSign.sign, e = window.introCamEnd;
+							if (!s || !e) return 0;
+							const { a, b } = missionSign._tmp;
+							a.set(e.x - s.position.x, 0, e.z - s.position.z).normalize();                 // the front: toward the resting camera
+							b.set(camera.position.x - s.position.x, 0, camera.position.z - s.position.z).normalize(); // toward the live camera
+							return THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(a.dot(b), -1, 1)));
+						},
+						// Turn a mesh into a lacquered gem (see `gem` above).
+						makeGem(node, g) {
+							const mat = new THREE.MeshPhysicalMaterial({
+								color: g.color, emissive: g.emissive, emissiveIntensity: g.glow,
+								roughness: g.roughness, metalness: 0, flatShading: true,
+								clearcoat: g.clearcoat, clearcoatRoughness: g.clearcoatRoughness, envMapIntensity: g.envMapIntensity,
+							});
+							mat.userData = { missionSignOwned: true };
+							const [rr, rg, rb] = g.rim;
+							// Fresnel rim: brightest where the surface turns away from the lens.
+							mat.onBeforeCompile = (sh) => {
+								sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>',
+									`#include <emissivemap_fragment>
+									float _rim = pow(1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0), ${g.rimPower.toFixed(2)});
+									totalEmissiveRadiance += vec3(${rr.toFixed(3)}, ${rg.toFixed(3)}, ${rb.toFixed(3)}) * _rim * ${g.rimStrength.toFixed(3)};`);
+							};
+							node.material = mat;
+						},
+						fadeStep(dt) {
+							const s = missionSign.sign;
+							if (!s || !missionSign.fadeMats.length) return;
+							const { fullDeg, goneDeg, ease } = missionSign.fade;
+							const target = 1 - THREE.MathUtils.smoothstep(missionSign.viewAngle(), fullDeg, goneDeg);
+							const op = missionSign.opacity += (target - missionSign.opacity) * (1 - Math.exp(-ease * dt));
+							const shown = op > 0.01;
+							s.visible = shown;                      // also drops its shadow when gone
+							if (!shown) return;
+							for (const { mat, opacity, transparent } of missionSign.fadeMats) {
+								if (op >= 0.995) { mat.opacity = opacity; mat.transparent = transparent; }
+								else { mat.opacity = opacity * op; mat.transparent = true; }
+							}
+						},
 						// Per frame: ease every board toward its rest pose, or toward its lifted
 						// pose while hovered. Targets are built in WORLD space (camera direction +
 						// up) then mapped into the board's parent so the post's yaw/scale don't matter.
 						_tmp: { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3() },
 						update(dt) {
+							missionSign.fadeStep(dt);
 							if (!missionSign.linkMeshes.length) return;
 							const k = 1 - Math.exp(-missionSign.hoverEase * dt);
 							const { a, b, c } = missionSign._tmp;
@@ -6090,7 +6239,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					// Bump ?v= on every re-export: /models is served immutable, so browsers keep the old file otherwise.
 					// Use a date stamp, never a counter: a value reused from an earlier session (v=1, v=2…) is
 					// still in the browser cache and serves THAT old export.
-					missionSignLoader.load('/models/mission_sign.glb?v=20261204k', (gltf) => {
+					missionSignLoader.load('/models/mission_sign2.glb?v=202612042', (gltf) => {
 						gltf.scene.traverse((node) => {
 							if (!node.isMesh) return;
 							// The lettering decals are alpha-blended planes parented to their board.
@@ -6098,12 +6247,47 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							// rectangle onto the board behind it — let the board cast instead.
 							const isDecal = node.parent?.isMesh && node.material?.transparent;
 							node.castShadow = !isDecal;
+							// While the post fades every piece is translucent, and three.js draws
+							// translucent meshes back to front by their centres — a board and the
+							// lettering decal floating just in front of it are nearly the same
+							// distance away, so their order flipped from frame to frame, and the
+							// letters composited sometimes over the board, sometimes straight onto
+							// the sky. Pin the order instead: post and boards first, decals last,
+							// and a decal writes no depth, so it never masks the board behind it.
+							node.renderOrder = isDecal ? 2 : 1;
 							if (isDecal) {
 								const m = node.material = node.material.clone();
+								m.depthWrite = false;
 								m.color.set(0xffffff);
 								m.emissive = new THREE.Color(0xffffff);
 								m.emissiveMap = m.map;
 								m.emissiveIntensity = missionSign.cfg(missionSign.letterGlow, node.name) ?? missionSign.letterGlowDefault;
+								const sat = missionSign.cfg(missionSign.letterSat, node.name);
+								if (sat != null) {
+									// `emissiveColor` is the decal texel the chunk just sampled.
+									m.onBeforeCompile = (sh) => {
+										sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>',
+											`#include <emissivemap_fragment>
+											{ vec3 _t = emissiveColor.rgb; float _s = max(_t.r, max(_t.g, _t.b)) - min(_t.r, min(_t.g, _t.b));
+											  totalEmissiveRadiance *= smoothstep(${sat.toFixed(3)}, ${(sat + 0.12).toFixed(3)}, _s); }`);
+									};
+									m.customProgramCacheKey = () => `letterSat:${sat}`;
+								}
+								// Owned: the fade must reuse this material, not clone it (a clone drops onBeforeCompile).
+								m.userData = { ...m.userData, missionSignOwned: true };
+								m.needsUpdate = true;
+							}
+							const gem = missionSign.cfg(missionSign.gem, node.name);
+							if (gem) missionSign.makeGem(node, gem);
+							const flame = missionSign.cfg(missionSign.flame, node.name);
+							if (flame) {
+								const m = node.material = node.material.clone();
+								m.metalness = 0;
+								m.emissive = new THREE.Color(0xffffff);
+								m.emissiveMap = m.map;
+								m.emissiveIntensity = flame.intensity;
+								m.toneMapped = false;
+								m.userData = { ...m.userData, missionSignOwned: true };
 								m.needsUpdate = true;
 							}
 							const tint = missionSign.cfg(missionSign.tint, node.name);
@@ -6144,6 +6328,16 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							node.material.emissiveIntensity = 0;
 							missionSign.linkMeshes.push(node);
 						});
+						// Every material, with its authored opacity, for the viewing-angle fade.
+						// Cloned so the fade never leaks into a material shared outside this post.
+						gltf.scene.traverse((node) => {
+							if (!node.isMesh) return;
+							if (!node.material.userData?.missionSignOwned) {
+								node.material = node.material.clone();
+								node.material.userData = { ...node.material.userData, missionSignOwned: true };
+							}
+							missionSign.fadeMats.push({ mat: node.material, opacity: node.material.opacity, transparent: node.material.transparent });
+						});
 						// Re-origin to the post's foot so the export's own offset doesn't matter.
 						const box = new THREE.Box3().setFromObject(gltf.scene);
 						const centre = box.getCenter(new THREE.Vector3());
@@ -6154,6 +6348,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						missionSign.sign = sign;
 						missionSign.place();
 						scene.add(sign);
+						if (missionSign.beckonPending) missionSign.beckon(); // the camera stopped before the sign arrived
+						// Tell the outer page where the boards lead so it can prefetch those
+						// routes (Next does so only in production) — a tap then lands at once.
+						if (window.parent !== window) window.parent.postMessage({ type: 'fountainLinks', hrefs: [...new Set(Object.values(missionSign.links))] }, window.location.origin);
 					}, undefined, (error) => console.warn('[Fountain] mission sign failed to load:', error));
 				}
 

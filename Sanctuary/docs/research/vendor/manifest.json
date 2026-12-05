@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/nconsigny/SPHINCS-",
+  "commit": "61b63f1aa07c630747db080f65fc5f9e23141d2d",
+  "ethlibRepository": "https://github.com/ethereum/EthLib",
+  "ethlibCommit": "aa99d5fcfd84e51e337383c477c48f4fba290e00",
+  "modelRepository": "https://github.com/TomWambsgans/sphincs.art",
+  "modelCommit": "1538d0a97845c3b771088f09561ddf7607b560a1",
+  "files": {
+    "LeanSphincs-LayeredAsm.sol": {
+      "upstreamPath": "src/keccak/LeanSphincs-LayeredAsm.sol",
+      "sha256": "a13a4ed2fb06e08d65c9930ddb4647a3e372c50cb3aec09544ea4f1f2d72a3da"
+    },
+    "leansphincs_layered_signer.py": {
+      "upstreamPath": "script/leansphincs_layered_signer.py",
+      "sha256": "b40f4a5e66d2db23b521df1ff0c6b9cf0edf0095e0011e8eec5bcf2fb91e711e"
+    },
+    "leansphincs-layered-ethlib.json": {
+      "upstreamPath": "test/fixtures/leansphincs-layered-ethlib.json",
+      "sha256": "6d9ac1b62b5e9a1ef1d5d382cca69466b50928215c65b5cdaebcc048de432858"
+    },
+    "ethlib_sphincs_fixture.py": {
+      "upstreamPath": "script/ethlib_sphincs_fixture.py",
+      "sha256": "661b4feac6a8af13c76ac9846c7de6cb29332cc8ad72a57eb4a8ad8bce27fd14"
+    },
+    "SPEC.md": {
+      "upstreamPath": "docs/leanSphincs-layered-keccak.md",
+      "sha256": "ec903b95e47e46b6e96e880d1e54e9d6872822aebb8cb06dd6d63be973e4ffec"
+    },
+    "LICENSE": {
+      "upstreamPath": "LICENSE",
+      "sha256": "1fac85677077fad8b0295be4c6930cab03bfc5ca898897ad2eb4848693a584eb"
+    }
+  }
+}

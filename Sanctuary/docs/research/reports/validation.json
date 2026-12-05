@@ -1,0 +1,19 @@
+{
+  "localIntegration": {
+    "status": "passed",
+    "checks": 22
+  },
+  "pythonReferenceVectors": {
+    "status": "passed",
+    "checks": 51
+  },
+  "independentEthLibFixtureProvenance": {
+    "status": "matched",
+    "commit": "aa99d5fcfd84e51e337383c477c48f4fba290e00",
+    "method": "ethlib_sphincs_fixture.py --check against separately fetched pinned EthLib checkout"
+  },
+  "cleanInstall": "npm ci --ignore-scripts succeeded; integration and vectors then passed",
+  "vendorIntegrity": "all recorded SHA-256 hashes matched",
+  "baseSepolia": "read-only verifier vectors passed; no transactions",
+  "rl80": "read-only source/state inspection; no transfer tests"
+}

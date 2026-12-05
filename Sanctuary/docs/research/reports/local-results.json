@@ -1,0 +1,66 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "solc": "0.8.33+commit.64118f21.Emscripten.clang",
+    "ganache": "7.9.2",
+    "hardfork": "shanghai",
+    "chainId": 31337,
+    "optimizerRuns": 200,
+    "viaIR": true
+  },
+  "checks": [
+    "fresh disposable key created locally with mode 0600",
+    "vault creation, ERC20 approval, deposit and balance",
+    "published EthLib verification vectors: 22 EVM calls, 2 inputs rejected by fixed-size ABI/client boundary",
+    "client digest matches contract; fresh signature verifies",
+    "altered recipient rejected without state change",
+    "altered amount rejected without state change",
+    "altered nonce rejected without state change",
+    "altered expiry rejected without state change",
+    "chain domain binding rejects original signature",
+    "token domain binding rejects original signature",
+    "vault domain binding rejects original signature",
+    "reuse across different vaults rejected",
+    "reuse on second actual local chain at identical addresses rejected",
+    "corrupted signature rejected",
+    "missing signature rejected",
+    "truncated signature rejected",
+    "overlong signature rejected",
+    "independent relayer submits authorized withdrawal",
+    "replay rejected",
+    "cryptographically valid expired authorization rejected",
+    "insufficient balance rolls back nonce and balance",
+    "backup, delete original key, restore, sign and withdraw again"
+  ],
+  "metrics": {
+    "keygenMilliseconds": 1088.2873340000287,
+    "signMilliseconds": [
+      2512.5974040000756,
+      2470.841809000035,
+      2573.1380299999955,
+      2537.560820000067
+    ],
+    "vaultDeploymentGas": "1210739",
+    "signatureBytes": 7740,
+    "verifierCallGas": "86813",
+    "verifierTransactionGas": "228266",
+    "firstWithdrawalGas": "290774",
+    "restoredWithdrawalGas": "256415",
+    "withdrawalCalldataBytes": 7940,
+    "signMeanMilliseconds": 2523.5345157500433,
+    "verifierRuntimeBytes": 3283
+  },
+  "status": "passed",
+  "testedAt": "2026-12-04T10:46:06.697Z",
+  "notTested": [
+    "Base Sepolia transactions",
+    "actual RL80 token",
+    "browser or hardware-wallet signing",
+    "Lean proof builds",
+    "production security"
+  ]
+}
