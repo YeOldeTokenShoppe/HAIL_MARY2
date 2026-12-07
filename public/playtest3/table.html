@@ -2442,6 +2442,26 @@ body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt strong{display:b
 body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){background:#eafff6;border-color:#8ff0d4}
 body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coachTxt strong{color:#06231f}
 #board.guided.spot .guide-skip,body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #coach .coach-id{color:#0d6b58}
+/* THE NEXT STEPS IN THE SAME LIGHT (2026-12-07). Michelle: "yes, the darkening and lightening of the screen elements really helps.
+   Can you apply it for the next step, such as highlighting the blue chip card, the first card selected from the hand, etc?"
+   The table is dark the first time each kind of thing is tapped (GUIDE_SPOT): the deck, a card in the hand, End turn, a holding
+   to sell, the Hail Mary. A hole with nothing to tap in it (i.see: your portfolio while she says the card is in it, the Vending
+   Machine while she says what it is) has an edge that stays still: only the thing to tap sends out rings.
+   Her card in the hand stands up out of the fan while the table is dark, so that the whole of it is lit and not the cards lying
+   over it: on a phone as the card under a finger stands (the same arithmetic as .card.up; guideSpotStand() gives it --ux, which
+   keeps it inside the desk, and --gup, a smaller size when it would reach her bubble), at the desk as the card under the
+   pointer does, but upright, so that the hole is the card. It is in front of any card the pointer brings forward (100 to their
+   99), and on a phone no other card stands while it does (handRaise() asks guideHolds()). */
+#guideDim>i.see{box-shadow:0 0 0 2px var(--teal),0 0 .7rem .1rem #4fc3a180}
+#board.guided .guide-go{display:block;min-height:2.1rem;margin:.45rem 0 .15rem;padding:.25rem 1.1rem;font-size:.86rem}
+body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #meHand.fanned>.card.coach-pick{z-index:100;translate:var(--ux,var(--x)) calc(var(--cw)*.416*(var(--gup,var(--up,1.2)) - 1));rotate:0deg;scale:var(--gup,var(--up,1.2))}
+body #board.guided.spot.duel:not(.awaiting-deal) .panel.me #meHand.fanned>.card.coach-pick::after{display:none}
+body #board.guided.spot.duel:not(.awaiting-deal) .panel.me .hand-mat:has(.card.coach-pick){z-index:5}
+@media(min-width:64rem){
+ #board.guided.spot.duel #meHand>.card.coach-pick{z-index:100;translate:var(--x) calc(var(--cw)*.058);rotate:0deg;scale:1.14}
+ #board.guided.spot.duel #meHand>.card:has(~.card.coach-pick){translate:calc(var(--x) - var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*var(--fan-drop,.012));rotate:calc(var(--a) - 3deg)}
+ #board.guided.spot.duel #meHand>.card.coach-pick~.card{translate:calc(var(--x) + var(--cw)*.2) calc(var(--o)*var(--o)*var(--cw)*var(--fan-drop,.012));rotate:calc(var(--a) + 3deg)}
+}
 #board.guided #mePiles .coach-point{animation:guide-beacon-deck 1.4s ease-out infinite}
 @keyframes guide-beacon-deck{0%{box-shadow:0 0 0 0 #4fc3a1e6,0 0 .9rem .2rem #4fc3a1b3}100%{box-shadow:0 0 0 1.1rem #4fc3a100,0 0 .9rem .2rem #4fc3a1b3}}
 @media (prefers-reduced-motion:reduce){#guideDim{transition:none}#guideDim>i.tap{animation:none}#board.guided #mePiles .coach-point{animation:none;box-shadow:0 0 0 .25rem #4fc3a166,0 0 1rem .3rem #4fc3a1cc}}
@@ -2542,7 +2562,6 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
       <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span aria-hidden="true">🎓</span> First game</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
-      <a class="linkbtn" href="/fountain" target="_top" title="Back to the fountain"><span aria-hidden="true">⛲</span> <span class="lbl">Fountain</span></a>
     </div>
     <details><summary>Table settings</summary><div class="welcome-options" id="welcomeOptions"></div></details>
   </div>
@@ -2680,14 +2699,19 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 // THE GUIDED FIRST GAME (2026-12-04, night): see guideStart(). The lines are numbered as in the script Michelle read, and a
 // recording of line NN is /audio/coach/first-NN.mp3. `done` says a step is behind you, read from the game itself.
 const GUIDE = { on: false, shown: 0, said: new Set(), bye: false, hail: '', watch: null, clips: new Map(), mute: false, speaking: null, spot: null, lifted: new Set() };
-const GUIDE_SPOT = new Set([2]); // the lines at which the table is darkened around her bubble and what she rings (guideSpot): the first one said on the table
+// The lines at which the table is darkened around her bubble and what she rings (guideSpot): the first time each kind of thing is
+// tapped. 2 the deck, 3 a card in the hand, 21 End turn, 8 a holding, 15 the Hail Mary; and 4, which has nothing to tap but
+// Continue. With a line goes anything else her words point at, lit but not to be tapped: your portfolio at 4 ("It's in your
+// portfolio"), the Vending Machine at 21 ("Look up"), your candles and the prayer's odds at 15 (at the desk they stand above the
+// Hail Mary's button; on a phone they are inside it, and a hole inside another is dropped).
+const GUIDE_SPOT = new Map([[2, ''], [3, ''], [4, '#myPortfolio'], [21, '#vendChip'], [8, ''], [15, '#meDeeds, #meHail']]);
 const GUIDE_GAME = { deck: 'devotion', trader: 'monje', seed: 506709 };
 const GUIDE_LINES = {
   1: "I’m your Coach. Roll the die: the higher roll goes first.",
   2: "First to hold $1 billion in cash wins. Every turn starts here: tap your deck to draw two cards.",
   3: "You have $150M. Buy an Asset: tap Blue Chip, then Invest. It costs $60M and sells for $250M.",
-  4: "It’s in your portfolio. You can’t sell an Asset the turn you buy it, so tap End turn.",
-  5: "BOT’s turn. It plays by the same rules you do.",
+  4: "It’s in your portfolio. You can’t sell an Asset the turn you buy it.",
+  5: "BOT’s turn. It plays by the same rules you do, and it has three coins for the machine too.",
   6: "From round 2 on, every round opens with a Market Report. Bull Run is a bull market: every Asset sells for $50M more this round.",
   7: "Draw. Next round’s report is always showing beside this one, so you can see what’s coming.",
   8: "Sell into the bull market: tap Blue Chip in your portfolio, then Get an offer.",
@@ -2703,9 +2727,12 @@ const GUIDE_LINES = {
   18: "End your turn.",
   19: "That was a Calamity: BOT’s way of slowing you down. Saint GR80’s Nerve turned it away, this time.",
   20: "You’re on your own. Each turn I ring the play I’d make; tap my portrait and I’ll say why. It’s a bull market: what would you sell?",
+  21: "Look up: that’s the Vending Machine. A coin buys a drink that raises one of your traits, unless the machine eats it. Now tap End turn.", // said in round 1, after line 4 (2026-12-07): BOT uses the machine on its first turn, and line 5 says it has coins too
 };
 const GUIDE_PLAN = {
-  1: { draw: 2, acts: [{ say: 3, t: 'play', key: 'bluechip', todo: 'buy Blue Chip from your hand', done: (g, me) => me.invest.some((a) => a.key === 'bluechip') }, { say: 4, t: 'pass', todo: 'end your turn' }] },
+  1: { draw: 2, acts: [{ say: 3, t: 'play', key: 'bluechip', todo: 'buy Blue Chip from your hand', done: (g, me) => me.invest.some((a) => a.key === 'bluechip') },
+    { say: 4, t: 'note', todo: 'tap Continue in the Coach’s box', done: () => GUIDE.said.has(4) }, // a step with nothing to play: her words, and Continue in her bubble
+    { say: 21, t: 'pass', todo: 'end your turn' }] },
   2: { report: 6, draw: 7, acts: [{ say: 8, t: 'sell', key: 'bluechip', todo: 'sell Blue Chip from your portfolio', done: (g, me) => !me.invest.some((a) => a.key === 'bluechip') },
     { say: 10, t: 'play', key: 'goldbar', todo: 'buy Gold Bar from your hand', done: (g, me) => me.invest.some((a) => a.key === 'goldbar') },
     { say: 11, t: 'play', key: 'ofrenda', todo: 'play The Offering from your hand', done: (g, me) => !me.hand.some((c) => c.key === 'ofrenda') }, { say: 12, t: 'pass', todo: 'end your turn' }] },
@@ -6972,7 +6999,7 @@ function handAt(clientX) {
   return Math.max(0, Math.min(f.n - 1, Math.floor((clientX - hand.parentElement.getBoundingClientRect().left - f.left) / f.step)));
 }
 function handRaise(i) {
-  const hand = $('meHand'), f = hand._fan; if (i === HAND_UP) return;
+  const hand = $('meHand'), f = hand._fan; if (i === HAND_UP || guideHolds(i)) return;
   for (const el of hand.querySelectorAll('.card.up')) el.classList.remove('up');
   HAND_UP = f && i >= 0 && i < f.n ? i : -1; if (HAND_UP < 0) return;
   const el = hand.children[HAND_UP], room = Math.max(0, (f.wide - f.cw * f.up) / 2), x = (HAND_UP - (f.n - 1) / 2) * f.step;
@@ -8669,7 +8696,7 @@ function shrineHTML(q, cls) { const all = (S.shrine ||= {}), now = Date.now(), b
 function coachTips() { if (guideTips()) return; coachTipsSay(); coachPoint(); }
 // THE GUIDED FIRST GAME (2026-12-04, night). The step you are on is the first of the round's plan that the game does not show as done.
 function guideStepNow() { if (!GUIDE.on || !S || !S.g) return null; const plan = GUIDE_PLAN[S.g.turnNo]; return plan ? plan.acts.find((s) => !s.done || !s.done(S.g, S.me)) || null : null; }
-function guideAction(step) { const A = acts(); return step.t === 'pass' ? { t: 'pass' } : step.t === 'hail' ? A.find((x) => x.t === 'hail') : step.t === 'sell' ? A.find((x) => x.t === 'sell' && x.a.key === step.key && x.pros !== false) : A.find((x) => x.t === 'play' && x.c.key === step.key); }
+function guideAction(step) { const A = acts(); return step.t === 'pass' || step.t === 'note' ? { t: step.t } : step.t === 'hail' ? A.find((x) => x.t === 'hail') : step.t === 'sell' ? A.find((x) => x.t === 'sell' && x.a.key === step.key && x.pros !== false) : A.find((x) => x.t === 'play' && x.c.key === step.key); }
 // May this be played now? Every play goes through resolveMain; the Hail Mary's button and the vending machine ask before they open.
 function guideGate(action) {
   if (!GUIDE.on || !S || !S.g) return true;
@@ -8679,10 +8706,11 @@ function guideGate(action) {
   if (!ok) toast(`Not yet. First, ${step.todo}.`, 4000);
   return ok;
 }
-function guideSay(n, last) { $('coach').hidden = false; const box = $('coachTxt');
+function guideSay(n, last, go) { $('coach').hidden = false; const box = $('coachTxt'); // go: a line with nothing to play has Continue in the bubble
   if (GUIDE.shown !== n || !box.querySelector('.guide-line')) { GUIDE.shown = n;
-    box.innerHTML = `<strong id="coachPickText" class="guide-line">${esc(GUIDE_LINES[n])}</strong>${last ? '' : '<button type="button" class="guide-skip">Skip the guide</button>'}`;
+    box.innerHTML = `<strong id="coachPickText" class="guide-line">${esc(GUIDE_LINES[n])}</strong>${go ? '<button type="button" class="primary guide-go">Continue</button>' : ''}${last ? '' : '<button type="button" class="guide-skip">Skip the guide</button>'}`;
     const skip = box.querySelector('.guide-skip'); if (skip) skip.onclick = (e) => { e.stopPropagation(); guideEnd('skipped'); render(); };
+    const on = box.querySelector('.guide-go'); if (on) on.onclick = (e) => { e.stopPropagation(); GUIDE.said.add(n); render(); };
     guideVoice(n); } }
 // The Coach's line and her ring, in place of her own (coachTips). true: the guide has spoken, or has reason to keep her quiet.
 function guideTips() {
@@ -8696,45 +8724,70 @@ function guideTips() {
   if (S.drawResolve) { markCoachPick(null); guideSay(plan.draw); coachPoint(); board.dataset.coach = 'says'; guideSpot(plan.draw); return true; }
   const step = guideStepNow(), a = step && guideAction(step);
   if (!a) { guideEnd('lost'); return false; } // the game is not where the plan expects: the engine has changed since the seed was chosen
-  markCoachPick(step.t === 'pass' ? null : a); guideSay(step.say); coachPoint(); board.dataset.coach = 'says'; guideSpot(step.say); return true;
+  const note = step.t === 'note';
+  markCoachPick(step.t === 'pass' || note ? null : a); guideSay(step.say, false, note); coachPoint();
+  if (note) for (const el of document.querySelectorAll('.coach-point')) el.classList.remove('coach-point'); // with nothing ranked the Coach rings End turn: not yet
+  board.dataset.coach = 'says'; guideSpot(step.say); return true;
 }
 // THE SPOTLIGHT (see #guideDim in the styles). guideTips() asks for it with the line it has just written on the table; it is given
 // at the lines in GUIDE_SPOT, once each. It ends by itself: at the frame after the deck is tapped or the play is made (nothing is
-// waiting on you any more), when her line changes, when the guide goes, and at a tap or a key anywhere but on what is lit.
+// waiting on you any more), when her line changes, when the guide goes, and at a tap or a key on the table anywhere but on what is
+// lit. From one such line straight to the next (2 to 3 to 4) the dark does not lift: the holes move.
 function guideSpot(n) {
   if (!GUIDE_SPOT.has(n) || GUIDE.lifted.has(n)) { guideSpotOff(); return; }
   if (GUIDE.spot && GUIDE.spot.n === n) return;
   guideSpotOff();
   if (!window.CSS || !CSS.supports('clip-path', 'path("M0 0H1V1H0Z")')) return; // a browser that cannot cut the holes gets no darkness: her bubble and her ring as they were
   let el = $('guideDim'); if (!el) { el = document.createElement('div'); el.id = 'guideDim'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-  GUIDE.spot = { n, el, sig: '', raf: 0 }; guideSpotFrame();
+  GUIDE.spot = { n, el, sig: '', raf: 0, stood: '' }; guideSpotFrame();
 }
 function guideSpotOff() { const sp = GUIDE.spot; if (!sp) return; GUIDE.spot = null; cancelAnimationFrame(sp.raf); sp.el.classList.remove('on'); $('board').classList.remove('spot'); }
-function guideSpotLit() { return [$('coach'), ...$('board').querySelectorAll('.coach-point, #meHand .card.coach-pick')].filter((e) => e && !e.hidden); } // her bubble first
+// What is lit: her bubble ('say'), what she rings ('tap'), and what her words point at ('see'), in that order.
+function guideSpotLit() { const sp = GUIDE.spot, also = sp ? GUIDE_SPOT.get(sp.n) : '';
+  return [{ e: $('coach'), kind: 'say' }, ...[...$('board').querySelectorAll('.coach-point, #meHand .card.coach-pick')].map((e) => ({ e, kind: 'tap' })), ...(also ? [...document.querySelectorAll(also)].map((e) => ({ e, kind: 'see' })) : [])].filter((x) => x.e && !x.e.hidden); }
+// While the table is dark at a card in your hand, that card is the one that stands: a finger resting on the fan, or a pointer over
+// it in a narrow window, stands no other up in front of it (handRaise() asks). Letting the fan fall back (-1) is always allowed.
+function guideHolds(i) { if (i < 0 || !GUIDE.spot || !$('board').classList.contains('spot')) return false; const hand = $('meHand'), pick = hand.querySelector('.card.coach-pick'); return !!pick && hand.children[i] !== pick; }
+// Her card in the hand, standing (the styles stand it while the table is dark). On a phone: kept inside the desk as handRaise() keeps
+// the card under a finger, and no taller than the room under her bubble. Its foot does not move as it grows, so one measure, taken
+// when it has stopped moving, is enough.
+function guideSpotStand(e, sp) { const hand = $('meHand'), f = hand._fan; if (!f) return;
+  if (!sp.stood) e.style.removeProperty('--gup'); // a new line: its own measure
+  const room = Math.max(0, (f.wide - f.cw * f.up) / 2), ux = Math.max(-room, Math.min(room, ([...hand.children].indexOf(e) - (f.n - 1) / 2) * f.step)).toFixed(1) + 'px';
+  if (e.style.getPropertyValue('--ux') !== ux) e.style.setProperty('--ux', ux);
+  const r = e.getBoundingClientRect(), at = Math.round(r.top) + ',' + Math.round(r.bottom), c = $('coach').getBoundingClientRect();
+  if (at !== sp.stood) { sp.stood = at; return; } // still rising
+  if ($('board').classList.contains('spot') && c.height > 4 && r.top < c.bottom + 6 && r.bottom > c.bottom + 40 && r.left < c.right && r.right > c.left) {
+    const now = parseFloat(e.style.getPropertyValue('--gup')) || f.up, fit = Math.max(1, now * (r.bottom - c.bottom - 8) / r.height);
+    if (fit < now - .005) e.style.setProperty('--gup', fit.toFixed(3)); } }
 function guideSpotFrame() { const sp = GUIDE.spot; if (!sp) return;
   if (!GUIDE.on || GUIDE.shown !== sp.n || !S || !S.running || !(S.drawResolve || S.mainResolve)) { guideSpotOff(); return; }
   const L = sp.el.getBoundingClientRect(), boxes = [], sb = $('scoreboard'), over = sb && !sb.hidden ? sb.getBoundingClientRect() : null;
-  for (const e of guideSpotLit()) { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
-    const cs = getComputedStyle(e), tap = e.id !== 'coach', pad = tap && cs.outlineStyle !== 'none' ? Math.max(0, (parseFloat(cs.outlineOffset) || 0) + (parseFloat(cs.outlineWidth) || 0)) : 0; // her ring is inside the hole
-    const b = { x: Math.round(r.left - L.left - pad), y: Math.round(r.top - L.top - pad), w: Math.round(r.width + 2 * pad), h: Math.round(r.height + 2 * pad), rad: (parseFloat(cs.borderTopLeftRadius) || 0) + pad, tap };
-    // On a page that is scrolled the scoreboard stays at the top, over whatever has gone under it: nothing is lit through the scoreboard.
-    if (over && b.y < over.bottom - L.top && b.y + b.h > over.top - L.top && b.x < over.right - L.left && b.x + b.w > over.left - L.left) { const cut = Math.round(over.bottom - L.top) - b.y; b.y += cut; b.h -= cut; }
+  for (const { e, kind } of guideSpotLit()) { if (kind === 'tap' && e.parentElement.id === 'meHand') guideSpotStand(e, sp);
+    const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+    const cs = getComputedStyle(e), pad = kind === 'see' ? 3 : kind === 'tap' && cs.outlineStyle !== 'none' ? Math.max(0, (parseFloat(cs.outlineOffset) || 0) + (parseFloat(cs.outlineWidth) || 0)) : 0; // her ring is inside the hole; what is only to be seen has a little room, and soft corners
+    const b = { x: Math.round(r.left - L.left - pad), y: Math.round(r.top - L.top - pad), w: Math.round(r.width + 2 * pad), h: Math.round(r.height + 2 * pad), rad: Math.max(parseFloat(cs.borderTopLeftRadius) || 0, kind === 'see' ? 5 : 0) + pad, kind };
+    // On a page that is scrolled the scoreboard stays at the top, over whatever has gone under it: nothing is lit through the scoreboard (but what is on it).
+    if (over && !sb.contains(e) && b.y < over.bottom - L.top && b.y + b.h > over.top - L.top && b.x < over.right - L.left && b.x + b.w > over.left - L.left) { const cut = Math.round(over.bottom - L.top) - b.y; b.y += cut; b.h -= cut; }
     boxes.push(b); }
   // Two holes that overlapped would be dark again where they did: the later one stops where the earlier begins.
   for (let i = 1; i < boxes.length; i++) for (let j = 0; j < i; j++) { const a = boxes[j], b = boxes[i];
     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (ox <= 0 || oy <= 0) continue;
     if (oy <= ox) { if (b.y >= a.y) b.y += oy; b.h -= oy; } else { if (b.x >= a.x) b.x += ox; b.w -= ox; } }
-  const lit = boxes.filter((b) => b.w >= 4 && b.h >= 4), sig = Math.round(L.width) + 'x' + Math.round(L.height) + lit.map((b) => `|${b.x},${b.y},${b.w},${b.h},${b.rad}`).join('');
+  const lit = boxes.filter((b) => b.w >= 4 && b.h >= 4), sig = Math.round(L.width) + 'x' + Math.round(L.height) + lit.map((b) => `|${b.kind}${b.x},${b.y},${b.w},${b.h},${b.rad}`).join('');
   if (sig !== sp.sig) { sp.sig = sig; let d = `M0 0H${Math.ceil(L.width)}V${Math.ceil(L.height)}H0Z`; // the sheet runs with the clock and each hole against it: a hole by either rule of filling
     while (sp.el.children.length > lit.length) sp.el.lastChild.remove();
     lit.forEach((b, k) => { const q = Math.max(0, Math.min(b.rad, b.w / 2, b.h / 2)), ring = sp.el.children[k] || sp.el.appendChild(document.createElement('i'));
       d += `M${b.x + q} ${b.y}a${q} ${q} 0 0 0 ${-q} ${q}v${b.h - 2 * q}a${q} ${q} 0 0 0 ${q} ${q}h${b.w - 2 * q}a${q} ${q} 0 0 0 ${q} ${-q}v${2 * q - b.h}a${q} ${q} 0 0 0 ${-q} ${-q}Z`;
-      ring.className = b.tap ? 'tap' : ''; ring.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-radius:${q}px`; });
+      ring.className = b.kind; ring.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-radius:${q}px`; });
     sp.el.style.clipPath = `path("${d}")`; }
   const on = lit.length > 0; sp.el.classList.toggle('on', on); $('board').classList.toggle('spot', on); // nothing to light: no darkness either
   sp.raf = requestAnimationFrame(guideSpotFrame);
 }
-function guideSpotLift(e) { const sp = GUIDE.spot; if (!sp) return; if (e.type === 'pointerdown' && guideSpotLit().some((el) => el.contains(e.target))) return; GUIDE.lifted.add(sp.n); guideSpotOff(); }
+function guideSpotLift(e) { const sp = GUIDE.spot; if (!sp) return; const t = e.target instanceof Element ? e.target : null;
+  if (t && t.closest('#lightbox, dialog, #overlayHost, .playbanner, .toast')) return; // a window over the dark table is not the table: her card opened and closed again leaves the dark as it was
+  if (t && guideSpotLit().some((x) => x.e.contains(t))) return; // a tap on what is lit, or a key pressed on Continue in her bubble
+  GUIDE.lifted.add(sp.n); guideSpotOff(); }
 addEventListener('pointerdown', guideSpotLift, true); addEventListener('keydown', guideSpotLift, true);
 // A card opened from the hand: the one she asked for says so, and any other cannot be played from here.
 function guideInspect(card, actions) { const step = guideStepNow(); if (!step) return;

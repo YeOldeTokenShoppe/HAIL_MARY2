@@ -14,6 +14,7 @@
 // match at every viewport; the rail is as wide as one control plus its edges.
 
 import React from "react";
+import overlayStyles from "./overlay.module.css";
 import Link from "next/link";
 import controls from "../fountain/controls.module.css";
 import ModernMusicPlayer, { GOLD_CONTROL, goldHover } from "@/components/ModernMusicPlayer";
@@ -24,13 +25,13 @@ const SOCIALS = [
   { href: "https://farcaster.xyz/rl80", label: "Farcaster", icon: "/farcaster_logo.webp" },
 ];
 
-export default function Playtest3Chrome() {
+export default function Playtest3Chrome({ overlay = false, hidden = false }) {
   return (
-    <aside className={`${controls.page} pt3-rail`} aria-label="Page controls">
+    <aside className={`${controls.page} ${overlay ? overlayStyles.overlay : "pt3-rail"}`} aria-label="Page controls" style={hidden ? { display: "none" } : undefined}>
       {/* Top: the way back to the fountain, then the music player, which opens
           downward (disc · skip · close) so it stays inside the rail — a row
           would run out over the table's own header buttons beside the rail. */}
-      <div className="pt3-rail-top">
+      <div className={overlay ? overlayStyles.top : "pt3-rail-top"}>
         {/* Back to the fountain: the page's exit, first in the rail, above the
             music. The table has its own ⛲ Fountain button in its button rows
             too, which is the one phones and tablets see. */}
@@ -72,7 +73,7 @@ export default function Playtest3Chrome() {
       </div>
 
       {/* Bottom: the social stack — the fountain's, gold-ringed round buttons. */}
-      <div className="social-stack pt3-rail-social">
+      <div className={overlay ? overlayStyles.social : "social-stack pt3-rail-social"}>
         {SOCIALS.map((s) => (
           <a
             key={s.href}
