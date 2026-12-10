@@ -353,7 +353,7 @@ usage badge keeps the engine's timing:
 | `type: "event"`, on draw, `subtype: 'Ambiguity'` | AMBIGU80 (Ambiguity) | **On draw** |
 
 An on-draw event names its sort on the design: a loss is a Calamity (Flash
-Crash), a windfall an Opportunity (The Airdrop, The God Candle, The
+Crash), a windfall an Opportunity (The Windfall, The God Candle, The
 Illumin80), and a shake-up whose winner is unknown until it resolves an
 Ambiguity (The Whale, The Wheel, Moral Hazard). A face can still override
 with `subClass`. In rules text, **Calamity** keeps its narrow meaning — the

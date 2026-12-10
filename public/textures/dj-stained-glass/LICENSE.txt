@@ -1,0 +1,18 @@
+// The MIT License
+// Copyright © 2017 Shuichi Hayashi
+
+// License of original voronoi implementation (https://www.shadertoy.com/view/ldl3W8)
+//
+// The MIT License
+// Copyright © 2013 Inigo Quilez
+// Permission is hereby granted, free of charge,to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Adapted from https://www.shadertoy.com/view/ltSfRW
+The separately attributed demofox bump routine is not included.
+
+Texture: Shadertoy built-in stone texture, obtained from
+https://github.com/brisingre/shadertoy-media
+Archive identifies media as Creative Commons Attribution-NonCommercial-ShareAlike 3.0.
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+Source filename: 10eb4fe0ac8a7dc348a2cc282ca5df1759ab8bf680117e4047728100969e7b43.jpg

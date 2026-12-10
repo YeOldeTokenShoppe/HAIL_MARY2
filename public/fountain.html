@@ -3860,10 +3860,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				
 				const allLoaded = Object.values(assetsToLoad).every(loaded => loaded === true);
 				if (allLoaded && !hasCheckedModelLoading) {
-					hideLoader();
 					hasCheckedModelLoading = true;
-					// Start cinematic camera animation
-					startCinematicIntro();
+                    // Set the return pose before revealing the scene.
+                    if (!arriveFromMission()) startCinematicIntro();
+                    hideLoader();
 				}
 				return allLoaded;
 			}
@@ -3901,6 +3901,32 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				}
 			}
 			
+            function arriveFromMission() {
+                if (new URLSearchParams(window.location.search).get('from') !== 'mission-interior') return false;
+                // A model timeout must never turn a mission return into the regular fly-in.
+                // This fallback is the current exterior doorway pose, measured in world space.
+                camera.position.set(-0.0885, 0.8182, -6.9379);
+                if (entranceDoor && entranceExterior) {
+                entranceExterior.updateMatrixWorld(true);
+                const doorBox = new THREE.Box3().setFromObject(entranceDoor);
+                const doorCenter = doorBox.getCenter(new THREE.Vector3());
+                const outward = new THREE.Vector3(-doorCenter.x, 0, -doorCenter.z).normalize();
+                const halfSize = doorBox.getSize(new THREE.Vector3()).multiplyScalar(.5);
+                // Clear the exterior face of the opened door, rather than spawning in its mesh.
+                const clearance = Math.abs(outward.x)*halfSize.x + Math.abs(outward.z)*halfSize.z + .7;
+                camera.position.copy(doorCenter).addScaledVector(outward, clearance);
+                camera.position.y = doorBox.min.y + 1.65;
+                }
+                controls.target.set(0, .35, 0);
+                camera.lookAt(controls.target);
+                stopIntroOrbit();
+                controls.enabled = true;
+                controls.update();
+                camera.updateMatrixWorld();
+                showUIElementsAfterIntro();
+                return true;
+            }
+
 			function startCinematicIntro() {
 				
 				// Hide UI elements during intro

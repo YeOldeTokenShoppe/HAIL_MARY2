@@ -5,7 +5,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { paintScreen } from './screenArtwork.mjs';
 
-function screenGeometry(mesh) {
+export function screenGeometry(mesh) {
   const geometry = mesh.geometry.clone();
   if (!geometry.attributes.normal) geometry.computeVertexNormals();
   const position = geometry.attributes.position;

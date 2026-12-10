@@ -2,14 +2,17 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { SpotLight } from '@react-three/drei';
 import * as THREE from 'three';
 
+const BACKDROP_STORAGE_KEY = 'mission-dj-backdrop-v1';
 const STORAGE_KEY = 'mission-gallery-spotlights-v1';
+const DJ_COLOR_CYCLE_SECONDS = 24;
 const DJ_PRESET = {
-  _presetVersion: 1, enabled: true, color: '#6108ba',
-  intensity: 100, beam: 37, penumbra: 0.65, distance: 11.5,
-  x: -0.2, y: -0.95, z: 3,
-  aimX: -0.2, aimY: 0.2, aimZ: 1.05,
+  _presetVersion: 3, enabled: true, color: '#6108ba',
+  intensity: 77, beam: 43, penumbra: 0, distance: 3.4,
+  x: -0.1, y: -0.25, z: 1.35,
+  aimX: -0.25, aimY: 0.8, aimZ: 0.5,
 };
 const FIELDS = [
   ['intensity', 'Brightness', 0, 100, 1, 28],
@@ -28,7 +31,9 @@ function normalize(input = {}, id) {
   // Adopt the approved DJ preset even if this browser has older trial values.
   // Subsequent helper edits carry the revision and remain editable/persistent.
   if (id === 'DJ_Turntable') {
-    input = input._presetVersion === DJ_PRESET._presetVersion ? { ...DJ_PRESET, ...input } : DJ_PRESET;
+    input = input._presetVersion === DJ_PRESET._presetVersion
+      ? { ...DJ_PRESET, ...input }
+      : { ...DJ_PRESET, color: /^#[0-9a-f]{6}$/i.test(input.color) ? input.color : DJ_PRESET.color };
   }
   const settings = { enabled: input.enabled !== false, color: /^#[0-9a-f]{6}$/i.test(input.color) ? input.color : '#ffe6c4' };
   FIELDS.forEach(([key, , min, max, , fallback]) => {
@@ -43,8 +48,13 @@ function readSaved() {
 }
 
 function DisplaySpotlight({ display, settings, showHelper }) {
+  const isDJ = display.id === 'DJ_Turntable';
+  const Light = isDJ ? SpotLight : 'spotLight';
+  const angle = THREE.MathUtils.degToRad(settings.beam / 2);
   const light = useRef();
   const helper = useRef();
+  const colorPhase = useRef(0);
+  const baseColor = useMemo(() => new THREE.Color(settings.color).getHSL({}), [settings.color]);
   const target = useMemo(() => new THREE.Object3D(), []);
   const { scene } = useThree();
   useLayoutEffect(() => {
@@ -62,7 +72,19 @@ function DisplaySpotlight({ display, settings, showHelper }) {
     scene.add(guide);
     return () => { helper.current = null; scene.remove(guide); guide.dispose(); };
   }, [scene, showHelper]);
-  useFrame(() => {
+  useFrame((_, delta) => {
+    if (isDJ && light.current && settings.enabled) {
+      // Animate the existing light directly, without React renders or new shadow maps.
+      // Start from the editor's selected color and wrap smoothly through the spectrum.
+      colorPhase.current = (colorPhase.current + delta / DJ_COLOR_CYCLE_SECONDS) % 1;
+      light.current.color.setHSL(
+        (baseColor.h + colorPhase.current) % 1, baseColor.s, baseColor.l,
+      );
+      // Drei's beam has its own shader color; keep it in step with the real light.
+      light.current.children.forEach((child) => {
+        child.material?.uniforms?.lightColor?.value.copy(light.current.color);
+      });
+    }
     if (helper.current) {
       light.current.updateMatrixWorld();
       target.updateMatrixWorld();
@@ -74,10 +96,18 @@ function DisplaySpotlight({ display, settings, showHelper }) {
       <primitive object={target} position={[
         display.aim[0] + settings.aimX, display.aim[1] + settings.aimY, display.aim[2] + settings.aimZ,
       ]} />
-      <spotLight ref={light} name={`GallerySpot-${display.id}`} target={target}
+      <Light ref={light}
+        {...(isDJ ? {
+          volumetric: true,
+          opacity: settings.enabled ? 0.425 * settings.intensity / 100 : 0,
+          radiusTop: 0.025,
+          radiusBottom: Math.tan(angle) * settings.distance,
+          attenuation: settings.distance * 1.5,
+          anglePower: 1.2,
+        } : {})} name={`GallerySpot-${display.id}`} target={target}
         position={[display.position[0] + settings.x, display.position[1] + settings.y, display.position[2] + settings.z]}
         color={settings.color} intensity={settings.enabled ? settings.intensity : 0}
-        angle={THREE.MathUtils.degToRad(settings.beam / 2)} penumbra={settings.penumbra}
+        angle={angle} penumbra={settings.penumbra}
         distance={settings.distance} decay={2} castShadow shadow-autoUpdate={false} shadow-mapSize={[512, 512]}
         shadow-bias={-0.0001} shadow-normalBias={0.025} shadow-camera-near={0.1} />
     </>
@@ -141,6 +171,14 @@ export default function GallerySpotlights({ model, lighting, editorVisible = tru
 
 export function useGalleryLighting() {
   const [saved, setSaved] = useState(readSaved);
+  const [backdrop, setBackdrop] = useState(() => {
+    try { return localStorage.getItem(BACKDROP_STORAGE_KEY) === 'tunnel' ? 'tunnel' : 'glass'; }
+    catch { return 'glass'; }
+  });
+  const [backdropStatus, setBackdropStatus] = useState('');
+  useEffect(() => {
+    try { localStorage.setItem(BACKDROP_STORAGE_KEY, backdrop); } catch { /* Session-only preference. */ }
+  }, [backdrop]);
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState('');
   const [showHelper, setShowHelper] = useState(false);
@@ -153,11 +191,11 @@ export function useGalleryLighting() {
     }, 250);
     return () => clearTimeout(timer);
   }, [saved]);
-  return { saved, setSaved, open, setOpen, selected, setSelected, showHelper, setShowHelper, storageAvailable, displays, setDisplays };
+  return { backdrop, setBackdrop, backdropStatus, setBackdropStatus, saved, setSaved, open, setOpen, selected, setSelected, showHelper, setShowHelper, storageAvailable, displays, setDisplays };
 }
 
 export function GalleryLightingPanel({ lighting, editorVisible = true }) {
-  const { saved, setSaved, open, setOpen, selected, setSelected, showHelper, setShowHelper, storageAvailable, displays } = lighting;
+  const { backdrop, setBackdrop, backdropStatus, saved, setSaved, open, setOpen, selected, setSelected, showHelper, setShowHelper, storageAvailable, displays } = lighting;
   const current = displays.find((display) => display.id === selected) || displays[0];
   const settings = normalize(current ? saved[current.id] : {}, current?.id);
   const update = (key, value) => setSaved((previous) => ({
@@ -169,6 +207,13 @@ export function GalleryLightingPanel({ lighting, editorVisible = true }) {
       <button style={buttonStyle} aria-expanded={open} onClick={() => setOpen(!open)}>Gallery lights {open ? '−' : '+'}</button>
       {open && current && (
         <div style={{ marginTop: 8, padding: 14, background: '#101820f5', border: '1px solid #516575', borderRadius: 8, maxHeight: '75vh', overflowY: 'auto' }}>
+          <label style={{ display: 'block', marginBottom: 12 }}>DJ backdrop
+            <select aria-label="DJ backdrop" value={backdrop} onChange={(event) => setBackdrop(event.target.value)} style={{ display: 'block', width: '100%', marginTop: 5, color: '#fff', background: '#243240', padding: 6 }}>
+              <option value="glass">Stained Glass</option>
+              <option value="tunnel">Tunnel</option>
+            </select>
+          </label>
+          {backdropStatus && <p role="status">{backdropStatus}</p>}
           <label style={{ display: 'block', marginBottom: 12 }}>Spotlight target
             <select aria-label="Spotlight target" value={current.id} onChange={(event) => setSelected(event.target.value)} style={{ display: 'block', width: '100%', marginTop: 5, color: '#fff', background: '#243240', padding: 6 }}>
               {displays.map((display) => <option key={display.id} value={display.id}>{display.label}</option>)}

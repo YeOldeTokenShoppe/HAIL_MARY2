@@ -39,7 +39,7 @@ export const DESIGNS = [
   // the one Trader who can dodge the weather instead of weathering it.
   D('investigadora', 'La Investigadora', 'trader', 3, { prefers: 'espresso', companion: { card: 'bluechip', short: 'Blue Chip costs $20M less', kind: 'cost', off: 2, text: 'costs $20M less to buy' }, liq: 3, cred: 14, eq: 1, abilityName: 'Due Diligence', text: 'The top card of your deck is face up to you. Once on your turn, you may put it on the bottom' }),
   D('monje', 'El Monje', 'trader', 1, { prefers: 'espresso', companion: { card: 'rosary', short: 'The Rosary lights a candle', kind: 'special', candle: true, text: 'lights a candle when he equips it' }, liq: 1, cred: 22, eq: 2, abilityName: 'Vow of Prosperity', text: 'When you light a candle, bank 25 Prosperity' }),
-  D('diablito', 'El Diablito', 'trader', 2, { prefers: 'energy', companion: { card: 'perp', short: 'Perpetuals double his wager', kind: 'special', wager: 2, text: 'doubles his wager while he holds it' }, liq: 2, cred: 10, eq: 0, abilityName: 'Devil’s Wager', text: 'At the start of your turn, flip a coin: heads, collect 1 Liquidity; tails, El Diablito loses 1 CRED' }),
+  D('diablito', 'El Diablito', 'trader', 2, { prefers: 'energy', companion: { card: 'perp', short: 'Leveraged Fund doubles his wager', kind: 'special', wager: 2, text: 'doubles his wager while he holds it' }, liq: 2, cred: 10, eq: 0, abilityName: 'Devil’s Wager', text: 'At the start of your turn, flip a coin: heads, collect 1 Liquidity; tails, El Diablito loses 1 CRED' }),
   D('celebridad', 'The Influencer', 'trader', 3, { prefers: 'energy', companion: { card: 'meme', short: 'Meme Coin: +2 winning faces', kind: 'gamble', n: 2, text: 'moons on two more faces of the die' }, liq: 3, cred: 8, eq: 0, abilityName: 'Star Power', text: 'The influencer: pay 1 when banking from a card, +25 Prosperity', printName: 'La Influencer' }),
   D('abuela', 'La Abuela', 'trader', 2, { prefers: 'alcohol', companion: { card: 'racehorse', short: 'Racehorse: +1 winning face', kind: 'gamble', n: 1, text: 'wins on one more face of the die' }, liq: 2, cred: 18, eq: 1, abilityName: 'Lucky Streak', text: 'The gambling grandmother: your gambles moon on 4+ instead of 5+' }),
   // THE BAR (2026-11-26): `prefers` on a Trader is their own drink (DRINKS in pt3-sim.js): it has no comedown for them. The Octobot has
@@ -49,7 +49,7 @@ export const DESIGNS = [
   // on The Short, `sooner` rounds off a Seed Round, `candle` on equipping) · `text` the line the table prints · `short` the same for the card's own Synergy line, 30 letters at most). And some Assets
   // belong to a `set` (metals, collector, income): while you hold two of a set, each sells for SET_BONUS more (pt3-sim.js).
   // The other five have a rule of their own too (the same day; they began as a plain $50M on the sale): `fast` The Octobot sells its
-  // Tech Stock the turn it buys it · `wager` Connor's wager is multiplied while he holds Perpetuals · `rent` Virgil collects that many
+  // Tech Stock the turn it buys it · `wager` Connor's wager is multiplied while he holds the Leveraged Fund · `rent` Virgil collects that many
   // coins a turn from Real Estate · kind 'cost', `off` Marisol pays that many coins less for a Blue Chip · `growth` Byzantine
   // General's Savings Bond grows that many times as fast.
   // Garth Gila (2026-11-26): the 80s corporate raider. He makes money when the market falls: in a bear market his Assets sell
@@ -68,7 +68,7 @@ export const DESIGNS = [
   // Slow and safe: the one pile The Bear cannot cap.
   D('realestate', 'Real Estate', 'asset', 5, { cash: 8, pros: 150, bearProof: true, text: 'While held, immune to The Bear' }),
   // The old Moneda's job — a trickle of income — on a coin that holds its value.
-  D('stablecoin', 'Stablecoin', 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
+  D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
   D('bluechip', 'Blue Chip', 'asset', 6, { cash: 10, pros: 250 }),
   D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: sells for 100 — or 250 while you hold three lit candles' }),
   D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'Ride or die: while the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
@@ -82,7 +82,7 @@ export const DESIGNS = [
   D('cava', 'La Cava', 'asset', 3, { cash: 3, pros: 50, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
   D('bono', 'Savings Bond', 'asset', 2, { cash: 2, pros: 25, grow: 25, bearProof: true, text: 'Grandmother’s gift: worth 25 more each round held, and immune to The Bear' }),
   D('plata', 'La Plata', 'asset', 3, { set: 'metals', cash: 3, pros: 125, silver: true, text: 'Flight to safety: in a Flash Crash you lose nothing, and bank 25' }),
-  D('perp', 'Perpetuals', 'asset', 4, { cash: 4, pros: 75, perp: true, text: 'Leverage: sells for double — but a Bear Market played on you while it is held liquidates it' }),
+  D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 75, perp: true, text: 'Leverage: sells for double — but a Bear Market played on you while it is held liquidates it' }),
   // Events you CALL: played from the hand for their cost, banked on the spot —
   // where the other Events fire the moment they are drawn. `played` is the flag.
   D('bull', 'Bull Run', 'event', 2, { pros: 100, played: true }),
@@ -146,11 +146,11 @@ export const DESIGNS = [
   D('escandalo', 'Scandal', 'hazard', 2, { text: 'A strike when it lands. While it stays, the Trader cannot return to good standing' }),
   // needsAsset (2026-11-28): an exit scam needs something to exit from. It can only be played on a rival who holds an Asset
   // (the Bot played it on Michelle before her first turn, with nothing in her portfolio).
-  D('scam', 'Exit Scam', 'hazard', 3, { hit: true, loss: 75, needsAsset: true, text: 'Your rival loses $75M. Only a rival who holds an Asset can be scammed' }),
+  D('scam', 'The Swindle' /* Exit Scam until 2026-12-07 */, 'hazard', 3, { hit: true, loss: 75, needsAsset: true, text: 'Your rival loses $75M. Only a rival who holds an Asset can be swindled' }),
   // The Bell left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('bell', 'The Bell', 'remedy', 1, { clears: 'bear', printName: 'La Campana' }),
   // Not your keys, not your coins: the Keys answer the two Calamities that lock you out of
-  // what is yours — the exchange that shuts (Exit Scam) and the lock that is broken (Quantum Hack).
+  // what is yours — the shop that shuts (The Swindle, Exit Scam until 2026-12-07) and the lock that is broken (Quantum Hack).
   // `clears` may be one design key, a list of them, or 'any'. (They cleared Rug Pull until 2026-11-20.)
   // `clears` on a Remedy may be one design key, a list of them, or 'any'.
   // The market cure (2026-11-20, in The Burro's place): one Remedy for the three market conditions.
@@ -294,19 +294,19 @@ export const DESIGNS = [
   // The Mission left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('mission', 'The Mission', 'location', 2, { alms: 2, text: 'At the start of your turn, if you have less cash than every rival, collect $20M' }),
   D('catacumbas', 'The Catacombs', 'location', 2, { vault: true, /* cold storage since 2026-11-24; it buried a Trader for cash before */ text: 'Cold storage: once a turn, move one Asset down or up. Below, nothing can touch it, and it cannot be sold', printName: 'Las Catacumbas' }),
-  D('moneda', 'The Airdrop', 'event', 0, { text: 'Free money falls on holders: every player with at least one Asset collects 2 Liquidity' }), // holders only since 2026-11-25 (it paid everyone; 12,000 games each way: no change in balance)
+  D('moneda', 'The Windfall' /* The Airdrop until 2026-12-07 */, 'event', 0, { text: 'Free money falls on holders: every player with at least one Asset collects 2 Liquidity' }), // holders only since 2026-11-25 (it paid everyone; 12,000 games each way: no change in balance)
   // Yield farming: fat income until the market moves and wipes it.
   // DIVIDEND STOCK since 2026-11-26 (Yield Farm before; the key stays `jardin`). The farm was discarded whenever an Event fired, and
   // since The Fates a Fate turns every round, so it never lasted one. Now it simply pays.
   D('jardin', 'Dividend Stock', 'asset', 4, { set: 'income', cash: 2, pros: 50, income: 2, text: 'While held: collect $20M at the start of your turn' }),
   // SIX MORE ASSETS (2026-11-26): the set was one Asset in six, and holding Assets is what wins. Each plays its own way.
   //   haven        a bear market raises its price instead of lowering it
-  //   diversified  Rug Pull and Tech Rekt cannot take it
+  //   diversified  Rug Pull and Tech Wreck cannot take it
   //   junk         at the start of its holder's turn the die is rolled: on `junk` or lower it defaults (discarded) before it pays
   //   ripe         The Avocado's old rule: $50M, then $150M on the second round held, then $50M less each round
   //   bullOnly     it can only be sold in a round when the market adds to sale prices
   D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 100, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
-  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 75, diversified: true, text: 'Diversified: Rug Pull and Tech Rekt cannot take it' }),
+  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 75, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
   D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 25, income: 2, junk: 1, text: 'At the start of your turn, roll the die: on a 1 it defaults and is discarded. Otherwise, collect $20M' }),
   D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
   D('fineart', 'Fine Art', 'asset', 5, { set: 'collector', cash: 5, pros: 300, bullOnly: true, text: 'It can only be sold in a bull market' }),
@@ -339,7 +339,7 @@ export const DESIGNS = [
   // The feast day of the shrine's own saint: the whole table lights a candle.
   D('feast', 'The Feast of Perpetual Profit', 'event', 0, { text: 'Feast day: every player lights a candle' }),
   // Its rule since 2026-11-23 (wreck: 'best'): each player's most valuable Asset. Every Tech Stock alone wrecked something in one firing in six.
-  D('techwreck', 'Tech Rekt', 'event', 0, { subtype: 'Calamity', wreck: 'best', text: 'The bubble bursts: each player’s most valuable Asset is wrecked — scrapped for 1 Liquidity' }),
+  D('techwreck', 'Tech Wreck' /* Tech Rekt from 2026-11-23 to 2026-12-07, Tech Wrecked before */, 'event', 0, { subtype: 'Calamity', wreck: 'best', text: 'The bubble bursts: each player’s most valuable Asset is wrecked — scrapped for 1 Liquidity' }),
   D('ballena', 'The Whale', 'event', 0, { subtype: 'Ambiguity', text: 'The whale surfaces: the richest portfolio’s best Asset moves to the poorest player' }),
   // Initiation: the drawer is taken into the society; fires on draw like the
   // other market weather but PRINTS as an Opportunity (the face sets subClass).
@@ -395,6 +395,11 @@ export const designByKey = Object.fromEntries(DESIGNS.map((d) => [d.key, d]));
 // once, as a Relic; now it is the tenth apparition.) The art's lit halos are keyed by face id in apparitions.js.
 export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", "fountain", "tortilla", "tattoo", "rideordie", "dashboard", "mine", "visitor", "motherboard", "cherub"];
 
+// GENERAL INVESTING NAMES (2026-12-07, Michelle: "replace the crypto-related cards in favor of some more general investing cards"). Five crypto titles gave
+// way to general ones. The rule, the price, the number, the design key and the art folder of each are as they were:
+//   The Airdrop → The Windfall (moneda) · Tech Rekt → Tech Wreck (techwreck) · Exit Scam → The Swindle (scam) ·
+//   Stablecoin → Money Market (stablecoin) · Perpetuals → Leveraged Fund (perp)
+// Kept: God Candle, Rug Pull, Meme Coin, The Whale; and Degen, the starter deck's name. A card's title is its `name` here.
 // ── EDITION (2026-11-19) ─────────────────────────────────────────────────────
 // The set prints in English. The lotería titles ("El Gato", `printName`) are
 // kept in this file, untouched, for a future Lotería edition: set EDITION to
@@ -429,6 +434,13 @@ export const SYNERGY_GLYPHS = {
   income: '<ellipse cx="0" cy="5" rx="7.2" ry="2.9" fill="currentColor" stroke="#1b1430" stroke-width="1"/><ellipse cx="0" cy="0.4" rx="7.2" ry="2.9" fill="currentColor" stroke="#1b1430" stroke-width="1"/><ellipse cx="0" cy="-4.2" rx="7.2" ry="2.9" fill="currentColor" stroke="#1b1430" stroke-width="1"/>',
   track: '<path d="M -5.6,7.2 L -5.6,-1 A 5.6,5.6 0 0 1 5.6,-1 L 5.6,7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>',
 };
+// MEDALLIONS THAT SHOW INITIALS (2026-12-07). A medallion is a card's subject layer, cropped as for a face (50% 24%), and until now
+// its initials were drawn under the art, so they showed through wherever the art is transparent (a "P" behind the roller coaster).
+// The art now sits on the medallion's own ink. On four cards the subject layer does not reach the middle of that crop (measured:
+// 0% to 1% opaque where the initials sit, and 28% or more on every other card), so their medallion was initials with a scrap of
+// art at its edge: these show their initials alone, on the card frame and on the table. By face id. A card with no subject
+// layer at all (Connor) needs no entry. After new art for one of the four, take it off this list and look at its medallion.
+export const MEDAL_INITIALS = ["garth-raider", "octobot", "the-short", "savings-bond"];
 export const titleOf = (d) => (EDITION === "loteria" ? loteriaTitleOf(d) : ENGLISH_TITLES[d.key] || d.name);
 
 // The four that are cards of the traditional lotería deck itself (El Gallo, El

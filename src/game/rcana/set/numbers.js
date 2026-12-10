@@ -25,7 +25,7 @@ export const RESERVED_NUMBERS = {
   meme: 22,
   nacimiento: 30, // El Nacimiento (was Collectibles, whose face keeps its art for a later set)
   realestate: 32,
-  stablecoin: 43,
+  stablecoin: 43, // Money Market (Stablecoin until 2026-12-07)
   bluechip: 45,
   plata: 80, // Quicksilver (La Plata): card 80 for element 80, mercury (2026-11-23; it traded numbers with Coin-op Confession)
   garth: 82, // Garth Gila (2026-11-26; Diamond Hands's old number)
@@ -44,14 +44,14 @@ export const RESERVED_NUMBERS = {
   inherit: 8, // The Inheritance
   squeeze: 9,
   unlock: 10, // The Sell-Off (Token Unlock until 2026-11-26)
-  moneda: 50, // The Airdrop
+  moneda: 50, // The Windfall (The Airdrop until 2026-12-07)
   crash: 38,
   fall: 51, // Fall From Grace
   holyroller: 52, // The Holy Roller — unfaced
   fuego: 53, // Nuestra Señora del Fuego — unfaced
   virtual: 54, // The Virtual Mary — unfaced
   feast: 55, // The Feast of Perpetual Profit
-  techwreck: 48,
+  techwreck: 48, // Tech Wreck
   ballena: 24,
   illuminati: 28,
   rueda: 56, // The Wheel
@@ -67,7 +67,7 @@ export const RESERVED_NUMBERS = {
   rug: 39,
   taxman: 36,
   escandalo: 46,
-  scam: 47,
+  scam: 47, // The Swindle (Exit Scam until 2026-12-07)
   // Remedies
   goldbar: 17, // Gold Bar (2026-11-26; The Bell's old number)
   catacumbas: 62, // Las Catacumbas (faced 2026-11-25; was Quantum Resistance)
@@ -83,7 +83,7 @@ export const RESERVED_NUMBERS = {
   grail: 68, // The Grail — the graded card in the vault (was the El Cáliz Relic, retired 2026-11-15)
   porkbellies: 69, // Pork Bellies (2026-11-26; Enigma Machine's old number)
   skull: 19,
-  perp: 70, // Perpetuals (was 86 until 2026-11-21; took The Shroud's number when the set went to 86)
+  perp: 70, // Leveraged Fund (Perpetuals until 2026-12-07; was 86 until 2026-11-21; took The Shroud's number when the set went to 86)
   rideordie: 35,
   lottery: 71, // El Boleto
   fineart: 72, // Fine Art (2026-11-26; Sacred Geom8ry's old number)

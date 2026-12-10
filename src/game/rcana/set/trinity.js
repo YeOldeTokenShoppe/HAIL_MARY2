@@ -57,6 +57,38 @@ export const ATTRS = {
   monje:         { logos: 1, ethos: 3, pathos: 3 }, // Saint GR80: faith over analysis
   abuela:        { logos: 1, ethos: 2, pathos: 4 }, // The Gambler: respected, and all heart
 };
+// ── A SPECIAL ABILITY AND A VULNERABILITY (2026-12-08): THE THREE TRAITS ARE OUT ──
+// Michelle, of the trials in PLAYTEST3.md (a printed point of a trait was worth about a point of win rate, and with every Trader at
+// 2 2 2 the tables hardly moved): "i think i need to strip out the traits and just have 'special ability' and 'vulnerability' for
+// each trader." ATTRS above is history: the engine reads it only with rules.traits (pt3-sim.js), and the card frame and the table
+// draw the discs only while TRAITS is true.
+// A Trader's special ability is their one rule (TRINITY_TEXT below). Their VULNERABILITY is a nemesis, one Calamity or one Market
+// Report that costs them more than it costs anyone else; a Market Report lies face up a round ahead, so its Trader sees it coming.
+//   kind 'calamity'  when the Calamity `on` lands on them: they pay `pay` $M, or it takes `more` $M more, or their `candles` go out
+//   kind 'report'    when the Market Report `on` is turned up: they pay `pay` $M
+//   kind 'market'    when a bear market is turned up: they pay `perAsset` $M for each Asset they hold
+//   kind 'die'       on their own roll of `roll` or lower: they pay `pay` $M (Connor's wager)
+// The sizes are the first draft's, from bot trials (pt3-trial-strip.mjs): with them the eight stood between 47% and 53% in every mode.
+// The Octobot is BOT's Trader in the General shuffle and has none. `text` is the line on the card.
+export const TRAITS = false;
+export const VULNERABILITY = {
+  monje:         { kind: 'calamity', on: 'infierno', candles: true, text: 'The Inferno: when it lands on him, his candles go out.' },
+  celebridad:    { kind: 'calamity', on: 'escandalo', pay: 50, text: 'Scandal: when it lands on her, she pays $50M.' },
+  investigadora: { kind: 'calamity', on: 'scam', more: 75, text: 'The Swindle: it takes $150M from her, not $75M.' },
+  unicornio:     { kind: 'report', on: 'techwreck', pay: 50, text: 'Tech Wreck: when it turns up, he pays $50M.' },
+  diablito:      { kind: 'die', on: 'wager', roll: 1, pay: 30, text: 'On a 1, he pays $30M.' },
+  prospector:    { kind: 'market', on: 'bear', perAsset: 25, text: 'A bear market: when one turns up, he pays $25M for each Asset he holds.' },
+  abuela:        { kind: 'report', on: 'crash', pay: 50, text: 'Flash Crash: when it turns up, she pays $50M.' },
+  garth:         { kind: 'report', on: 'squeeze', pay: 50, text: 'Short Squeeze: when it turns up, he pays $50M.' },
+};
+// THE DIE'S EIGHT (2026-12-08, later). Michelle, with the new faces rendered: "the trader cards don't have numbers corresponding to
+// the d8 roll, except for the tiny number at the bottom right" (that one is the collector number: Saint GR80 is 12 of 92, and 1 on
+// the die). The eight a player rolls for in the General shuffle, in the order of the die's faces, 1 to 8. One list for all three:
+// each of the eight prints its number in the d8 at the foot of its card (RcanaCard3.jsx: model.corner), the engine seats by it
+// (pt3-sim.js: ROSTER.shuffle) and the table counts by it. The Octobot is BOT's and is never rolled: no number.
+// A number is printed on a card, so moving a Trader in this list means rendering faces again.
+export const TRADER_DIE = ['monje', 'celebridad', 'investigadora', 'unicornio', 'diablito', 'prospector', 'abuela', 'garth'];
+export const dieOf = (key) => TRADER_DIE.indexOf(key) + 1; // 1 to 8, or 0 for a card the die does not give
 // TRADE ONLY (2026-11-24, later the same day as free Traders): a Trader earns nothing for sitting at the desk. Money comes
 // from trading, and Ethos is a better price: each point adds ETHOS_UNIT $M to every Asset sold in good standing.
 // TRADER_INCOME is the switch the card frame and the table read; with it off, `liq` above is history (and --income in the sim).
@@ -70,28 +102,46 @@ export const ETHOS_UNIT = 10; // $M per point of Ethos on each Asset sold while 
 // The engine (pt3-sim.js) and the card frame both read this, so a market card prints what it does.
 // Bear Market joined them on 2026-12-02 (Michelle): it was a Calamity played on a rival, and is the mirror of Bull Run now.
 export const MARKET = { bull: 50, moon: 50, squeeze: 50, unlock: -50, crash: -50, bear: -50 };
+// What The God Candle adds to every sale for the round it is turned in, in $M. The engine reads it (pt3-sim.js: GOD_CANDLE_BONUS)
+// and so does the card frame, which prints it in the plate of the card (2026-12-07). It is not in MARKET: the engine makes a
+// Market Report of every key there, and The God Candle burns by its own rule.
+export const GOD_CANDLE = 100;
 // THE CUT LIST (2026-12-03; src/game/playtest3/PLAYTEST3.md): Locations are no longer a card type in Playtest 3. Three are out of
 // its set (RETIRED: no deck holds them and the binder has no pocket for them) and three stay under another type (RETYPE): The
 // Nativity and Back to the 80s are Events played from the hand, and The Chart Cathedral is a Relic. designs.js keeps the Location
 // lines for Playtest 2; the Playtest 3 engine, its table and the code-drawn frame (set/index.js: buildFace) lay these over them.
-export const RETIRED = ['pawn', 'predict', 'catacumbas'];
+// THE BYZANTINE GENERAL (2026-12-07, Michelle: "I guess we can remove that one"): out of the set as well, an insider's reference in a
+// general investing game. He is a Trader, so he also comes off Devotion's roster (pt3-sim.js: ROSTER), and the Savings Bond no longer
+// wears his Synergy (the card frame and the table pass over a retired Trader's own card). His design, his number (1), his face and
+// his art stay on file, and the engine keeps his rule (Fault Tolerance): to bring him back, take 'general' out of this list and put it back on the roster.
+export const RETIRED = ['pawn', 'predict', 'catacumbas', 'general'];
 export const RETYPE = {
   nacimiento: { type: 'event', played: true, subtype: 'Opportunity', pros: 75, bloom: 3, candle: true }, // planted like a Seed Round: three rounds on, a candle and $75M
   eighties: { type: 'event', played: true, subtype: 'Opportunity', pros: 0, standing: true }, // stays in effect once played: one more card at every draw (its `foresight`)
   catedral: { type: 'artifact' }, // the same two effects, from a Relic slot
+  // VIRGIL IS A CARD (2026-12-08). Michelle: "move virgil to events (he knocks off the cards)". He was a Trader whose Clean Sweep knocked a
+  // Calamity off the table; now he is a card that does it once. It plays as a Remedy, the type that clears a Calamity (`clears: 'any'`, in
+  // the engine's overlay), in Devotion's deck where one of the two Miracle Tortillas was, and in the General set. It costs $10M, half a
+  // Miracle Tortilla, which is Our Lady's card and brings an apparition with it. A card has no companion: Real Estate paid him rent while he
+  // sat at a desk, and wears no Synergy now (the frame and the table look for a card's Trader through this table).
+  gato: { type: 'remedy', cost: 1, companion: null, abilityName: null },
 };
 export const TRINITY_TEXT = {
-  gato: "When seated, and each turn on a roll of 5+, knock one Calamity off your table.",
+  gato: "Knock one Calamity off your table.", // Virgil's card (RETYPE above). As a Trader: "When seated, and each turn on a roll of 5+, knock one Calamity off your table."
   // The wager is rolled on the game's own die, split down the middle (5 to 8 wins): there is no coin in the box. (It read "flip a coin" until 2026-11-23.)
-  diablito: "At the start of your turn, roll the die: 5 or higher, collect $20M.",
-  investigadora: "The cards you look at and do not draw go to the bottom of the deck.",
+  diablito: "At the start of your turn, roll the die: 5 or higher, collect $30M.", // $30M since 2026-12-08 ($20M): with the traits out he had lost the most
+  celebridad: "Whenever a card pays you, pay $10M and collect $25M more.", // the face said "pay 1 and collect 25 more" until 2026-12-08
+  investigadora: "When you draw for your turn, look at the top three cards and take one. The others go to the bottom of your deck.", // written out on 2026-12-08: with Insight gone nobody else looks
   abuela: "Every die you roll counts one in your favor.", // Lucky Streak, widened on 2026-11-24 (it was gambles only)
   prospector: "Assets you buy cost $20M less.",
   garth: "In a bear market, your Assets sell for more instead of less.",
   general: "When a Calamity fails against your Nerve, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
-  unicornio: "In good standing, each unsold Asset counts toward your billion at its sale price plus $25M.",
+  // EUGENE (2026-12-07, twice). "At its sale price" became "at its valuation": the engine counts the valuation, which the market does not move
+  // (paperValue). Then, with his move to Devotion: no premium, and an Asset counts a round after it is bought, when it could first be sold
+  // (pt3-sim.js: PT3.unicornio, `tellAfter`). It read "at its valuation plus $25M" and counted on the spot.
+  unicornio: "Each unsold Asset counts toward your billion at its valuation, a round after you buy it.", // "In good standing," went on 2026-12-08: in scandal every special ability is off
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset sells for $50M more.",
@@ -101,7 +151,10 @@ export const TRINITY_TEXT = {
   crash: "Everyone holding $80M or more loses a quarter of it. A bear market: Assets sell for $50M less this round.",
   // Bear Market is a market state (2026-12-02), and the cards that spoke of the Calamity speak of the state.
   bear: "A bear market: this round, every Asset sells for $50M less.",
-  realestate: "Sell it for $150M. A bear market does not lower its price.",
+  // THE GRAIL CARD (2026-12-07): its line came out of oneMoney as "Sells for $250M while three candles burn." The number on an Asset
+  // is a valuation, and no card promises a sale (Michelle: "Let's update the Grail card wording"). The table prints this too.
+  grail: "Valued at $250M while three candles burn.",
+  realestate: "A bear market does not lower its price.", // it opened with "Sell it for $150M." until 2026-12-07: the number is where the market's offer starts, not what the card sells for
   // GROWTH (2026-12-03): The Cellar, the Savings Bond and The Mother Lode said "$25M more each round". The engine has always added it
   // every SECOND round (pt3-sim.js: baseProsOf), and every balance figure was measured that way, so for now the cards say what the
   // engine does (Michelle: "ok change the text for now"). Making the engine match the old words moved Devotion from 50.6% to 53.0%.
@@ -110,7 +163,7 @@ export const TRINITY_TEXT = {
   // THE SHORT takes no action since 2026-12-03 (pt3-sim.js: rules.shortFree): one a turn, beside the main action. Its printed line was
   // "Pin to a rival's Asset. When it goes, collect $100M; a bull market voids it."
   short: "Bonus play: pin to a rival's Asset. When it goes, collect $100M; a bull market voids it.", // "Bonus play" since 2026-12-04: it said "No action" (Michelle: "will probably not be understood")
-  perp: "Leverage: it sells for double. A bear market liquidates it.",
+  perp: "Leveraged: a bear market liquidates it.", // "Leverage: it sells for double" until 2026-12-07: the card prints $150M, which is the double already
   stimulus: "Collect $50M. Clear a Tax Collector or a Liquidity Trap if you have one.",
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
   // Prosperity", "draws a card and collects 1 Liquidity", "until your next turn"). At this table each one is the round's market:
@@ -140,7 +193,7 @@ export const TRINITY_TEXT = {
   // THE CUT LIST (2026-12-03): two Locations are Events now, and The Cellar is no longer uncorked for a candle. (The Chart Cathedral, a Relic now, keeps its printed line.)
   nacimiento: "Set it out. Three rounds on, the Niño arrives: light a candle and collect $75M.",
   eighties: "You have seen the future. For the rest of the game, look at one more card when you draw.",
-  cava: "Vintage: it sells for $25M more every second round you hold it.",
+  cava: "Vintage: worth $25M more every second round you hold it.", // "it sells for $25M more" until 2026-12-07: no Asset's line promises a sale (the Grail Card's, above)
 };
 
 // $M per point of Liquidity or Credibility, and per coin of an old cost.

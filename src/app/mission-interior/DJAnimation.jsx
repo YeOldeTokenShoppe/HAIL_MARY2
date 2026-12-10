@@ -3,50 +3,60 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { createDJReaction } from './djReaction.mjs';
 
-export default function DJAnimation({ model, animations }) {
+export default function DJAnimation({ model, animations, reactionRef, musicPlaying = false }) {
   const controller = useRef(null);
+  const playback = useRef(musicPlaying);
+  playback.current = musicPlaying;
   const { scene } = useThree();
   useEffect(() => {
     const dj = model.getObjectByName('DJ');
-    const clip = THREE.AnimationClip.findByName(animations, 'ListenToMusic');
-    if (!dj || !clip) return;
+    if (!dj) return;
+    const reaction = createDJReaction(model, animations, { musicPlaying: playback.current });
+    if (!reaction) return;
+    if (reactionRef) reactionRef.current = reaction;
     const originalCulling = dj.frustumCulled;
     dj.frustumCulled = false;
-    const mixer = new THREE.AnimationMixer(model);
-    const action = mixer.clipAction(clip);
-    action.setLoop(THREE.LoopRepeat, Infinity);
-    action.clampWhenFinished = false;
-    action.reset().play();
+    reaction.update(0);
     model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(dj);
     const size = box.getSize(new THREE.Vector3());
     const bones = dj.isSkinnedMesh ? dj.skeleton.bones : [];
     const lights = [];
     scene.traverse((object) => { if (object.isSpotLight && object.castShadow) lights.push(object); });
-    controller.current = { mixer, bones, dj, lights, previous: new Set(),
-      box: new THREE.Box3(), sphere: new THREE.Sphere(), point: new THREE.Vector3(),
+    controller.current = { reaction, bones, dj, lights, previous: new Set(),
+      threatBox: new THREE.Box3(), box: new THREE.Box3(), sphere: new THREE.Sphere(), point: new THREE.Vector3(),
       offset: new THREE.Vector3(), lightPosition: new THREE.Vector3(), aim: new THREE.Vector3(),
       margin: Math.max(0.2, Math.min(size.length() * 0.1, 0.5)) };
     return () => {
       lights.forEach((light) => { light.shadow.needsUpdate = true; });
       dj.frustumCulled = originalCulling;
       controller.current = null;
-      mixer.stopAllAction();
-      mixer.uncacheRoot(model);
+      if (reactionRef?.current === reaction) reactionRef.current = null;
+      reaction.dispose();
     };
-  }, [model, animations, scene]);
+  }, [model, animations, scene, reactionRef]);
+
+  useEffect(() => {
+    controller.current?.reaction.setMusicPlaying(musicPlaying);
+  }, [musicPlaying]);
 
   useFrame((_, delta) => {
     const c = controller.current;
     if (!c) return;
-    c.mixer.update(Math.max(0, delta));
+    c.reaction.update(delta);
     model.updateMatrixWorld(true);
     // Bone bounds are cheap and follow the dancer without evaluating every
     // skinned vertex. Padding covers the skin around the skeleton.
     c.box.makeEmpty();
     if (c.bones.length) c.bones.forEach((bone) => c.box.expandByPoint(bone.getWorldPosition(c.point)));
     else c.box.setFromObject(c.dj);
+    // The upper half of the standing skeleton is the dodge target: balls
+    // passing below the booth should not make the DJ duck.
+    c.threatBox.copy(c.box);
+    c.threatBox.min.y = THREE.MathUtils.lerp(c.box.min.y, c.box.max.y, 0.55);
+    c.reaction.setThreatBounds(c.threatBox.expandByScalar(0.08));
     c.box.expandByScalar(c.margin).getBoundingSphere(c.sphere);
     c.lights.forEach((light) => {
       light.getWorldPosition(c.lightPosition);

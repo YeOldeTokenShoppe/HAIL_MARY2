@@ -1,64 +1,54 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { clampToWalkable } from './roomNavigationMath.mjs';
+import { getChairSeatPose, swivelChair } from './chairMotion.mjs';
 
-export default function RoomNavigation({ home, target, bounds, zones, enabled, arrivalStart, seated = false }) {
-  const { camera, gl } = useThree();
+export default function RoomNavigation({ home, target, bounds, zones, enabled, seated = false, onStandUp, chair, viewMode = 'main' }) {
+  const { camera, gl, scene } = useThree();
   const keys = useRef(new Set());
   const transition = useRef(null);
   const initialized = useRef(false);
   const lastDestination = useRef(null);
-  const arrivalPan = useRef(true);
-  const arrivalElapsed = useRef(0);
-  const panRotation = useRef(new THREE.Quaternion());
-  const panAxis = useRef(new THREE.Vector3(0, 1, 0));
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const respectPreference = () => { if (preference.matches) arrivalPan.current = false; };
-    respectPreference();
-    preference.addEventListener('change', respectPreference);
-    return () => preference.removeEventListener('change', respectPreference);
-  }, []);
-
-  useEffect(() => {
-    // Scan view or another camera owner ends the arrival tour as well.
-    if (!enabled) arrivalPan.current = false;
-  }, [enabled]);
+  const previousViewMode = useRef(viewMode);
+  const standingLift = useRef(null);
   const direction = useRef(new THREE.Vector3());
   const right = useRef(new THREE.Vector3());
 
   useEffect(() => {
     // Ignore effect replay with the same route, including React Strict Mode.
-    const route = JSON.stringify([home, target, bounds.min.toArray(), bounds.max.toArray(), arrivalStart]);
+    const route = JSON.stringify([home, target, bounds.min.toArray(), bounds.max.toArray(), viewMode, seated ? chair?.uuid : null]);
     if (lastDestination.current === route) return;
     lastDestination.current = route;
-    const destination = clampToWalkable(new THREE.Vector3().fromArray(home), bounds, zones);
+    const standingUp = previousViewMode.current === 'chair' && viewMode === 'main';
+    previousViewMode.current = viewMode;
+    standingLift.current = null;
+    if (standingUp) {
+      transition.current = null;
+      keys.current.clear();
+      const height = THREE.MathUtils.clamp(home[1], bounds.min.y, bounds.max.y);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        camera.position.y = height;
+      } else {
+        standingLift.current = { from: camera.position.y, to: height, elapsed: 0 };
+      }
+      // Keep X/Z and the current look direction; walking is immediately available.
+      camera.updateMatrixWorld();
+      return;
+    }
+    const seat = seated && chair ? getChairSeatPose(chair) : null;
+    const destination = seat ? seat.position : clampToWalkable(new THREE.Vector3().fromArray(home), bounds, zones);
     const pose = camera.clone();
     pose.position.copy(destination);
-    pose.lookAt(...target);
+    pose.lookAt(...(seat ? seat.target.toArray() : target));
     keys.current.clear();
     if (!initialized.current) {
       camera.position.copy(destination);
       camera.quaternion.copy(pose.quaternion);
       initialized.current = true;
-      if (arrivalStart && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const start = clampToWalkable(new THREE.Vector3().fromArray(arrivalStart), bounds, zones);
-        if (start.distanceToSquared(destination) > 0.01) {
-          camera.position.copy(start);
-          camera.lookAt(destination);
-          transition.current = {
-            arrival: true, duration: 3.2, elapsed: 0,
-            fromPosition: start.clone(), toPosition: destination,
-            fromRotation: camera.quaternion.clone(), toRotation: camera.quaternion.clone(),
-          };
-        }
-      }
     } else {
-      arrivalPan.current = false;
       const start = camera.position.clone();
       transition.current = {
         elapsed: 0,
@@ -67,7 +57,14 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       };
     }
     camera.updateMatrixWorld();
-  }, [camera, home, target, bounds, zones, arrivalStart]);
+  }, [camera, home, target, bounds, zones, viewMode, seated, chair]);
+
+  const turnChair = useCallback((angle) => {
+    swivelChair(chair, camera, angle);
+    if (chair && angle) scene.traverse((object) => {
+      if (object.isLight && object.castShadow && object.shadow) object.shadow.needsUpdate = true;
+    });
+  }, [chair, camera, scene]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -79,7 +76,7 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
     const previousTouchAction = canvas.style.touchAction;
     canvas.style.touchAction = 'none';
     const dolly = (amount) => {
-      if (seated) return;
+      if (seated) { if (amount) onStandUp?.(); return; }
       camera.getWorldDirection(direction.current);
       // Walking stays level, even when looking up at the ceiling.
       direction.current.y = 0;
@@ -88,12 +85,10 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       clampToWalkable(camera.position, bounds, zones);
     };
     const interruptArrival = () => {
-      if (transition.current?.arrival) transition.current = null;
     };
     const down = (event) => {
       if (enabled && (event.pointerType !== 'mouse' || event.button === 0)) interruptArrival();
       if (!enabled || transition.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
-      arrivalPan.current = false;
       if (!pointers.size) { travel = 0; suppressClick = false; }
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       canvas.setPointerCapture(event.pointerId);
@@ -115,8 +110,9 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
         return;
       }
       if (pointers.size !== 1) return;
+      if (seated && chair) turnChair(-dx * 0.004);
       rotation.setFromQuaternion(camera.quaternion, 'YXZ');
-      rotation.y -= dx * 0.004;
+      if (!seated || !chair) rotation.y -= dx * 0.004;
       rotation.x = THREE.MathUtils.clamp(rotation.x - dy * 0.004, -Math.PI / 2 + 0.03, Math.PI / 2 - 0.03);
       rotation.z = 0;
       camera.quaternion.setFromEuler(rotation);
@@ -131,18 +127,27 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       if (transition.current || suppressClick) { event.stopImmediatePropagation(); suppressClick = false; }
     };
     const wheel = (event) => {
+      if (enabled && seated && event.deltaY) {
+        event.preventDefault(); onStandUp?.(); return;
+      }
       if (enabled) interruptArrival();
       if (!enabled || transition.current) return;
-      arrivalPan.current = false;
       event.preventDefault();
       dolly(-THREE.MathUtils.clamp(event.deltaY, -200, 200) * 0.006);
     };
     const keyDown = (event) => {
+      const editable = /INPUT|TEXTAREA|SELECT/.test(event.target?.tagName) || event.target?.isContentEditable;
+      if (enabled && seated && chair && !editable && !transition.current && ['KeyQ', 'KeyE'].includes(event.code)) {
+        event.preventDefault(); keys.current.add(event.code); return;
+      }
+      if (enabled && seated && !editable &&
+          ['Escape', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+        event.preventDefault(); onStandUp?.(); return;
+      }
       if (enabled && !/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName) && !event.target?.isContentEditable &&
           ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) interruptArrival();
       if (!enabled || transition.current || /INPUT|TEXTAREA|SELECT/.test(event.target?.tagName) || event.target?.isContentEditable) return;
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
-        arrivalPan.current = false;
         event.preventDefault();
         keys.current.add(event.code);
       }
@@ -171,9 +176,17 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', reset);
     };
-  }, [camera, gl, bounds, zones, enabled, seated]);
+  }, [camera, gl, scene, bounds, zones, enabled, seated, onStandUp, chair, turnChair]);
 
   useFrame((_, delta) => {
+    if (!enabled) return;
+    if (enabled && standingLift.current) {
+      const lift = standingLift.current;
+      lift.elapsed += Math.max(0, delta);
+      const t = Math.min(lift.elapsed / 0.45, 1);
+      camera.position.y = THREE.MathUtils.lerp(lift.from, lift.to, t * t * (3 - 2 * t));
+      if (t === 1) standingLift.current = null;
+    }
     if (transition.current) {
       if (!enabled) return;
       const travel = transition.current;
@@ -187,13 +200,9 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       camera.updateMatrixWorld();
       return;
     }
-    if (enabled && arrivalPan.current) {
-      const step = Math.max(0, Math.min(delta, 0.05));
-      arrivalElapsed.current += step;
-      // Ease into a stationary panorama; premultiply for a level world-Y turn.
-      const ramp = Math.min(arrivalElapsed.current / 2, 1);
-      panRotation.current.setFromAxisAngle(panAxis.current, -step * (Math.PI / 30) * ramp * ramp * (3 - 2 * ramp));
-      camera.quaternion.premultiply(panRotation.current);
+    if (seated && chair) {
+      const turn = Number(keys.current.has('KeyQ')) - Number(keys.current.has('KeyE'));
+      if (turn) turnChair(turn * Math.min(delta, 0.05) * 1.2);
     }
     if (enabled && !seated && keys.current.size) {
       const pressed = keys.current;
@@ -206,7 +215,7 @@ export default function RoomNavigation({ home, target, bounds, zones, enabled, a
       const step = 2 * Math.min(delta, 0.05) / Math.max(1, Math.hypot(forward, sideways));
       camera.position.addScaledVector(direction.current, forward * step).addScaledVector(right.current, sideways * step);
     }
-    clampToWalkable(camera.position, bounds, zones);
+    if (!seated) clampToWalkable(camera.position, bounds, zones);
     camera.updateMatrixWorld();
   }, -0.5);
   return null;

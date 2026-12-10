@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // CARD REPORT (2026-11-26): which cards are weak in play. Sim only; reads the engine, changes nothing.
-// General Shuffle, two bots: every card is one copy in one shared deck, so every card gets the same exposure.
+// General Shuffle, two bots: every card is one copy, dealt into one deck or the other (one shared deck until 2026-12-07), so every
+// card gets the same exposure.
 // For each card that reaches a hand:  held = players who had it in hand at some point · played = of those, how many played
 // (bought, equipped, seated) it · win(held) and win(played) = how often those players won · for an Asset, sold = of those bought.
 // The Fates are not in hands; for them: turned, and how often the player they were turned FOR won.

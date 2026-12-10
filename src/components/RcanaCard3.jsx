@@ -14,9 +14,14 @@
 //                 Money: the cost is also what they make each turn);
 //                 no badge at all on a card that is free or fires when drawn
 //   top right     the plate, the card's headline number — Credibility under a
-//                 halo on a Trader, the sale price on an Asset, the payout on a
-//                 called Event; in the card type's colour
-//   bottom left   a d8 for a Trader's Equanimity; a small drop for what an
+//                 halo on a Trader, the payout on a called Event, the round's
+//                 move on a Market Report (bull green, bear red). On an Asset it
+//                 is the price the market's offer starts from, under the word
+//                 VALUATION, and a badge on the plate's corner marks a number that
+//                 is something else (a die: what a roll pays, and no valuation; an
+//                 hourglass: a valuation that moves while the card is held)
+//   bottom left   a d8 with the number a player rolls for that Trader in the
+//                 General shuffle (1 to 8); a small drop for what an
 //                 Asset pays each turn
 //   bottom right  the RL80 seal over the collector number
 //
@@ -27,8 +32,8 @@
 // It keeps RcanaCard's outer class names (.rc-stage, .rc-card[data-ready]) so
 // scripts/rcana-render-faces.mjs can screenshot it unchanged.
 import React, { useEffect, useId, useRef, useState } from "react";
-import { designByKey, titleOf, SYNERGY_GLYPHS } from "@/game/rcana/set/designs.js";
-import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, ETHOS_UNIT, TRADER_INCOME, MARKET, RETYPE, RETIRED } from "@/game/rcana/set/trinity.js";
+import { designByKey, titleOf, SYNERGY_GLYPHS, MEDAL_INITIALS } from "@/game/rcana/set/designs.js";
+import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, TRAITS, VULNERABILITY, TRADER_DIE, ETHOS_UNIT, TRADER_INCOME, MARKET, GOD_CANDLE, RETYPE, RETIRED } from "@/game/rcana/set/trinity.js";
 import { oneMoney } from "@/game/rcana/set/oneMoney.js";
 import { APPARITIONS } from "@/game/rcana/set/apparitions.js";
 import { RCANA_SET } from "@/game/rcana/cardFace";
@@ -50,6 +55,9 @@ export const rcana3MetalFor = (data, chosen, fallback = "flat") =>
   ?? (RCANA3_CARD_METALS.includes(data?.metalFrame) ? data.metalFrame : null)
   ?? fallback;
 
+// THE THREE TRAITS ARE OUT (2026-12-08, Michelle: "strip out the traits and just have 'special ability' and 'vulnerability' for each
+// trader"). Nothing below is drawn while TRAITS (trinity.js) is false: a Trader's card prints their special ability across the whole
+// text box and their vulnerability at its foot (rcana3Model: `vul`). The triangle is kept for the day the traits come back.
 // THE TRINITY TRIANGLE (2026-11-20). A Trader's three attributes as one figure: Ethos at the top, Pathos
 // bottom left, Logos bottom right, the numerals on the corners. The filled shape reaches toward each
 // corner by that attribute (1-4), so a Trader's lean shows before a number is read. Drawn for parchment.
@@ -210,16 +218,19 @@ export function rcana3Model(data) {
     // The keyword badge at the head of the text box. An apparition wears Epiphany (Radi8 until 2026-11-26); a card with Saving Face (it may be given up
     // from the hand to keep a Trader from disgrace) wears that. No card has both.
     keyword: design.apparition ? { ...APPARITION_KEYWORD, star: true } : null, // Saving Face left the game with disgrace (2026-12-03): no card wears it
-    topLeft: null, plate: null, corner: null, attrs: null,
+    topLeft: null, plate: null, corner: null, attrs: null, vul: null,
     pair: null, set: null,
   };
   // COMPANIONS AND SETS (2026-11-26; `companion` on a Trader's design, `set` on an Asset's). A card that has a partner wears a
   // small medallion of it on the text box's top edge, at the right: a Trader shows their companion card, and that card shows
   // the Trader. An Asset of a set wears the set's diamond at the left. The medallion is the partner's own art (its subject
-  // layer), with its initials underneath for a card that has no art yet.
-  const medal = (d) => { const f = RCANA_SET.find((c) => c.designKey === d.key); const name = titleOf(d); return { name, initials: name.replace(/^The /, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(), art: f ? `/TCG/rcana/${f.id}/subject.webp` : null }; };
+  // layer), with its initials underneath for a card that has no art yet. The art sits on the medallion's own ink, so the initials
+  // never show through it, and a card whose subject layer does not reach the medallion shows its initials alone (2026-12-07:
+  // MEDAL_INITIALS, designs.js).
+  const medal = (d) => { const f = RCANA_SET.find((c) => c.designKey === d.key); const name = titleOf(d); return { name, initials: name.replace(/^The /, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(), art: f && !MEDAL_INITIALS.includes(f.id) ? `/TCG/rcana/${f.id}/subject.webp` : null }; };
   const partner = design.companion && designByKey[design.companion.card];
-  const owner = Object.values(designByKey).find((d) => d.companion && d.companion.card === key);
+  // A card's Trader is looked up through RETYPE too (2026-12-08): Virgil is a card now and has no companion there, so Real Estate wears none of his.
+  const owner = Object.values(designByKey).map((d) => (RETYPE[d.key] ? { ...d, ...RETYPE[d.key] } : d)).find((d) => d.companion && d.companion.card === key && !RETIRED.includes(d.key)); // a Trader who has left the set (the Byzantine General, 2026-12-07) leaves no Synergy on what was his card: the Savings Bond
   if (partner) model.pair = { ...medal(partner), label: `Synergy with ${titleOf(partner)}: in ${titleOf(design)}’s hands it ${design.companion.text}.` };
   else if (owner) model.pair = { ...medal(owner), label: `Synergy with ${titleOf(owner)}: in their hands it ${owner.companion.text}.` };
   // THE TRACK: Racehorse and Prediction Market wear the horseshoe where a set Asset wears its set's glyph.
@@ -240,16 +251,45 @@ export function rcana3Model(data) {
     const liqM = trinity.liq * MONEY_UNIT;
     // Trade only (2026-11-24): a Trader is free and earns no salary, so there is no coin on a Trader card.
     if (TRADER_INCOME) model.topLeft = { shape: "coin", value: liqM, label: `Money: makes $${liqM}M a turn` };
-    model.attrs = ATTRS[key] || null;
+    model.attrs = TRAITS ? ATTRS[key] || null : null; // no discs with the traits out (2026-12-08)
+    // THE VULNERABILITY (2026-12-08): the one thing that costs this Trader more than it costs anyone else, in the card's own words
+    // (trinity.js: VULNERABILITY). The Octobot has none.
+    model.vul = (VULNERABILITY[key] && VULNERABILITY[key].text) || null;
+    // THE DIE'S NUMBER (2026-12-08, later). Michelle: "the trader cards don't have numbers corresponding to the d8 roll, except for the
+    // tiny number at the bottom right". In the General shuffle a player rolls a d8 for their Trader, and each of the eight carries its
+    // face of the die in the d8 at the foot of the card, where a Trader's Equanimity was until 2026-11-20. The order is the set's
+    // (trinity.js TRADER_DIE), which the engine seats by. The Octobot, BOT's, is not rolled and has none.
+    const die = TRADER_DIE.indexOf(key) + 1;
+    if (die) model.corner = { shape: "die", value: die, label: `On the die: ${die}. Roll it in the General shuffle to play as ${titleOf(design)}` };
   } else {
     const cost = Number(data.cost) || 0;
     // No coin means nothing to pay: a card that fires when drawn, or one that is free to play.
-    if (!firesOnDraw && cost > 0) model.topLeft = { shape: "coin", value: cost * MONEY_UNIT, label: `Price: $${cost * MONEY_UNIT}M to play` };
+    // "Cost", not "Price" (2026-12-07): the price is what an Asset fetches in a round (its valuation, moved by the market), and the Rules say "costs" for this number.
+    if (!firesOnDraw && cost > 0) model.topLeft = { shape: "coin", value: cost * MONEY_UNIT, label: `Cost: $${cost * MONEY_UNIT}M to play` };
     // A card with a choice of now or later (The Inheritance: cash at once, or more in trust) shows the SURE amount, the one paid at once.
     const sure = design.type === "event" && design.choice && design.trust ? design.cash * MONEY_UNIT : null;
-    const value = sure ?? (cls === "Asset" ? (design.perp ? design.pros * 2 : design.pros) : design.type === "event" && design.played && !firesOnDraw ? design.pros : null);
-    if (value) model.plate = { value, halo: false, label: sure ? `Pays $${value}M at once, or more in trust` : cls === "Asset" ? `Sells for $${value}M` : `Pays $${value}M` };
-    if (!model.text && value) model.text = cls === "Asset" ? `Sell it for $${value}M.` : `Collect $${value}M.`;
+    // THE SHORT pays a fixed amount too (`short`, in coins), so it prints it where a Seed Round prints its own (2026-12-07).
+    const value = sure ?? (cls === "Asset" ? (design.perp ? design.pros * 2 : design.pros) : design.type === "event" && design.played && !firesOnDraw ? design.pros || (design.short ? design.short * MONEY_UNIT : null) : null);
+    // WHAT AN ASSET'S NUMBER IS (2026-12-07). It is the price the market's offer starts from, not what the card sells for:
+    // the die and the round's market decide that. Two kinds of Asset print a number that is something else, and a badge on
+    // the plate's corner says so: `die`, a gamble, where the number is what a roll of `need` or higher pays (the d8 target,
+    // one above the design's: pt3-sim.js gambleNeed); and `time`, where it is only where the card starts (it grows, or it
+    // ripens and then fades, while it is held).
+    const mark = cls !== "Asset" ? null : design.gamble ? { kind: "die", need: (design.gambleOn || 5) + 1 } : design.grow || design.ripe ? { kind: "time" } : null;
+    // THE WORD ON THE PLATE (2026-12-07, later; Michelle chose it over a "~", which "could be seen as a minus sign"): VALUATION, set
+    // small over the number of every Asset but a gamble, whose number is what a roll pays. A price on the left and a bare, larger
+    // number on the right read as buy and sell; the word says the right-hand one is what the market values the card at.
+    const caption = cls === "Asset" && mark?.kind !== "die" ? "Valuation" : null;
+    if (value) model.plate = { value, halo: false, ...(mark ? { mark } : null), ...(caption ? { caption } : null), label: sure ? `Pays $${value}M at once, or more in trust` : cls !== "Asset" ? `Pays $${value}M`
+      : mark?.kind === "die" ? `A roll of ${mark.need} or higher pays $${value}M` : mark?.kind === "time" ? `Valuation $${value}M to begin with: it changes while you hold it` : `Valuation $${value}M: where the market’s offer starts` };
+    // A MARKET REPORT'S NUMBER (2026-12-07): what the round adds to or takes from every sale, in the plate, where an Asset
+    // prints its price, so the two add up at a glance. Bull green, bear red; The Holy Roller rolls for which.
+    const move = !firesOnDraw ? null : key === "godcandle" ? GOD_CANDLE : MARKET[key] ?? (typeof design.market === "number" ? design.market : null);
+    if (move) model.plate = { value: `${move > 0 ? "+" : "−" /* a minus sign, U+2212 */}${Math.abs(move)}`, tone: move > 0 ? "bull" : "bear", halo: false, label: `${move > 0 ? "Bull market: +" : "Bear market: −"}$${Math.abs(move)}M on every sale this round` };
+    else if (firesOnDraw && design.marketRoll) model.plate = { value: `±${design.marketRoll.amount}`, tone: "either", halo: false, label: `Bull or bear, on a roll: $${design.marketRoll.amount}M more or less on every sale this round` };
+    // An Asset with no rule of its own prints no rules line (it said "Sell it for $100M." until 2026-12-07, which the market's
+    // offer had made untrue): its flavor line has the box. A called Event with only a payout still says what it pays.
+    if (!model.text && value && cls !== "Asset") model.text = `Collect $${value}M.`;
     if (design.income) model.corner = { shape: "drop", value: design.income * MONEY_UNIT, label: `Pays $${design.income * MONEY_UNIT}M each turn while held` };
   }
   return model;
@@ -258,6 +298,8 @@ export function rcana3Model(data) {
 // The numeral in the top-left drop: two digits ($M) sit smaller and a touch higher than one.
 const dropNum = (value) => (String(value).length > 1 ? { size: 40, y: 91 } : { size: 50, y: 94 });
 const plateBox = (value) => { const w = String(value).length === 1 ? 120 : String(value).length === 2 ? 150 : 178; return { w, x: W - 4 - w, cx: (w + 12) / 2 }; };
+// The field of a Market Report's plate: the Asset plate's green for a bull market, the Calamity red for a bear.
+const PLATE_TONE = { bull: CLASS_COLOR.Asset, bear: CLASS_COLOR.Trader };
 const pts = (list) => list.map((p) => p.join(",")).join(" ");
 const plateShapes = (w) => ({
   hull: pts([[8, 16], [w - 4, 16], [w - 4, 96], [40, 96], [8, 66]]),
@@ -897,13 +939,25 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   // ROOM FOR THE RULES (2026-12-01): a Trader's text column is narrow, and a keyword line (Synergy, Epiphany) and a flavor line
   // each take some of its height. Where the rules would not fit (Eugene's four lines ran up under his Synergy line), the leading
   // is tightened first and then the size comes down, half a point at a time. A card whose text already fits is unchanged.
-  const textRoom = (m.flavor ? 74 : 118) - (m.keyword ? 13 : 0);
+  // A TRADER'S VULNERABILITY (2026-12-08). With the three traits out there are no discs, so a Trader's rule has the whole width of the
+  // box, like every other card's. At the foot of the box the vulnerability is one labelled line (two where it is long): a red pill
+  // that says what it is, and the words in the same red. The Trader's own line of flavor sits under it on a single line, a size
+  // smaller where it is long, with no divider over it: the pill is the break. A Trader with no vulnerability (The Octobot) keeps
+  // the plain layout. VUL_FOOT is where the foot ends, just inside the box's inner rule.
+  const vul = !fullArt && m.vul ? m.vul : null;
+  const VUL_FOOT = 583, VUL_LINE = 15.5, VUL_SIZE = vul && vul.length > 62 ? 11 : 11.5;
+  const vulLines = vul && vul.length * VUL_SIZE * 0.8 + 136 > tw ? 2 : 1;
+  const vulFoot = vul ? vulLines * VUL_LINE + (m.flavor ? 19 : 0) : 0;
+  const textRoom = vul ? VUL_FOOT - (m.keyword ? 476 : 462) - vulFoot - 4 : (m.flavor ? 74 : 118) - (m.keyword ? 13 : 0);
   const linesAt = (size) => Math.ceil((m.text.length * size * 0.82) / (rw * 0.94));
   let textSize = textSize0, textLead = 1.45;
   if (!fullArt && linesAt(textSize) * textSize * textLead > textRoom) { textLead = 1.3; while (textSize > 10 && linesAt(textSize) * textSize * textLead > textRoom) textSize -= 0.5; }
   const giltText = metal === "rainbow" ? { color: "transparent", backgroundImage: RAINBOW_TEXT, WebkitBackgroundClip: "text", backgroundClip: "text" }
     : mirror ? { color: "transparent", backgroundImage: MIRROR_TEXT, backgroundSize: "260% 100%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.6) 50%", WebkitBackgroundClip: "text", backgroundClip: "text" }
     : { color: GILT };
+  // FLAVOR ONLY (2026-12-07): an Asset with no rule of its own (Tech Stock, Blue Chip) has no rules line, so its flavor line is set in
+  // the middle of the box, a size larger, with no divider over it.
+  const flavorOnly = !fullArt && !tri && !m.text && !!m.flavor;
   const abs = { position: "absolute", margin: 0 };
   const num = (size, fill = INK, extra = {}) => ({ fontFamily: NUM, fontSize: size, fill, textAnchor: "middle", ...extra });
 
@@ -1458,8 +1512,9 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         {/* Top right: the plate. */}
         {plate && (
           <svg role="img" aria-label={m.plate.label} viewBox={`0 0 ${plate.w} 104`} style={{ ...abs, left: plate.x, top: 0, width: plate.w, height: 104 }}>
-            <polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={m.color} />
-            <text x={plate.cx} y="84" style={num(62, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })}>{m.plate.value}</text>
+            <polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={PLATE_TONE[m.plate.tone] || m.color} />
+            {m.plate.caption && <text x={plate.cx} y="38" style={{ fontFamily: CAPS, fontSize: 13.5, letterSpacing: "0.18em", fill: PARCHMENT, textAnchor: "middle" }}>{m.plate.caption.toUpperCase()}</text>}
+            <text x={plate.cx} y={m.plate.caption ? 87 : String(m.plate.value).length > 3 ? 82 : 84} style={num(m.plate.caption ? 50 /* under the word: a size smaller */ : String(m.plate.value).length > 3 ? 55 : 62 /* "+100": a size smaller, in the same plate */, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })}>{m.plate.value}</text>
             {m.plate.halo && <><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke={INK} strokeWidth="10" /><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke="#ffe066" strokeWidth="5" /></>}
           </svg>
         )}
@@ -1485,10 +1540,24 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
             <span style={{ fontFamily: CAPS, fontSize: 11, lineHeight: 1, letterSpacing: "0.14em", textTransform: "uppercase", color: "#7a4f00", ...(fullArt ? { color: "#ffe08a", ...ON_ART, WebkitTextStroke: "2.4px #0a0613" } : null) }}>{m.keyword.gift}</span>
           </div>
         )}
-        <div style={{ ...abs, left: tx + (tw - rw) / 2, top: m.keyword ? 476 : 462, width: rw, height: (m.flavor ? 74 : 118) - (m.keyword ? 13 : 0), display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ ...abs, left: tx + (tw - rw) / 2, top: m.keyword ? 476 : 462, width: rw, height: vul ? textRoom : (m.flavor && !flavorOnly ? 74 : 118) - (m.keyword ? 13 : 0), display: "flex", alignItems: "center", justifyContent: "center" }}>
           <p style={{ margin: 0, textAlign: "center", fontFamily: BODY, fontSize: textSize, lineHeight: textLead, letterSpacing: "0.14em", textTransform: "uppercase", color: "#24160a", textWrap: "balance" /* lines of even length: no word left alone at a line's end */, ...(fullArt ? { color: "#fff", fontWeight: 700, ...ON_ART } : null) }}><RulesText text={m.text} /></p>
+          {flavorOnly && <p style={{ margin: 0, textAlign: "center", fontFamily: BODY, fontSize: m.flavor.length > 48 ? 13 : 14.5, fontStyle: "italic", lineHeight: 1.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#4a3520", textWrap: "balance" }}>{m.flavor}</p>}
         </div>
-        {m.flavor && (
+        {/* A Trader's foot (2026-12-08): the vulnerability, then their line of flavor. */}
+        {vul && (
+          <div style={{ ...abs, left: tx, top: VUL_FOOT - vulFoot, width: tw, height: vulFoot, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4 }}>
+            <p style={{ margin: 0, textAlign: "center", fontFamily: BODY, fontSize: VUL_SIZE, lineHeight: `${VUL_LINE}px`, letterSpacing: "0.12em", textTransform: "uppercase", color: "#7a1414", textWrap: "balance" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 14, boxSizing: "border-box", padding: "0 8px 0 6px", marginRight: 7, borderRadius: 7, background: "#9c1c1c", color: "#ffe9a6", fontFamily: CAPS, fontSize: 10.5, lineHeight: 1, letterSpacing: "0.14em", verticalAlign: "0.09em" }}>
+                <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 10, height: 10, flex: "none" }}><path d="M0,-7.5 L8.6,7 L-8.6,7 Z" fill="#ffd95a" stroke="#ffd95a" strokeWidth="2.4" strokeLinejoin="round" /><path d="M0,-2.6 V1.9 M0,4.9 V5" fill="none" stroke="#9c1c1c" strokeWidth="2.5" strokeLinecap="round" /></svg>
+                Vulnerability
+              </span>
+              {vul}
+            </p>
+            {m.flavor && <p style={{ margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: BODY, fontSize: m.flavor.length > 56 ? 9 : m.flavor.length > 46 ? 10 : 11.5, fontStyle: "italic", lineHeight: "15px", letterSpacing: m.flavor.length > 56 ? "0.08em" : "0.14em", textTransform: "uppercase", color: "#4a3520" }}>{m.flavor}</p>}
+          </div>
+        )}
+        {m.flavor && !flavorOnly && !vul && (
           <>
             <svg aria-hidden="true" viewBox="0 0 160 12" style={{ ...abs, left: tx + tw / 2 - 80, top: 538, width: 160, height: 12 }}>
               <line x1="0" y1="6" x2="62" y2="6" stroke={fullArt ? GILT : "#b9892f"} strokeWidth="1.5" /><line x1="98" y1="6" x2="160" y2="6" stroke={fullArt ? GILT : "#b9892f"} strokeWidth="1.5" />
@@ -1499,7 +1568,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         )}
 
         {tri && <><Trinity at={m.attrs} color={m.color} style={{ ...abs, left: 36, top: 449, width: 124, height: 124 }} tipBox={{ left: 162, top: 452, width: 308, height: 130 }} /><div style={{ ...abs, left: 156, top: 458, width: 1, height: 118, background: "#b9892f", opacity: 0.6 }} /></>}
-        {/* Bottom left: what an Asset pays each turn. (The d8 was a Trader's Equanimity until 2026-11-20.) */}
+        {/* Bottom left: on a Trader, the d8 with the number rolled for them in the General shuffle (it was their Equanimity until 2026-11-20); on an Asset, what it pays each turn. */}
         {m.corner?.shape === "die" && (
           <svg role="img" aria-label={m.corner.label} viewBox="0 0 100 100" style={{ ...abs, left: BL_DIE.x, top: BL_DIE.y, width: 90, height: 90 }}>
             <polygon points={D8_HULL} fill={INK} stroke={INK} strokeWidth="8" strokeLinejoin="round" />
@@ -1562,11 +1631,33 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           </svg>
         )}
 
+        {/* THE PLATE'S MARK (m.plate.mark; rcana3Model, 2026-12-07): a badge on the plate's cut corner where an Asset's number is not
+            the price the market's offer starts from. A d8 with its target: the number is what that roll pays. An hourglass: the number
+            is only where the card starts, and it moves while the card is held. Drawn over the metal, in flat gold. */}
+        {plate && m.plate.mark && (
+          <svg role="img" aria-label={m.plate.mark.kind === "die" ? `Roll ${m.plate.mark.need} or higher` : "It changes while you hold it"} viewBox="0 0 100 100" style={{ ...abs, left: plate.x - 10, top: 55, width: 58, height: 58 }}>
+            <title>{m.plate.label}</title>
+            {m.plate.mark.kind === "die" ? (
+              <>
+                <polygon points={D8_HULL} fill={INK} stroke={INK} strokeWidth="8" strokeLinejoin="round" />
+                <polygon points="50,5 11,30 9,75" fill="#c98a00" /><polygon points="50,5 89,30 91,75" fill="#a56c00" /><polygon points="9,75 91,75 50,96" fill="#5c3b00" /><polygon points="50,5 9,75 91,75" fill={GOLD_HI} />
+                <text x="50" y="69" style={num(34)}>{m.plate.mark.need}+</text>
+              </>
+            ) : (
+              <>
+                <circle cx="50" cy="50" r="46" fill={INK} /><circle cx="50" cy="50" r="40" fill={GOLD_LO} /><circle cx="50" cy="50" r="34" fill={GOLD_HI} />
+                <path d="M34 27 H66 M34 73 H66" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+                <path d="M38 29 H62 C62 43 54 46 54 50 C54 54 62 57 62 71 H38 C38 57 46 54 46 50 C46 46 38 43 38 29 Z" fill="none" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+                <path d="M43 36 H57 Q55 43 50 46 Q45 43 43 36 Z M41 69 Q50 55 59 69 Z" fill={INK} />
+              </>
+            )}
+          </svg>
+        )}
         {/* COMPANION AND SET (m.pair, m.set; rcana3Model): two small medallions on the text box's top edge, either side of the tab. */}
         {!fullArt && m.pair && (
           <div role="img" aria-label={m.pair.label} title={m.pair.label} style={{ ...abs, left: 436, top: 422, width: 36, height: 36, boxSizing: "border-box", borderRadius: "50%", border: `2px solid ${GOLD}`, background: INK, overflow: "hidden", display: "grid", placeItems: "center" }}>
             <span style={{ gridArea: "1 / 1", fontFamily: CAPS, fontSize: 15, lineHeight: 1, letterSpacing: "0.04em", color: "#ffe9a6" }}>{m.pair.initials}</span>
-            {m.pair.art && <img src={m.pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ gridArea: "1 / 1", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" /* the face, not the feet */ }} />}
+            {m.pair.art && <img src={m.pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ gridArea: "1 / 1", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" /* the face, not the feet */, background: INK /* over the initials: they are for a card with no art */ }} />}
           </div>
         )}
         {!fullArt && m.set && (

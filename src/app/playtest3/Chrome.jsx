@@ -25,7 +25,7 @@ const SOCIALS = [
   { href: "https://farcaster.xyz/rl80", label: "Farcaster", icon: "/farcaster_logo.webp" },
 ];
 
-export default function Playtest3Chrome({ overlay = false, hidden = false }) {
+export default function Playtest3Chrome({ overlay = false, hidden = false, fountainHref = "/fountain" }) {
   return (
     <aside className={`${controls.page} ${overlay ? overlayStyles.overlay : "pt3-rail"}`} aria-label="Page controls" style={hidden ? { display: "none" } : undefined}>
       {/* Top: the way back to the fountain, then the music player, which opens
@@ -36,7 +36,7 @@ export default function Playtest3Chrome({ overlay = false, hidden = false }) {
             music. The table has its own ⛲ Fountain button in its button rows
             too, which is the one phones and tablets see. */}
         <Link
-          href="/fountain"
+          href={fountainHref}
           title="Back to the fountain"
           aria-label="Back to the fountain"
           style={{

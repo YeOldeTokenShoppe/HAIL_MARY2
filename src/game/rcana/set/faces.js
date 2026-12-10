@@ -439,7 +439,7 @@ export const FACES = [
   // },
   {
     id: "stablecoin",
-    design: "stablecoin", // prints as "Stablecoin" — the design's name
+    design: "stablecoin", // prints as "Money Market" — the design's name (Stablecoin until 2026-12-07)
     // PROVISIONAL number and rarity.
     number: 43,
     rarity: "Common",
@@ -447,7 +447,7 @@ export const FACES = [
     // and cost (2); the text carries the cash option and the yield.
     ability: "Sell for 3 coins, or bank 50 Prosperity.\nWhile held: collect 1 Liquidity each turn.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "It never moons. It never has to.",
+    flavor: "It never soars. It never has to.", // "It never moons" until 2026-12-07, when the Stablecoin became the Money Market
     printed: {},
   },
   {
@@ -492,7 +492,7 @@ export const FACES = [
   },
   {
     id: "exit-scam",
-    design: "scam", // prints as "Exit Scam" — the design's name
+    design: "scam", // prints as "The Swindle" — the design's name (Exit Scam until 2026-12-07)
     // PROVISIONAL number and rarity.
     number: 47,
     rarity: "Uncommon",
@@ -503,7 +503,7 @@ export const FACES = [
   },
   {
     id: "tech-wreck",
-    design: "techwreck", // prints as "Tech Rekt" — the design's name (Tech Wrecked until 2026-11-23)
+    design: "techwreck", // prints as "Tech Wreck" — the design's name (Tech Wrecked until 2026-11-23, Tech Rekt until 2026-12-07)
     // PROVISIONAL number and rarity.
     number: 48,
     rarity: "Uncommon",
@@ -730,7 +730,7 @@ export const FACES = [
   },
   {
     id: "the-perp",
-    design: "perp", // prints as "Perpetuals" — the design's name (was The Perp)
+    design: "perp", // prints as "Leveraged Fund" — the design's name (was The Perp, then Perpetuals until 2026-12-07)
     // Number per set/numbers.js; rarity PROVISIONAL (Common until tiers are set).
     number: 70,
     rarity: "Common",
@@ -1076,7 +1076,8 @@ export const FACES = [
     number: 75,
     rarity: "Uncommon",
     // Played when the market offers less than the price on a sale: the sale fills at the price. DRAFT lines.
-    ability: "When the market offers less than\nthe printed price, sell at the printed price.",
+    // 2026-12-07: "the printed price" became "an Asset's price". The sale fills at the price (the valuation, moved by the round's market), not at the printed number.
+    ability: "When the market offers less than\nan Asset's price, sell at the price.",
     flavor: "I can wait. The market cannot.",
     printed: {},
   },
@@ -1237,8 +1238,8 @@ export const FACES = [
   },
   {
     id: "airdrop",
-    design: "moneda", // prints as "The Airdrop" — the design's name (La Moneda in the lotería edition)
-    gloss: "The Airdrop",
+    design: "moneda", // prints as "The Windfall" — the design's name (The Airdrop until 2026-12-07; La Moneda in the lotería edition)
+    gloss: "The Windfall",
     // Number per set/numbers.js; rarity PROVISIONAL (Uncommon until tiers are set).
     number: 50,
     rarity: "Uncommon",
@@ -1383,7 +1384,7 @@ export const FACES = [
     rarity: "Common",
     // An Asset's line says what it sells for; the boxes print value (75) and cost (3). The text carries
     // the one protection (design: diversified). DRAFT line.
-    ability: "Diversified: Rug Pull and Tech Rekt\ncannot take it.",
+    ability: "Diversified: Rug Pull and Tech Wreck\ncannot take it.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
     flavor: "A little of everything, and nothing to brag about.",
     printed: {},
