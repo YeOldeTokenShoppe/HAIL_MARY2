@@ -125,7 +125,7 @@ function Interior({ musicPlaying, cubeFocused, onFocusCube, lighting, level, onL
   const [exitHovered, setExitHovered] = useState(false);
   useCursor(exitHovered && !cubeFocused);
   useEffect(() => { router.prefetch('/fountain?from=mission-interior'); }, [router]);
-  const { scene: source, animations } = useGLTF('/models/mission_interior2.glb?v=7be695b52958', '/draco/');
+  const { scene: source, animations } = useGLTF('/models/mission_interior.glb?v=7be695b52960', '/draco/');
   const { scene, flames, cubePosition, projectorPosition, target, home, arrivalStart, seatHome, seatTarget, exitTarget, cameraBounds, djHome, djTarget, djBounds } = useMemo(() => {
     const scene = cloneSkeleton(source);
     scene.updateMatrixWorld(true);

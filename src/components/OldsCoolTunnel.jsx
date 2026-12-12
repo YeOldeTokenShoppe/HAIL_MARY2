@@ -16,6 +16,7 @@ import { GEYSER_VERTEX_SHADER, GEYSER_FRAGMENT_SHADER, geyserUniforms } from '@/
 import { createLowRider, LOW_RIDER_MODEL_URL } from '@/lib/palmTreeDriveCar.mjs'
 import { createCandyEmeraldPaint } from '@/lib/palmTreeDrivePaint.mjs'
 import { loadHubCoaster } from '@/lib/hubCoaster.mjs'
+import { placeStreet, roundedPath } from '@/lib/streetStation.mjs'
 
 // How far below the camera path the road surface sits (world units). The low
 // rider is parked this far down so its tires touch the road.
@@ -23,13 +24,45 @@ const ROAD_DROP = 0.2
 // Multiplies the track's control points. The tunnel width, cart, road and
 // every pacing distance below are in world units, so a longer track means
 // more rail between stations at the same ride speed, not a faster ride.
-// 1 = the original loop (about 54 units); 2 = about 108.
-const TRACK_SCALE = 2
+// 1 = the original loop (about 54 units); 2 = about 104 (six shelves).
+// 7/3 (2026-12-11) adds room for a seventh shelf while keeping every ramp
+// 8 units long, as it was with six: the lap grows to about 121.
+const TRACK_SCALE = 7 / 3
 // Level shelves for the dioramas (ShelfTrack): each is exactly flat for this
 // many world units; the ramps between them share the rest of the loop. The
 // heights (world units, before VERTICAL_SCALE) set the climbs and drops.
 // /hub?spothelper=1 logs each shelf's curvePosition range.
-const SHELF = { length: 8, heights: [0, 4, 9, 13, 3, -4] }
+// One shelf per station, in ride order: Alchemy, Tulipmania, Gold Rush,
+// Oil Field, 1929 crash, dot-com crash, 2008 housing crisis (the lowest).
+// Stations name their shelf (gallery `shelf`), so these can change freely.
+const SHELF = { length: 8, heights: [0, 4, 9, 13, 3, -4, -6] }
+// The 2008 station is a street the ride drives down (houses.glb at full
+// size, `scale` model units to the world unit) instead of a diorama beside
+// the track: the cart comes up the orange van's street from the town's
+// southern edge, turns right at the corner where the three characters
+// stand, runs down the long street and turns left at its far end, leaving
+// by the street out of the town's top edge. `path` is in the glTF's own
+// (x, z), down the middle of each street, every inner point a corner of
+// `radius`; `focus` is the corner the station centres on (index into
+// path). The whole route is shelf 7 (see streetStation.mjs); `reverse`
+// drives it backwards. `place` puts it in the loop's plan (world units),
+// found by a search for the gentlest curves with no other part of the loop
+// passing through the town, so re-run that search if the path changes.
+const STREET = {
+  shelf: 7,
+  path: [
+    [75.8, -112],  // the van's street, beyond the town's southern edge (z -105)
+    [75.8, -5],    // the deal corner
+    [-24.2, -5],   // the long street's far end, turning left
+    [-24.2, 50],   // out past the town's top edge (z 44)
+  ],
+  focus: 1,
+  radius: 18,          // the turns (the streets are 20 wide)
+  scale: 8 / 159.07,   // the town's size: fixed, so a longer route does not shrink it
+  reverse: false,
+  place: { at: [-1.5, 2], angle: 0.393, lead: 3 },
+  sink: 0.01,          // the asphalt sits this far under the ride's road, so the two never flicker
+}
 // Full-frame bloom. Only pixels brighter than `threshold` glow: the wire
 // (x10), its points (x7) and authored emissives (ore x4.8) stay well above
 // it, while lit cloth under a 50-candela stage light stays below.
@@ -195,7 +228,7 @@ const STATION = {
   hold: 0.315,      // half-width of the window held at crawl (a gallery entry's `hold` overrides it)
   approach: 3.25,   // ramp length before the hold window (slowing down)
   release: 1.35,    // ramp length after it (speeding back up)
-  gaze: 0.9,        // how far the camera turns toward the station (1 = straight at it)
+  gaze: 0.9,        // how far the camera turns toward the station (1 = straight at it; a gallery entry's `gaze` overrides it, 0 keeps looking ahead)
   spot: 50,         // spotlight intensity (candela) once the station is lit
   spotLead: 4.9,    // the light switches on this far before the slow-down begins (entry `spotLead` overrides)
   spotRise: 0.11,   // and takes this long to come up (short = a stage light snapping on)
@@ -501,6 +534,198 @@ const _gusherCam = new THREE.Vector3()
 const _gusherPos = new THREE.Vector3()
 const _gloomColor = new THREE.Color()
 
+// The omen reveal (a gallery entry's `omens`): a lightning flash, then each
+// hidden node springs up out of the ground in turn, farthest from the cart
+// first, flaring red as it lands. Times in seconds.
+const OMENS = {
+  flashSky: 2.4,      // sky brightness at the flash's peak (over 1 blooms)
+  flashLight: 3,      // extra sky/sun light at the peak
+  first: 0.12,        // the first strike's length
+  second: [0.2, 0.3, 0.75], // the second strike: starts, lasts, peak (0..1)
+  lead: 0.15,         // the first sign starts this long into the flash
+  stagger: 0.09,      // each next sign starts this much later
+  rise: 0.55,         // a sign's spring up
+  overshoot: 2.2,     // how far past full height the spring throws it
+  glow: '#ff1a10',    // the flare's colour
+  glowPeak: 4,        // its emissive intensity as the sign lands (bloom starts near 1.8)
+  glowFade: 1.6,      // and how long it takes to die away
+}
+// Traffic round a block (a gallery entry's `traffic`). Each vehicle is
+// re-parented under a pivot at the middle of its footprint (so it turns about
+// its centre) and each wheel under a pivot at its hub (so it spins in place).
+// The vehicles' fronts are their local -Z (the asset pack's convention).
+function buildTraffic(model, cfg) {
+  const loop = roundedPath(cfg.loop, cfg.radius, { closed: true })
+  // Measure in the model's own space. Re-parenting (attach) refreshes the
+  // world matrices of everything above, so take them fresh now and convert
+  // every measurement back through the model, or later vehicles would be
+  // placed in a different space from the first.
+  model.updateWorldMatrix(true, true)
+  const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert()
+  const box = new THREE.Box3(), centre = new THREE.Vector3()
+  const found = []
+  model.traverse((child) => { if (child.name.includes(cfg.match) && child.parent === model) found.push(child) })
+  const angle = (v) => Math.atan2(-v.z, v.x) // a rotation about +Y adds to this
+  const cars = found.map((node) => {
+    box.setFromObject(node).applyMatrix4(toModel)
+    box.getCenter(centre)
+    const pivot = new THREE.Group()
+    pivot.name = `${node.name}_Drive`
+    model.add(pivot)
+    pivot.position.set(centre.x, 0, centre.z)
+    pivot.updateMatrixWorld(true)
+    pivot.attach(node)
+    const front = new THREE.Vector3(0, 0, -1).applyQuaternion(node.quaternion).setY(0).normalize()
+    const wheels = []
+    node.children.filter((c) => /wheel/i.test(c.name)).forEach((wheel) => {
+      box.setFromObject(wheel)
+      const hub = node.worldToLocal(box.getCenter(new THREE.Vector3())) // world to the vehicle's own space
+      const size = box.applyMatrix4(toModel).getSize(new THREE.Vector3()) // model units, like the speed
+      const spin = new THREE.Group()
+      spin.name = `${wheel.name}_Spin`
+      node.add(spin)
+      spin.position.copy(hub)
+      spin.updateMatrixWorld(true)
+      spin.attach(wheel)
+      wheels.push({ spin, radius: Math.max(size.y / 2, 0.05) })
+    })
+    // Where it was parked, as a distance round the block.
+    let best = 0, bestD = Infinity
+    for (let s = 0; s < loop.length; s += 1) {
+      const d = loop.at(s).point.distanceToSquared(pivot.position)
+      if (d < bestD) { bestD = d; best = s }
+    }
+    return { pivot, wheels, home: best, base: angle(front), front, start: 0, s: 0, rolled: 0, way: 1 }
+  })
+  // In the order they were parked, alternate directions (`both`), then
+  // spread each direction's vehicles evenly round the block.
+  cars.sort((a, b) => a.home - b.home)
+  cars.forEach((car, i) => { car.way = cfg.both && i % 2 ? -1 : 1 })
+  for (const way of [1, -1]) {
+    const group = cars.filter((car) => car.way === way)
+    group.forEach((car, i) => { car.start = group[0].home + (i * loop.length) / group.length })
+  }
+  const yieldAt = cfg.yield ? new THREE.Vector3(cfg.yield.at[0], 0, cfg.yield.at[1]) : null
+  return {
+    cfg, loop, cars, model, yieldAt,
+    point: new THREE.Vector3(), dir: new THREE.Vector3(), next: new THREE.Vector3(), cart: new THREE.Vector3(),
+    last: Infinity,
+  }
+}
+// Speed factor at distance `s` round the block: down to `cornerSpeed` through
+// each turn, easing over `brake` model units either side. Every vehicle
+// shares it, so none can catch the one ahead.
+function trafficPace(traffic, s) {
+  const { cfg, loop } = traffic
+  const half = (Math.PI / 4) * cfg.radius // half a quarter turn
+  const brake = cfg.brake ?? 12
+  let factor = 1
+  for (const at of loop.cornerAt) {
+    if (at == null) continue
+    let d = Math.abs((((s - at) % loop.length) + loop.length) % loop.length)
+    d = Math.min(d, loop.length - d)
+    const x = Math.min(Math.max((d - half) / brake, 0), 1)
+    factor = Math.min(factor, (cfg.cornerSpeed ?? 0.5) + (1 - (cfg.cornerSpeed ?? 0.5)) * x * x * (3 - 2 * x))
+  }
+  return factor
+}
+// Where a vehicle at `s` going `way` sits in its lane (to the right of travel).
+function lanePoint(traffic, s, way, out, travel) {
+  const { cfg, loop, dir } = traffic
+  loop.at(s, out, dir)
+  travel.copy(dir).multiplyScalar(way)
+  return out.set(out.x - travel.z * cfg.lane, 0, out.z + travel.x * cfg.lane)
+}
+function driveTraffic(traffic, time, camera) {
+  const { cfg, loop, cars, point, next, cart, yieldAt } = traffic
+  const travel = traffic.travel ?? (traffic.travel = new THREE.Vector3())
+  // The station's clock restarts on each pass: put everyone back.
+  if (time < traffic.last) for (const car of cars) { car.s = car.start; car.rolled = 0 }
+  const dt = Math.max(time - (Number.isFinite(traffic.last) ? traffic.last : time), 0)
+  traffic.last = time
+  // The cart, in the model's space, for the give-way at `yield`.
+  const cartNear = yieldAt && camera
+    && traffic.model.worldToLocal(cart.copy(camera.position)).setY(0).distanceTo(yieldAt) < cfg.yield.cart
+  const L = loop.length
+  const ahead = (from, to, way) => ((((to - from) * way) % L) + L) % L // distance along travel
+  for (const car of cars) {
+    let step = cfg.speed * trafficPace(traffic, car.s) * dt
+    // Keep a gap to the next vehicle going the same way.
+    for (const other of cars) {
+      if (other === car || other.way !== car.way) continue
+      step = Math.min(step, Math.max(ahead(car.s, other.s, car.way) - (cfg.gap ?? 16), 0))
+    }
+    // Give way: a vehicle that `yield.ways` applies to waits outside the
+    // give-way circle while the cart is in its turn; one already in it clears.
+    if (cartNear && cfg.yield.ways.includes(car.way) && step > 0) {
+      const now = lanePoint(traffic, car.s, car.way, point, travel).distanceTo(yieldAt)
+      const then = lanePoint(traffic, car.s + step * car.way, car.way, next, travel).distanceTo(yieldAt)
+      if (now >= cfg.yield.radius && then < cfg.yield.radius) step = 0
+    }
+    car.s += step * car.way
+    car.rolled += step
+    lanePoint(traffic, car.s, car.way, point, travel)
+    car.pivot.position.set(point.x, car.pivot.position.y, point.z)
+    car.pivot.rotation.y = Math.atan2(-travel.z, travel.x) - car.base
+    for (const { spin, radius } of car.wheels) spin.rotation.x = -car.rolled / radius
+  }
+}
+
+// House lights `time` seconds after the station lit: off by day, up warm
+// with the storm, then each house flickers and goes dark at its offAt.
+function setHouseLights({ cfg, houses }, time) {
+  const x = Math.min(Math.max((time - cfg.on.at) / Math.max(cfg.on.over, 0.01), 0), 1)
+  const up = x * x * (3 - 2 * x)
+  for (const house of houses) {
+    let level = up
+    const toOff = house.offAt - time
+    if (toOff <= 0) level = 0
+    else if (toOff < cfg.off.flicker) {
+      // Stutter in 60 ms steps, dropping out more often near the end.
+      const step = Math.floor((time + house.seed) / 0.06)
+      const noise = (Math.sin(step * 12.9898 + house.seed * 78.233) * 43758.5453) % 1
+      level *= Math.abs(noise) > toOff / cfg.off.flicker * 0.9 ? 0.05 : 1
+    }
+    for (const m of house.materials) m.emissiveIntensity = cfg.intensity * level
+  }
+}
+function hideOmens(omens) {
+  omens.start = null
+  for (const sign of omens.signs) {
+    sign.pivot.visible = false
+    sign.pivot.scale.set(1, 1, 1)
+    for (const m of sign.materials) m.emissiveIntensity = 0
+  }
+}
+// Order the wave from the far end of the street toward the cart.
+function startOmens(omens, time, camera) {
+  omens.start = time
+  const at = new THREE.Vector3()
+  const order = omens.signs.map((sign) => ({ sign, d: camera ? sign.pivot.getWorldPosition(at).distanceTo(camera.position) : 0 }))
+  order.sort((a, b) => b.d - a.d)
+  order.forEach(({ sign }, i) => { sign.delay = OMENS.lead + i * OMENS.stagger })
+}
+// Pose the signs `elapsed` seconds into the reveal; returns the flash (0..1).
+function revealOmens(omens, elapsed) {
+  const c1 = OMENS.overshoot, c3 = c1 + 1
+  for (const sign of omens.signs) {
+    const p = (elapsed - sign.delay) / OMENS.rise
+    sign.pivot.visible = p > 0
+    if (p <= 0) continue
+    const x = Math.min(p, 1) - 1 // ease-out-back: past full height, then back
+    sign.pivot.scale.set(1, Math.max(1 + c3 * x * x * x + c1 * x * x, 0.001), 1)
+    const q = Math.min((elapsed - sign.delay - OMENS.rise * 0.6) / OMENS.glowFade, 1)
+    const glow = q < 0 ? Math.min(p / 0.6, 1) : (1 - q) * (1 - q)
+    for (const m of sign.materials) m.emissiveIntensity = OMENS.glowPeak * glow
+  }
+  const pulse = (t, start, len, peak) => {
+    const x = (t - start) / len
+    return x < 0 || x > 1 ? 0 : peak * (1 - x) * (1 - x)
+  }
+  const [s2, l2, k2] = OMENS.second
+  return Math.max(pulse(elapsed, 0, OMENS.first, 1), pulse(elapsed, s2, l2, k2))
+}
+
 // A scripted station (entry `sequence`), timed in seconds after the station
 // lights, advanced like the mixers (a paused ride still plays it out):
 //   idle                 the rig's looping clip from the reveal
@@ -514,6 +739,66 @@ const _gloomColor = new THREE.Color()
 //                        crossfaded in turn, then back to idle
 // Returns a mixer entry for FloatingGallery.mixers: `restart` resets it on
 // each reveal, `tick` runs the timeline, `shake` is read by the frame loop.
+// A cast: several characters in one export, each with its own clips (an
+// NLA track per character), played as a list of beats. A beat names the
+// clip each character plays; it lasts `times` loops of its first clip (or
+// `for` seconds), and the last beat holds until the station goes dark. A
+// clip named in two beats in a row keeps playing through the change; the
+// rest cross-fade over `fade` seconds. Everything runs on one mixer, so
+// clips that start in the same beat stay frame-locked: give a partner clip
+// `syncTo` and it is stretched to the other's length so their loops line up
+// (a handshake). Clips missing from the export are skipped with a warning.
+function buildCast(info, model, animations, root) {
+  const cast = info.cast
+  const byName = (name) => animations.find((clip) => clip.name === name)
+  const mixer = new THREE.AnimationMixer(model)
+  mixer.timeScale = info.animationSpeed ?? 1
+  const fade = cast.fade ?? 0.4
+  const beats = cast.beats.map((beat) => {
+    const actions = []
+    for (const item of beat.play) {
+      const { name, syncTo } = typeof item === 'string' ? { name: item } : item
+      const clip = byName(name)
+      if (!clip) { console.warn(`Station ${info.year}: cast clip not found: ${name} (shipped: ${animations.map((c) => c.name).join(', ')})`); continue }
+      if (syncTo) {
+        const other = byName(syncTo)
+        if (other) clip.duration = other.duration
+      }
+      actions.push(mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity))
+    }
+    const lead = actions[0]
+    const length = beat.for ?? (lead ? (beat.times ?? 1) * lead.getClip().duration : 0)
+    return { actions, length }
+  })
+  const entry = { mixer, root, delay: 0, delayRemaining: 0, wasVisible: false, restart: null, tick: null, shake: 0 }
+  let index = -1
+  let endsAt = Infinity // in clip seconds (mixer time)
+  let time = 0
+  const enter = (i) => {
+    const prev = beats[index]?.actions ?? []
+    const next = beats[i].actions
+    for (const action of prev) if (!next.includes(action)) action.fadeOut(fade)
+    for (const action of next) {
+      if (prev.includes(action)) continue
+      action.reset().play()
+      if (index >= 0) action.fadeIn(fade)
+    }
+    index = i
+    endsAt = i < beats.length - 1 ? time + beats[i].length : Infinity
+  }
+  entry.restart = () => {
+    mixer.stopAllAction()
+    index = -1
+    time = 0
+    if (beats.length) enter(0)
+  }
+  entry.tick = (dt) => {
+    time += dt * mixer.timeScale
+    while (time >= endsAt) enter(index + 1)
+  }
+  return entry
+}
+
 function buildSequence(info, model, animations, root, gusher) {
   const seq = info.sequence
   const byName = (name) => animations.find((clip) => clip.name === name)
@@ -638,7 +923,7 @@ class FloatingGallery extends THREE.Group {
         year: 'ALCHEMY',
         description: 'The first station',
         spotLead: 1.0,        // light strikes ~3 s later than the default 4.9 (full speed: ~0.92 units/s)
-        curvePosition: 0.038, // shelf 1 mid (see SHELF; ?spothelper=1 logs every shelf's range)
+        shelf: 1,             // see SHELF; ?spothelper=1 logs every shelf's range
         width: 3.5,
         height: 3.5,
         radialOffset: -2.1,      // Distance from center of tunnel (sign = side)
@@ -664,7 +949,8 @@ class FloatingGallery extends THREE.Group {
         // clouds over when the bubble pops: clip time 6.3 s at a third speed,
         // after the 3 s opening hold, is ~22 s after the station lights.
         daylight: { gloom: { at: 22, over: 5 } },
-        curvePosition: 0.180, // shelf 2
+        shelf: 2,
+        shelfOffset: -1.9,    // world units before the shelf's middle (was curvePosition 0.180)
         width: 3.5,
         height: 3.5,
         radialOffset: 2.2,
@@ -693,7 +979,7 @@ class FloatingGallery extends THREE.Group {
         year: 'GOLD RUSH',
         description: 'Everyone digs; a few strike it rich.',
         spotLead: 2.1,        // light strikes ~3 s later than the default 4.9
-        curvePosition: 0.362, // shelf 3
+        shelf: 3,
         width: 3.5,
         height: 3.5,
         radialOffset: -2.1,   // same side as Alchemy (stations alternate)
@@ -750,13 +1036,115 @@ class FloatingGallery extends THREE.Group {
           dawnDelay: 4.6,     // the sky stays dark for ~5 s after the light strikes, then day comes up
         },
         focusPoint: [0.45, 0.45, 0.1], // low on the derrick itself: the wildcatter lands beside the HUD, the plume's cap stays in frame
-        curvePosition: 0.522, // shelf 4
+        shelf: 4,
         width: 3.5,
         height: 3.5,
         radialOffset: 1.7,    // same side as Tulipmania
         angle: -Math.PI,
         verticalOffset: 0.3,  // the sand (0.65 below the fitted centre) sits just under eye level
-        rotateY: -Math.PI / 0.7
+        rotateY: -Math.PI / 0.7 + Math.PI // turned 180° (2026-12-12) after the street station reshaped the loop
+      },
+      // Shelf 5 (left side): the 1929 stock market crash. Model to come.
+      // {
+      //   model: '/models/crash1929.glb?v=1',
+      //   year: '1929',
+      //   description: '',
+      //   shelf: 5,
+      //   width: 3.5,
+      //   height: 3.5,
+      //   radialOffset: -2.1,
+      //   angle: -Math.PI,
+      //   verticalOffset: 0.3,
+      //   rotateY: Math.PI / 0.7
+      // },
+      // Shelf 6 (right side): the dot-com crash. Model to come.
+      // {
+      //   model: '/models/dotcom.glb?v=1',
+      //   year: 'DOT-COM',
+      //   description: '',
+      //   shelf: 6,
+      //   width: 3.5,
+      //   height: 3.5,
+      //   radialOffset: 1.7,
+      //   angle: -Math.PI,
+      //   verticalOffset: 0.3,
+      //   rotateY: -Math.PI / 0.7
+      // },
+      {
+        // 2008 housing crisis: a suburban street. The export carries three
+        // clips on its characters; only the talking loop plays for now.
+        // The ride drives through it: placed by STREET, not beside the track,
+        // so it has no radialOffset or rotation. The cart crawls through the
+        // turn, past the characters on the corner.
+        model: '/models/houses.glb?v=5',
+        street: true,
+        // The agent (Root) talks while the two homeowners nod; she and the
+        // homeowner on Root.002 shake hands once, then all three go back to
+        // the conversation until the cart is gone. shakeHands2 is stretched
+        // to shakeHands' length so the two stay in step (author them over
+        // the same frames in Blender).
+        cast: {
+          fade: 0.4,
+          beats: [
+            { play: ['talking', 'headNod', 'headnod2'], times: 2 }, // two of the agent's talking loops
+            { play: ['shakeHands', { name: 'shakeHands2', syncTo: 'shakeHands' }, 'headNod'], times: 1 },
+            { play: ['talking', 'headNod', 'headnod2'] }, // the last beat holds
+          ],
+        },
+        year: 'HOUSING CRISIS',
+        description: 'Everyone buys a house; the loans come due.',
+        focusPoint: [75.4, 2.5, 2.7], // the three characters, in exported scene coordinates
+        shelf: 7,             // must be STREET.shelf
+        hold: 0.6,            // crawl from just before the turn to just after it
+        gaze: 0,              // the camera keeps looking down the street, not at the characters
+        // Every For Sale sign but the deal house's stays hidden until the
+        // sky has fully turned (see the gloom below), then they strike in a
+        // flash: the market has gone. `at` is seconds after the station
+        // lights; leave it out to show them half way into the gloom.
+        omens: { prefix: 'ForSaleSign', keep: ['ForSaleSign'], at: 35 },
+        // Traffic: every vehicle (nodes named *_seperate_*) drives round the
+        // block in the lane away from the cart, so they pass it like oncoming
+        // traffic instead of through its turn. `loop` is the block's street
+        // centrelines (model x, z) in driving order, `lane` the offset to the
+        // right of travel, `speed` model units per second. Where they were
+        // parked only decides their order round the block.
+        traffic: {
+          match: '_seperate_',
+          loop: [[-24.2, -5], [75.8, -5], [75.8, -59.7], [-24.2, -59.7]],
+          radius: 10,
+          lane: 5,
+          speed: 6,
+          cornerSpeed: 0.45, // fraction of `speed` through the turns
+          brake: 12,         // model units to slow into, and speed out of, a turn
+          both: true,        // every other vehicle (in parked order) drives the other way
+          gap: 16,           // the closest one follows another going the same way
+          // Going the cart's way round the deal corner takes the inside lane,
+          // across the cart's turn: those vehicles (way -1) wait outside
+          // `radius` of the corner while the cart is within `cart` of it.
+          yield: { at: [70.5, -10.3], radius: 20, cart: 40, ways: [-1] },
+        },
+        // House lights (Windows1, Windows2…; one mesh per house): they come on
+        // warm as the storm rolls in, then go out house by house after the
+        // signs strike, each flickering first. Seconds after the station lights.
+        lights: {
+          prefix: 'Windows',
+          color: '#ffb35c',
+          intensity: 1.6,           // over ~1.8 blooms (see BLOOM)
+          on: { at: 31, over: 3 },  // with the gloom
+          off: { at: 39, every: 0.7, flicker: 0.6 }, // first one out at 39 s, then every 0.7 s or so
+        },
+        width: 3.5,           // sizes the stage light and the sun's placement only
+        height: 3.5,
+        // The sun lights the street, so no stage light (it blew out the
+        // fences beside the track on top of the daylight).
+        spotPower: 0,
+        // A sunny afternoon that clouds over once the cart is through the
+        // turn: the front of the cart reaches the corner ~28 s after the
+        // street lights and crawls round it until ~37 s, so the sky starts
+        // to go at 31 s and is fully overcast at 35 s, as the omens strike.
+        // Sun and sky are kept low so white fences and the pale trees and
+        // van stay under the bloom threshold (1.8).
+        daylight: { gloom: { at: 31, over: 4 }, sunIntensity: 1.0, skyIntensity: 0.7 },
       },
     //   {
     //     url: '/carousel_images/img12.jpg',
@@ -906,22 +1294,64 @@ class FloatingGallery extends THREE.Group {
     this.lastT = null
     this.helpers = [] // SpotLightHelpers when ?spothelper=1
     this.daylight = 0 // 0..1, strongest daylight station at the ride position (setRide)
+    this.flash = 0 // 0..1, lightning from an omen reveal (update)
     this.gloom = 0 // 0..1, that station's overcast mix (update)
     this.shake = 0 // camera shake requested by a scripted station this frame (update)
     this.daylightStation = null
     
+    // A station names its shelf (`shelf`, 1-based, plus an optional
+    // `shelfOffset` in world units along the track); the image planes still
+    // give a raw lap fraction as `curvePosition`.
+    const spans = curve.shelfSpans ? curve.shelfSpans() : []
+    const rideU = (info) => {
+      const span = info.shelf ? spans[info.shelf - 1] : null
+      if (!span) return info.curvePosition
+      // A drive-through street centres on its corner, not its middle.
+      const offset = (info.street && curve.street ? curve.street.cornerOffset : 0) + (info.shelfOffset ?? 0)
+      const u = span.mid + frac(offset)
+      return ((u % 1) + 1) % 1
+    }
+
     this.imageData.forEach((imageInfo, i) => {
+      const u = rideU(imageInfo)
       const position = new THREE.Vector3()
       const tangent = new THREE.Vector3()
       const normal = new THREE.Vector3()
       const binormal = new THREE.Vector3()
       
-      curve.getPointAt(imageInfo.curvePosition, position)
-      curve.getTangentAt(imageInfo.curvePosition, tangent)
+      curve.getPointAt(u, position)
+      curve.getTangentAt(u, tangent)
       
       normal.crossVectors(tangent, new THREE.Vector3(0, 1, 0)).normalize()
       binormal.crossVectors(tangent, normal)
       
+      // A drive-through street: the model is placed by STREET, and the
+      // station's position (stage light, sun, the camera's gaze) is its
+      // focus point; the light is pulled toward the track from there.
+      if (imageInfo.street && curve.street) {
+        const trackPoint = position.clone()
+        position.fromArray(imageInfo.focusPoint ?? [0, 0, 0]).applyMatrix4(curve.street.matrix)
+        const towardTrack = trackPoint.sub(position).setY(0)
+        if (towardTrack.lengthSq() < 1e-6) towardTrack.copy(normal)
+        towardTrack.normalize()
+        const root = this.buildStation({ ...imageInfo, placement: curve.street.matrix }, position, tangent, towardTrack)
+        root.userData = { ...root.userData, initPosition: root.position.clone(), year: imageInfo.year, floatOffset: 0, floatSpeed: 0, floatAmplitude: 0 }
+        root.visible = false
+        this.add(root)
+        this.images.push(root)
+        this.stations.push({
+          u,
+          hold: imageInfo.hold ?? STATION.hold,
+          spotLead: imageInfo.spotLead ?? STATION.spotLead,
+          gaze: imageInfo.gaze,
+          street: true,
+          spotPower: imageInfo.spotPower, // stage light candela (STATION.spot when unset)
+          position: root.userData.focusTarget, spot: root.userData.spot, root,
+          daylight: root.userData.daylight,
+        })
+        return
+      }
+
       const xOffset = Math.cos(imageInfo.angle) * imageInfo.radialOffset
       const zOffset = Math.sin(imageInfo.angle) * imageInfo.radialOffset
       
@@ -945,7 +1375,7 @@ class FloatingGallery extends THREE.Group {
         this.add(root)
         this.images.push(root)
         this.stations.push({
-          u: imageInfo.curvePosition,
+          u,
           hold: imageInfo.hold ?? STATION.hold,
           spotLead: imageInfo.spotLead ?? STATION.spotLead,
           position: root.userData.focusTarget, spot: root.userData.spot, root,
@@ -1187,9 +1617,16 @@ class FloatingGallery extends THREE.Group {
         this.helpers.push(helper)
       }
     }
-    root.rotation.y += info.rotateY !== undefined ? info.rotateY : Math.PI
-    root.rotation.x += info.rotateX || 0
-    root.rotation.z += info.rotateZ || 0
+    if (info.placement) {
+      // Placed in world space by its matrix (a drive-through street): the
+      // root stays at the origin, unrotated, and the fit group carries it.
+      root.position.set(0, 0, 0)
+      root.rotation.set(0, 0, 0)
+    } else {
+      root.rotation.y += info.rotateY !== undefined ? info.rotateY : Math.PI
+      root.rotation.x += info.rotateX || 0
+      root.rotation.z += info.rotateZ || 0
+    }
 
     if (!this.dracoLoader) {
       this.dracoLoader = new DRACOLoader()
@@ -1218,8 +1655,13 @@ class FloatingGallery extends THREE.Group {
       const centre = box.getCenter(new THREE.Vector3())
       const fit = new THREE.Group()
       fit.name = 'StationFit'
-      fit.scale.setScalar(scale)
-      model.position.sub(centre)
+      if (info.placement) {
+        fit.matrixAutoUpdate = false
+        fit.matrix.copy(info.placement)
+      } else {
+        fit.scale.setScalar(scale)
+        model.position.sub(centre)
+      }
       fit.add(model)
       model.traverse((child) => {
         if (!child.isMesh) return
@@ -1295,8 +1737,99 @@ class FloatingGallery extends THREE.Group {
           this.gushers.push(gusherRecord)
         }
       }
+      // Omens: nodes hidden until a set time after the station lights, then
+      // revealed in a lightning flash: each springs up out of the ground,
+      // farthest from the cart first, flaring red as it lands (see
+      // revealOmens and the gloom clock in update). Names as exported; the
+      // loader drops the dots, so 'ForSaleSign.010' matches ForSaleSign010.
+      if (info.traffic) root.userData.traffic = buildTraffic(model, info.traffic)
+      // House lights (see the housing entry's `lights`): each named mesh gets
+      // its own copy of its material with a plain emissive (no map), so a
+      // whole house's windows glow, and fade, as one.
+      if (info.lights) {
+        const cfg = info.lights
+        const prefix = THREE.PropertyBinding.sanitizeNodeName(cfg.prefix)
+        const houses = []
+        model.traverse((child) => {
+          if (!child.name.startsWith(prefix) || !/^\d+$/.test(child.name.slice(prefix.length))) return
+          const materials = []
+          child.traverse((mesh) => {
+            if (!mesh.isMesh) return
+            const own = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((m) => {
+              const c = m.clone()
+              if (c.emissive) c.emissive.set(cfg.color)
+              c.emissiveMap = null
+              c.emissiveIntensity = 0
+              this.materials.push(c)
+              materials.push(c)
+              return c
+            })
+            mesh.material = Array.isArray(mesh.material) ? own : own[0]
+          })
+          houses.push({ materials })
+        })
+        // A fixed shuffle (the same every pass) decides which house goes first;
+        // each also gets its own small delay and flicker seed.
+        let r = 11
+        const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280 }
+        const order = houses.map((h) => ({ h, k: rand() })).sort((a, b) => a.k - b.k)
+        order.forEach(({ h }, i) => {
+          h.offAt = cfg.off.at + i * cfg.off.every + rand() * cfg.off.every * 0.5
+          h.seed = rand() * 100
+        })
+        root.userData.lights = { cfg, houses }
+      }
+      if (info.omens) {
+        const clean = (name) => THREE.PropertyBinding.sanitizeNodeName(name)
+        const prefix = clean(info.omens.prefix)
+        const keep = new Set((info.omens.keep || []).map(clean))
+        const found = []
+        model.traverse((child) => {
+          if (!child.name.startsWith(prefix) || keep.has(child.name)) return
+          if (!/^\d*$/.test(child.name.slice(prefix.length))) return // ForSaleSign, ForSaleSign001… only
+          found.push(child)
+        })
+        model.updateMatrixWorld(true)
+        const box = new THREE.Box3()
+        const base = new THREE.Vector3()
+        const signs = found.map((node) => {
+          // A pivot at the foot of the sign, so scaling it grows the sign up
+          // out of the lawn instead of out of its middle.
+          box.setFromObject(node)
+          box.getCenter(base)
+          base.y = box.min.y
+          const parent = node.parent
+          const pivot = new THREE.Group()
+          pivot.name = `${node.name}_Pivot`
+          parent.add(pivot)
+          pivot.position.copy(parent.worldToLocal(base.clone()))
+          pivot.updateMatrixWorld(true)
+          pivot.attach(node)
+          pivot.visible = false
+          // Own materials, so the red flare does not light every house that
+          // shares the sign's material.
+          const materials = []
+          node.traverse((child) => {
+            if (!child.isMesh) return
+            const own = (Array.isArray(child.material) ? child.material : [child.material]).map((m) => {
+              const c = m.clone()
+              if (c.emissive) c.emissive.set(OMENS.glow)
+              c.emissiveIntensity = 0
+              this.materials.push(c)
+              materials.push(c)
+              return c
+            })
+            child.material = Array.isArray(child.material) ? own : own[0]
+          })
+          return { pivot, materials, delay: 0 }
+        })
+        root.userData.omens = { signs, at: info.omens.at, start: null }
+      }
       // Large sets can frame a performer instead of their bounding-box centre.
-      if (info.focusPoint) {
+      if (info.focusPoint && info.placement) {
+        root.userData.focusTarget.fromArray(info.focusPoint).applyMatrix4(info.placement)
+        spot.target.position.copy(root.userData.focusTarget)
+      } else if (info.focusPoint) {
         model.localToWorld(root.userData.focusTarget.fromArray(info.focusPoint))
         spot.target.position.copy(root.userData.focusTarget)
       }
@@ -1314,7 +1847,9 @@ class FloatingGallery extends THREE.Group {
       // that node's hierarchy, `syncTo` gives it another clip's duration.
       // A scripted station builds its own mixer (buildSequence) in place of
       // the per-clip mixers below.
-      const sequenced = info.sequence ? buildSequence(info, model, gltf.animations || [], root, gusherRecord) : null
+      const sequenced = info.sequence ? buildSequence(info, model, gltf.animations || [], root, gusherRecord)
+        : info.cast ? buildCast(info, model, gltf.animations || [], root)
+        : null
       if (sequenced) this.mixers.push(sequenced)
       // An entry's `spin` lists nodes turned by script ({ node, axis, rpm });
       // their own (static) Scene-export clips are skipped so they cannot
@@ -1404,7 +1939,7 @@ class FloatingGallery extends THREE.Group {
     this.stations.forEach((s, i) => {
       const on = strikeOffset(i, this.stations)
       const w = spotWeight(u, s, on)
-      if (s.spot) s.spot.intensity = STATION.spot * w
+      if (s.spot) s.spot.intensity = (s.spotPower ?? STATION.spot) * w
       s.root.visible = w > 0
       if (s.daylight) {
         const d = daylightWeight(u, s, on)
@@ -1467,11 +2002,18 @@ class FloatingGallery extends THREE.Group {
         mesh.lookAt(cam.x, at.y, cam.z)
       }
     }
+    this.flash = 0 // lightning this frame, 0..1 (omens; read by the frame loop)
     for (const s of this.stations) {
       if (!s.daylight) continue
       const day = s.daylight
       // Gloom clock: counts from the reveal, like the mixers.
-      if (!s.root.visible) { day.wasVisible = false; day.gloomMix = 0; continue }
+      if (!s.root.visible) {
+        day.wasVisible = false
+        day.gloomMix = 0
+        const omens = s.root.userData.omens
+        if (omens && omens.start !== null) hideOmens(omens)
+        continue
+      }
       if (!day.wasVisible) { day.wasVisible = true; day.gloomTime = 0 }
       day.gloomTime += dt
       let g = 0
@@ -1480,6 +2022,20 @@ class FloatingGallery extends THREE.Group {
         g = x * x * (3 - 2 * x)
       }
       day.gloomMix = g
+      // Omens arrive at their own time (seconds after the station lights),
+      // or else once the sky is half way to overcast.
+      const omens = s.root.userData.omens
+      let flash = 0
+      if (omens) {
+        const due = omens.at != null ? day.gloomTime >= omens.at : g >= 0.5
+        if (due && omens.start === null) startOmens(omens, day.gloomTime, camera)
+        if (omens.start !== null) flash = revealOmens(omens, day.gloomTime - omens.start)
+      }
+      if (flash > this.flash) this.flash = flash
+      const lights = s.root.userData.lights
+      if (lights) setHouseLights(lights, day.gloomTime)
+      const traffic = s.root.userData.traffic
+      if (traffic) driveTraffic(traffic, day.gloomTime, camera)
       if (!day.props.visible) continue
       for (const cloud of day.clouds) {
         const { base, phase, speed, scale } = cloud.userData
@@ -1493,6 +2049,12 @@ class FloatingGallery extends THREE.Group {
       day.sky.color.copy(day.baseSkyColor).lerp(_gloomColor.set(day.storm.skyColor), g)
       day.sky.groundColor.copy(day.baseGroundColor).lerp(_gloomColor.set(day.storm.groundColor), g)
       day.dome.color.set('#ffffff').lerp(_gloomColor.setStyle(day.storm.dome, THREE.LinearSRGBColorSpace), g)
+      // Lightning: the sky and the lights blaze for the flash.
+      if (flash > 0) {
+        day.dome.color.lerp(_gloomColor.setScalar(OMENS.flashSky), flash)
+        day.sky.intensity += OMENS.flashLight * flash
+        day.sun.intensity += OMENS.flashLight * 0.6 * flash
+      }
       for (const material of day.sunMaterials) material.opacity *= 1 - g
     }
     this.images.forEach((image) => {
@@ -1542,10 +2104,26 @@ class WireTunnel extends THREE.LineSegments {
 
     // The plan of the loop comes from the original points; the heights are
     // replaced by the shelf profile (the points' own y is no longer used).
-    const curve = new ShelfTrack(
-      basePoints.map(p => ({ x: p.x * TRACK_SCALE, z: p.z * TRACK_SCALE })),
-      { shelfLength: SHELF.length, heights: SHELF.heights.map(h => h * VERTICAL_SCALE) }
-    )
+    // The street station's route is spliced in after the last point (it sits
+    // where the loop closes) and pins its shelf; see STREET.
+    const plan = basePoints.map(p => ({ x: p.x * TRACK_SCALE, z: p.z * TRACK_SCALE }))
+    const shelfHeights = SHELF.heights.map(h => h * VERTICAL_SCALE)
+    let street = null
+    let fixed = null
+    if (STREET) {
+      street = placeStreet(STREET, {
+        shelfLength: SHELF.length,
+        y: shelfHeights[STREET.shelf - 1] - ROAD_DROP - STREET.sink,
+      })
+      plan.push(street.leadIn)
+      fixed = { shelf: STREET.shelf - 1, from: plan.length, to: plan.length + street.points.length - 1 }
+      plan.push(...street.points, street.leadOut)
+    }
+    const curve = new ShelfTrack(plan, {
+      shelfLength: SHELF.length, heights: shelfHeights, fixed,
+      type: street ? 'centripetal' : 'catmullrom', // see ShelfTrack
+    })
+    curve.street = street
     if (smoothPath) curve.updateArcLengths()
     LAP = curve.getLength()
     // Rings per lap; scaled with the track so their spacing stays the same.
@@ -1811,7 +2389,7 @@ class FlyThrough {
     // slow-down). The blend is on the look target, so the camera still
     // rides the track and settles back to forward on the way out.
     const { station, weight } = stationAt(lookAtA, this.stations)
-    const gaze = station ? weight * STATION.gaze : 0
+    const gaze = station ? weight * (station.gaze ?? STATION.gaze) : 0
 
     this.curve.getPointAt(cameraA, this.camera.position)
     this.curve.getPointAt(lookAtA, this.la)
@@ -2077,9 +2655,15 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
     scene.add(vehicle)
     const showShip = () => { vehicle.add(wireTunnel.ship); wireTunnel.ship.visible = true }
     wireTunnel.ship.visible = false
+    // The drive-through street: its own stretch of rails hides while the town
+    // shows (the cart drives the asphalt), and the rest of the track hides
+    // while the cart is on the street (no coaster looping through its sky).
+    const streetSpan = wireTunnel.curve.street ? wireTunnel.curve.shelfSpans()[STREET.shelf - 1] : null
+    const streetStation = streetSpan ? gallery.stations.find((s) => s.street) : null
     const coasterLoad = coaster
       ? loadHubCoaster({
         scene, rig: vehicle, curve: wireTunnel.curve, drop: ROAD_DROP, carLength: CAR_LENGTH,
+        gaps: streetSpan ? [streetSpan] : [],
         onError: () => {
           if (road) scene.add(new SynthwaveRoad(wireTunnel.curve))
           showShip()
@@ -2109,6 +2693,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
     let firstFrameDone = false
     let lastDaylight = 0
     let lastGloom = 0
+    let lastFlash = 0
     const stormSky = new THREE.Color()
     // Camera shake from a scripted station: an offset added after the camera
     // is posed and removed again before the next pose, so a paused ride
@@ -2176,17 +2761,28 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
         camera.position.add(shakeOffset)
         if (shakeRoll) camera.rotateZ(shakeRoll)
         wireTunnel.setHouseLights(houseWeight((ride + frac(LOOK_AHEAD)) % 1, gallery.stations))
+        if (streetStation && coasterLoad?.setTrackVisible) {
+          const cartU = (ride + frac(LOOK_AHEAD)) % 1
+          const into = (((cartU - streetSpan.start) % 1) + 1) % 1
+          const onStreet = into <= (((streetSpan.end - streetSpan.start) % 1) + 1) % 1
+          // Once the town has faded the cart is back in the tunnel, even if
+          // it is still on the street's stretch of track: show it all again.
+          const inTown = streetStation.root.visible
+          coasterLoad.setTrackVisible(!(onStreet && inTown), [!inTown])
+        }
         // Daytime station: the black tunnel and fog lerp toward the
         // station's sky for the pass, then back to night.
-        if (gallery.daylight !== lastDaylight || gallery.gloom !== lastGloom) {
+        if (gallery.daylight !== lastDaylight || gallery.gloom !== lastGloom || gallery.flash !== lastFlash) {
           lastDaylight = gallery.daylight
           lastGloom = gallery.gloom
+          lastFlash = gallery.flash
           const sky = gallery.daylightStation?.daylight
           if (sky) {
             daySky.setStyle(sky.sky, THREE.LinearSRGBColorSpace)
             if (lastGloom > 0) daySky.lerp(stormSky.setStyle(sky.storm.sky, THREE.LinearSRGBColorSpace), lastGloom)
           }
           scene.background.copy(NIGHT_SKY).lerp(daySky, lastDaylight)
+          if (lastFlash > 0) scene.background.lerp(stormSky.setScalar(OMENS.flashSky), lastFlash * lastDaylight)
           scene.fog.color.copy(scene.background)
         }
         

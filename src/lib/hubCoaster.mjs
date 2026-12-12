@@ -85,15 +85,27 @@ export function readTrackProfile(geometry) {
   return { sides, sleeper, halfGauge, top };
 }
 
-export function buildCoasterTrack(curve, source, { scale, drop }) {
+// `gaps`: ranges of the curve ({ start, end }, arc fractions; end may wrap
+// past start) built as their own meshes, so they can be hidden on their own
+// (a drive-through station). group.userData.gaps holds one group per range,
+// group.userData.main the rest.
+export function buildCoasterTrack(curve, source, { scale, drop, gaps = [] }) {
   const profile = readTrackProfile(source.geometry);
   const group = new THREE.Group();
   group.name = 'HubCoasterTrack';
+  const inGap = (u) => gaps.findIndex(({ start, end }) => {
+    const d = (((u - start) % 1) + 1) % 1;
+    return d <= ((((end - start) % 1) + 1) % 1);
+  });
+  // Piece index: 0 = the main track, 1 + k = gap k.
+  const pieces = gaps.length + 1;
   const length = curve.getLength();
   const segments = Math.ceil(length / 0.035);
   const frames = Array.from({ length: segments + 1 }, (_, i) =>
     sampleTrackFrame(curve, i / segments, drop, createTrackFrame()));
-  const positions = [], normals = [], uvs = [], indices = [];
+  const positions = [], normals = [], uvs = [];
+  const indices = Array.from({ length: pieces }, () => []);
+  const segmentPiece = Array.from({ length: segments }, (_, i) => 1 + inGap((i + 0.5) / segments));
   const p = new THREE.Vector3(), n = new THREE.Vector3();
   for (const side of profile.sides) {
     const offset = positions.length / 3;
@@ -116,34 +128,55 @@ export function buildCoasterTrack(curve, source, { scale, drop }) {
     const positive = edge.cross(new THREE.Vector3(0, 0, 1)).dot(outward) > 0;
     for (let i = 0; i < segments; i++) {
       const a = offset + i * 2, b = a + 1, c = a + 2, d = a + 3;
-      if (positive) indices.push(a, b, c, b, d, c);
-      else indices.push(a, c, b, b, c, d);
+      const into = indices[segmentPiece[i]];
+      if (positive) into.push(a, b, c, b, d, c);
+      else into.push(a, c, b, b, c, d);
     }
   }
-  const railGeometry = new THREE.BufferGeometry();
-  railGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  railGeometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  railGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  railGeometry.setIndex(indices);
-  railGeometry.computeBoundingSphere();
-  const rails = new THREE.Mesh(railGeometry, source.material);
-  rails.name = 'ContinuousRails';
-  group.add(rails);
+  const position = new THREE.Float32BufferAttribute(positions, 3);
+  const normal = new THREE.Float32BufferAttribute(normals, 3);
+  const uv = new THREE.Float32BufferAttribute(uvs, 2);
+  const parts = Array.from({ length: pieces }, (_, k) => {
+    const part = new THREE.Group();
+    part.name = k === 0 ? 'TrackMain' : `TrackGap${k - 1}`;
+    group.add(part);
+    return part;
+  });
+  indices.forEach((list, k) => {
+    if (!list.length) return;
+    // The pieces share one vertex buffer; each draws its own triangles.
+    const railGeometry = new THREE.BufferGeometry();
+    railGeometry.setAttribute('position', position);
+    railGeometry.setAttribute('normal', normal);
+    railGeometry.setAttribute('uv', uv);
+    railGeometry.setIndex(list);
+    railGeometry.computeBoundingSphere();
+    const rails = new THREE.Mesh(railGeometry, source.material);
+    rails.name = 'ContinuousRails';
+    parts[k].add(rails);
+  });
 
   const count = Math.round(length / 0.18);
-  const sleepers = new THREE.InstancedMesh(profile.sleeper, source.material, count);
-  sleepers.name = 'TrackSleepers';
   const frame = createTrackFrame(), matrix = new THREE.Matrix4();
+  const placed = Array.from({ length: pieces }, () => []);
   for (let i = 0; i < count; i++) {
     sampleTrackFrame(curve, i / count, drop, frame);
     matrix.makeBasis(frame.right, frame.up, frame.forward);
     matrix.scale(new THREE.Vector3(scale, scale, scale));
     matrix.setPosition(frame.point);
-    sleepers.setMatrixAt(i, matrix);
+    placed[1 + inGap(i / count)].push(matrix.clone());
   }
-  sleepers.instanceMatrix.needsUpdate = true;
-  sleepers.computeBoundingSphere();
-  group.add(sleepers);
+  placed.forEach((matrices, k) => {
+    if (!matrices.length) return;
+    const sleepers = new THREE.InstancedMesh(profile.sleeper, source.material, matrices.length);
+    sleepers.name = 'TrackSleepers';
+    matrices.forEach((m, i) => sleepers.setMatrixAt(i, m));
+    sleepers.instanceMatrix.needsUpdate = true;
+    sleepers.computeBoundingSphere();
+    parts[k].add(sleepers);
+  });
+  group.userData.main = parts[0];
+  group.userData.gaps = parts.slice(1);
   return group;
 }
 
@@ -192,7 +225,7 @@ function disposeObjects(objects) {
   objects.forEach((object) => object?.removeFromParent());
 }
 
-export function loadHubCoaster({ scene, rig, curve, drop, carLength, onError }) {
+export function loadHubCoaster({ scene, rig, curve, drop, carLength, gaps = [], onError }) {
   const draco = new DRACOLoader().setDecoderPath('/draco/').setWorkerLimit(1);
   const loader = new GLTFLoader().setDRACOLoader(draco);
   let cancelled = false, track = null, cart = null, follow = null;
@@ -218,7 +251,7 @@ export function loadHubCoaster({ scene, rig, curve, drop, carLength, onError }) 
     source.material.emissiveIntensity = 0.35;
     car.material.emissiveIntensity = 0.35;
     car.material.fog = false;
-    track = buildCoasterTrack(curve, source, { scale: trackScale, drop });
+    track = buildCoasterTrack(curve, source, { scale: trackScale, drop, gaps });
     cart = new THREE.Group();
     cart.name = 'EmptyTrackCar';
     const body = new THREE.Mesh(car.geometry, car.material);
@@ -236,6 +269,12 @@ export function loadHubCoaster({ scene, rig, curve, drop, carLength, onError }) 
   });
   return {
     placeVehicle(u) { if (follow) follow(rig, u); },
+    // Show or hide the main track and each gap (see buildCoasterTrack).
+    setTrackVisible(main, gapsShown = []) {
+      if (!track) return;
+      track.userData.main.visible = main;
+      track.userData.gaps.forEach((gap, k) => { gap.visible = gapsShown[k] ?? true; });
+    },
     dispose() {
       cancelled = true;
       follow = null;
