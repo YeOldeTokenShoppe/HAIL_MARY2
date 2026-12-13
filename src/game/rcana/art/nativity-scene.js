@@ -11,7 +11,7 @@
 import { ART_PLANES } from "../artSpec.js";
 
 export default {
-  // Uses the shared mirrored gold finish for non-apparition cards.
+  // Our Lady imagery receives the special gold finish through cardMetal.js.
 
   // No `frame`: the plate follows the card's type.
 
