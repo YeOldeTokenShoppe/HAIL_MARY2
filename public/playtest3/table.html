@@ -684,9 +684,9 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .coach-id{display:grid;justify-items:center;gap:.12rem;flex:none;color:var(--teal);font:400 .62rem/1.1 var(--display)}
 .calm-opt{display:none} /* THE CALM PHONE (2026-12-04): its switch is offered on an upright phone only */
 /* COACH VIRGIL (2026-12-12): the Coach has a face of his own, no longer a Trader's. CoachVirgil-icon.webp is a 256px crop of public/TCG/CoachVirgil.png on his face. */
-.coach-portrait{border:2px solid var(--teal);border-radius:50%;
- background:#3a1530 url("/TCG/CoachVirgil-icon.webp") 50% 50% / cover no-repeat}
-.coach-portrait{width:1.7rem;height:1.7rem}
+.coach-portrait{border:2px solid var(--teal);border-radius:18%;
+ background:#3a1530 url("/TCG/CoachVirgil-icon.webp") 50% 50% / cover no-repeat} /* SQUARE AND LARGER (2026-12-13, later): Michelle, "make the coach icon larger and square to better show the character". The whole picture now (ears, headset, the sunburst), a rounded square, every size about a third up; the calm phone keeps its own --co */
+.coach-portrait{width:2.3rem;height:2.3rem}
 #coachTxt{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.12rem .6rem}
 #coachPickText{grid-column:1;grid-row:1;margin:0;justify-self:start;color:var(--paper);font:700 1.02rem/1.2 var(--body)}
 button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transparent;text-align:left;text-decoration:underline;
@@ -1219,7 +1219,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
    grid-template-rows:auto auto auto auto var(--hand-h) minmax(0,1fr);row-gap:0;--tray-height:clamp(9.2rem,calc(40vh - 9.5rem),13rem)}
  /* The coach's row keeps its height while the coach is silent (between turns), so the hand below does not change size as the coach
     comes and goes. With the coach switched off in the table settings the row is given up. */
- body:has(#coachMode:checked) .board.duel.drawer-open:not(.awaiting-deal)>.panel.me{grid-template-rows:auto minmax(calc(1.7rem + 4px),auto) auto auto var(--hand-h) minmax(0,1fr)}
+ body:has(#coachMode:checked) .board.duel.drawer-open:not(.awaiting-deal)>.panel.me{grid-template-rows:auto minmax(calc(1.75rem + 4px),auto) auto auto var(--hand-h) minmax(0,1fr)}
  .board.duel.drawer-open:not(.awaiting-deal) .panel.me>.phead{grid-column:1;margin-bottom:.3rem}
  /* TRADER HACKED, beside your name, has no room in the left column; the line under the Trader's traits says the same (Disgraced, or Disabled by Quantum Hack) */
  .board.duel.drawer-open:not(.awaiting-deal) #meHaz{display:none}
@@ -1228,7 +1228,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
  .board.duel.drawer-open:not(.awaiting-deal) .panel.me .hand-zone{display:contents}
  .board.duel.drawer-open:not(.awaiting-deal) #coach{grid-column:2 / -1;grid-row:2;min-width:0;margin:0 0 .3rem;padding:.05rem .45rem;align-items:center}
  .board.duel.drawer-open:not(.awaiting-deal) #coach .coach-id{grid-auto-flow:column;align-items:center;gap:.35rem}
- .board.duel.drawer-open:not(.awaiting-deal) #coach .coach-portrait{width:1.3rem;height:1.3rem}
+ .board.duel.drawer-open:not(.awaiting-deal) #coach .coach-portrait{width:1.75rem;height:1.75rem}
  .board.duel.drawer-open:not(.awaiting-deal) #coachTxt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .8rem}
  .board.duel.drawer-open:not(.awaiting-deal) #coachTxt details{margin-left:auto}
  .board.duel.drawer-open:not(.awaiting-deal) #coachTxt details[open]{flex-basis:100%}
@@ -1421,7 +1421,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.awaiting-deal .opening-deck .deal-label{padding:.55rem 1.2rem}
  #board.awaiting-deal .opening-table>#coach{grid-area:4 / 1 / 5 / 3;justify-self:center;max-width:100%;margin:0;padding:.4rem .5rem 0}
  #board.awaiting-deal .opening-table>#coach .coach-id{grid-auto-flow:column;align-items:center;gap:.35rem}
- #board.awaiting-deal .opening-table>#coach .coach-portrait{width:1.3rem;height:1.3rem}
+ #board.awaiting-deal .opening-table>#coach .coach-portrait{width:1.75rem;height:1.75rem}
  /* The Traders. --n is how many stand in a row and --rows how many rows, from how many there are; --by-w is the card width that
     fills the row, --by-h the width of a card as tall as the room allows (its picture is 1027 by 1424; 1.6rem + 4px is the rest of
     its height, .6rem + 4px the rest of its width), and the card takes the smaller. The column is a size container so that the row's
@@ -1710,7 +1710,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.duel.tight.why-fits:not(.awaiting-deal) .panel.me .coach-outcome.reason{display:block} /* the reason for a hold comes back where phoneFit() finds the page still one screen with it (2026-12-12) */
  #board.duel.tight:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details .why,#board.duel.tight:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details.why-only{display:block} /* and where it does not, it is under "Why" or "Other plays" */
  #board.duel.tight:not(.awaiting-deal) .panel.me #coach:not([hidden]) .coach-id{gap:0;font-size:0}
- #board.duel.tight:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.5rem;height:1.5rem}
+ #board.duel.tight:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.9rem;height:1.9rem}
  #board.duel.tight:not(.awaiting-deal,.rival-open) #rivals .rival-effects{display:none} /* what is in effect on BOT's desk: there when their desk is opened */
  #board.duel.tight:not(.awaiting-deal) .panel.me .holdings-row .card{--cw:2.25rem}
  /* SEVERAL CALAMITIES AT ONCE (2026-12-02, night). Two fitted; with three the page was 6 to 28 points taller than a 623px
@@ -1842,7 +1842,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.awaiting-deal #deal .deal-label{padding:.75rem 1rem;font-size:1.05rem}
  #board.awaiting-deal .opening-table #coach{margin:0;text-align:left}
  #board.awaiting-deal #coachPickText{font-size:.78rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
- #board.awaiting-deal #coach .coach-portrait{width:1.7rem;height:1.7rem}
+ #board.awaiting-deal #coach .coach-portrait{width:2.3rem;height:2.3rem}
  /* THE VENDING MACHINE ON A PHONE (2026-12-02, later; Michelle: "the trait diagram dominates the screen, but it should be much
     smaller than the machine", and then, of a first try that set the words in a box across the screen over a flattened
     triangle: "rather than stack the info box over the diagram, let's put them side by side, thereby giving the machine
@@ -2072,7 +2072,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.duel.tight.tighter:not(.awaiting-deal) .panel.me #mePiles{--cw:1.2rem}
  /* the coach: one line */
  #board.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]) .coach-id{gap:0;font-size:0}
- #board.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.5rem;height:1.5rem}
+ #board.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.9rem;height:1.9rem}
  #board.duel:not(.awaiting-deal) .panel.me #coachTxt{grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
  #board.duel:not(.awaiting-deal) .panel.me .coach-outcome{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #board.duel:not(.awaiting-deal) .panel.me #coachTxt details{grid-column:3}
@@ -2479,20 +2479,20 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
 @keyframes coach-pop{0%{transform:scale(.4);opacity:0}22%{transform:scale(1.5);opacity:1}40%{transform:scale(.94)}56%{transform:scale(1.1)}72%,100%{transform:scale(1)}}
 @keyframes coach-ring{0%{box-shadow:0 0 0 0 #4fc3a1e6,0 0 .5rem .1rem #4fc3a1b3}100%{box-shadow:0 0 0 1rem #4fc3a100,0 0 1.4rem .3rem #4fc3a100}}
 @media (prefers-reduced-motion:reduce){.coach-portrait.hello{animation:coach-ring 1.6s ease-out 2}}
-.guide-say .coach-portrait{flex:none;box-sizing:border-box;width:2.75rem;height:2.75rem} /* was 1.8rem: too small to make out (2026-12-12) */
+.guide-say .coach-portrait{flex:none;box-sizing:border-box;width:3.6rem;height:3.6rem} /* was 1.8rem: too small to make out (2026-12-12) */
 .inspect-actions>.guide-say{flex:1 1 100%;grid-column:1/-1;order:-1;margin:0 0 .2rem}
 #board.guided .coach-point{outline:3px solid var(--teal);outline-offset:2px;animation:guide-pulse 1.5s ease-in-out infinite}
 #board.guided #meHand .card.coach-pick{animation:guide-pulse 1.5s ease-in-out infinite}
 @keyframes guide-pulse{0%,100%{box-shadow:0 0 .3rem #4fc3a166}50%{box-shadow:0 0 1.1rem .2rem #4fc3a1e6}}
 @media (prefers-reduced-motion:reduce){#board.guided .coach-point,#board.guided #meHand .card.coach-pick{animation:none;box-shadow:0 0 .7rem #4fc3a1b3}}
 body #board.guided.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){align-items:flex-start;gap:.5rem;box-sizing:border-box;padding:.4rem .55rem;border:1px solid var(--teal);border-radius:.6rem;background:#0f2f33;box-shadow:0 .2rem .6rem #0006;transition:background-color .4s ease,border-color .4s ease}
-body #board.guided.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{box-sizing:border-box;width:2.75rem;height:2.75rem}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coach .coach-portrait{box-sizing:border-box;width:3.6rem;height:3.6rem}
 body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt{display:block;min-width:0}
 body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt strong{display:block;font:500 .92rem/1.3 var(--body);color:#eafff8;transition:color .4s ease}
 #board.guided .guide-skip{display:inline-block;min-height:0;margin:.3rem 0 0;padding:0;border:0;background:none;color:#9fd8c8;font:400 .72rem/1.2 var(--body);text-decoration:underline;cursor:pointer}
 .playbanner.coach-says{border-color:var(--teal);align-items:flex-start}
 .playbanner.coach-says .who{color:var(--teal)}
-.playbanner.coach-says .coach-portrait{flex:none;box-sizing:border-box;width:2.75rem;height:2.75rem}
+.playbanner.coach-says .coach-portrait{flex:none;box-sizing:border-box;width:3.6rem;height:3.6rem}
 .playbanner.coach-says button{margin-top:.5rem}
 #overlayHost .box.offer:has(>.guide-say) .offer-note:last-child{display:none} /* "If you hold...": in the guide's offer there is no Hold */
 /* THE SPOTLIGHT (2026-12-04, late). Michelle, after her first guided game on the phone: "the first game sequence looks great, but it
