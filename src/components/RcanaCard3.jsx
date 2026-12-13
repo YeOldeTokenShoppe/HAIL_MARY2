@@ -274,8 +274,8 @@ export function rcana3Model(data) {
     // the die and the round's market decide that. Two kinds of Asset print a number that is something else, and a badge on
     // the plate's corner says so: `die`, a gamble, where the number is what a roll of `need` or higher pays (the d8 target,
     // one above the design's: pt3-sim.js gambleNeed); and `time`, where it is only where the card starts (it grows, or it
-    // ripens and then fades, while it is held).
-    const mark = cls !== "Asset" ? null : design.gamble ? { kind: "die", need: (design.gambleOn || 5) + 1 } : design.grow || design.ripe ? { kind: "time" } : null;
+    // ripens and then fades, or its rate swings as Forex's does, while it is held).
+    const mark = cls !== "Asset" ? null : design.gamble ? { kind: "die", need: (design.gambleOn || 5) + 1 } : design.grow || design.ripe || design.swing ? { kind: "time" } : null;
     // THE WORD ON THE PLATE (2026-12-07, later; Michelle chose it over a "~", which "could be seen as a minus sign"): VALUATION, set
     // small over the number of every Asset but a gamble, whose number is what a roll pays. A price on the left and a bare, larger
     // number on the right read as buy and sell; the word says the right-hand one is what the market values the card at.

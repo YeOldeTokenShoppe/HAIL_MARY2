@@ -3,7 +3,8 @@
 
     python3 scripts/rcana-rain-sheet.py public/TCG/rcana/el-tatuaje [--seed 7] [--density 1.0] [--scale 0.5] [--rivulets 14]
 
-Reads scene/subject/prop.webp from the card folder, flattens them, and writes
+Reads scene/subject/prop.webp (and prop1/prop2.webp when present) from the
+card folder, flattens them, and writes
 rain.webp beside them: a transparent sheet of water drops, each one carrying
 the small upside-down view of the art behind it (the refraction that makes
 the codrops/"raindrops.js" effect read as water), a dark upper rim, a light
@@ -44,6 +45,9 @@ def load(n):
     return Image.open(os.path.join(a.folder, n + ".webp")).convert("RGBA")
 
 scene, subject, prop = load("scene"), load("subject"), load("prop")
+# Anything on the prop's rung but split into its own file (El Tatuaje's neon
+# sign, prop1.webp, since 2026-12-12) is under the rain too, so it refracts.
+extras = [load(n) for n in ("prop1", "prop2") if os.path.exists(os.path.join(a.folder, n + ".webp"))]
 W, H = prop.size
 
 # --- flatten the art the drops will refract -------------------------------
@@ -52,7 +56,7 @@ t = np.linspace(0, 1, H)[:, None]
 g = np.where(t < .55, np.array(hexes[0]) + (np.array(hexes[1]) - hexes[0]) * (t / .55),
              np.array(hexes[1]) + (np.array(hexes[2]) - hexes[1]) * ((t - .55) / .45))
 flat = Image.fromarray(np.repeat(g[:, None, :], W, 1).astype(np.uint8)).convert("RGBA")
-for im in (scene, subject, prop):
+for im in (scene, subject, prop, *extras):
     flat.alpha_composite(im.resize((W, H)))
 BG = np.asarray(flat.convert("RGB").resize((W * SS, H * SS), Image.BICUBIC), np.float32) / 255
 

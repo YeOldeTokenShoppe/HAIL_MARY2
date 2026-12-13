@@ -19,9 +19,11 @@ export default {
     // The rig, inside the window on the subject rung.
     { id: "subject", z: ART_PLANES.subject, scale: 1 },
 
-    // The claim certificate at lower-left. Ahead of the rig but still BEHIND
-    // the plate (z < 44), so the window clips it at the frame's edge and the
-    // banner covers its foot.
-    { id: "prop", z: 24, scale: 1 },
+    // The claim certificate at lower-left. A step ahead of the rig (subject
+    // rung is -22) rather than up at the window (2026-12-12), so it drifts
+    // only gently against the rig on tilt, and still BEHIND the plate
+    // (z < 44), so the window clips it at the frame's edge and the banner
+    // covers its foot.
+    { id: "prop", z: 0, scale: 1 },
   ],
 };

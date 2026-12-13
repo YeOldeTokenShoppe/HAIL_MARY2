@@ -304,11 +304,16 @@ export const DESIGNS = [
   //   diversified  Rug Pull and Tech Wreck cannot take it
   //   junk         at the start of its holder's turn the die is rolled: on `junk` or lower it defaults (discarded) before it pays
   //   ripe         The Avocado's old rule: $50M, then $150M on the second round held, then $50M less each round
+  //   swing        Forex (2026-12-12): its printed valuation, and this many $M on every second round held (the 2nd, 4th, 6th...). It never spoils
   //   bullOnly     it can only be sold in a round when the market adds to sale prices
   D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 100, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
   D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 75, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
   D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 25, income: 2, junk: 1, text: 'At the start of your turn, roll the die: on a 1 it defaults and is discarded. Otherwise, collect $20M' }),
-  D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
+  // FOREX (2026-12-12; Michelle: "i'd like to replace Pork Bellies with another asset", then "What about Forex?"). The card that was Pork Bellies:
+  // the same key, number (69), cost and place in Degen, with a new name, a new face (faces.js: "forex") and the rot taken out of its rule. A
+  // currency does not spoil, so its rate swings: the peak comes round again (`swing`; pt3-sim.js baseProsOf). Pork Bellies, as it was, on file:
+  // D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
+  D('porkbellies', 'Forex', 'asset', 3, { cash: 2, pros: 50, swing: 150, text: 'Exchange rate: worth $150M on every second round you hold it; $50M in between' }),
   D('fineart', 'Fine Art', 'asset', 5, { set: 'collector', cash: 5, pros: 300, bullOnly: true, text: 'It can only be sold in a bull market' }),
   D('racehorse', 'Racehorse', 'asset', 3, { venue: { location: 'predict', n: 1 }, cash: 3, pros: 350, gamble: true, gambleOn: 6, text: 'Sell her for $30M, or race her: on a 7 or 8 she wins $350M, else nothing' }),
   // Hail Mary Prospecting Co. — three claims:
@@ -332,7 +337,7 @@ export const DESIGNS = [
   // MARKET APPARITIONS (2026-11-26): these two were handouts (draw a card and collect $10M; everyone collects $75M). Now they move the
   // market for the round they are turned, like the other market Fates. The Holy Roller rolls for it (marketRoll: `bull` or higher on the
   // die is a bull round, anything lower a bear round, by `amount` $M a sale), so nobody knows which until it resolves: an Ambiguity.
-  // Fire Horse is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
+  // Animal Spirits (Fire Horse until 2026-12-12) is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
   D('holyroller', 'The Holy Roller', 'event', 0, { apparition: true, subtype: 'Ambiguity', marketRoll: { bull: 5, amount: 50 }, text: 'She rolls through. Roll the die: 5 or higher, a bull market; 4 or lower, a bear market. This round, every Asset sells for $50M more or less' }),
   D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'She rides the fire horse through the market: this round, every Asset sells for $75M more' }),
   D('virtual', 'Virtual Mary', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'She flickers on every screen: every player shuffles their hand into their deck and draws that many' }),
@@ -419,7 +424,7 @@ export const ENGLISH_TITLES = {
   gallo: "The Rooster", vaca: "The Cow", aguacate: "The Avocado", cava: "The Cellar", plata: "Quicksilver" /* mercury: element 80. Silver until 2026-11-23 */,
   // Artifacts, Graces and Events
   tortilla: "Miracle Tortilla", rosary: "The Rosary", enigma: "Enigma Machine", horchata: "Horchata",
-  map: "Treasure Map", anima: "Purgatory", fuego: "Fire Horse", infierno: "The Inferno", ofrenda: "The Offering",
+  map: "Treasure Map", anima: "Purgatory", fuego: "Animal Spirits" /* Fire Horse until 2026-12-12. Michelle: "I love the image but it seems like an odd fit for the overall theme." Keynes's phrase for the confidence that drives a boom: the horse is the animal, the apparition the spirit. The key, the face's id and art (fire-horse) and the card's line are as they were */, infierno: "The Inferno", ofrenda: "The Offering",
   talisman: "Pocket Saint", // The Talisman, renamed on 2026-11-25 when its art arrived
   // Not yet printed
   limpia: "The Cleansing", lagrimas: "The Tears",

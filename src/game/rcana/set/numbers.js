@@ -81,7 +81,7 @@ export const RESERVED_NUMBERS = {
   swan: 67, // The Black Swan (added 2026-11-23; The Halo's old number)
   rosary: 18,
   grail: 68, // The Grail — the graded card in the vault (was the El Cáliz Relic, retired 2026-11-15)
-  porkbellies: 69, // Pork Bellies (2026-11-26; Enigma Machine's old number)
+  porkbellies: 69, // Forex since 2026-12-12 (the key is Pork Bellies', whose card it was from 2026-11-26; Enigma Machine's old number)
   skull: 19,
   perp: 70, // Leveraged Fund (Perpetuals until 2026-12-07; was 86 until 2026-11-21; took The Shroud's number when the set went to 86)
   rideordie: 35,

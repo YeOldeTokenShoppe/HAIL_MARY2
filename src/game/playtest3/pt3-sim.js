@@ -172,7 +172,7 @@ export const RECIPES = {
     ['oil', 1], ['taxman', 2] /* two again since 2026-12-03, night (HER OWN CARDS, above): the second, which stands where Bear Market was, was out for a day while Devotion borrowed the card */,
     ['rug', 2] /* two again (HER OWN CARDS) */, ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
     ['tortilla', 1],
-    ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
+    ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* Forex since 2026-12-12 (the key is Pork Bellies'); the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
     ['limit', 1],
     // LOST SOUL (2026-12-03): Degen's candle. Two copies: one is drawn in six games in ten and only nudges it; with two Degen prays as
@@ -324,7 +324,7 @@ export const SELL_OFFER = { flat: [-100, -50, -25, 0, 0, 25, 50, 100], offer: tr
 // and a game ran 6.58 rounds with 12.4% over by round 4 (7.04 and 6.8% before); the offer die is as it was.
 export const SELLS_ANY = 99;
 // THE OPENING ROLL AND LIQUIDITY (the rule since 2026-12-01, for Michelle to play). Roll the d8: the highest goes first, and whoever
-// does not starts with `candles` lit. Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
+// does not starts with `candles` lit (none since 2026-12-12: PRAYER, below). Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
 // point of their opening Trader's Liquidity (the attribute called Ethos until today; the key is still `ethos`): $125M to $200M.
 // `liquidity: true`: the attribute no longer adds to a sale (only an earned halo does, $10M), and a Liquid80 from the machine is
 // cash at once, d8 x $10M. PRAYER_WINDFALL is the opening before ($200M to the higher roll, $100M and two candles to the other),
@@ -341,7 +341,11 @@ export const BUFF_ALL = { rosary: true, catedral: 'offer', stimulus: true, infie
 // The Inferno is as it was. Stop Loss is a card of its own now (designs.js: `stop`), in Pocket Saint's place.
 export const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
-export const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
+// NO CANDLES FOR GOING SECOND (2026-12-12): `candles` was 2, lit for the player who does not go first. Michelle: "the roll is part of
+// the game and the losing flip has to accept the slight disadvantage." The first turn is worth about three points with none: the
+// player who goes first wins 53.1% with the starter decks, 52.0% in the General shuffle, and against The Octobot, which always goes
+// first, the other player wins 48.4% (PLAYTEST3.md, "Going second without the two candles").
+export const PRAYER = { liq: 0, base: 15, candles: 0 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
 export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
@@ -561,8 +565,8 @@ export class Game {
     if (c.key === 'holyroller' && c.marketRoll) { if (c.marketRoll.draw) for (const q of this.players) for (let i = 0; i < c.marketRoll.draw; i++) await this.draw(q, true); /* a knob: she still deals everyone a card */ const r = this.roll(), n = c.marketRoll.amount; this.market = r >= c.marketRoll.bull ? n : -n; this.fateRoll = { key: c.key, roll: r };
       this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset sells for $${n}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits(); }
     else if (c.key === 'holyroller') { for (const q of this.players) { this.collect(q, 1); await this.draw(q, true); } this.log(`THE HOLY ROLLER rolls through — every player draws a card and collects ${this.m(1)}`); }
-    if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} rides through the market`); // a bull Fate since 2026-11-26: flipFate has set the market from c.market
-    else if (c.key === 'fuego') { this.log(`${U('fuego')} rides through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
+    if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} run through the market`); /* "rides" until 2026-12-12, when the card was Fire Horse: it is Animal Spirits now */ // a bull Fate since 2026-11-26: flipFate has set the market from c.market
+    else if (c.key === 'fuego') { this.log(`${U('fuego')} run through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
     if (c.key === 'virtual') { for (const q of this.players) { const n = q.hand.length; q.deck.push(...q.hand.splice(0)); q.deck = this.shuffle(q.deck); for (let i = 0; i < n; i++) await this.draw(q, true); this.log(`THE VIRTUAL MARY flickers — ${q.name} shuffles ${n} back and draws ${n}`); } }
     if (c.key === 'techwreck') { let hit = 0;
       // TECH WRECK (Tech Rekt until 2026-12-07). What is wrecked depends on c.wreck: unset, every Tech Stock (the first rule); 'best', each player's most
@@ -803,8 +807,15 @@ export class Game {
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
   prosOf(a) { return this.baseProsOf(a) + this.diamondOf(a) + this.pairBonus(a); }
+  // FOREX (`swing`: its peak, in $M; 2026-12-12, in Pork Bellies' place). Its rate swings: the peak on every second round it is held (the 2nd, the
+  // 4th, the 6th...), its printed valuation in between, and it never spoils. Measured before it was built: the decks do not move (PLAYTEST3.md,
+  // "Forex for Pork Bellies"). swingWait(): between two peaks, what the next round (a peak) is worth over this one with both rounds' markets
+  // counted; 0 at a peak, and 0 when this round's market makes up the difference (a God Candle now and a bear market next).
+  swingPeak(a) { const held = this.turnNo - a.bornTurn; return !!a.swing && held >= 2 && held % 2 === 0; }
+  swingWait(p, a) { if (!a.swing || this.swingPeak(a)) return 0; const now = this.saleBonusFor(p, a), next = this.nextBonusFor(p, a); return Math.max(0, a.swing - a.pros + (next ?? now) - now); }
   baseProsOf(a) {
     if (a.gem) { const o = this.players.find((q) => q.invest.includes(a)); return o && o.deeds >= 3 ? a.gem : a.pros; }
+    if (a.swing) return this.swingPeak(a) ? a.swing : a.pros;
     if (a.ripe) { const held = this.turnNo - a.bornTurn; return held < 2 ? 50 : Math.max(0, 150 - 50 * (held - 2)); }
     if (a.perp) return a.pros * 2;
     // GROWTH IS EVERY SECOND ROUND with two players: the rounds held are divided by the number of players, from when turnNo counted one
@@ -1144,7 +1155,7 @@ export class Game {
   // ── TRADING WITH THE RIVAL (rules.trade) ──
   // What an Asset would fetch for q if q held it and sold it, in $M: its price, q's companion and set bonuses, q's Ethos, a gamble at q's odds.
   assetWorth(q, a) {
-    let base = a.bornTurn != null && (a.ripe || a.grow) ? this.baseProsOf(a) : a.gem ? (q.deeds >= 3 ? a.gem : a.pros) : a.perp ? a.pros * 2 : a.ripe ? 100 : a.pros;
+    let base = a.bornTurn != null && (a.ripe || a.swing || a.grow) ? this.baseProsOf(a) : a.gem ? (q.deeds >= 3 ? a.gem : a.pros) : a.perp ? a.pros * 2 : a.ripe ? 100 : a.swing ? (a.pros + a.swing) / 2 : a.pros;
     if (a.bullOnly) base *= 0.6;
     const c = this.comp(q, a.key);
     if (a.gamble) { const need = (a.gambleOn || 5) + this.d8() - this.lucky(q) - (c && c.kind === 'gamble' ? c.n : 0) - this.atVenue(q, a); const P = Math.max(0, Math.min(1, (this.rules.die + 1 - need) / this.rules.die)); base = Math.max(a.cash * this.rules.rate, P * a.pros + (1 - P) * (a.bust || 0)); }
@@ -1473,7 +1484,7 @@ export class Game {
     if (P.liq != null) { this.order = [lead, ...this.order.filter((q) => q !== lead)]; for (const q of this.players) { q.cash = ((P.base || 0) + P.liq * ((q.trader && q.trader.ethos) || 0)) * this.rules.rate; if (q !== lead) q.deeds = Math.min(3, P.candles || 0); } }
     else for (const q of this.players) { if (q === blessed) q.cash = P.windfall * this.rules.rate; else { q.cash = P.rest * this.rules.rate; q.deeds = Math.min(3, P.candles || 0); } }
     this.prayed = { rounds, blessed: blessed.idx, windfall: P.windfall * this.rules.rate, rest: P.rest * this.rules.rate, candles: P.candles || 0, first: P.liq != null ? lead.idx : null, quick: lead !== blessed, cash: this.players.map((q) => q.cash) };
-    if (P.liq != null) this.log(`THE OPENING ROLL — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${lead.name} goes first${lead !== blessed ? ' (quicker, whatever the dice say)' : ''}. ${this.players.map((q) => `${q.name} starts with $${q.cash}M`).join('; ')}; ${this.players.filter((q) => q !== lead).map((q) => q.name).join(' and ')} with ${P.candles || 0} candles lit`); else
+    if (P.liq != null) this.log(`THE OPENING ROLL — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${lead.name} goes first${lead !== blessed ? ' (quicker, whatever the dice say)' : ''}. ${this.players.map((q) => `${q.name} starts with $${q.cash}M`).join('; ')}${P.candles ? `; ${this.players.filter((q) => q !== lead).map((q) => q.name).join(' and ')} with ${P.candles} candles lit` : ''}`); else
     this.log(`THE OPENING PRAYER — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${blessed.name}'s prayer is answered: $${this.prayed.windfall}M. The rest begin with $${this.prayed.rest}M and ${this.prayed.candles} candles lit`);
     if (this.hooks && this.hooks.onPrayer) await this.hooks.onPrayer(this.prayed);
     if (this.hooks && this.hooks.render) await this.hooks.render();
@@ -1673,17 +1684,22 @@ export class GreedyBot {
       if (x.gamble && a.pros) { const P = g.gambleOdds(p, x); const edge = P * (x.pros + bonus) + (1 - P) * (x.bust || 0) - paper;
         s = nw(p) - paper + x.pros + bonus >= g.winAt ? 60 + 100 * P : edge > 0 ? 20 + edge : 0; }
       else { const fading = x.ripe && g.turnNo - x.bornTurn >= 2 ? 50 : 0; const earning = ((x.income || 0) * R + (x.grow || 0)) * left;
-        s = bonus + fading - earning + (dear ? 22 : 0) + wins(bonus); }
+        s = bonus + fading - earning + (dear ? 22 : 0) + wins(bonus);
+        if (x.swing) s = g.swingPeak(x) ? s + (x.swing - x.pros) : g.swingWait(p, x) > 0 ? -1000 + wins(bonus) : s; } // FOREX on paper: sold at a peak (it is $100M less next round), kept between two
       // CASH ONLY: the Asset counts for nothing until it is sold, so the sale itself is the gain.
       if (!counts) { const cashNow = x.gamble && !a.pros ? x.cash * R : null;
         if (x.gamble && a.pros) { const P = g.gambleOdds(p, x); s = P * (x.pros + bonus) + (1 - P) * (x.bust || 0) + (p.cash + x.pros + bonus >= g.winAt ? 40 * P : 0); }
         else { const v = (cashNow ?? Math.max(0, g.prosOf(x) + bonus)) + g.ethosBonus(p) + g.sellTiming(p); const ripening = x.ripe && g.turnNo - x.bornTurn < 2 ? 100 : 0; const waiting = x.gem && p.deeds < 3 && p.deeds >= 2 ? 100 : 0;
-          s = v - 10 - ripening - waiting - Math.min(v * 0.4, ((x.income || 0) * R + (x.grow || 0)) * 1.5) + (p.cash + v >= g.winAt ? 9999 : 0); } }
+          s = v - 10 - ripening - waiting - Math.min(v * 0.4, ((x.income || 0) * R + (x.grow || 0)) * 1.5) + (p.cash + v >= g.winAt ? 9999 : 0);
+          // FOREX between two peaks is kept for the next one, unless the sale wins the game or this round's market is worth the wait (swingWait).
+          // The round's market is weighed once, there: under `ripening` it was weighed twice (the price and sellTiming), and the bot sold Pork
+          // Bellies a round early in a bull market, almost a quarter of its sales (PLAYTEST3.md, "Forex for Pork Bellies").
+          if (x.swing && !cashNow && g.swingWait(p, x) > 0) s = p.cash + Math.max(0, g.prosOf(x) + bonus) + g.ethosBonus(p) >= g.winAt ? 9999 : -1000; } }
     }
     if (a.t === 'play' && a.c.type === 'asset') {
-      const x = a.c; const now = x.gamble ? x.cash * R : x.ripe ? 50 : x.perp ? x.pros * 2 : x.bullOnly ? x.pros * 0.55 /* Fine Art waits for a bull market */ : x.pros;
+      const x = a.c; const now = x.gamble ? x.cash * R : x.ripe ? 50 : x.swing ? x.pros : x.perp ? x.pros * 2 : x.bullOnly ? x.pros * 0.55 /* Fine Art waits for a bull market */ : x.pros;
       const P = x.gamble ? g.gambleOdds(p, x) : 0;
-      const later = (x.income || 0) * R * left + (x.grow || 0) * left + (x.ripe && left >= 2 ? 100 : 0) + (x.gamble ? Math.max(0, P * x.pros + (1 - P) * (x.bust || 0) - now) : 0) + (x.gem && p.deeds >= 2 ? 100 : 0);
+      const later = (x.income || 0) * R * left + (x.grow || 0) * left + (x.ripe && left >= 2 ? 100 : 0) + (x.swing && left >= 2 ? x.swing - x.pros : 0) + (x.gamble ? Math.max(0, P * x.pros + (1 - P) * (x.bust || 0) - now) : 0) + (x.gem && p.deeds >= 2 ? 100 : 0);
       s = counts ? 25 + (now - price) + later * 0.7 + (p.trader && p.trader.tellAfter ? 0 /* it does not count this round (2026-12-07): buying it cannot be the winning play */ : wins(now - price)) : 25 + (now - price) * 0.6 + later * 0.7; // cash only: the profit is a second action away
       const cp = g.comp(p, x.key); if (cp) s += cp.kind === 'sale' ? cp.amount * 0.6 : 25; if (x.set && p.invest.some((y) => y.set === x.set)) s += SET_BONUS * 0.6; // a companion, or the second card of a set
     }
@@ -1760,8 +1776,13 @@ export class GreedyBot {
   // THE BOT TIMES THE MARKET (2026-12-03, with rules.forecast). It does not sell an Asset into a round that the next one beats by
   // $50M or more for that Asset. It sells all the same when the Asset is a gamble or is fading, when a bear market next round would
   // liquidate it, when the game ends with this round (someone is at the goal already), or when selling everything it may would win.
-  holdsFor(g, p, a) { if (!g.rules.forecast || a.t !== 'sell' || !a.pros) return false; const x = a.a; if (x.gamble || x.ripe || g.nextKills(p, x)) return false;
-    const next = g.nextBonusFor(p, x); if (next == null || next - g.saleBonusFor(p, x) < 50) return false;
+  // FOREX (2026-12-12) between two peaks is kept for the next one (swingWait), forecast or none, with the same two ways out as below; at a peak it
+  // is not kept for a better market, since next round it is $100M less. The table's Coach reads this: it says "Hold Forex" where the score alone
+  // (-1000, in score) would have left a sale at the head of its list.
+  holdsFor(g, p, a) { if (a.t !== 'sell' || !a.pros) return false; const x = a.a;
+    if (x.swing) { if (!(g.swingWait(p, x) > 0)) return false; }
+    else { if (!g.rules.forecast || x.gamble || x.ripe || g.nextKills(p, x)) return false;
+      const next = g.nextBonusFor(p, x); if (next == null || next - g.saleBonusFor(p, x) < 50) return false; }
     if (g.players.some((q) => g.netWorth(q) >= g.winAt)) return false;
     const all = g.legalActions(p).filter((y) => y.t === 'sell' && y.pros && !y.a.gamble).reduce((sum, y) => sum + g.saleValue(y.a), 0); return p.cash + all < g.winAt; }
   main(g, p) {

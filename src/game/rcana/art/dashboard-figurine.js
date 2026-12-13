@@ -1,9 +1,10 @@
 // Dashboard Mary — La Virgencita on the dash, a Relic and an apparition for
-// the road. Three planes behind the plate: the synthwave highway running at
+// the road. Four planes behind the plate: the synthwave highway running at
 // the sunset and the skyline, the I-80 shield at its shoulder, on the scene
 // rung; and the dashboard itself with the little Guadalupe standing on it,
 // glowing, cut out as her own file over the dash, together on the subject
-// rung. On tilt the road slides past behind the windshield.
+// rung; and a shaft of sun across the glass in front. On tilt the road slides
+// past behind the windshield.
 //
 // No paths: public/TCG/rcana/dashboard-figurine/<id>.webp by convention (artPath).
 import { ART_PLANES } from "../artSpec.js";
@@ -30,5 +31,11 @@ export default {
     // Our Lady, on her own layer. She does not move (she is a figure, not a
     // bobblehead); her light is the apparition's halo (set/apparitions.js).
     { id: "prop", z: ART_PLANES.subject, scale: 1 },
+
+    // A shaft of sun through the windshield from the top right (added
+    // 2026-12-12): the topmost plane, nearest the window but still BEHIND
+    // the plate (z < 44), so it sweeps across dash and figure on tilt.
+    // Screened, so it reads as light rather than a pale wash.
+    { id: "prop1", z: 24, scale: 1, blend: "screen" },
   ],
 };

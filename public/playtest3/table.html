@@ -692,6 +692,7 @@ button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transpar
 #coachTxt details{grid-column:2;grid-row:1;justify-self:end;font-size:.8rem}
 #coachTxt details[open]{grid-column:1/-1;grid-row:3;justify-self:stretch}
 #coachTxt details[open]>div,#coachTxt details[open]>span{padding:.2rem 0}
+#coachTxt details .why,#coachTxt details.why-only{display:none} /* the Coach's reason for a hold, again under its summary: only where the line itself cannot show it (a phone: below) */
 @media(max-width:40rem),(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){#coachTxt{grid-template-columns:minmax(0,1fr)}#coachTxt details{grid-column:1;grid-row:3;justify-self:start}}
 
 .rivals .panel.hot{box-shadow:inset 0 0 0 1px var(--gold)}
@@ -1694,6 +1695,8 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.duel.tight:not(.awaiting-deal) .panel.me .trader-stats .trait b{margin-left:0;font-size:.86rem}
  #board.duel.tight:not(.awaiting-deal) .panel.me .trader-stats .trait::after{content:attr(aria-label);font-size:.8rem}
  #board.duel.tight:not(.awaiting-deal) .panel.me .coach-outcome{display:none}
+ #board.duel.tight.why-fits:not(.awaiting-deal) .panel.me .coach-outcome.reason{display:block} /* the reason for a hold comes back where phoneFit() finds the page still one screen with it (2026-12-12) */
+ #board.duel.tight:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details .why,#board.duel.tight:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details.why-only{display:block} /* and where it does not, it is under "Why" or "Other plays" */
  #board.duel.tight:not(.awaiting-deal) .panel.me #coach:not([hidden]) .coach-id{gap:0;font-size:0}
  #board.duel.tight:not(.awaiting-deal) .panel.me #coach .coach-portrait{width:1.5rem;height:1.5rem}
  #board.duel.tight:not(.awaiting-deal,.rival-open) #rivals .rival-effects{display:none} /* what is in effect on BOT's desk: there when their desk is opened */
@@ -2062,6 +2065,10 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.duel:not(.awaiting-deal) .panel.me .coach-outcome{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #board.duel:not(.awaiting-deal) .panel.me #coachTxt details{grid-column:3}
  #board.duel:not(.awaiting-deal) .panel.me #coachTxt details[open]{grid-column:1/-1;grid-row:2}
+ /* the reason for a hold: a second line in full where the page stays one screen with it (.why-fits, from phoneFit()); otherwise the one line, cut short, and the whole of it under the summary (2026-12-12) */
+ #board.duel.why-fits:not(.awaiting-deal) .panel.me .coach-outcome.reason{grid-column:1/-1;grid-row:2;white-space:normal;overflow:visible}
+ #board.duel.why-fits:not(.awaiting-deal) .panel.me #coachTxt:has(.coach-outcome.reason) details[open]{grid-row:3}
+ #board.duel:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details .why,#board.duel:not(.why-fits):not(.awaiting-deal) .panel.me #coachTxt details.why-only{display:block}
  #board.duel:not(.awaiting-deal) .panel.me .hand-mat{flex:1 1 6rem;min-height:6rem}
  /* 3. THE START PAGE: the mode and Deal on the left, the Traders on the right, as tall as the screen allows. The bar is the
     one row above it; the matchup (BOT's deck and yours, "First to $1 billion") gives its row to the Traders, and the three
@@ -2438,6 +2445,18 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
   body.calm #board.duel.tight:not(.awaiting-deal) .panel.me #meDeeds{transform:scale(.42)}
  }
 }
+/* A HOLDING WITH NO PRINTED FACE, ON A PHONE (2026-12-12: Forex, while its art is made). A card in words takes its height from its
+   words. In the phone's portfolio, 43 points wide, Forex stood 318 points tall and put the page 43 points over a 631-point screen. There
+   it is now the size of the pictures beside it and says its name; a tap says the rest, as for any holding. Upright and sideways. */
+@media (max-width:40rem), (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem){
+ #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card:not(.printed):not(.slot){box-sizing:border-box;height:calc(var(--cw)*1424/1027);min-height:0;padding:.22rem .12rem 0;gap:0;overflow:hidden}
+ #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card:not(.printed):not(.slot) :is(.fx,.ty,.num){display:none}
+ #board.duel:not(.awaiting-deal) .panel.me .holdings-row .card:not(.printed):not(.slot) .nm{padding:0;font-size:.56rem;line-height:1.12;text-align:center}
+}
+@media(min-width:64rem){ /* ...and at the desk, where its name stood at the foot of the card, under its price: the name is at the head, clear of the enlarge button */
+ .duel #meInvest>.card:not(.printed){justify-content:flex-start}
+ .duel #meInvest>.card:not(.printed) .nm{padding-right:2.4rem}
+}
 /* THE GUIDED FIRST GAME (2026-12-04, night). The Coach's line is a bubble: on the table (#board.guided #coach), in a window (.guide-say)
    and on BOT's turn (.playbanner.coach-says). What she rings pulses, in every layout (the ring itself was the calm phone's only).
    `body` before the bubble's rules: the calm phone's own rules for her portrait begin with body too, and without it they won by that one word. */
@@ -2503,6 +2522,18 @@ body #board.guided.spot.duel:not(.awaiting-deal) .panel.me .hand-mat:has(.card.c
    375 by 631 window. The four that are not Start Game are a little narrower, so Rules, Binder and Fountain share the second row
    (315 points of 322), and the rows are a point and a half closer in case a wider font sends one down again. */
 @media (max-width:40rem){.welcome .welcome-actions{row-gap:.4rem}.welcome .welcome-actions>:not(.primary){padding-inline:.55rem}}
+/* A FIRST VISIT (2026-12-12; welcomeLead()). On a device with no game and no card to its name, First game is the gold button that
+   glows and Start Game is the plain one beside it. A first-timer went by the glow to "Choose your mode & Trader", with nothing
+   yet to choose by. The buttons keep their order, so the rows fall as they did. */
+.welcome.first-time #enterTable{box-shadow:none;animation:none}
+.welcome.first-time #firstGame{--glow-rest:0 0 0 2px #39243d,0 0 0 4px #ffde82,0 0 .85rem .15rem #ffbd49a8;box-shadow:var(--glow-rest)}
+@media(prefers-reduced-motion:no-preference){.welcome.first-time #firstGame{animation:drawGlow 1.6s ease-in-out infinite}}
+/* THE CAP ON FIRST GAME (2026-12-12; Michelle: "when the button is dark, it is very difficult to see what the icon (graduate cap) is").
+   It was the emoji, whose cap is black: on the dark button only its tassel showed. It is drawn now: gold on the dark button, the
+   button's own ink on the gold one, and the same on every device. */
+#firstGame .fg-cap{color:var(--gold)}
+#firstGame.primary .fg-cap{color:inherit}
+#firstGame .fg-cap svg{width:1.25em;height:1.25em;vertical-align:-.26em;fill:currentColor}
 @media (max-width:21.85rem){.welcome .welcome-actions a.linkbtn .lbl{display:none}} /* under 350 points wide the five were three rows and the page 33 points taller than a 320 by 568 window: the fountain's link is its mark alone there */
 /* WHILE phoneFit() MEASURES THE DESK (.fitting, 2026-12-04; the calm phone only) the hand's mat clips its cards: they are still the size the last layout gave them. */
 #board.fitting .panel.me .hand-mat{overflow:hidden!important}
@@ -2593,7 +2624,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <p>Face BOT at the trading desk. Build your portfolio, sell at the right moment, and be the first to hold $1 billion in cash.</p>
     <div class="welcome-actions">
       <button class="primary" id="enterTable" type="button">Start Game</button>
-      <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span aria-hidden="true">🎓</span> First game</button>
+      <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span class="fg-cap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 12.7V16c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-3.3l-6 3-6-3z"/><path d="M20.3 10.1h1.4V16h-1.4z"/></svg></span> First game</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
     </div>
@@ -2694,9 +2725,9 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
   <article>
     <p><strong>Be the first to hold $1 billion in cash.</strong> Cash is the only score: the money you spend to play cards is the same money you count to win. Unsold Assets count for nothing until you sell them.</p>
     <p>Choose how to play: a starter deck (<strong>Devotion</strong> or <strong>Degen</strong>), or the <strong>General shuffle</strong>, <span data-shuffle="rules">where every card in the set is shuffled together and dealt between the two of you, a deck each</span>. Press <strong>Start Game</strong>, then select <strong>Deal opening hand</strong>. Before the deal you get your <strong>Trader</strong>. With a starter deck, choose one of your deck’s four. In the General shuffle the die chooses: BOT plays as The Octobot, and you roll the d8 for one of the other eight (<span data-shuffle="roll"></span>); each has its number in the die at the foot of its card. That is who you play as, from the first turn to the last: a Trader is not a card in the deck, and you do not change Traders during a game. Each player is then dealt five cards (eight for The Octobot).</p>
-    <p><strong>The opening roll.</strong> Before the first turn each player rolls the die: the highest number goes first, and the other player starts with two candles already lit, so their Hail Mary begins at 3 in 8. A tie is rolled again. (The Octobot goes first whatever the dice say: in the General shuffle the first turn is BOT’s, and the two candles are yours.) Each player starts with $150M and three coins for the vending machine.</p>
+    <p><strong>The opening roll.</strong> Before the first turn each player rolls the die: the highest number goes first. A tie is rolled again. (The Octobot goes first whatever the dice say: in the General shuffle the first turn is BOT’s.) Each player starts with $150M and three coins for the vending machine.</p>
     <h3>The Market Report</h3>
-    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. Its top card lies face up for both of you to read. <strong>The market opens in round 2</strong>: round 1 has no Market Report, because nobody holds anything yet for one to act on. From round 2, at the start of every round, the face-up card becomes that round’s <strong>Market Report</strong> and happens to both of you: a windfall, a shake-up, or Our Lady herself. The next card is then turned face up in its place. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset sells for $50M more that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) for $50M less. Fire Horse is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. A card that moves the market prints by how much at its top right, where an Asset prints its valuation: +50 on green, −50 on red. Next round’s Market Report lies face up beside this one, for both of you to read: you can see a bull or a bear market coming, and sell now or hold for it. A few Market Reports single one player out, and the rounds take turns for that, beginning in round 2 with whoever went second: that player witnesses the apparition, rolls for The Black Swan, is initiated by The Illumin80. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
+    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. Its top card lies face up for both of you to read. <strong>The market opens in round 2</strong>: round 1 has no Market Report, because nobody holds anything yet for one to act on. From round 2, at the start of every round, the face-up card becomes that round’s <strong>Market Report</strong> and happens to both of you: a windfall, a shake-up, or Our Lady herself. The next card is then turned face up in its place. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset sells for $50M more that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) for $50M less. Animal Spirits is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. A card that moves the market prints by how much at its top right, where an Asset prints its valuation: +50 on green, −50 on red. Next round’s Market Report lies face up beside this one, for both of you to read: you can see a bull or a bear market coming, and sell now or hold for it. A few Market Reports single one player out, and the rounds take turns for that, beginning in round 2 with whoever went second: that player witnesses the apparition, rolls for The Black Swan, is initiated by The Illumin80. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
     <h3>Your turn</h3>
     <ol>
       <li><strong>Draw two cards.</strong> Tap your deck. Just before you draw, anything standing on your desk acts by itself: a Money Market pays, a planted Seed Round blooms, the Niño arrives at The Nativity.</li>
@@ -2708,11 +2739,11 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <ol id="rulesTraders"></ol>
     <p>A vulnerability among the Market Reports can be seen coming: next round’s report lies face up a round ahead, and the vulnerability’s chip turns red while it is yours. <strong>The Octobot</strong> is BOT’s Trader in the General shuffle, and has no vulnerability. Its Eight Arms are its speed: it takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for it (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in its hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, a Fluid80 Tea, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine).</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike, and a strike puts your Trader in scandal: their special ability is off, and so is what their own Synergy card does for them. Their vulnerability stays: it is theirs whatever their standing. A second strike changes nothing more. Lighting a candle returns a Trader to good standing, but not while a Scandal sits on your desk.</p></details>
-    <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. On the card that price is the number at the top right, under the word VALUATION. A die on the number marks a gamble instead (it is what that roll pays), and an hourglass marks a valuation that moves by itself while you hold the card. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates a Leveraged Fund: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Money Market) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
+    <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, Forex is at its peak on every second round you hold it, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. On the card that price is the number at the top right, under the word VALUATION. A die on the number marks a gamble instead (it is what that roll pays), and an hourglass marks a valuation that moves by itself while you hold the card. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates a Leveraged Fund: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Money Market) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
     <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart or a Fluid80 Tea, or has since been cleared; one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, Virgil or a Miracle Tortilla (either clears any one), or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, The Swindle) hits once and is gone, so it cannot be cleared, only prevented. The Swindle can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands, and a Fluid80 Tea from the vending machine can make it fail. Otherwise it lands: no Trader turns a Calamity away. Several of the Market Reports are worth knowing. <strong>Tech Wreck</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves what every Asset costs to buy for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: most light a candle; The Fountain raises your Hail Mary odds a step instead. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
     <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and is a bonus play, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink works once. <strong>Coffee</strong>: on your next draw you look at three cards and keep one (the others stay on top, in their order). <strong>Fluid80 Tea</strong>: the next Calamity played on you fails on a roll of 5 or higher; the Tea is spent either way. <strong>Hopium Hops</strong>: your next Asset sale pays $25M more. A drink stands on your desk until it is used, and the machine does not sell you one you still have. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
-    <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Fire Horse, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble or the Hail Mary), you may spend a Miracle to roll it again.</p></details>
+    <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Animal Spirits, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble or the Hail Mary), you may spend a Miracle to roll it again.</p></details>
     <details><summary>Candles and the Hail Mary</summary><p>Candles are lit by Graces, the Feast, The Nativity, Lost Soul and Day of the Dead, up to three. You may spend your main action to attempt a Hail Mary. <strong>The prayer burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may pray again. (While The Rosary is equipped your candles do not burn.) Your first prayer pays $200M if it is answered; any later one pays $100M. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. The Gambler’s Lucky Streak adds one more. Your desk shows the odds after card effects. An answered prayer also clears your Calamities. On a miss you may spend a Miracle to roll again.</p></details>
     <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, BOT’s Trader in the General shuffle, the first time you beat it. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Most awards give one card an <strong>engraved gold frame</strong>, in your binder and whenever you enlarge it (tap a card in the binder to see it large). It is a finish: it never changes what the card does. Your binder is kept in this browser.</p></details>
   </article>
@@ -2764,6 +2795,7 @@ const GUIDE_LINES = {
   19: "That was a Calamity: BOT’s way of slowing you down. It failed, this time.", // "Saint GR80’s Nerve turned it away, this time." until 2026-12-08: no Trader turns one away now, a Fluid80 Tea or a Sacred Heart does
   20: "You’re on your own. Each turn I ring the play I’d make; tap my portrait and I’ll say why.", // it ended "It’s a bull market: what would you sell?" until 2026-12-08: round 4 of the new seed opens on The Illumin80
   21: "Look up: that’s the Vending Machine. A coin buys a drink that helps you once, unless the machine eats it. Now tap End turn.", // said in round 1, after line 4 (2026-12-07): BOT uses the machine on its first turn, and line 5 says it has coins too
+  22: "That was a Calamity: BOT’s way of slowing you down.", /* guideStruck() adds "You hold one too: Rug Pull." when a Calamity is in your hand, as in the fixed game. It ended "Saint GR80 is in scandal until you light a candle." for an hour on 2026-12-12: on the next turn the Coach rings The Audit, Tech Stock and The Rosary and lights none */ // on BOT's turn, the first time a Calamity of BOT's lands on you (guideStruck). In the fixed game The Swindle does, at the end of round 3: since 2026-12-12 BOT starts with no candles, so it has one after the Feast and does not spend that turn's main action on its Hail Mary
 };
 const GUIDE_PLAN = {
   1: { draw: 2, acts: [{ say: 3, t: 'play', key: 'bluechip', todo: 'buy Blue Chip from your hand', done: (g, me) => me.invest.some((a) => a.key === 'bluechip') },
@@ -3990,11 +4022,16 @@ const DESIGNS = [
   //   diversified  Rug Pull and Tech Wreck cannot take it
   //   junk         at the start of its holder's turn the die is rolled: on `junk` or lower it defaults (discarded) before it pays
   //   ripe         The Avocado's old rule: $50M, then $150M on the second round held, then $50M less each round
+  //   swing        Forex (2026-12-12): its printed valuation, and this many $M on every second round held (the 2nd, 4th, 6th...). It never spoils
   //   bullOnly     it can only be sold in a round when the market adds to sale prices
   D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 100, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
   D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 75, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
   D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 25, income: 2, junk: 1, text: 'At the start of your turn, roll the die: on a 1 it defaults and is discarded. Otherwise, collect $20M' }),
-  D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
+  // FOREX (2026-12-12; Michelle: "i'd like to replace Pork Bellies with another asset", then "What about Forex?"). The card that was Pork Bellies:
+  // the same key, number (69), cost and place in Degen, with a new name, a new face (faces.js: "forex") and the rot taken out of its rule. A
+  // currency does not spoil, so its rate swings: the peak comes round again (`swing`; pt3-sim.js baseProsOf). Pork Bellies, as it was, on file:
+  // D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
+  D('porkbellies', 'Forex', 'asset', 3, { cash: 2, pros: 50, swing: 150, text: 'Exchange rate: worth $150M on every second round you hold it; $50M in between' }),
   D('fineart', 'Fine Art', 'asset', 5, { set: 'collector', cash: 5, pros: 300, bullOnly: true, text: 'It can only be sold in a bull market' }),
   D('racehorse', 'Racehorse', 'asset', 3, { venue: { location: 'predict', n: 1 }, cash: 3, pros: 350, gamble: true, gambleOn: 6, text: 'Sell her for $30M, or race her: on a 7 or 8 she wins $350M, else nothing' }),
   // Hail Mary Prospecting Co. — three claims:
@@ -4018,7 +4055,7 @@ const DESIGNS = [
   // MARKET APPARITIONS (2026-11-26): these two were handouts (draw a card and collect $10M; everyone collects $75M). Now they move the
   // market for the round they are turned, like the other market Fates. The Holy Roller rolls for it (marketRoll: `bull` or higher on the
   // die is a bull round, anything lower a bear round, by `amount` $M a sale), so nobody knows which until it resolves: an Ambiguity.
-  // Fire Horse is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
+  // Animal Spirits (Fire Horse until 2026-12-12) is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
   D('holyroller', 'The Holy Roller', 'event', 0, { apparition: true, subtype: 'Ambiguity', marketRoll: { bull: 5, amount: 50 }, text: 'She rolls through. Roll the die: 5 or higher, a bull market; 4 or lower, a bear market. This round, every Asset sells for $50M more or less' }),
   D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'She rides the fire horse through the market: this round, every Asset sells for $75M more' }),
   D('virtual', 'Virtual Mary', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'She flickers on every screen: every player shuffles their hand into their deck and draws that many' }),
@@ -4105,7 +4142,7 @@ const ENGLISH_TITLES = {
   gallo: "The Rooster", vaca: "The Cow", aguacate: "The Avocado", cava: "The Cellar", plata: "Quicksilver" /* mercury: element 80. Silver until 2026-11-23 */,
   // Artifacts, Graces and Events
   tortilla: "Miracle Tortilla", rosary: "The Rosary", enigma: "Enigma Machine", horchata: "Horchata",
-  map: "Treasure Map", anima: "Purgatory", fuego: "Fire Horse", infierno: "The Inferno", ofrenda: "The Offering",
+  map: "Treasure Map", anima: "Purgatory", fuego: "Animal Spirits" /* Fire Horse until 2026-12-12. Michelle: "I love the image but it seems like an odd fit for the overall theme." Keynes's phrase for the confidence that drives a boom: the horse is the animal, the apparition the spirit. The key, the face's id and art (fire-horse) and the card's line are as they were */, infierno: "The Inferno", ofrenda: "The Offering",
   talisman: "Pocket Saint", // The Talisman, renamed on 2026-11-25 when its art arrived
   // Not yet printed
   limpia: "The Cleansing", lagrimas: "The Tears",
@@ -4485,7 +4522,7 @@ const RECIPES = {
     ['oil', 1], ['taxman', 2] /* two again since 2026-12-03, night (HER OWN CARDS, above): the second, which stands where Bear Market was, was out for a day while Devotion borrowed the card */,
     ['rug', 2] /* two again (HER OWN CARDS) */, ['hack', 1], ['scam', 1], ['short', 2] /* two Shorts where the second Bear Market and Exit Scam were (2026-11-29): Garth Gila's own card was not in his deck */, ['escandalo', 1], ['infierno', 1], ['stimulus', 1] /* The Stimulus where Liquidity Trap was (2026-12-01): Devotion had drifted to 55% */,
     ['tortilla', 1],
-    ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
+    ['heart', 1], ['stablecoin', 1], ['porkbellies', 1] /* Forex since 2026-12-12 (the key is Pork Bellies'); the Enigma Machine's place (2026-11-26) */, // a Stablecoin where The Skull was (2026-11-21): the deck had lost two earning Assets that day
     ['rideordie', 1], ['lottery', 1], ['motherboard', 1],
     ['limit', 1],
     // LOST SOUL (2026-12-03): Degen's candle. Two copies: one is drawn in six games in ten and only nudges it; with two Degen prays as
@@ -4637,7 +4674,7 @@ const SELL_OFFER = { flat: [-100, -50, -25, 0, 0, 25, 50, 100], offer: true, sho
 // and a game ran 6.58 rounds with 12.4% over by round 4 (7.04 and 6.8% before); the offer die is as it was.
 const SELLS_ANY = 99;
 // THE OPENING ROLL AND LIQUIDITY (the rule since 2026-12-01, for Michelle to play). Roll the d8: the highest goes first, and whoever
-// does not starts with `candles` lit. Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
+// does not starts with `candles` lit (none since 2026-12-12: PRAYER, below). Nobody is given a windfall: each player begins with `base` coins plus `liq` coins for each
 // point of their opening Trader's Liquidity (the attribute called Ethos until today; the key is still `ethos`): $125M to $200M.
 // `liquidity: true`: the attribute no longer adds to a sale (only an earned halo does, $10M), and a Liquid80 from the machine is
 // cash at once, d8 x $10M. PRAYER_WINDFALL is the opening before ($200M to the higher roll, $100M and two candles to the other),
@@ -4654,7 +4691,11 @@ const BUFF_ALL = { rosary: true, catedral: 'offer', stimulus: true, infierno: tr
 // The Inferno is as it was. Stop Loss is a card of its own now (designs.js: `stop`), in Pocket Saint's place.
 const BUFF = { rosary: 'all', catedral: 'both', stimulus: true };
 const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots, in $M (a Grace is 20 to them)
-const PRAYER = { liq: 0, base: 15, candles: 2 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
+// NO CANDLES FOR GOING SECOND (2026-12-12): `candles` was 2, lit for the player who does not go first. Michelle: "the roll is part of
+// the game and the losing flip has to accept the slight disadvantage." The first turn is worth about three points with none: the
+// player who goes first wins 53.1% with the starter decks, 52.0% in the General shuffle, and against The Octobot, which always goes
+// first, the other player wins 48.4% (PLAYTEST3.md, "Going second without the two candles").
+const PRAYER = { liq: 0, base: 15, candles: 0 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
 const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
@@ -4874,8 +4915,8 @@ class Game {
     if (c.key === 'holyroller' && c.marketRoll) { if (c.marketRoll.draw) for (const q of this.players) for (let i = 0; i < c.marketRoll.draw; i++) await this.draw(q, true); /* a knob: she still deals everyone a card */ const r = this.roll(), n = c.marketRoll.amount; this.market = r >= c.marketRoll.bull ? n : -n; this.fateRoll = { key: c.key, roll: r };
       this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset sells for $${n}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits(); }
     else if (c.key === 'holyroller') { for (const q of this.players) { this.collect(q, 1); await this.draw(q, true); } this.log(`THE HOLY ROLLER rolls through — every player draws a card and collects ${this.m(1)}`); }
-    if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} rides through the market`); // a bull Fate since 2026-11-26: flipFate has set the market from c.market
-    else if (c.key === 'fuego') { this.log(`${U('fuego')} rides through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
+    if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} run through the market`); /* "rides" until 2026-12-12, when the card was Fire Horse: it is Animal Spirits now */ // a bull Fate since 2026-11-26: flipFate has set the market from c.market
+    else if (c.key === 'fuego') { this.log(`${U('fuego')} run through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
     if (c.key === 'virtual') { for (const q of this.players) { const n = q.hand.length; q.deck.push(...q.hand.splice(0)); q.deck = this.shuffle(q.deck); for (let i = 0; i < n; i++) await this.draw(q, true); this.log(`THE VIRTUAL MARY flickers — ${q.name} shuffles ${n} back and draws ${n}`); } }
     if (c.key === 'techwreck') { let hit = 0;
       // TECH WRECK (Tech Rekt until 2026-12-07). What is wrecked depends on c.wreck: unset, every Tech Stock (the first rule); 'best', each player's most
@@ -5116,8 +5157,15 @@ class Game {
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
   prosOf(a) { return this.baseProsOf(a) + this.diamondOf(a) + this.pairBonus(a); }
+  // FOREX (`swing`: its peak, in $M; 2026-12-12, in Pork Bellies' place). Its rate swings: the peak on every second round it is held (the 2nd, the
+  // 4th, the 6th...), its printed valuation in between, and it never spoils. Measured before it was built: the decks do not move (PLAYTEST3.md,
+  // "Forex for Pork Bellies"). swingWait(): between two peaks, what the next round (a peak) is worth over this one with both rounds' markets
+  // counted; 0 at a peak, and 0 when this round's market makes up the difference (a God Candle now and a bear market next).
+  swingPeak(a) { const held = this.turnNo - a.bornTurn; return !!a.swing && held >= 2 && held % 2 === 0; }
+  swingWait(p, a) { if (!a.swing || this.swingPeak(a)) return 0; const now = this.saleBonusFor(p, a), next = this.nextBonusFor(p, a); return Math.max(0, a.swing - a.pros + (next ?? now) - now); }
   baseProsOf(a) {
     if (a.gem) { const o = this.players.find((q) => q.invest.includes(a)); return o && o.deeds >= 3 ? a.gem : a.pros; }
+    if (a.swing) return this.swingPeak(a) ? a.swing : a.pros;
     if (a.ripe) { const held = this.turnNo - a.bornTurn; return held < 2 ? 50 : Math.max(0, 150 - 50 * (held - 2)); }
     if (a.perp) return a.pros * 2;
     // GROWTH IS EVERY SECOND ROUND with two players: the rounds held are divided by the number of players, from when turnNo counted one
@@ -5457,7 +5505,7 @@ class Game {
   // ── TRADING WITH THE RIVAL (rules.trade) ──
   // What an Asset would fetch for q if q held it and sold it, in $M: its price, q's companion and set bonuses, q's Ethos, a gamble at q's odds.
   assetWorth(q, a) {
-    let base = a.bornTurn != null && (a.ripe || a.grow) ? this.baseProsOf(a) : a.gem ? (q.deeds >= 3 ? a.gem : a.pros) : a.perp ? a.pros * 2 : a.ripe ? 100 : a.pros;
+    let base = a.bornTurn != null && (a.ripe || a.swing || a.grow) ? this.baseProsOf(a) : a.gem ? (q.deeds >= 3 ? a.gem : a.pros) : a.perp ? a.pros * 2 : a.ripe ? 100 : a.swing ? (a.pros + a.swing) / 2 : a.pros;
     if (a.bullOnly) base *= 0.6;
     const c = this.comp(q, a.key);
     if (a.gamble) { const need = (a.gambleOn || 5) + this.d8() - this.lucky(q) - (c && c.kind === 'gamble' ? c.n : 0) - this.atVenue(q, a); const P = Math.max(0, Math.min(1, (this.rules.die + 1 - need) / this.rules.die)); base = Math.max(a.cash * this.rules.rate, P * a.pros + (1 - P) * (a.bust || 0)); }
@@ -5786,7 +5834,7 @@ class Game {
     if (P.liq != null) { this.order = [lead, ...this.order.filter((q) => q !== lead)]; for (const q of this.players) { q.cash = ((P.base || 0) + P.liq * ((q.trader && q.trader.ethos) || 0)) * this.rules.rate; if (q !== lead) q.deeds = Math.min(3, P.candles || 0); } }
     else for (const q of this.players) { if (q === blessed) q.cash = P.windfall * this.rules.rate; else { q.cash = P.rest * this.rules.rate; q.deeds = Math.min(3, P.candles || 0); } }
     this.prayed = { rounds, blessed: blessed.idx, windfall: P.windfall * this.rules.rate, rest: P.rest * this.rules.rate, candles: P.candles || 0, first: P.liq != null ? lead.idx : null, quick: lead !== blessed, cash: this.players.map((q) => q.cash) };
-    if (P.liq != null) this.log(`THE OPENING ROLL — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${lead.name} goes first${lead !== blessed ? ' (quicker, whatever the dice say)' : ''}. ${this.players.map((q) => `${q.name} starts with $${q.cash}M`).join('; ')}; ${this.players.filter((q) => q !== lead).map((q) => q.name).join(' and ')} with ${P.candles || 0} candles lit`); else
+    if (P.liq != null) this.log(`THE OPENING ROLL — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${lead.name} goes first${lead !== blessed ? ' (quicker, whatever the dice say)' : ''}. ${this.players.map((q) => `${q.name} starts with $${q.cash}M`).join('; ')}${P.candles ? `; ${this.players.filter((q) => q !== lead).map((q) => q.name).join(' and ')} with ${P.candles} candles lit` : ''}`); else
     this.log(`THE OPENING PRAYER — ${rounds.map((r) => r.map((x) => `${this.players[x.idx].name} ${x.roll}`).join(', ')).join(' · again: ')}. ${blessed.name}'s prayer is answered: $${this.prayed.windfall}M. The rest begin with $${this.prayed.rest}M and ${this.prayed.candles} candles lit`);
     if (this.hooks && this.hooks.onPrayer) await this.hooks.onPrayer(this.prayed);
     if (this.hooks && this.hooks.render) await this.hooks.render();
@@ -5986,17 +6034,22 @@ class GreedyBot {
       if (x.gamble && a.pros) { const P = g.gambleOdds(p, x); const edge = P * (x.pros + bonus) + (1 - P) * (x.bust || 0) - paper;
         s = nw(p) - paper + x.pros + bonus >= g.winAt ? 60 + 100 * P : edge > 0 ? 20 + edge : 0; }
       else { const fading = x.ripe && g.turnNo - x.bornTurn >= 2 ? 50 : 0; const earning = ((x.income || 0) * R + (x.grow || 0)) * left;
-        s = bonus + fading - earning + (dear ? 22 : 0) + wins(bonus); }
+        s = bonus + fading - earning + (dear ? 22 : 0) + wins(bonus);
+        if (x.swing) s = g.swingPeak(x) ? s + (x.swing - x.pros) : g.swingWait(p, x) > 0 ? -1000 + wins(bonus) : s; } // FOREX on paper: sold at a peak (it is $100M less next round), kept between two
       // CASH ONLY: the Asset counts for nothing until it is sold, so the sale itself is the gain.
       if (!counts) { const cashNow = x.gamble && !a.pros ? x.cash * R : null;
         if (x.gamble && a.pros) { const P = g.gambleOdds(p, x); s = P * (x.pros + bonus) + (1 - P) * (x.bust || 0) + (p.cash + x.pros + bonus >= g.winAt ? 40 * P : 0); }
         else { const v = (cashNow ?? Math.max(0, g.prosOf(x) + bonus)) + g.ethosBonus(p) + g.sellTiming(p); const ripening = x.ripe && g.turnNo - x.bornTurn < 2 ? 100 : 0; const waiting = x.gem && p.deeds < 3 && p.deeds >= 2 ? 100 : 0;
-          s = v - 10 - ripening - waiting - Math.min(v * 0.4, ((x.income || 0) * R + (x.grow || 0)) * 1.5) + (p.cash + v >= g.winAt ? 9999 : 0); } }
+          s = v - 10 - ripening - waiting - Math.min(v * 0.4, ((x.income || 0) * R + (x.grow || 0)) * 1.5) + (p.cash + v >= g.winAt ? 9999 : 0);
+          // FOREX between two peaks is kept for the next one, unless the sale wins the game or this round's market is worth the wait (swingWait).
+          // The round's market is weighed once, there: under `ripening` it was weighed twice (the price and sellTiming), and the bot sold Pork
+          // Bellies a round early in a bull market, almost a quarter of its sales (PLAYTEST3.md, "Forex for Pork Bellies").
+          if (x.swing && !cashNow && g.swingWait(p, x) > 0) s = p.cash + Math.max(0, g.prosOf(x) + bonus) + g.ethosBonus(p) >= g.winAt ? 9999 : -1000; } }
     }
     if (a.t === 'play' && a.c.type === 'asset') {
-      const x = a.c; const now = x.gamble ? x.cash * R : x.ripe ? 50 : x.perp ? x.pros * 2 : x.bullOnly ? x.pros * 0.55 /* Fine Art waits for a bull market */ : x.pros;
+      const x = a.c; const now = x.gamble ? x.cash * R : x.ripe ? 50 : x.swing ? x.pros : x.perp ? x.pros * 2 : x.bullOnly ? x.pros * 0.55 /* Fine Art waits for a bull market */ : x.pros;
       const P = x.gamble ? g.gambleOdds(p, x) : 0;
-      const later = (x.income || 0) * R * left + (x.grow || 0) * left + (x.ripe && left >= 2 ? 100 : 0) + (x.gamble ? Math.max(0, P * x.pros + (1 - P) * (x.bust || 0) - now) : 0) + (x.gem && p.deeds >= 2 ? 100 : 0);
+      const later = (x.income || 0) * R * left + (x.grow || 0) * left + (x.ripe && left >= 2 ? 100 : 0) + (x.swing && left >= 2 ? x.swing - x.pros : 0) + (x.gamble ? Math.max(0, P * x.pros + (1 - P) * (x.bust || 0) - now) : 0) + (x.gem && p.deeds >= 2 ? 100 : 0);
       s = counts ? 25 + (now - price) + later * 0.7 + (p.trader && p.trader.tellAfter ? 0 /* it does not count this round (2026-12-07): buying it cannot be the winning play */ : wins(now - price)) : 25 + (now - price) * 0.6 + later * 0.7; // cash only: the profit is a second action away
       const cp = g.comp(p, x.key); if (cp) s += cp.kind === 'sale' ? cp.amount * 0.6 : 25; if (x.set && p.invest.some((y) => y.set === x.set)) s += SET_BONUS * 0.6; // a companion, or the second card of a set
     }
@@ -6073,8 +6126,13 @@ class GreedyBot {
   // THE BOT TIMES THE MARKET (2026-12-03, with rules.forecast). It does not sell an Asset into a round that the next one beats by
   // $50M or more for that Asset. It sells all the same when the Asset is a gamble or is fading, when a bear market next round would
   // liquidate it, when the game ends with this round (someone is at the goal already), or when selling everything it may would win.
-  holdsFor(g, p, a) { if (!g.rules.forecast || a.t !== 'sell' || !a.pros) return false; const x = a.a; if (x.gamble || x.ripe || g.nextKills(p, x)) return false;
-    const next = g.nextBonusFor(p, x); if (next == null || next - g.saleBonusFor(p, x) < 50) return false;
+  // FOREX (2026-12-12) between two peaks is kept for the next one (swingWait), forecast or none, with the same two ways out as below; at a peak it
+  // is not kept for a better market, since next round it is $100M less. The table's Coach reads this: it says "Hold Forex" where the score alone
+  // (-1000, in score) would have left a sale at the head of its list.
+  holdsFor(g, p, a) { if (a.t !== 'sell' || !a.pros) return false; const x = a.a;
+    if (x.swing) { if (!(g.swingWait(p, x) > 0)) return false; }
+    else { if (!g.rules.forecast || x.gamble || x.ripe || g.nextKills(p, x)) return false;
+      const next = g.nextBonusFor(p, x); if (next == null || next - g.saleBonusFor(p, x) < 50) return false; }
     if (g.players.some((q) => g.netWorth(q) >= g.winAt)) return false;
     const all = g.legalActions(p).filter((y) => y.t === 'sell' && y.pros && !y.a.gamble).reduce((sum, y) => sum + g.saleValue(y.a), 0); return p.cash + all < g.winAt; }
   main(g, p) {
@@ -6520,7 +6578,7 @@ const FACES = {
   },
   "fuego": {
     "id": "fire-horse",
-    "name": "Fire Horse",
+    "name": "Animal Spirits",
     "gloss": null,
     "number": 53,
     "rarity": "Common",
@@ -7091,12 +7149,12 @@ const FACES = {
     "art": null
   },
   "porkbellies": {
-    "id": "porkbellies",
-    "name": "Pork Bellies",
+    "id": "forex",
+    "name": "Forex",
     "gloss": null,
     "number": 69,
     "rarity": "Common",
-    "face": "/TCG/rcana/porkbellies/face3.webp",
+    "face": "/TCG/rcana/forex/face3.webp",
     "frame": 3,
     "metal": "mirror",
     "art": null
@@ -7149,7 +7207,7 @@ addEventListener('resize', dockHand);
 const PHONE = matchMedia('(max-width:40rem), (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem)'), LAND = matchMedia('(min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem), (max-width:40rem) and (min-aspect-ratio:3/2)'); // LAND: a phone held sideways (2026-12-04)
 function phoneFit() {
   const root = document.documentElement, board = $('board');
-  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('snug', 'tight', 'tighter'); board.style.removeProperty('--desk-fx'); return; }
+  if (!PHONE.matches || board.hidden) { root.style.removeProperty('--above'); board.classList.remove('snug', 'tight', 'tighter', 'why-fits'); board.style.removeProperty('--desk-fx'); return; }
   const deskFx = () => { if (!LAND.matches) { board.style.removeProperty('--desk-fx'); return; } // A PHONE HELD SIDEWAYS (2026-12-04)
     const fx = $('deskEffects'), h = fx && fx.offsetHeight ? fx.offsetHeight + 4 + 'px' : '0px'; if (board.style.getPropertyValue('--desk-fx') !== h) board.style.setProperty('--desk-fx', h); };
   const above = Math.ceil(board.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0)) + 'px';
@@ -7164,6 +7222,11 @@ function phoneFit() {
       if (document.body.classList.contains('calm')) board.classList.add('snug'); // THE CALM PHONE: the news line's row gives its height back before the desk's own row does (the Coach's portrait is smaller)
       if (!board.classList.contains('snug') || tall()) { board.classList.add('tight'); deskFx();
         if (tall()) { board.classList.add('tighter'); deskFx(); } } }
+    // THE COACH'S REASON, WHERE IT FITS (2026-12-12). How tight the desk is has been settled above, with the reason as that layout has
+    // it (dropped on a full desk, one line cut short on a phone held sideways). Only then is it tried in full: kept if the page is
+    // still one screen, taken back if not. So it never makes the desk tighter, and the cards are never smaller for it upright.
+    board.classList.remove('why-fits');
+    if (board.classList.contains('duel') && !board.classList.contains('awaiting-deal') && document.querySelector('#coachTxt .coach-outcome.reason')) { board.classList.add('why-fits'); if (tall()) board.classList.remove('why-fits'); }
     board.classList.remove('fitting'); } else deskFx(); // still too tall when tight (three Calamities on a full desk): the CSS has a few points more to give
   fanHand();
 }
@@ -7769,13 +7832,13 @@ function askMany(kind, q, options, noLabel, alt) { return new Promise((res) => {
   host.querySelectorAll('button[data-k]').forEach((b) => { b.onclick = () => { host.innerHTML = ''; res(Number(b.dataset.k)); setTimeout(render, 30); }; });
   host.querySelector('#aNo').onclick = () => { host.innerHTML = ''; res(null); setTimeout(render, 30); }; }); }
 // LIVE PRICES (2026-12-03). An Asset's price before the die, in the pieces the engine builds it from (g.prosOf + g.saleBonusFor):
-// what is printed; what the card has added itself (rounds held, three candles, leverage, ripeness); Diamond Hands; its holder's
+// what is printed; what the card has added itself (rounds held, three candles, leverage, ripeness, Forex's swing); Diamond Hands; its holder's
 // Trader, when it is that Trader's own card; a set; the round's market; The God Candle. `par` is their sum, never under nothing:
 // the engine's g.saleValue(a). `market`: what the round adds or takes, for the colour of the price on the holding.
 const money = (n) => (n < 0 ? '\u2212' : '') + usd(Math.abs(n));
 function priceParts(g, p, a) { const parts = [], printed = (a.perp ? a.pros * 2 : a.pros) || 0 /* the Leveraged Fund (Perpetuals until 2026-12-07): the card prints the doubled price, so that is "printed" (2026-12-07) */, base = g.baseProsOf(a), dia = g.diamondOf(a), set = g.setMate(p, a) ? SET_BONUS : 0, own = g.pairBonus(a) - set;
   parts.push(['printed', printed]);
-  if (base !== printed) { const held = a.bornTurn == null ? 0 : g.turnNo - a.bornTurn; parts.push([a.gem ? 'three candles lit' : a.perp ? 'leverage' : a.ripe ? (held === 2 ? 'at its peak' : held > 2 ? 'past its peak' : 'ripening') : a.grow ? 'grown' : 'in bloom', base - printed]); }
+  if (base !== printed) { const held = a.bornTurn == null ? 0 : g.turnNo - a.bornTurn; parts.push([a.gem ? 'three candles lit' : a.perp ? 'leverage' : a.ripe ? (held === 2 ? 'at its peak' : held > 2 ? 'past its peak' : 'ripening') : a.swing ? 'at its peak' : a.grow ? 'grown' : 'in bloom', base - printed]); }
   if (dia) parts.push(['Diamond Hands', dia]);
   if (own) parts.push([(p.trader ? p.trader.name : 'your Trader') + '\u2019s own card', own]);
   if (set) parts.push(['set', set]);
@@ -7795,7 +7858,9 @@ function shortSay(g, p, a, at) { const s = shortOn(g, p, a); if (!s) return ''; 
 function holdingNote(g, p, a) { const pp = priceParts(g, p, a), built = partsLine(pp), lines = [], T = g.rules.sellRoll, swing = T && T.offer && T.flat ? Math.max(...T.flat.map(Math.abs)) : 0;
   lines.push([a.gamble ? `A gamble: ${prosperityQuote(g, p, a)}.` : `About ${usd(pp.par)}${swing ? `, before the die adds or takes up to ${usd(swing)}` : ''}.`]);
   if (built) lines.push([`${a.gamble ? 'The payout' : 'Its price'}: ${built}.`, 'parts']);
-  if (a.ripe && a.bornTurn != null) { const held = g.turnNo - a.bornTurn; lines.push([held < 2 ? `Ripening: it peaks in ${2 - held} round${2 - held === 1 ? '' : 's'}.` : held === 2 ? 'At its peak this round.' : 'Past its peak: $50M less each round.', 'parts']); } // Pork Bellies: what its chip says on a desktop, for a phone, where the chip is hidden
+  if (a.ripe && a.bornTurn != null) { const held = g.turnNo - a.bornTurn; lines.push([held < 2 ? `Ripening: it peaks in ${2 - held} round${2 - held === 1 ? '' : 's'}.` : held === 2 ? 'At its peak this round.' : 'Past its peak: $50M less each round.', 'parts']); } // Pork Bellies (off the set since 2026-12-12; the rule is still the engine's): what its chip says on a desktop, for a phone, where the chip is hidden
+  if (a.swing && a.bornTurn != null) { const held = g.turnNo - a.bornTurn, n = held < 2 ? 2 - held : held % 2 ? 1 : 0; // FOREX (2026-12-12): rounds to its next peak, 0 at one
+    lines.push([n ? `Its rate swings: it peaks in ${n} round${n === 1 ? '' : 's'}, at ${usd(a.swing)}, and on every second round after.` : `At its peak this round. Next round it is back to ${usd(a.pros)}, and at its peak again the round after.`, 'parts']); }
   if (a.grow && a.bornTurn != null) { const per = g.players.length, next = per - ((g.turnNo - a.bornTurn) % per); lines.push([`It grows every ${per === 2 ? 'second' : per === 3 ? 'third' : per + 'th'} round you hold it: next in ${next} round${next === 1 ? '' : 's'}.`, 'parts']); } // GROWTH: the engine's pace (rounds held / players), so the price standing still for a round is explained
   if (g.narrative(p)) lines.push([g.told(p, a) ? `Unsold, it counts ${usd(g.paperValue(a) + (p.trader.premium || 0))} toward your billion.` : 'Unsold, it counts toward your billion from next round.', 'parts']); // THE SPECTACLE (2026-12-07): Eugene's Asset counts a round after it is bought (engine: told)
   const sh = shortSay(g, p, a, 'menu'); if (sh) lines.push([sh, 'warn']);
@@ -8227,7 +8292,7 @@ $('deal').onclick = async () => {
       feedLine(said);
       if (defended) {
         await presentNotice(a.c.name + ' blocked', said, a.c, false, 5000, p === S.me, null, you ? 'gain' : ''); if (p !== S.me) await guideBlocked(); // a rival's Calamity, stopped at your desk
-      } else if (p !== S.me && S.running && a.t !== 'hail') await showPlay(g, p, a, said, you);
+      } else if (p !== S.me && S.running && a.t !== 'hail') { await showPlay(g, p, a, said, you); if (a.t === 'play' && a.c.type === 'hazard' && result === true) await guideStruck(); } // a rival's Calamity that landed: the Coach's word on it, in the guided first game (2026-12-12)
     },
     onEvent: (p, c, result) => { if (S.fateOpen && S.fateOpen.now.card === c) return finishFate(c, result); render(); { const gone = liquidatedSay(S.g, c); if (gone) toast('A bear market. ' + gone, 9000); } tick('MARKET WIRE · ' + (c.name + ': ' + fxText(c)).toUpperCase()); return showEvent(p, c, result); },
   };
@@ -8450,7 +8515,10 @@ async function showPrayer(pr) {
       const two = pr.candles === 2 ? 'two' : pr.candles, lit = (q) => g.soulless(q) ? '' : pr.candles ? ` and ${two} candles lit` : '';
       dialog.classList.toggle('answered', iLead); if (iLead) playSound('opening');
       strong.textContent = (pr.quick ? `${lead.trader.name} is quicker than the dice: ` : '') + (iLead ? 'You go first' : `${rival.name} goes first`);
-      detail.textContent = pr.cash[me.idx] === pr.cash[rival.idx] ? `You each start with ${cash(me)}.` + ((iLead ? lit(rival) : lit(me)) ? ` To make up for going second, ${iLead ? rival.name + ' starts' : 'you start'}${(iLead ? lit(rival) : lit(me)).replace(' and ', ' with ')}.` : '') : `You start with ${cash(me)}${iLead ? '' : lit(me)}. ${rival.name} starts with ${cash(rival)}${iLead ? lit(rival) : ''}.`; }
+      // NO CANDLES FOR GOING SECOND (2026-12-12): rules.prayer.candles is 0, so the window says who goes first and what you each start
+      // with, and no more. It read "To make up for going second, you start with two candles lit." (Michelle: "I don't like this
+      // concession.") Were candles ever lit here again, the sentence left for them is a plain one.
+      detail.textContent = pr.cash[me.idx] === pr.cash[rival.idx] ? `You each start with ${cash(me)}.` + ((iLead ? lit(rival) : lit(me)) ? ` ${iLead ? rival.name + ' starts' : 'You start'}${(iLead ? lit(rival) : lit(me)).replace(' and ', ' with ')}.` : '') : `You start with ${cash(me)}${iLead ? '' : lit(me)}. ${rival.name} starts with ${cash(rival)}${iLead ? lit(rival) : ''}.`; }
     else {
       const won = blessed === me; dialog.classList.toggle('answered', won); if (won) playSound('opening');
       strong.textContent = won ? 'Your prayer is answered' : `${rival.name}’s prayer is answered`; // the dice show the rolls; the headline is the outcome
@@ -8943,6 +9011,10 @@ function explainCard(c, describe) {
 }
 function acts() { return S.mainResolve ? S.g.legalActions(S.me) : []; }
 const COACH = new GreedyBot();
+// THE COACH'S FLOOR (2026-12-12). What End turn scores to the bot (pt3-sim.js, score(): `pass` is 1). BOT makes no play that scores
+// less (GreedyBot.main); playLeft() has asked the same of End turn since 2026-12-03, and since today the Coach's ring does too
+// (coachTipsSay).
+const COACH_FLOOR = 1;
 // THE COACH'S DRINK (2026-12-04): the button the bots press, and for the same reasons (pt3-sim.js: GreedyBot.picks). Fluid80 Tea when your
 // rival's deck holds the Calamities, Hopium Hops otherwise: in the General shuffle too since it has been dealt into a deck each (2026-12-07;
 // from the one shared deck, RULES.sharedDeck, it was Coffee). At the machine the pick is ringed and named
@@ -8952,7 +9024,7 @@ const COACH = new GreedyBot();
 const coachDrink = (g, p) => ($('coachMode').checked && g.rules.slot && (g.rules.slot.attr || g.rules.slot.once) && COACH.picks ? COACH.picks(g, p) : null);
 function coachLabel(g, p, a) {
   if (a.t === 'hail') return `attempt the Hail Mary at ${g.odds(p)}/${HAIL_DIE_SIDES}`;
-  if (a.t === 'payclear') return `pay 3 to clear ${a.h.name}`;
+  if (a.t === 'payclear') return `pay ${coins(3)} to clear ${a.h.name}`; // "pay 3 to clear" until 2026-12-12: coins, where the table says $30M
   if (a.t === 'sell') return a.pros && !a.a.gamble && g.rules.sellRoll && g.rules.sellRoll.offer ? `get an offer on ${a.a.name}` : `sell ${a.a.name}${a.pros ? '' : ' at its safe price'}`;
   if (a.t === 'gift') return `offer ${a.c ? a.c.name : 'a card'} as a gift — a candle if they accept`;
   if (a.t === 'uncork') return `uncork ${a.a.name} to light a candle`;
@@ -8971,7 +9043,7 @@ function coachLabel(g, p, a) {
   if (c.type === 'event' && c.candle) return `set out ${c.name}: a candle and ${usd(g.eventPayout(p, c))} in ${c.bloom} rounds`;
   if (c.type === 'event' && c.bloom) return `plant ${c.name} to collect in ${c.bloom} rounds`;
   if (c.type === 'event' && c.played) return a.choice && a.choice.cash ? `cash ${c.name} for ${coins(c.cash)}` : `play ${c.name} to bank ${usd(g.eventPayout(p, c))}`;
-  if (c.type === 'asset') return `invest in ${c.name}${c.income ? ' (pays ' + c.income + '/turn)' : ''}`;
+  if (c.type === 'asset') return `invest in ${c.name}${c.income ? ' (pays ' + coins(c.income) + ' a turn)' : ''}`;
   if (c.type === 'hazard') return `hit ${t.name} with ${c.name}`;
   if (c.type === 'remedy') { if (a.choice && a.choice.polish) return `polish your Trader: back in good standing`; if (a.choice && a.choice.refresh) return `drink ${c.name} — refresh the hand`; if (a.choice && a.choice.rewind) return `rewind: take ${a.choice.rewind.name} back into hand`; if (a.choice && a.choice.whistle) return `blow the whistle on the last fraud`; if (!a.choice.hazard) return `play ${c.name}: collect ${coins(c.pays || 0)}`; return t === p ? `clear your ${a.choice.hazard.name}${c.pays ? ' and collect ' + coins(c.pays) : ''}` : `clear ${t.name}'s ${a.choice.hazard.name} (goodwill)`; }
   if (c.type === 'artifact') return c.key === 'heart' ? 'equip Sacred Heart — shields the NEXT Calamity (not ones already stuck)' : `equip ${c.name}`;
@@ -9012,7 +9084,7 @@ function markCoachPick(action) { COACH_PICK = action || null;
 function playLeft() { const g = S.g, me = S.me; if (!S.running || !S.mainResolve) return null;
   const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) return null; // you have your billion: ending the turn is the play
   const best = acts().filter((a) => a.t !== 'pass' && a.t !== 'pull' && !COACH.holdsFor(g, me, a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s)[0];
-  return best && best.s > 1 ? best.a : null; }
+  return best && best.s > COACH_FLOOR ? best.a : null; }
 function endAsking(g, me) { const a = S.endAsk; return !!a && a.g === g && a.turn === g.turnNo && a.acts === (me.stats.acts || 0) && Date.now() - a.at < 6000; }
 function finalTurn(g) { if (!S || !S.running || !g || g.over || !g.rules.finishRound) return null;
   const there = g.players.filter((q) => g.netWorth(q) >= g.winAt); if (!there.length) return null;
@@ -9051,7 +9123,7 @@ function guideTips() {
   const g = S.g, me = S.me, R = g.turnNo, plan = GUIDE_PLAN[R], board = $('board');
   if (g.over) { guideEnd(); return false; }
   if (R >= 4) { if (GUIDE.bye) { guideEnd(); return false; } if (!(S.mainResolve && g.active === me)) return false;
-    coachTipsSay(); guideSay(20, true); coachPoint(); board.dataset.coach = 'says'; return true; } // her own pick wears the ring, and the words are the goodbye
+    guideDice(); coachTipsSay(); guideSay(20, true); coachPoint(); board.dataset.coach = 'says'; return true; } // her own pick wears the ring, and the words are the goodbye
   if (!S.dealt || R < 1 || !plan || g.active !== me) { $('coach').hidden = true; markCoachPick(null); coachPoint(); return true; } // the opening roll and BOT's turn: her line is in the window, or a notice
   if (!S.drawResolve && !S.mainResolve) return true; // between two plays of yours: her last line stays
   if (S.drawResolve) { markCoachPick(null); guideSay(plan.draw); coachPoint(); board.dataset.coach = 'says'; guideSpot(plan.draw); return true; }
@@ -9141,12 +9213,13 @@ function guideWindows() { if (!GUIDE.on || !S || !S.g) return; const g = S.g, R 
   const kind = document.querySelector('#overlayHost .box:not(.offer)>.kind'); if (kind && step && step.t === 'hail' && /hail mary/i.test(kind.textContent)) { const no = kind.parentElement.querySelector('#aNo'); if (no && !no.hidden) no.hidden = true; }
 }
 // On BOT's turn her line is a notice of her own, and it waits for Continue.
-function guideNotice(n) { return new Promise((resolve) => { GUIDE.shown = n; const b = document.createElement('section'); b.className = 'playbanner coach-says wait'; b.setAttribute('aria-label', 'Coach');
-  b.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><div class="what"><div class="who">Coach</div><div>${esc(GUIDE_LINES[n])}</div><button class="primary" type="button">Continue</button></div>`;
+function guideNotice(n, more = '') { return new Promise((resolve) => { GUIDE.shown = n; const b = document.createElement('section'); b.className = 'playbanner coach-says wait'; b.setAttribute('aria-label', 'Coach');
+  b.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><div class="what"><div class="who">Coach</div><div>${esc(GUIDE_LINES[n] + more)}</div><button class="primary" type="button">Continue</button></div>`;
   document.body.appendChild(b); requestAnimationFrame(() => b.classList.add('show')); guideVoice(n);
   const go = b.querySelector('button'); go.focus({ preventScroll: true }); go.addEventListener('click', () => { b.remove(); resolve(); }, { once: true }); }); }
 async function guideTurn(g) { if (GUIDE.on && g.turnNo === 1 && !GUIDE.said.has(5)) { GUIDE.said.add(5); await guideNotice(5); } }
 async function guideBlocked() { if (GUIDE.on && !GUIDE.said.has(19)) { GUIDE.said.add(19); await guideNotice(19); } }
+async function guideStruck() { if (GUIDE.on && !GUIDE.said.has(22)) { GUIDE.said.add(22); const mine = S.me.hand.find((c) => c.type === 'hazard'); await guideNotice(22, mine ? ` You hold one too: ${mine.name}.` : ''); } }
 // HER VOICE (Michelle: "I can dub vocals if needed"). Line NN is /audio/coach/first-NN.mp3, played through the table's own sound when
 // it is switched on. They are not in the table's list of sounds: a file missing from that list switches every sound off. With no
 // recording of line 1 none are looked for; any other line without one is a line without a voice.
@@ -9160,7 +9233,13 @@ async function guideVoice(n) {
     const src = audioContext.createBufferSource(); src.buffer = buf; src.connect(audioContext.destination); src.start(); GUIDE.speaking = src;
   } catch { /* a recording that will not load or decode is a line without a voice */ }
 }
-function guideEnd(why) { if (!GUIDE.on) return; GUIDE.on = false; GUIDE.shown = 0; guideSpotOff(); $('guideDim')?.remove(); $('board').classList.remove('guided');
+// FRESH DICE WHEN THE COACH LETS GO (2026-12-12; Michelle: "ok, go with 2"). The lesson's deal and its dice are fixed, so that the
+// Coach's lines come true. Left to run on, those same dice had a player who followed her ring to the end lose in round 6, every time
+// ($755M to BOT's $1,285M). From her goodbye, or when the guide is skipped or ends early, the game rolls dice of its own: the cards
+// stay in the order they were dealt, and the seat is an even one from there (the bot in it wins 50.6% of 3,000 such games:
+// PLAYTEST3.md). Once a game: GUIDE.dice holds the new seed.
+function guideDice() { if (GUIDE.dice || !S || !S.g || S.g.over) return; GUIDE.dice = 1 + Math.floor(Math.random() * 999983); S.g.rng = makeRng(GUIDE.dice); }
+function guideEnd(why) { if (!GUIDE.on) return; guideDice(); GUIDE.on = false; GUIDE.shown = 0; guideSpotOff(); $('guideDim')?.remove(); $('board').classList.remove('guided');
   if (GUIDE.watch) { GUIDE.watch.disconnect(); GUIDE.watch = null; } for (const p of document.querySelectorAll('.guide-say')) p.remove(); for (const b of document.querySelectorAll('#aNo[hidden]')) b.hidden = false;
   if (GUIDE.speaking) { try { GUIDE.speaking.stop(); } catch {} GUIDE.speaking = null; }
   if (why === 'skipped') toast('The guide is off. The Coach still rings her pick each turn.'); else if (why === 'lost') toast('The lesson ends here. The Coach still rings her pick each turn.'); }
@@ -9173,7 +9252,7 @@ function guideStart() {
   st.value = GUIDE_GAME.trader; st.dispatchEvent(new Event('change', { bubbles: true }));
   if (deck.value !== GUIDE_GAME.deck || st.value !== GUIDE_GAME.trader) return; // the decks or the roster have changed: an ordinary table is set out instead
   $('coachMode').checked = true; $('seed').value = GUIDE_GAME.seed;
-  Object.assign(GUIDE, { on: true, shown: 0, said: new Set(), bye: false, hail: '', spot: null, lifted: new Set() });
+  Object.assign(GUIDE, { on: true, shown: 0, said: new Set(), bye: false, hail: '', spot: null, lifted: new Set(), dice: 0 });
   $('board').classList.add('guided');
   GUIDE.watch = new MutationObserver(guideWindows); GUIDE.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'class'] });
   $('deal').click();
@@ -9200,9 +9279,23 @@ function coachTipsSay() {
   { const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) { markCoachPick(null); // you have your billion: nothing more to do
       $('coachTxt').innerHTML = `<strong id="coachPickText">You hold ${usd(g.netWorth(me))}. End your turn${g.order[g.order.length - 1] === me ? ' to win.' : `: ${esc(FT.rivalOf(me).name)} gets one last turn to catch you.`}</strong>`; return; } }
   const actions = acts();
-  const held = actions.filter((a) => COACH.holdsFor(g, me, a)), heldNames = [...new Set(held.map((a) => a.a.name))]; // sales the coach would keep for next round (2026-12-03)
-  const holdTip = held.length ? `Hold ${heldNames.slice(0, 2).join(' and ')}${heldNames.length > 2 ? ' and the rest' : ''}: ${g.nextFate().name} next round is the better market` : '';
-  const scored = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the machine is not ranked with the plays (2026-11-28: "a temptation, not advice"); since 2026-12-04 it is mentioned apart, below */ && !held.includes(a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
+  const held = actions.filter((a) => COACH.holdsFor(g, me, a)); // sales the coach would keep for next round (2026-12-03)
+  const heldRate = held.filter((a) => g.swingWait(me, a.a) > 0), heldMkt = held.filter((a) => !heldRate.includes(a)); // FOREX between two peaks is kept for its own reason (2026-12-12)
+  const holdNames = (L) => { const n = [...new Set(L.map((a) => a.a.name))]; return n.slice(0, 2).join(' and ') + (n.length > 2 ? ' and the rest' : ''); };
+  let holdTip = [heldMkt.length ? `Hold ${holdNames(heldMkt)}: ${g.nextFate().name} next round is the better market` : '', heldRate.length ? `Hold ${holdNames(heldRate)}: it is at its peak next round` : ''].filter(Boolean).join('. ');
+  // THE FLOOR (2026-12-12; Michelle: "yes, please improve the Coach"). The ring went to the best-scored play whatever its score. BOT ends
+  // its turn when no play scores above End turn's (COACH_FLOOR), so on one turn in ten the Coach rang a play BOT would not make, and a
+  // player who made every one of them won 48.9% of bot games where BOT in that seat wins 50.0% (PLAYTEST3.md, "The Coach rings a play
+  // BOT would not make"). A play at the floor or under it is not ranked any more: with nothing above it the Coach says to end the turn,
+  // as it does with nothing to play. Two sales under the floor have a reason worth a line, said as the hold tips are: an Asset the
+  // rival has shorted, outside a bull market (the sale pays the Short: nine tenths of that cost), and the Grail Card one candle from
+  // its gem price.
+  const ranked = actions.filter((a) => a.t !== 'pass' && a.t !== 'pull' /* the machine is not ranked with the plays (2026-11-28: "a temptation, not advice"); since 2026-12-04 it is mentioned apart, below */ && !held.includes(a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s);
+  const scored = ranked.filter((x) => x.s > COACH_FLOOR), under = ranked.filter((x) => x.s <= COACH_FLOOR && x.a.t === 'sell').map((x) => x.a);
+  const keptShort = under.filter((a) => shortOn(g, me, a.a) && !(g.saleBonus() > 0)), keptGem = under.filter((a) => !keptShort.includes(a) && a.a.gem && me.deeds === 2);
+  { const many = new Set(keptShort.map((a) => a.a.name)).size > 1, who = keptShort.length ? shortOn(g, me, keptShort[0].a).by.name : '';
+    holdTip = [holdTip, keptShort.length ? `Hold ${holdNames(keptShort)} for a bull market: sold now, ${many ? 'they pay' : 'it pays'} ${who}’s Short${many ? 's' : ''}` : '',
+      keptGem.length ? `Hold ${holdNames(keptGem)}: one more candle and it sells for ${usd(keptGem[0].a.gem)}` : ''].filter(Boolean).join('. '); }
   markCoachPick(scored[0]?.a);
   // THE COACH MENTIONS THE MACHINE (2026-12-04; Michelle: "let the coach mention it without nagging too much"). A go costs no action and
   // a coin not spent by the end is worth nothing, so while you could have one the Coach says so, with the drink it would press
@@ -9214,12 +9307,19 @@ function coachTipsSay() {
   if (V.told && V.told < g.turnNo) { if (me.pulledTurn !== V.told) V.passed++; V.told = 0; } // a turn that ended with the machine on the Coach's line: was the coin spent?
   const vendTip = vendKey ? `Also: spend a coin on ${DRINK_NAMES[vendKey]} at the vending machine` : ''; // "Also": it is beside your other plays, not instead of one. (It said "(no action)"; Michelle, 2026-12-04: "the term 'No action' will probably not be understood. We should either clarify or omit that part.")
   if (!scored.length) { const wasOpen = $('coachTxt').querySelector('details')?.open;
-    if (holdTip) $('coachTxt').innerHTML = `<strong id="coachPickText">Hold, and end your turn.</strong><span class="coach-outcome">${esc(holdTip)}.</span>`; // 2026-12-03 (night): it was one sentence of three lines on a phone, and the page was 13px too tall
+    if (holdTip) $('coachTxt').innerHTML = `<strong id="coachPickText">Hold, and end your turn.</strong><span class="coach-outcome reason">${esc(holdTip)}.</span>`; // 2026-12-03 (night): it was one sentence of three lines on a phone, and the page was 13px too tall
     else if (vendKey && V.passed < 2) { V.told = g.turnNo; // nothing else to do: the machine, on the Coach's own line, and a tap on it opens the machine
       $('coachTxt').innerHTML = `<button type="button" id="coachPickText" title="Open the vending machine">Spend a coin on ${esc(DRINK_NAMES[vendKey])}</button><span class="coach-outcome">At the vending machine: <strong>${esc(vendGives(vendKey))}</strong> if it drops</span>`; // the drink is in the line itself: on a phone's full desk (.tight) the second line gives way
       $('coachPickText').onclick = () => openSlot(g, me); return; }
+    else if (ranked.length) $('coachTxt').innerHTML = '<strong id="coachPickText">End your turn.</strong><span class="coach-outcome">Nothing left is worth playing now.</span>'; // plays there are, and none above the floor (2026-12-12)
     else $('coachTxt').textContent = 'Nothing playable — pass and bank up next turn.';
-    if (vendTip) { const more = document.createElement('details'); more.open = !!wasOpen; more.innerHTML = `<summary>Other plays</summary><div>${esc(vendTip)}</div>`; $('coachTxt').appendChild(more); }
+    // THE REASON IS NEVER OUT OF REACH (2026-12-12; Michelle: "i like that you are having the Coach explain the moves as well as advise").
+    // A phone's full desk drops the line's second sentence and a phone held sideways cut it short ("Hold The Cel..."). phoneFit() now
+    // shows it in full wherever the page stays one screen with it (.why-fits); where it does not, the same sentence is the first line
+    // under the summary, which reads "Why" when there is nothing else to list. The CSS shows that line only when the sentence is not
+    // on the Coach's line itself.
+    const why = holdTip ? `<div class="why">${esc(holdTip)}.</div>` : '';
+    if (vendTip || why) { const more = document.createElement('details'); more.open = !!wasOpen; if (!vendTip) more.className = 'why-only'; more.innerHTML = `<summary>${vendTip ? 'Other plays' : 'Why'}</summary>${why}${vendTip ? `<div>${esc(vendTip)}</div>` : ''}`; $('coachTxt').appendChild(more); }
     return; }
   const seen = new Set(); const tips = [];
   for (const x of scored) { if (tips.length && x.s <= 8) break; const l = cap(coachLabel(g, me, x.a)); if (!seen.has(l)) { seen.add(l); tips.push(l); } if (tips.length === 3) break; }
@@ -9247,7 +9347,8 @@ function coachTipsSay() {
   } else {
     text.innerHTML = `<strong id="coachPickText">${esc(tips[0])}</strong>`;
   }
-  const ready = new Set(actions.filter(action => action.t === 'sell').map(action => action.a));
+  const keeping = new Set([...held, ...keptShort, ...keptGem].map((a) => a.a)); // an Asset a hold tip names is not "ready to sell" in the same list (2026-12-12)
+  const ready = new Set(actions.filter(action => action.t === 'sell' && !keeping.has(action.a)).map(action => action.a));
   if (tips.length === 1 && !ready.size && !vendTip) return;
   const more = document.createElement('details');
   more.open = !!wasOpen;
@@ -9631,6 +9732,7 @@ function render() {
       tag.innerHTML = (a.gamble ? `<i>${g.gambleNeed(me, a)}+</i>` : '') + usd(pp.par); el.appendChild(tag); // the arrow is drawn by the style sheet (.up, .down)
       if (!g.isCold(me, a)) { el.title = (a.gamble ? `${a.name}: ${prosperityQuote(g, me, a)}.` : `${a.name}: about ${usd(pp.par)} before the die.`) + (built ? ` ${a.gamble ? 'The payout' : 'Its price'}: ${built}.` : '') + (sh ? ' ' + sh : ''); el.setAttribute('aria-label', el.title); } }
     if (a.ripe && a.bornTurn != null) { const held = g.turnNo - a.bornTurn; const ch = el.querySelector('.chips'); if (ch) ch.insertAdjacentHTML('beforeend', held < 2 ? `<span>peaks in ${2 - held} round${2 - held === 1 ? '' : 's'}</span>` : held === 2 ? '<span>AT ITS PEAK</span>' : '<span>past its peak</span>'); } // the price itself is on the holding now
+    if (a.swing && a.bornTurn != null) { const held = g.turnNo - a.bornTurn, n = held < 2 ? 2 - held : held % 2 ? 1 : 0; const ch = el.querySelector('.chips'); if (ch) ch.insertAdjacentHTML('beforeend', n ? `<span>peaks in ${n} round${n === 1 ? '' : 's'}</span>` : '<span>AT ITS PEAK</span>'); } // FOREX: its clock, as Pork Bellies' was shown
     if (a.perp && g.hasHaz(me, 'bear')) { const ch = el.querySelector('.chips'); if (ch) ch.insertAdjacentHTML('beforeend', '<span>leveraged</span>'); }
     if (a.bloom && a.bornTurn != null) { const held = g.turnNo - a.bornTurn; const ch = el.querySelector('.chips');
       if (ch) ch.insertAdjacentHTML('beforeend', held >= 4 ? '<span>\uD83C\uDF38 IN BLOOM \u2014 $150M</span>' : `<span>blooms in ${4 - held} round${4 - held === 1 ? '' : 's'}</span>`); } const sc = A.find((x) => x.t === 'sell' && x.a === a && !x.pros); const sp = A.find((x) => x.t === 'sell' && x.a === a && x.pros);
@@ -10037,7 +10139,11 @@ const binderWhere = (d) => { if (binderIsReport(d)) return ((RULES.fates && RULE
 // Foil is your copy's finish: a card that is the rival's (on their desk, in their piles, or theirs on yours) is shown as printed.
 const binderTheirs = (c) => !!(S && S.g) && S.g.players.some((q) => q !== S.me && (q.trader === c || q.location === c || c.owner === q || [q.hand, q.invest, q.artifacts, q.shorts, q.seeds, q.discard].some((z) => z && z.includes(c))));
 // The Binder buttons carry the count; a new card makes them pulse.
+// A FIRST VISIT (2026-12-12): nothing played and nothing collected on this device. The welcome page then leads with First game.
+function welcomeLead() { const first = !BINDER.rec.games && !Object.keys(BINDER.cards).length;
+  $('welcome').classList.toggle('first-time', first); $('firstGame').classList.toggle('primary', first); $('enterTable').classList.toggle('primary', !first); }
 function binderMark(isNew) {
+  welcomeLead();
   const text = `${binderCount()}/${BINDER_SET.length}`;
   for (const b of document.querySelectorAll('[data-binder]')) { b.querySelector('.n').textContent = text;
     if (isNew) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); } }

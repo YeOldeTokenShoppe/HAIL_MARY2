@@ -1389,17 +1389,31 @@ export const FACES = [
     flavor: "A little of everything, and nothing to brag about.",
     printed: {},
   },
+  // PORK BELLIES, off the set since 2026-12-12 (Forex has its design, its number and its place). Its face as it was, kept
+  // on file with its art (public/TCG/rcana/porkbellies, art/porkbellies.js):
+  // {
+  //   id: "porkbellies",
+  //   design: "porkbellies", // printed as "Pork Bellies"
+  //   number: 69,
+  //   rarity: "Common",
+  //   ability: "Futures: $150M on the second round\nyou hold them. $50M before; less after.",
+  //   flavor: "Fresh is a window, not a promise.",
+  //   printed: {},
+  // },
   {
-    id: "porkbellies",
-    design: "porkbellies", // prints as "Pork Bellies" — the design's name
+    // FOREX (2026-12-12). A new face id, so that its art has a folder of its own (public/TCG/rcana/forex, art/forex.js) and
+    // Pork Bellies' printed picture is not shown under a new rule while the art is made. Until a face is rendered the table
+    // draws the card in words.
+    id: "forex",
+    design: "porkbellies", // prints as "Forex" — the design's name; the key is the card's old one
     // Number per set/numbers.js; rarity PROVISIONAL (Common until tiers are set).
     number: 69,
     rarity: "Common",
-    // An Asset's line says what it sells for; the boxes print value (50) and cost (2). The text carries
-    // the ripening (design: ripe), shortened for the frame. DRAFT line.
-    ability: "Futures: $150M on the second round\nyou hold them. $50M before; less after.",
-    // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
-    flavor: "Fresh is a window, not a promise.",
+    // An Asset's line says what its valuation does; the boxes print the valuation (50, under an hourglass) and the cost (3).
+    // The text carries the swing (design: swing), shortened for the frame. DRAFT line.
+    ability: "Exchange rate: $150M on every second\nround you hold it. $50M in between.",
+    // An Asset narrates, so the flavor follows the rule unquoted. DRAFT, for Michelle to change.
+    flavor: "Strong today. Ask again tomorrow.",
     printed: {},
   },
 ];

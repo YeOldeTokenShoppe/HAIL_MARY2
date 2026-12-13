@@ -28,7 +28,9 @@ export default {
     { id: "scene", z: ART_PLANES.scene, scale: 1.04, sky: { stars: 70, gold: 0.3, seed: 3 } },
 
     // The board, inside the window on the subject rung.
-    // Live card: the board is POWERED. (Positions re-measured for the wider board, 2026-11-25.)
+    // Live card: the board is POWERED. (Positions re-measured for the wider board, 2026-11-25;
+    // the empty slot's glow again for the re-rendered board, 2026-12-12: that slot sits a little
+    // lower. The heart had not moved, so the pulse and the thump stay.)
     // `current`: light runs out along the gold traces from the heart (x, y in
     // % of the layer), a pulse on every heartbeat; `reach` is how far it
     // runs (px of the 512px card), `period` the seconds a pulse takes,
@@ -39,7 +41,7 @@ export default {
       current: { x: 50, y: 35.5, reach: 340, period: 3.2, pulses: 2, strength: 0.9 },
       glows: [
         { x: 50, y: 35.9, r: 34, color: "255,90,70", period: 1.6, mode: "thump" },
-        { x: 49.9, y: 56.4, r: 92, ry: 20, color: "255,200,90", period: 3.4, mode: "breathe", low: 0.3 },
+        { x: 49.9, y: 57, r: 92, ry: 20, color: "255,200,90", period: 3.4, mode: "breathe", low: 0.3 }, // y was 56.4
       ] },
 
     // The memory sticks — on the SAME rung as the board, so they stay seated
