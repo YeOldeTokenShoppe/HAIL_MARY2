@@ -100,7 +100,7 @@ function PrintCard() {
   // it leans under the pointer and the mirror metal shimmers.
   if (params.get("frame") === "3" && !templateOnly) {
     // ?metal= pins a metal; otherwise the card's own (an art file's metalFrame), flat where it names none.
-    const metal = rcana3MetalFor(card, params.get("metal"), "flat");
+    const metal = rcana3MetalFor(card, params.get("metal"), "mirror");
     const s3 = live ? fitScale : scale; // the same size as the still picture it replaces in a lightbox
     return (
       <main

@@ -134,6 +134,9 @@ button:disabled{opacity:.4;cursor:default}
 .card .synmarks span.face{width:1.7em;height:1.7em;overflow:hidden;padding:0}
 .card .synmarks span img,.syn-note span img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;border-radius:50%;filter:grayscale(1) brightness(.75)}
 .card .synmarks span.on img,.syn-note span.on img{filter:none}
+/* framed from the card art (2026-12-13; FACE_FOCUS in designs.js): the card drawn --z times the mark's width, the point (--fx, --fy) at its centre */
+.card .synmarks span.face,.syn-note span.face{position:relative;overflow:hidden}
+.card .synmarks span img.framed,.syn-note span img.framed{position:absolute;max-width:none;width:calc(var(--z)*100%);height:auto;object-fit:fill;border-radius:0;left:calc(50% - var(--fx)*var(--z)*100%);top:calc(50% - var(--fy)*var(--z)*138.67%)}
 .inspect-actions .syn-note{flex-basis:100%;margin:.15rem 0 0;text-align:center;font-size:.85rem;line-height:1.4;color:#f3e6c4}
 .inspect-actions .syn-note span{display:inline-grid;place-items:center;width:1.5em;height:1.5em;vertical-align:middle;border-radius:50%;background:#1b1430;border:1.5px solid #8a7a4a;color:#8a7a4a;overflow:hidden}.inspect-actions .syn-note span.on{color:#ffd95a}
 .card.printed .credbar{position:absolute;bottom:0;left:0;right:0;margin:0}
@@ -4185,7 +4188,27 @@ const SYNERGY_GLYPHS = {
 // 0% to 1% opaque where the initials sit, and 28% or more on every other card), so their medallion was initials with a scrap of
 // art at its edge: these show their initials alone, on the card frame and on the table. By face id. A card with no subject
 // layer at all (Connor) needs no entry. After new art for one of the four, take it off this list and look at its medallion.
-const MEDAL_INITIALS = ["garth-raider", "octobot", "the-short", "savings-bond"];
+const MEDAL_INITIALS = ["savings-bond"]; // "garth-raider", "octobot", "the-short" until 2026-12-13: FACE_FOCUS (below) frames them from their card art
+// FRAMED FROM THE CARD (2026-12-13). Michelle: "The assets with synergy traders need fixed so that the small round image is maximally
+// visible. Some of the cards feature the first name letter, and some show a full body image instead of a head shot." A medallion
+// was the partner's subject layer at one crop (50% 24%): a whole body for some, nothing at all for others (Connor has no subject
+// layer; Leveraged Fund's is a shadow, The Short's a rooftop). A card listed here is framed from its own printed art (face3.webp)
+// instead: [fx, fy, z] puts the point fx across and fy down the card (fractions of its width and height) at the circle's centre,
+// with the card drawn z times the circle's width. A Trader's is a head and shoulders (z 2.3; fy no less than .177, or the circle
+// shows the card's gold top edge); a companion card's is its subject, clear of the cost and valuation badges in its top corners.
+// Used by the card frame's medallion (RcanaCard3.jsx), the table's Synergy mark and the table's Trader portraits (pt3-table).
+// After new art for a card, look at its medallion and move its point. By face id.
+const FACE_FOCUS = {
+  // Traders
+  "el-unicornio": [0.46, 0.177, 2.3], "el-gato": [0.69, 0.177, 2.3], "la-investigadora": [0.55, 0.177, 2.3], "el-monje": [0.49, 0.177, 2.3],
+  "el-diablito": [0.5, 0.177, 2.3], "the-celebrity": [0.48, 0.177, 2.3], "abuela": [0.5, 0.177, 2.3], "garth-raider": [0.48, 0.177, 2.3],
+  "brent-crude": [0.5, 0.177, 2.3], "byzantine-general": [0.49, 0.18, 2.3], "octobot": [0.47, 0.19, 2.3],
+  // their companion cards
+  "seed-round": [0.47, 0.3, 1.8], "blue-chip": [0.5, 0.28, 1.8], "rosario": [0.52, 0.28, 2.0], "the-perp": [0.55, 0.3, 1.8],
+  "meme-coin": [0.62, 0.3, 1.9], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
+};
+// The card art's height over its width (face3.webp is 1024 x 1420), for placing a framed crop: top = 50% - fy * z * FACE_TALL.
+const FACE_TALL = 1420 / 1024;
 const titleOf = (d) => (EDITION === "loteria" ? loteriaTitleOf(d) : ENGLISH_TITLES[d.key] || d.name);
 
 // The four that are cards of the traditional lotería deck itself (El Gallo, El
@@ -6243,7 +6266,7 @@ const FACES = {
     "rarity": "Rare",
     "face": "/TCG/rcana/tortilla/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "rosary": {
@@ -6309,7 +6332,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/la-rosa/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "ballena": {
@@ -6331,7 +6354,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/la-fuente/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "investigadora": {
@@ -6397,7 +6420,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/the-mine/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "realestate": {
@@ -6430,7 +6453,7 @@ const FACES = {
     "rarity": "Rare",
     "face": "/TCG/rcana/ride-or-die/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "taxman": {
@@ -6496,7 +6519,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/mardi-gras/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "stablecoin": {
@@ -6584,7 +6607,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/holy-roller/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "virtual": {
@@ -6595,7 +6618,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/virtual-mary/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "fuego": {
@@ -6606,7 +6629,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/fire-horse/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "anima": {
@@ -6694,7 +6717,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/el-tatuaje/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "squeeze": {
@@ -6771,7 +6794,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/nativity-scene/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "mirror",
     "art": null
   },
   "catacumbas": {
@@ -6914,7 +6937,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/the-votive/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "visitor": {
@@ -6925,7 +6948,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/the-visitor/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "special": {
@@ -6958,7 +6981,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/dashboard-figurine/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "heart": {
@@ -7002,7 +7025,7 @@ const FACES = {
     "rarity": "Uncommon",
     "face": "/TCG/rcana/motherboard/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "unlock": {
@@ -7982,12 +8005,12 @@ function synMarks(g, me, c, held) { const out = [], k = g.comp(me, c.key), nm = 
   if (c.synergy) { const has = me.invest.some((x) => x.key === c.synergy.card); out.push({ glyph: byKey[c.synergy.card] && byKey[c.synergy.card].venue ? 'track' : null, on: has, text: `${has ? 'Your' : 'A'} ${nm(c.synergy.card)} ${c.synergy.text}.` }); }
   // A Trader's own card wears that Trader's portrait: lit when you ARE that Trader, dim when it is somebody else's (your rival's, perhaps: worth an offer).
   const owner = Object.values(byKey).find((d) => d.companion && d.companion.card === c.key && !RETIRED.includes(d.key)); // a Trader who has left the set (the Byzantine General, 2026-12-07) leaves no portrait on what was his card
-  if (owner) out.push({ img: FACES[owner.key] && !MEDAL_INITIALS.includes(FACES[owner.key].id) /* a subject layer that does not reach the portrait's crop: initials (designs.js) */ ? `/TCG/rcana/${FACES[owner.key].id}/subject.webp` : null /* the Trader's own art layer, by the art folder's convention */, initials: owner.name.replace(/^The /, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase(), on: !!k, text: k ? `${owner.name}’s own card: in your hands it ${owner.companion.text}.` : `${owner.name}’s own card: in their hands it ${owner.companion.text}.` });
+  if (owner) { const fid = FACES[owner.key] && FACES[owner.key].id; out.push({ img: fid && FACE_FOCUS[fid] ? `/TCG/rcana/${fid}/face3.webp` /* framed on the face (2026-12-13; FACE_FOCUS, designs.js) */ : fid && !MEDAL_INITIALS.includes(fid) /* a subject layer that does not reach the portrait's crop: initials (designs.js) */ ? `/TCG/rcana/${fid}/subject.webp` : null /* the Trader's own art layer, by the art folder's convention */, focus: (fid && FACE_FOCUS[fid]) || null, initials: owner.name.replace(/^The /, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase(), on: !!k, text: k ? `${owner.name}’s own card: in your hands it ${owner.companion.text}.` : `${owner.name}’s own card: in their hands it ${owner.companion.text}.` }); }
   if (c.set) { const mates = me.invest.filter((x) => x !== c && x.set === c.set); const others = [...new Set(Object.values(byKey).filter((d) => d.set === c.set && d.key !== c.key).map((d) => d.name))];
     out.push({ glyph: c.set, on: mates.length > 0, text: mates.length ? `${SET_NAMES[c.set] || c.set} set: ${held ? 'paired' : 'it pairs'} with your ${mates[0].name}. The first of them you sell brings $50M more.` : `${SET_NAMES[c.set] || c.set} set: hold this with ${others.join(' or ')} and the first of them you sell brings $50M more.` }); }
   return out; }
 // One mark: a Trader's portrait, a Synergy glyph (SYNERGY_GLYPHS, designs.js: ingot, frame, coins, horseshoe), or a plain star.
-const synMarkHTML = (m) => m.img ? `<img src="${esc(m.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(m.initials || '★')}'))">` : m.initials ? esc(m.initials) : m.glyph && SYNERGY_GLYPHS[m.glyph] ? `<svg viewBox="-10 -10 20 20" aria-hidden="true">${SYNERGY_GLYPHS[m.glyph]}</svg>` : '★';
+const synMarkHTML = (m) => m.img ? `<img src="${esc(m.img)}" alt=""${m.focus ? ` class="framed" style="--fx:${m.focus[0]};--fy:${m.focus[1]};--z:${m.focus[2]}"` : ''} onerror="this.replaceWith(document.createTextNode('${esc(m.initials || '★')}'))">` : m.initials ? esc(m.initials) : m.glyph && SYNERGY_GLYPHS[m.glyph] ? `<svg viewBox="-10 -10 20 20" aria-hidden="true">${SYNERGY_GLYPHS[m.glyph]}</svg>` : '★';
 function addSynMarks(el, marks) { if (!marks.length) return; const box = document.createElement('div'); box.className = 'synmarks'; for (const m of marks) { const sp = document.createElement('span'); sp.innerHTML = synMarkHTML(m); sp.title = m.text; sp.className = (m.on ? 'on' : '') + (m.img ? ' face' : ''); box.appendChild(sp); } el.appendChild(box); }
 const MARDI_GRAS_DIE_SIDES = RULES.die;
 // Card text written for two currencies, put into $M (the same rules as src/game/rcana/set/oneMoney.js).
@@ -9507,12 +9530,12 @@ function portfolioHTML(owner, isMine) {
     ${isMine && count ? '<span class="holding-tip">Select a holding to sell it after its first turn.</span>' : ''}</div></section>`;
 }
 // Where each Trader's face is on their card (face3.webp), as fractions of its width and height: the portrait's centre (2026-12-13).
-const PORTRAIT_FOCUS = { unicornio: [.46, .177], gato: [.69, .177], investigadora: [.55, .177], monje: [.49, .177], diablito: [.50, .177], celebridad: [.48, .177], abuela: [.50, .177], garth: [.48, .177], prospector: [.50, .177], general: [.49, .18], bot: [.47, .19] };
+// (PORTRAIT_FOCUS until later that day: the points are FACE_FOCUS in designs.js now, shared with the card frame's medallions and the Synergy marks)
 function portraitHTML(trader, fallback) {
   const face = trader && FACES[trader.key];
   const title = trader ? trader.name : 'No Trader seated';
   const src = trader ? face?.face : fallback;
-  const f = trader && PORTRAIT_FOCUS[trader.key], at = f ? ` style="--fx:${f[0]};--fy:${f[1]}"` : '';
+  const f = face && FACE_FOCUS[face.id], at = f ? ` style="--fx:${f[0]};--fy:${f[1]};--z:${f[2]}"` : '';
   const content = src ? `<img src="${esc(src)}" alt="" class="${trader ? 'trader-art' : ''}"${at}>` : esc(title.split(' ').map(word => word[0]).slice(-2).join(''));
   return `<span class="opponent-avatar identity-portrait" title="${esc(title)}" aria-hidden="true">${content}</span>`;
 }

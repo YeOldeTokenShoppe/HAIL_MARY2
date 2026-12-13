@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { defaultCardMetal } from '../rcana/cardMetal.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', '..');
@@ -49,7 +50,7 @@ const eventSubtypes = Object.fromEntries(cardDesigns.map((c) => [c.key, getEvent
 const oldFrame = process.argv.includes('--old-frame');
 // --metal gold|mirror|rainbow: the metal the enlarged, live card wears (match what the faces were rendered with).
 const metalAt = process.argv.indexOf('--metal');
-const RCANA3_METALS = ['flat', 'gold', 'mirror', 'rainbow'];
+const RCANA3_METALS = ['flat', 'gold', 'mirror', 'rainbow', 'pearl'];
 // --metal pins every card; otherwise each card's own metalFrame (rainbow on the Lowrider, the Fire Horse…), mirror where it names none.
 const pinnedMetal = metalAt >= 0 && RCANA3_METALS.includes(process.argv[metalAt + 1]) ? process.argv[metalAt + 1] : null;
 const faces = {};
@@ -67,7 +68,7 @@ for (const c of RCANA_SET) {
     rarity: c.rarity,
     face: existsSync(join(root, 'public', facePath)) ? facePath : null,
     frame: frame3 ? 3 : 1,
-    metal: frame3 ? pinnedMetal || (art.metalFrame === 'rainbow' ? 'rainbow' : 'mirror') : null,   // only rainbow crosses frames (RCANA3_CARD_METALS)
+    metal: frame3 ? pinnedMetal || defaultCardMetal({ id: c.id, metalFrame: art.metalFrame }, 'mirror') : null,   // only rainbow crosses frames (RCANA3_CARD_METALS)
     art: subject,
   };
 }

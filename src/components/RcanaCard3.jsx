@@ -20,9 +20,8 @@
 //                 VALUATION, and a badge on the plate's corner marks a number that
 //                 is something else (a die: what a roll pays, and no valuation; an
 //                 hourglass: a valuation that moves while the card is held)
-//   bottom left   a d8 with the number a player rolls for that Trader in the
-//                 General shuffle (1 to 8); a small drop for what an
-//                 Asset pays each turn
+//   top left      a circled d8 on Traders, retaining the original die artwork;
+//   bottom left   a small drop for what an Asset pays each turn
 //   bottom right  the RL80 seal over the collector number
 //
 // Trader numbers come from src/game/rcana/set/trinity.js (the Playtest 3
@@ -32,28 +31,29 @@
 // It keeps RcanaCard's outer class names (.rc-stage, .rc-card[data-ready]) so
 // scripts/rcana-render-faces.mjs can screenshot it unchanged.
 import React, { useEffect, useId, useRef, useState } from "react";
-import { designByKey, titleOf, SYNERGY_GLYPHS, MEDAL_INITIALS } from "@/game/rcana/set/designs.js";
+import { designByKey, titleOf, SYNERGY_GLYPHS, MEDAL_INITIALS, FACE_FOCUS, FACE_TALL } from "@/game/rcana/set/designs.js";
 import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, TRAITS, VULNERABILITY, TRADER_DIE, ETHOS_UNIT, TRADER_INCOME, MARKET, GOD_CANDLE, RETYPE, RETIRED } from "@/game/rcana/set/trinity.js";
 import { oneMoney } from "@/game/rcana/set/oneMoney.js";
 import { APPARITIONS } from "@/game/rcana/set/apparitions.js";
 import { RCANA_SET } from "@/game/rcana/cardFace";
 import RcanaLive3D from "./RcanaLive3D";
+import HoloFoilFrame from "./HoloFoilFrame";
+import { defaultCardMetal } from "@/game/rcana/cardMetal.js";
 
 // "engraved" (2026-12-02) is the mirror with a mask over it: a fine cross-hatch cut into the gold, like the milled
 // edge of a coin. It is the finish an award gives a card in the Playtest 3 binder (BINDER_FOIL there). Rainbow is
 // reserved for Our Lady's cards, so no award wears it.
-export const RCANA3_METALS = ["flat", "gold", "mirror", "rainbow", "engraved"];
+export const RCANA3_METALS = ["flat", "gold", "mirror", "rainbow", "engraved", "pearl"];
 // The metals an art file's `metalFrame` carries into this frame. Only rainbow:
 // the painted frame's "gold" is a border laid over a lotería frame, and this
 // frame is gold already, so it means nothing here.
-export const RCANA3_CARD_METALS = ["rainbow"];
+export const RCANA3_CARD_METALS = ["rainbow", "pearl"];
 // The metal a card is drawn in: the caller's choice if it made one, else the
 // card's own (the Lowrider and the Fire Horse ship rainbow), else the fallback.
 // So a binder or print route can pass null to mean "whatever the card says".
-export const rcana3MetalFor = (data, chosen, fallback = "flat") =>
+export const rcana3MetalFor = (data, chosen, fallback = "mirror") =>
   (RCANA3_METALS.includes(chosen) ? chosen : null)
-  ?? (RCANA3_CARD_METALS.includes(data?.metalFrame) ? data.metalFrame : null)
-  ?? fallback;
+  ?? defaultCardMetal(data, fallback);
 
 // THE THREE TRAITS ARE OUT (2026-12-08, Michelle: "strip out the traits and just have 'special ability' and 'vulnerability' for each
 // trader"). Nothing below is drawn while TRAITS (trinity.js) is false: a Trader's card prints their special ability across the whole
@@ -172,11 +172,13 @@ const GOLD_LO = "#b97a00";
 const GILT = "#ffd84a";      // lettering
 const PARCHMENT = "#f6e7b8";
 const SEAL = "/TCG/frames/rcana-frame3-seal.webp";
+const SEAL_RIM_MASK = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 156"><ellipse cx="70" cy="87" rx="58" ry="59" fill="none" stroke="white" stroke-width="13"/><path d="M56 24 L71 5 L88 24 L77 33 L71 55 L65 33 Z" fill="white"/></svg>')}")`;
+
 const CLASS_COLOR = { Trader: "#9c1c1c", Asset: "#315c3c", Artifact: "#155b60", Event: "#38477e" };
 const NUM = "Anton, 'Bebas Neue', Impact, sans-serif";
 const CAPS = "'Bebas Neue', Anton, Impact, sans-serif";
 const BODY = "Spectral, 'Crimson Pro', Georgia, serif";
-const NAME = "'Grenze Gotisch', Georgia, serif";
+const NAME = "'RL80 Blackletter', 'UnifrakturCook', 'Grenze Gotisch', Georgia, serif";
 
 const DROP_OUTER = "M50 6 C50 6 16 46 16 72 A34 34 0 0 0 84 72 C84 46 50 6 50 6 Z";
 const DROP_INNER = "M50 17 C50 17 22 51 22 72 A28 28 0 0 0 78 72 C78 51 50 17 50 17 Z";
@@ -193,6 +195,11 @@ const FOILS = {
   rainbow: { x2: 230, y2: 310, sheen: 0.55, stops: [[0, "#ff7ac8"], [0.17, "#ffc46b"], [0.33, "#f6ff8a"], [0.5, "#7dffb0"], [0.67, "#6fd8ff"], [0.83, "#b596ff"], [1, "#ff7ac8"]] },
 };
 const RAINBOW_TEXT = "linear-gradient(105deg, #ff7ac8 0%, #ffc46b 17%, #f6ff8a 33%, #7dffb0 50%, #6fd8ff 67%, #b596ff 83%, #ff7ac8 100%)";
+
+// Mirrored apparition foil: bright reflections and restrained jewel tones follow the card tilt.
+const PEARL_GRADIENT = "linear-gradient(110deg, #819aa8 0%, #fffdf1 10%, #c9f2e7 18%, #548b95 24%, #e6f8ff 31%, #fffdf3 38%, #78839e 44%, #baddea 48%, #ffffff 51%, #fff0be 55%, #aa8b67 61%, #f3dafa 68%, #a1c7d2 77%, #ffffff 88%, #749b9f 100%)";
+const PEARL_POSITION = "calc(50% + (50% - var(--mx, 50%)) * 1.8) calc(50% + (50% - var(--my, 50%)) * 1.2)";
+const PEARL_SURFACE = { backgroundImage: PEARL_GRADIENT, backgroundSize: "220% 160%", backgroundPosition: PEARL_POSITION, transition: "background-position var(--ease, 500ms) ease-out" };
 
 // Everything the frame prints, worked out from the card data.
 export function rcana3Model(data) {
@@ -227,7 +234,7 @@ export function rcana3Model(data) {
   // layer), with its initials underneath for a card that has no art yet. The art sits on the medallion's own ink, so the initials
   // never show through it, and a card whose subject layer does not reach the medallion shows its initials alone (2026-12-07:
   // MEDAL_INITIALS, designs.js).
-  const medal = (d) => { const f = RCANA_SET.find((c) => c.designKey === d.key); const name = titleOf(d); return { name, initials: name.replace(/^The /, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(), art: f && !MEDAL_INITIALS.includes(f.id) ? `/TCG/rcana/${f.id}/subject.webp` : null }; };
+  const medal = (d) => { const f = RCANA_SET.find((c) => c.designKey === d.key); const name = titleOf(d); return { name, initials: name.replace(/^The /, "").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase(), art: f && FACE_FOCUS[f.id] ? `/TCG/rcana/${f.id}/face3.webp` : f && !MEDAL_INITIALS.includes(f.id) ? `/TCG/rcana/${f.id}/subject.webp` : null, focus: (f && FACE_FOCUS[f.id]) || null /* framed from the card art (2026-12-13; FACE_FOCUS, designs.js) */ }; };
   const partner = design.companion && designByKey[design.companion.card];
   // A card's Trader is looked up through RETYPE too (2026-12-08): Virgil is a card now and has no companion there, so Real Estate wears none of his.
   const owner = Object.values(designByKey).map((d) => (RETYPE[d.key] ? { ...d, ...RETYPE[d.key] } : d)).find((d) => d.companion && d.companion.card === key && !RETIRED.includes(d.key)); // a Trader who has left the set (the Byzantine General, 2026-12-07) leaves no Synergy on what was his card: the Savings Bond
@@ -397,18 +404,95 @@ function LiquidMetal({ spec, slide, scale }) {
     </div>
   );
 }
-// THE NAME'S SIZE. A short name (nine letters or fewer) is set at 54. A longer one is set as large as will run
-// about 272px, between 28 and 46, by its real width and not its letter count: "Lottery Ticket" is all narrow
-// letters and "Enigma Machine" is not, though both are fourteen long. The widths are Grenze Gotisch 800's, in em,
-// measured from the set's own titles (within 5% on every one).
-const NAME_EM = { space: 0.174, narrow: 0.303, wide: 0.702, upper: 0.464, digit: 0.493, other: 0.482 };
-function nameSizeFor(name) {
-  const text = String(name || "");
-  if (text.length <= 9) return 54;
-  let em = 0;
-  for (const c of text) em += c === " " ? NAME_EM.space : "iljtfrI'’.-/".includes(c) ? NAME_EM.narrow : "mwMW".includes(c) ? NAME_EM.wide : /[0-9]/.test(c) ? NAME_EM.digit : c !== c.toLowerCase() ? NAME_EM.upper : NAME_EM.other;
-  return Math.max(28, Math.min(46, Math.round(272 / em)));
+// Fit real title glyphs after the local blackletter font loads; long names keep clear of the seal.
+function CardTitle({ name, width, style }) {
+  const ref = useRef(null);
+  const [size, setSize] = useState(46);
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => {
+      if (!live || !ref.current) return;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.font = `700 46px ${NAME}`;
+      const lines = name.split("\n");
+      const measured = Math.max(...lines.map(line => ctx.measureText(line).width));
+      setSize(Math.min(lines.length > 1 ? 34 : 46, 46 * (width - 8) / Math.max(1, measured)));
+    });
+    return () => { live = false; };
+  }, [name, width]);
+  return <p ref={ref} data-card-title style={{ margin: 0, whiteSpace: "pre", textAlign: "center", fontFamily: NAME, fontWeight: 700, fontSize: size, lineHeight: name.includes("\n") ? 1.04 : 1.15, ...style }}>{name}</p>;
 }
+
+// Gold reflections follow the same pointer position as the mirrored title.
+function MirrorValue({ uid, stageRef, x, y, value, textStyle }) {
+  const gradientRef = useRef(null);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const mx = parseFloat(stage.style.getPropertyValue("--mx") || "50");
+      gradientRef.current?.setAttribute("gradientTransform", `translate(${(50 - mx) * 1.4} 0)`);
+    };
+    const observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(update); });
+    observer.observe(stage, { attributes: true, attributeFilter: ["style"] });
+    update();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [stageRef]);
+  return <>
+    <defs><linearGradient ref={gradientRef} id={`${uid}-mirror-value`} gradientUnits="userSpaceOnUse" x1={x - 105} y1="0" x2={x + 105} y2="100" spreadMethod="reflect">
+      <stop stopColor="#b97a00"/><stop offset=".20" stopColor="#ffd84a"/><stop offset=".37" stopColor="#fff6c4"/><stop offset=".48" stopColor="#e9b737"/><stop offset=".63" stopColor="#b97a00"/><stop offset=".82" stopColor="#ffe58a"/><stop offset="1" stopColor="#ffd84a"/>
+    </linearGradient></defs>
+    <text data-mirror-value x={x} y={y} style={{ ...textStyle, fill: `url(#${uid}-mirror-value)` }}>{value}</text>
+  </>;
+}
+
+// Shared integrated parchment panel. Rules remain live text, with the same keyword
+// and partner data for traders and assets; the original art and seal stay separate.
+function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, width = 444 }) {
+  const panelRef = useRef(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => { setFit(1); }, [m.id, m.text, m.flavor, m.vul]);
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => {
+      const panel = panelRef.current;
+      if (live && panel && panel.scrollHeight > panel.clientHeight + 1 && fit > 0.72) {
+        setFit((value) => Math.max(0.72, value * 0.96));
+      }
+    });
+    return () => { live = false; };
+  }, [fit, m.id, m.text, m.flavor, m.vul]);
+  const total = m.text.length + (m.vul?.length || 0);
+  const dense = !!m.vul && (total > 95 || m.text.length > 60);
+  const spacing = dense || m.vul ? 3 : 7;
+  const size = (fullArt ? (m.text.length > 150 ? 17 : 20) : m.vul ? (total > 230 ? 14 : total > 150 ? 16 : total > 95 ? 18 : 20) : (m.text.length > 150 ? 18 : m.text.length > 90 ? 21 : 24)) * fit;
+  const keywordEnd = m.text.indexOf(":");
+  const emphasizedLead = keywordEnd > 0 && keywordEnd < 24;
+  const rule = { margin: 0, flexShrink: 0, textAlign: "center", fontFamily: BODY, letterSpacing: 0, lineHeight: 1.25, textWrap: "balance" };
+  const pill = { display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 9px", border: `1px solid ${GOLD}`, borderRadius: 20, background: INK, color: "#ffe9a6", fontFamily: CAPS, fontSize: 12, letterSpacing: ".1em", lineHeight: 1, whiteSpace: "nowrap" };
+  return <div ref={panelRef} data-card-rules data-text-fit={fit} style={{ position: "absolute", left, top: 460, width, height: 124, display: "flex", flexDirection: "column", justifyContent: "center", gap: spacing, color: fullArt ? "#fff2d4" : "#24160a", ...(fullArt ? { textShadow: "0 2px 4px rgba(0,0,0,.85)" } : {}) }}>
+    {m.keyword && <div data-card-keyword style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, flexShrink: 0 }}>
+      <span style={{ ...pill, ...(m.keyword.star && pearl ? { borderColor: "transparent", background: `linear-gradient(${INK}, ${INK}) padding-box, ${PEARL_GRADIENT} border-box`, backgroundSize: "100% 100%, 220% 160%", backgroundPosition: `0 0, ${PEARL_POSITION}`, transition: "background-position var(--ease, 500ms) ease-out" } : m.keyword.star ? { borderColor: "transparent", background: `linear-gradient(${INK}, ${INK}) padding-box, linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #5ee7a0, #4facfe, #b98cff, #ff5f6d) border-box` } : {}) }}>
+        {m.keyword.syn ? <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 14, height: 12, flex: "none" }}><circle cx="-3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/></svg> : <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 12, height: 12, flex: "none", ...(pearl ? { color: "#fff8df", filter: "drop-shadow(0 0 2px #d9eaff) drop-shadow(0 0 4px rgba(249,229,255,.55))", opacity: "calc(.82 + var(--lit, 0) * .18)" } : {}) }}>{m.keyword.star ? <polygon fill="currentColor" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.6; const a = k * Math.PI / 8 - Math.PI / 2; return `${r * Math.cos(a)},${r * Math.sin(a)}`; }).join(" ")} /> : <ellipse cx="0" cy="-1" rx="8" ry="3.4" fill="none" stroke="currentColor" strokeWidth="2.4" />}</svg>}
+        {m.keyword.name}
+      </span>
+      <span style={{ fontFamily: CAPS, fontSize: 11, lineHeight: 1.1, letterSpacing: ".08em", color: fullArt ? "#ffe08a" : "#7a4f00", textTransform: "uppercase", textAlign: "center" }}>{m.keyword.gift}</span>
+    </div>}
+    {m.text && <p data-card-main-rule style={{ ...rule, fontSize: size }}>{fullArt ? m.text.split(/(?<=[.!?])\s+(?=[A-Z])/).map((sentence, index) => <span key={index} style={{ display: "block", marginTop: index ? 5 : 0 }}><RulesText text={sentence} /></span>) : emphasizedLead ? <><strong style={{ color: "inherit", fontWeight: 700 }}><RulesText text={m.text.slice(0, keywordEnd + 1)} /></strong><RulesText text={m.text.slice(keywordEnd + 1)} /></> : <RulesText text={m.text} />}</p>}
+    {m.vul && <p data-card-vulnerability style={{ ...rule, fontSize: 12.5 * fit, color: "#7a1414", borderTop: "1px solid #b9892f", paddingTop: spacing }}><span style={{ ...pill, fontSize: 10.5, background: "#9c1c1c", marginRight: 6 }}>VULNERABILITY</span>{m.vul}</p>}
+    {m.flavor && <>
+      {m.text && <svg aria-hidden="true" data-card-divider viewBox="0 0 180 12" style={{ width: 180, height: 10, alignSelf: "center", flexShrink: 0 }}>
+        <path d="M0 6 H75 M105 6 H180" fill="none" stroke={fullArt ? GILT : "#b9892f"} strokeWidth="1.6" />
+        <path d="M90 0 L96 6 L90 12 L84 6 Z" fill={fullArt ? GILT : pearl ? "#196b70" : m.color} />
+      </svg>}
+      <p data-card-flavor style={{ ...rule, fontStyle: "italic", fontSize: (!m.text ? 20 : fullArt ? 14 : m.vul ? 13 : 16) * fit }}>{m.flavor}</p>
+    </>}
+  </div>;
+}
+
 // THE APPARITION KEYWORD: the name on the badge every apparition card wears, and the reminder beside it.
 // One place to rename it.
 // THE WHEEL (layer.spin, layer.tick). A throw turns the wheel from one angle to another along one eased curve; the
@@ -497,10 +581,9 @@ function metalMaskMarkup(model, fullArt = false) {
     `<rect x="5" y="5" width="502" height="700" rx="19" fill="#000"/>`,
     // A full-art card has one window, the height of the card, and no text box.
     ...(fullArt ? [`<rect x="15" y="15" width="482" height="${FULL_ART_H + 2}" rx="11" fill="none" stroke="#fff" stroke-width="2"/>`] : [
-    `<rect x="15" y="15" width="482" height="472" rx="11" fill="none" stroke="#fff" stroke-width="2"/>`,
-    `<rect x="28" y="440" width="456" height="154" rx="12" fill="#000"/>`,
-    `<rect x="29" y="441" width="454" height="152" rx="11" fill="none" stroke="#fff" stroke-width="2"/>`]),
-    filigreeMarkup(model, "#fff"),
+    `<rect x="15" y="15" width="482" height="680" rx="11" fill="none" stroke="#fff" stroke-width="2"/>`,
+    `<path d="M16 440 H496 M16 594 Q22 594 28 586 H484 Q490 594 496 594" fill="none" stroke="#fff" stroke-width="2"/>`]),
+
     model.topLeft?.shape === "drop" ? drop(TL_DROP) : "",
     model.topLeft?.shape === "coin" ? `<g transform="translate(${TL.x},${TL.y})"><circle cx="50" cy="50" r="49" fill="#000"/><circle cx="50" cy="50" r="45" fill="#fff"/></g>` : "",
     plate ? `<g transform="translate(${plate.x},0)"><polygon points="${shapes.hull}" fill="#000"/><polygon points="${shapes.rim}" fill="#fff"/><polygon points="${shapes.field}" fill="#000"/>${model.plate.halo ? `<ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#000" stroke-width="10"/><ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="5"/>` : ""}</g>` : "",
@@ -511,6 +594,16 @@ function metalMaskMarkup(model, fullArt = false) {
 function metalMaskUrl(model, fullArt = false) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">${metalMaskMarkup(model, fullArt)}</mask></defs><rect width="${W}" height="${H}" fill="#fff" mask="url(#m)"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// Holographic outer and inner rails plus section edges; keep stat badges in gold.
+function pearlMaskUrl(model, fullArt) {
+  const plate = model.plate ? plateBox(model.plate.value) : null;
+  const content = `<rect x="2.5" y="2.5" width="507" height="705" rx="21.5" fill="none" stroke="white" stroke-width="5"/><rect x="15" y="15" width="482" height="${fullArt ? FULL_ART_H + 2 : 680}" rx="11" fill="none" stroke="white" stroke-width="2"/>`
+    + (fullArt ? "" : '<path d="M16 440 H496 M16 594 Q22 594 28 586 H484 Q490 594 496 594" fill="none" stroke="white" stroke-width="2"/>')
+    + (model.topLeft ? `<rect x="0" y="0" width="103" height="${model.topLeft.shape === "drop" ? 114 : 103}" fill="black"/>` : "")
+    + (plate ? `<g transform="translate(${plate.x},0)"><polygon points="${plateShapes(plate.w).hull}" fill="black"/><polygon points="${plateShapes(plate.w).rim}" fill="white"/><polygon points="${plateShapes(plate.w).field}" fill="black"/></g>` : "");
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs><mask id="p">${content}</mask></defs><rect width="${W}" height="${H}" fill="white" mask="url(#p)"/></svg>`)}")`;
 }
 
 // Parallax: how far a layer slides against the lean, as a % of the card, from
@@ -668,12 +761,44 @@ function AdScreen({ spec, src, live, uid, w, h }) {
 }
 
 
+// Reuse the original diffraction foil inside the current frame's exact mask.
+// Only this small child updates with tilt; artwork and typography stay out of the render loop.
+function ApparitionFoil({ stageRef, scale, interactive, gold = false }) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !interactive) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rx = parseFloat(stage.style.getPropertyValue("--rx")) || 0;
+      const ry = parseFloat(stage.style.getPropertyValue("--ry")) || 0;
+      setTilt(previous => previous.rx === rx && previous.ry === ry ? previous : { rx, ry });
+    };
+    const observer = new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(update); });
+    observer.observe(stage, { attributes: true, attributeFilter: ["style"] });
+    update();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [stageRef, interactive]);
+  const flash = Math.min(1, Math.hypot(tilt.rx, tilt.ry) / 15);
+  return <HoloFoilFrame tilt={tilt} scale={scale * 744 / W}
+    options={{ windows: [
+      { x0: 0.04, y0: 0.15, x1: 0.96, y1: 0.61, r: 0 },
+      { x0: 0.04, y0: 0.63, x1: 0.96, y1: 0.81, r: 0 },
+      { x0: 0.04, y0: 0.845, x1: 0.96, y1: 0.97, r: 0 },
+    ], cornerRadius: 0, outerBand: false, chrome: 0,
+      cell: 0.006, tiltGain: 1.35, exposure: 1.45, spectral: 1.2,
+      mirror: 1.15, roughness: 1.35, base: 0.16, maxPixels: 600000,
+      ...(gold ? { tint: [1, 0.72, 0.30], spectralTint: [1, 0.72 + flash * 0.18, 0.30 + flash * 0.50], spectral: 0.4 + flash * 1.5, mirror: 1.6, roughness: 2.5, base: 0.16, exposure: 1.1 } : {}) }}
+    style={{ position: "absolute", inset: 0, width: W, height: H, opacity: gold ? 0.88 - flash * 0.24 : 0.88 }} />;
+}
+
 // `interactive` lets the card lean under the pointer (or a finger). The lean is
 // written straight to CSS variables on the stage, never through React state, so
 // following the pointer costs no re-render. Every metal tilts; the "mirror"
 // metal also moves — its bands slide and a glare follows the pointer.
 export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, interactive = false, className = "", style }) {
-  const metal = rcana3MetalFor(data, metalProp, "flat");
+  const metal = rcana3MetalFor(data, metalProp, "mirror");
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [ready, setReady] = useState(false);
   // LIVE 3D ART (data.live3d): mounted the first time the card is interactive, the one live card; paused
@@ -928,12 +1053,25 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   const cw = 744 * scale;
   const foil = FOILS[metal] || null;
   const engraved = metal === "engraved"; // the mirror, with the engraving over it
-  const mirror = metal === "mirror" || engraved;
+  const pearl = metal === "pearl";
+  // The apparition finish keeps a gold substrate with rainbow flashes on tilt.
+  const goldApparition = pearl;
+  const mirror = metal === "mirror" || engraved || pearl;
   const apparition = APPARITIONS[data.id] || null;
   const fullArt = !!data.fullArt, artH = fullArt ? FULL_ART_H : 470;
   const plate = m.plate ? plateBox(m.plate.value) : null;
   const shapes = plate ? plateShapes(plate.w) : null;
-  const nameSize = nameSizeFor(m.name);
+  const plateColor = PLATE_TONE[m.plate?.tone] || m.color;
+  const plateShades = {
+    "#315c3c": ["#24654d", "#104733", "#092d23"],
+    "#9c1c1c": ["#8d2934", "#641923", "#390f19"],
+    "#155b60": ["#23666a", "#10494e", "#082d33"],
+    "#38477e": ["#43558b", "#29365f", "#171f3b"],
+  }[plateColor] || [plateColor, plateColor, INK];
+  // Equal side reserves keep the type and title centered, clear of both corner badges.
+  const hasLeftBadge = m.corner?.shape === "drop" || (m.corner?.shape === "die" && m.topLeft);
+  const nameLeft = Math.max(fullArt ? 110 : 94, hasLeftBadge ? 96 : 0);
+  const nameWidth = W - nameLeft * 2;
   // Rules and flavor are set in spaced capitals, so they run wide: size by length to hold three or four lines.
   const textSize0 = (m.text.length <= 60 ? 17 : m.text.length <= 100 ? 14 : 12.5) * (tri ? 0.9 : 1);
   // ROOM FOR THE RULES (2026-12-01): a Trader's text column is narrow, and a keyword line (Synergy, Epiphany) and a flavor line
@@ -952,7 +1090,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   const linesAt = (size) => Math.ceil((m.text.length * size * 0.82) / (rw * 0.94));
   let textSize = textSize0, textLead = 1.45;
   if (!fullArt && linesAt(textSize) * textSize * textLead > textRoom) { textLead = 1.3; while (textSize > 10 && linesAt(textSize) * textSize * textLead > textRoom) textSize -= 0.5; }
-  const giltText = metal === "rainbow" ? { color: "transparent", backgroundImage: RAINBOW_TEXT, WebkitBackgroundClip: "text", backgroundClip: "text" }
+  const giltText = pearl && !goldApparition ? { color: "transparent", ...PEARL_SURFACE, WebkitBackgroundClip: "text", backgroundClip: "text" } : metal === "rainbow" ? { color: "transparent", backgroundImage: RAINBOW_TEXT, WebkitBackgroundClip: "text", backgroundClip: "text" }
     : mirror ? { color: "transparent", backgroundImage: MIRROR_TEXT, backgroundSize: "260% 100%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.6) 50%", WebkitBackgroundClip: "text", backgroundClip: "text" }
     : { color: GILT };
   // FLAVOR ONLY (2026-12-07): an Asset with no rule of its own (Tech Stock, Blue Chip) has no rules line, so its flavor line is set in
@@ -977,6 +1115,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
     >
       <div style={{ position: "absolute", inset: 0, transform: interactive ? "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))" : undefined, transition: "transform var(--ease, 500ms) ease-out", willChange: interactive ? "transform" : undefined }}>
       <style>{`@import url("https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Grenze+Gotisch:wght@800&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap");
+        @font-face { font-family: 'RL80 Blackletter'; src: url('/fonts/RL80Blackletter-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
         @keyframes rc3-flicker { 0%, 100% { scale: 1 1; rotate: 0deg; opacity: .93; filter: brightness(1); } 13% { scale: 1.03 1.07; rotate: -1.5deg; opacity: 1; filter: brightness(1.12); } 27% { scale: .98 .95; rotate: 1deg; opacity: .86; filter: brightness(.95); } 41% { scale: 1.02 1.05; rotate: 2deg; opacity: 1; filter: brightness(1.08); } 58% { scale: .99 .97; rotate: -1deg; opacity: .9; filter: brightness(1); } 74% { scale: 1.04 1.09; rotate: .5deg; opacity: 1; filter: brightness(1.15); } 88% { scale: .98 .96; rotate: -2deg; opacity: .88; filter: brightness(.97); } }
         @keyframes rc3-glint { 0%, 100% { scale: 0; rotate: -20deg; opacity: 0; } 5% { opacity: 1; } 12% { scale: 1; rotate: 12deg; opacity: 1; } 26% { scale: 0; rotate: 40deg; opacity: 0; } }
         @keyframes rc3-bolt { 0%, 100% { opacity: 0; } 2% { opacity: 1; } 4% { opacity: .35; } 6% { opacity: 1; } 11% { opacity: .85; } 16% { opacity: 0; } }
@@ -1486,12 +1625,13 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           {/* Full art: the shade the words stand on. A soft pool behind the rules, widest in the middle and thinning
               to almost nothing at the sides so the picture's corners stay bright, over a band at the foot for the name. */}
           {fullArt && <div aria-hidden="true" style={{ ...abs, left: 0, top: 380, width: 480, height: artH - 380, pointerEvents: "none",
-            background: "radial-gradient(ellipse 58% 44% at 50% 50%, rgba(10,6,19,.66) 0%, rgba(10,6,19,.5) 50%, rgba(10,6,19,0) 100%), linear-gradient(180deg, rgba(10,6,19,0) 0%, rgba(10,6,19,0) 58%, rgba(10,6,19,.6) 80%, rgba(10,6,19,.88) 100%)" }} />}
+            background: "radial-gradient(ellipse 76% 44% at 50% 42%, rgba(10,6,19,.86) 0%, rgba(10,6,19,.68) 52%, rgba(10,6,19,0) 100%), linear-gradient(180deg, rgba(10,6,19,0) 0%, rgba(10,6,19,0) 50%, rgba(10,6,19,.65) 80%, rgba(10,6,19,.90) 100%)" }} />}
         </div>
-        <div style={{ ...abs, left: 14, top: 14, width: 480, height: artH, border: `2px solid ${GOLD}`, borderRadius: 12 }} />
+        {/* The base outline uses the exact SVG geometry of the foil mask, avoiding a second inset rail. */}
+        <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} style={{ ...abs, inset: 0, width: W, height: H, pointerEvents: "none" }}><rect x="15" y="15" width="482" height={fullArt ? FULL_ART_H + 2 : 680} rx="11" fill="none" stroke={GOLD} strokeWidth="2" /></svg>
 
         <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} style={{ ...abs, inset: 0, width: W, height: H, pointerEvents: "none" }}
-          dangerouslySetInnerHTML={{ __html: filigreeMarkup(m, GILT) }} />
+          dangerouslySetInnerHTML={{ __html: "" }} />
 
         {/* Top left: what it costs. */}
         {m.topLeft?.shape === "drop" && (
@@ -1512,16 +1652,19 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         {/* Top right: the plate. */}
         {plate && (
           <svg role="img" aria-label={m.plate.label} viewBox={`0 0 ${plate.w} 104`} style={{ ...abs, left: plate.x, top: 0, width: plate.w, height: 104 }}>
-            <polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={PLATE_TONE[m.plate.tone] || m.color} />
+            <defs><radialGradient id={`${uid}-plate-depth`} cx="48%" cy="38%" r="75%"><stop stopColor={plateShades[0]}/><stop offset=".6" stopColor={plateShades[1]}/><stop offset="1" stopColor={plateShades[2]}/></radialGradient></defs>
+            <polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={`url(#${uid}-plate-depth)`} />
             {m.plate.caption && <text x={plate.cx} y="38" style={{ fontFamily: CAPS, fontSize: 13.5, letterSpacing: "0.18em", fill: PARCHMENT, textAnchor: "middle" }}>{m.plate.caption.toUpperCase()}</text>}
-            <text x={plate.cx} y={m.plate.caption ? 87 : String(m.plate.value).length > 3 ? 82 : 84} style={num(m.plate.caption ? 50 /* under the word: a size smaller */ : String(m.plate.value).length > 3 ? 55 : 62 /* "+100": a size smaller, in the same plate */, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })}>{m.plate.value}</text>
+            <MirrorValue uid={uid} stageRef={stageRef} x={plate.cx} y={m.plate.caption ? 87 : String(m.plate.value).length > 3 ? 82 : 84} value={m.plate.value} textStyle={num(m.plate.caption ? 50 : String(m.plate.value).length > 3 ? 55 : 62, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })} />
             {m.plate.halo && <><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke={INK} strokeWidth="10" /><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke="#ffe066" strokeWidth="5" /></>}
           </svg>
         )}
 
-        {/* The text box: a framed parchment plate, the ability or timing as a tab on its top edge. */}
-        {!fullArt && <div style={{ ...abs, left: 28, top: 440, width: 456, height: 154, boxSizing: "border-box", border: `2px solid ${GOLD}`, borderRadius: 12, background: PARCHMENT }} />}
-        {!fullArt && <div style={{ ...abs, left: 35, top: 447, width: 442, height: 140, boxSizing: "border-box", border: "1px solid #b9892f", borderRadius: 7 }} />}
+        {/* Integrated parchment shares the inner frame with the illustration and title. */}
+        {!fullArt && <svg aria-hidden="true" viewBox="0 0 512 710" style={{ ...abs, inset: 0, width: W, height: H, pointerEvents: "none" }}><path d="M16 440 H496 V594 Q490 594 484 586 H28 Q22 594 16 594 Z" fill={PARCHMENT} /><path d="M16 440 H496 M16 594 Q22 594 28 586 H484 Q490 594 496 594" fill="none" stroke={GOLD} strokeWidth="2" /></svg>}
+        {!fullArt && !tri && <IntegratedRules model={m} pearl={pearl} />}
+        {fullArt && <IntegratedRules model={m} pearl={pearl} fullArt left={tx + (tw - rw) / 2} width={rw} />}
+        {tri && <>
         {/* THE APPARITION KEYWORD (APPARITION_KEYWORD, below the imports): every card that carries Our Lady's image wears
             the badge at the head of its text box, a dark pill in a rainbow rim with her eight-pointed star, and beside
             it what witnessing her gives. The rules sit a little lower to make room. */}
@@ -1567,13 +1710,17 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           </>
         )}
 
+        </>}
         {tri && <><Trinity at={m.attrs} color={m.color} style={{ ...abs, left: 36, top: 449, width: 124, height: 124 }} tipBox={{ left: 162, top: 452, width: 308, height: 130 }} /><div style={{ ...abs, left: 156, top: 458, width: 1, height: 118, background: "#b9892f", opacity: 0.6 }} /></>}
-        {/* Bottom left: on a Trader, the d8 with the number rolled for them in the General shuffle (it was their Equanimity until 2026-11-20); on an Asset, what it pays each turn. */}
+        {/* The original trader d8, circled at top left; asset income remains at bottom left. */}
         {m.corner?.shape === "die" && (
-          <svg role="img" aria-label={m.corner.label} viewBox="0 0 100 100" style={{ ...abs, left: BL_DIE.x, top: BL_DIE.y, width: 90, height: 90 }}>
+          <svg role="img" aria-label={m.corner.label} viewBox="0 0 100 100" style={{ ...abs, left: m.topLeft ? BL_DIE.x : 16, top: m.topLeft ? BL_DIE.y : 16, width: 90, height: 90 }}>
+            <circle cx="50" cy="50" r="48" fill={INK} stroke={GOLD} strokeWidth="2" />
+            <g transform="translate(10 7) scale(.8)">
             <polygon points={D8_HULL} fill={INK} stroke={INK} strokeWidth="8" strokeLinejoin="round" />
             <polygon points="50,5 11,30 9,75" fill="#c98a00" /><polygon points="50,5 89,30 91,75" fill="#a56c00" /><polygon points="9,75 91,75 50,96" fill="#5c3b00" /><polygon points="50,5 9,75 91,75" fill={GOLD_HI} />
             <text x="50" y="70" style={num(40)}>{m.corner.value}</text>
+            </g>
           </svg>
         )}
         {m.corner?.shape === "drop" && (
@@ -1603,12 +1750,13 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         {/* The mirror: polished gold whose bands slide against the lean, under a glare that follows the pointer. */}
         {mirror && (
           <div aria-hidden="true" style={{ ...abs, left: 0, top: 0, width: W, height: H, pointerEvents: "none", WebkitMaskImage: metalMaskUrl(m, fullArt), maskImage: metalMaskUrl(m, fullArt), WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" }}>
-            <div style={{ ...abs, inset: 0, backgroundImage: "repeating-linear-gradient(calc(118deg + var(--ry, 0deg) * 1.6), #a06a00 0%, #d39a00 7%, #f2b705 13%, #fff6c4 19%, #ffd84a 25%, #c58600 36%, #a87000 44%, #ffe58a 55%, #fffbe0 59%, #f2b705 68%, #a06a00 100%)", backgroundSize: "320% 320%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.5) calc(50% + (50% - var(--my, 50%)) * 1.5)", transition: "background-position var(--ease, 500ms) ease-out" }} />
+            <div data-gold-foil style={{ ...abs, inset: 0, backgroundImage: "linear-gradient(calc(118deg + var(--ry, 0deg) * 1.2), #916020 0%, #d4a343 10%, #fff1bf 19%, #b8822d 26%, #f2cd76 33%, #fff9df 40%, #9a6825 46%, #e4b953 50%, #fffde9 53%, #f6da91 57%, #a87329 64%, #dcb15a 73%, #fff3cc 84%, #b4883d 93%, #f4d584 100%)", backgroundSize: "220% 180%", backgroundPosition: "calc(50% + (50% - var(--mx, 50%)) * 1.8) calc(50% + (50% - var(--my, 50%)) * 1.2)", transition: "background-position var(--ease, 500ms) ease-out" }} />
             <div style={{ ...abs, inset: 0, mixBlendMode: "screen", backgroundImage: "radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.95) 0%, rgba(255,246,196,.5) 16%, rgba(255,255,255,0) 42%)" }} />
             {/* Engraved: the cross-hatch, which shifts a little against the lean so the cuts catch the light in turn. */}
             {engraved && <div style={{ ...abs, inset: 0, mixBlendMode: "overlay", backgroundImage: ENGRAVING, backgroundPosition: "calc((50% - var(--mx, 50%)) * .4) calc((50% - var(--my, 50%)) * .4)" }} />}
           </div>
         )}
+        {pearl && <div aria-hidden="true" data-pearl-frame style={{ ...abs, inset: 0, width: W, height: H, pointerEvents: "none", ...PEARL_SURFACE, ...(goldApparition ? { backgroundImage: MIRROR_TEXT } : {}), WebkitMaskImage: pearlMaskUrl(m, fullArt), maskImage: pearlMaskUrl(m, fullArt), WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}><ApparitionFoil stageRef={stageRef} scale={scale} interactive={interactive} gold={goldApparition} /></div>}
         {(foil || mirror) && (
           <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} style={{ ...abs, left: 0, top: 0, width: W, height: H, pointerEvents: "none" }}>
             {/* The numerals the foil covered go back on top, in ink. */}
@@ -1657,7 +1805,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         {!fullArt && m.pair && (
           <div role="img" aria-label={m.pair.label} title={m.pair.label} style={{ ...abs, left: 436, top: 422, width: 36, height: 36, boxSizing: "border-box", borderRadius: "50%", border: `2px solid ${GOLD}`, background: INK, overflow: "hidden", display: "grid", placeItems: "center" }}>
             <span style={{ gridArea: "1 / 1", fontFamily: CAPS, fontSize: 15, lineHeight: 1, letterSpacing: "0.04em", color: "#ffe9a6" }}>{m.pair.initials}</span>
-            {m.pair.art && <img src={m.pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ gridArea: "1 / 1", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" /* the face, not the feet */, background: INK /* over the initials: they are for a card with no art */ }} />}
+            {m.pair.art && <img src={m.pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={m.pair.focus ? { position: "absolute", maxWidth: "none", width: `${m.pair.focus[2] * 100}%`, height: "auto", left: `calc(50% - ${m.pair.focus[0] * m.pair.focus[2] * 100}%)`, top: `calc(50% - ${m.pair.focus[1] * m.pair.focus[2] * FACE_TALL * 100}%)`, background: INK /* framed on the face or the subject (FACE_FOCUS) */ } : { gridArea: "1 / 1", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" /* the face, not the feet */, background: INK /* over the initials: they are for a card with no art */ }} />}
           </div>
         )}
         {!fullArt && m.set && (
@@ -1671,19 +1819,24 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         </div>
 
         {/* The name band. */}
-        <p style={{ ...abs, left: 0, top: 602, width: W, textAlign: "center", fontFamily: CAPS, fontSize: 15, letterSpacing: "0.34em", lineHeight: 1, textTransform: "uppercase", ...giltText, ...(fullArt ? { filter: ON_ART_GILT } : null) }}>{m.typeLabel}</p>
+        <p style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 583 : 602, width: nameWidth, textAlign: "center", fontFamily: CAPS, fontSize: 15, letterSpacing: "0.34em", lineHeight: 1, textTransform: "uppercase", ...giltText, ...(fullArt ? { filter: ON_ART_GILT } : null) }}>{m.typeLabel}</p>
         {m.apparition && (
-          <svg role="img" aria-label="Apparition (Epiphany): revealing this card grants one more action and a Miracle" viewBox="-10 -10 20 20" style={{ ...abs, left: W / 2 - String(m.typeLabel).length * 5.6 - 20, top: 600, width: 15, height: 15 }}>
+          <svg role="img" aria-label="Apparition (Epiphany): revealing this card grants one more action and a Miracle" viewBox="-10 -10 20 20" style={{ ...abs, left: nameLeft + nameWidth / 2 - String(m.typeLabel).length * 5.6 - 20, top: 600, width: 15, height: 15 }}>
             <polygon fill={GILT} stroke={INK} strokeWidth="0.8" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.4; const a = (k * Math.PI) / 8 - Math.PI / 2; return `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`; }).join(" ")} />
           </svg>
         )}
-        <div style={{ ...abs, left: 96, top: 618, width: 320, height: 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <p style={{ margin: 0, whiteSpace: "nowrap", fontFamily: NAME, fontWeight: 800, fontSize: nameSize, lineHeight: 1, ...giltText, ...(fullArt ? { filter: ON_ART_GILT } : null) }}>{m.name}</p>
+        <div style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 604 : 624, width: nameWidth, height: data.id === "feast" ? 72 : 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <CardTitle name={data.id === "feast" ? "The Feast of\nPerpetual Profit" : m.name} width={nameWidth} style={{ ...(metal === "rainbow" || pearl ? giltText : { color: GILT }), WebkitTextStroke: metal === "rainbow" || pearl ? "0px" : "2px #fff8e8", paintOrder: "stroke fill", textShadow: metal === "rainbow" || pearl ? "none" : "0 2px 4px rgba(0,0,0,.7)" }} />
         </div>
 
         {/* Bottom right: the seal over the collector number. */}
-        <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 434, top: 608, width: 60, height: 65, display: "block" }} />
-        {m.collector && <p style={{ ...abs, left: 434, top: 678, width: 60, textAlign: "center", fontFamily: CAPS, fontSize: 13, letterSpacing: "0.12em", lineHeight: 1, color: "#e6d3a0", ...(fullArt ? { ...ON_ART, WebkitTextStroke: "2px #0a0613" } : null) }}>{m.collector}</p>}
+        <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 426, top: 608, width: 60, height: "auto", display: "block" }} />
+        {pearl && !goldApparition && <div aria-hidden="true" data-holo-seal-rim style={{ ...abs, left: 426, top: 608, width: 60, height: 65, isolation: "isolate", pointerEvents: "none", WebkitMaskImage: SEAL_RIM_MASK, maskImage: SEAL_RIM_MASK, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
+          <img src={SEAL} alt="" style={{ width: "100%", height: "100%", filter: "grayscale(1) brightness(1.18)", display: "block" }} />
+          <div style={{ ...abs, inset: 0, ...PEARL_SURFACE, mixBlendMode: "color", opacity: .85 }} />
+          <div style={{ ...abs, inset: 0, ...PEARL_SURFACE, mixBlendMode: "soft-light", opacity: .5 }} />
+        </div>}
+        {m.collector && <p style={{ ...abs, left: 426, top: 678, width: 60, textAlign: "center", fontFamily: CAPS, fontSize: 13, letterSpacing: "0.12em", lineHeight: 1, color: "#e6d3a0", ...(fullArt ? { ...ON_ART, WebkitTextStroke: "2px #0a0613" } : null) }}>{m.collector}</p>}
       </div>
       </div>
     </div>

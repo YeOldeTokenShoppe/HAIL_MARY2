@@ -445,7 +445,27 @@ export const SYNERGY_GLYPHS = {
 // 0% to 1% opaque where the initials sit, and 28% or more on every other card), so their medallion was initials with a scrap of
 // art at its edge: these show their initials alone, on the card frame and on the table. By face id. A card with no subject
 // layer at all (Connor) needs no entry. After new art for one of the four, take it off this list and look at its medallion.
-export const MEDAL_INITIALS = ["garth-raider", "octobot", "the-short", "savings-bond"];
+export const MEDAL_INITIALS = ["savings-bond"]; // "garth-raider", "octobot", "the-short" until 2026-12-13: FACE_FOCUS (below) frames them from their card art
+// FRAMED FROM THE CARD (2026-12-13). Michelle: "The assets with synergy traders need fixed so that the small round image is maximally
+// visible. Some of the cards feature the first name letter, and some show a full body image instead of a head shot." A medallion
+// was the partner's subject layer at one crop (50% 24%): a whole body for some, nothing at all for others (Connor has no subject
+// layer; Leveraged Fund's is a shadow, The Short's a rooftop). A card listed here is framed from its own printed art (face3.webp)
+// instead: [fx, fy, z] puts the point fx across and fy down the card (fractions of its width and height) at the circle's centre,
+// with the card drawn z times the circle's width. A Trader's is a head and shoulders (z 2.3; fy no less than .177, or the circle
+// shows the card's gold top edge); a companion card's is its subject, clear of the cost and valuation badges in its top corners.
+// Used by the card frame's medallion (RcanaCard3.jsx), the table's Synergy mark and the table's Trader portraits (pt3-table).
+// After new art for a card, look at its medallion and move its point. By face id.
+export const FACE_FOCUS = {
+  // Traders
+  "el-unicornio": [0.46, 0.177, 2.3], "el-gato": [0.69, 0.177, 2.3], "la-investigadora": [0.55, 0.177, 2.3], "el-monje": [0.49, 0.177, 2.3],
+  "el-diablito": [0.5, 0.177, 2.3], "the-celebrity": [0.48, 0.177, 2.3], "abuela": [0.5, 0.177, 2.3], "garth-raider": [0.48, 0.177, 2.3],
+  "brent-crude": [0.5, 0.177, 2.3], "byzantine-general": [0.49, 0.18, 2.3], "octobot": [0.47, 0.19, 2.3],
+  // their companion cards
+  "seed-round": [0.47, 0.3, 1.8], "blue-chip": [0.5, 0.28, 1.8], "rosario": [0.52, 0.28, 2.0], "the-perp": [0.55, 0.3, 1.8],
+  "meme-coin": [0.62, 0.3, 1.9], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
+};
+// The card art's height over its width (face3.webp is 1024 x 1420), for placing a framed crop: top = 50% - fy * z * FACE_TALL.
+export const FACE_TALL = 1420 / 1024;
 export const titleOf = (d) => (EDITION === "loteria" ? loteriaTitleOf(d) : ENGLISH_TITLES[d.key] || d.name);
 
 // The four that are cards of the traditional lotería deck itself (El Gallo, El

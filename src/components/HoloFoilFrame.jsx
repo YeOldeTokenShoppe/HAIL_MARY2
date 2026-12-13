@@ -145,6 +145,7 @@ uniform int uWinN;
 uniform vec4 uBands;          // edge, groove, chrome, cell
 uniform float uExposure;
 uniform vec3 uTint;
+uniform vec3 uDiffractionBalance; // Separate spectral flashes from the metal substrate tint.
 uniform vec4 uFoilMix;   // spectral, mirror, roughness, base
 uniform float uLam[NS];
 uniform vec3 uSpec[NS];
@@ -269,7 +270,7 @@ void main() {
     vec2 gl = gradRoundRect(p, uCardHalf, uCardR);
     float d = C_D * (1.0 + 0.035 * sin(e * 900.0));
     vec3 g = nrm(T * gl.x + B * gl.y);
-    c += wC * (uFoilMix.x * diffract(P, N, V, g, d, C_E1, C_E2, C_SP, C_SQ) + uFoilMix.y * MIRROR * mirrorLobe(P, N, V, 0.05 * uFoilMix.z) + envMetal(N, V));
+    c += wC * (uDiffractionBalance * uFoilMix.x * diffract(P, N, V, g, d, C_E1, C_E2, C_SP, C_SQ) + uFoilMix.y * MIRROR * mirrorLobe(P, N, V, 0.05 * uFoilMix.z) + envMetal(N, V));
   }
   if (wM > 0.0) {
     // cracked ice: Voronoi cells, each its own grating (direction, period, facet tilt)
@@ -292,7 +293,7 @@ void main() {
     vec3 g = nrm(T * cos(ang) + B * sin(ang));
     float crackW = max(0.04, px / CELL);
     float crack = smoothstep(0.0, crackW, f2 - f1);
-    vec3 m = uFoilMix.x * diffract(P, Nf, V, g, d, M_E1, M_E2, M_SP, M_SQ) + uFoilMix.y * MIRROR * mirrorLobe(P, Nf, V, 0.04 * uFoilMix.z) + 0.45 * envMetal(Nf, V);
+    vec3 m = uDiffractionBalance * uFoilMix.x * diffract(P, Nf, V, g, d, M_E1, M_E2, M_SP, M_SQ) + uFoilMix.y * MIRROR * mirrorLobe(P, Nf, V, 0.04 * uFoilMix.z) + 0.45 * envMetal(Nf, V);
     c += wM * (m + vec3(uFoilMix.w)) * (0.35 + 0.65 * crack);
   }
   if (wG > 0.0) c += wG * (vec3(0.004) + 0.15 * envMetal(N, V));
@@ -343,6 +344,7 @@ function getShared() {
     uBands: { value: new THREE.Vector4() },
     uExposure: { value: 1 },
     uTint: { value: new THREE.Vector3(1, 1, 1) },
+    uDiffractionBalance: { value: new THREE.Vector3(1, 1, 1) },
     uFoilMix: { value: new THREE.Vector4(1, 1, 1, 0) },
     uLam: { value: new Float32Array(basis.lam) },
     uSpec: { value: basis.rgb.map((c) => new THREE.Vector3(...c)) },
@@ -373,7 +375,7 @@ function renderInto(ctx, w, h, params) {
     S.w = Math.max(S.w, w); S.h = Math.max(S.h, h);
     renderer.setSize(S.w, S.h, false);
   }
-  const { windows, cardHalf, cornerRadius, bands, tilt, exposure, tint, spectral, mirror, roughness, base } = params;
+  const { windows, cardHalf, cornerRadius, bands, tilt, exposure, tint, spectralTint, spectral, mirror, roughness, base } = params;
   U.uRes.value.set(w, h);
   U.uCardHalf.value.set(cardHalf[0], cardHalf[1]);
   U.uCardR.value = cornerRadius;
@@ -383,6 +385,8 @@ function renderInto(ctx, w, h, params) {
   U.uBands.value.set(bands[0], bands[1], bands[2], bands[3]);
   U.uExposure.value = exposure;
   U.uTint.value.set(tint[0], tint[1], tint[2]);
+  const diffraction = spectralTint || tint;
+  U.uDiffractionBalance.value.set(...diffraction.map((v, i) => v / Math.max(tint[i], 0.001)));
   U.uFoilMix.value.set(spectral, mirror, roughness, base);
 
   renderer.setViewport(0, 0, w, h);
@@ -445,6 +449,7 @@ export default function HoloFoilFrame({ tilt, scale = 1, options, className = ""
       tilt: [yaw, pitch],
       exposure: opts.exposure,
       tint: opts.tint,
+      spectralTint: opts.spectralTint,
       spectral: opts.spectral,
       mirror: opts.mirror,
       roughness: opts.roughness,

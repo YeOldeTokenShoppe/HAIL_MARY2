@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { defaultCardMetal } from "../src/game/rcana/cardMetal.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -30,8 +31,8 @@ const VALUE_FLAGS = ["--base", "--width", "--frame", "--metal"];
 const ids = args.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.includes(args[i - 1]));
 const OUT = FRAME ? `face${FRAME}` : "face";
 const RCANA3_METALS = ["flat", "gold", "mirror", "rainbow"];
-const queryFor = (art) => {
-  const metal = FRAME === "3" ? (METAL || (art?.metalFrame === "rainbow" ? "rainbow" : "mirror")) : METAL;   // only rainbow crosses frames (RCANA3_CARD_METALS)
+const queryFor = (art, id) => {
+  const metal = FRAME === "3" ? (METAL || defaultCardMetal({ id, metalFrame: art?.metalFrame }, "mirror")) : METAL;   // only rainbow crosses frames (RCANA3_CARD_METALS)
   return (FRAME ? `&frame=${encodeURIComponent(FRAME)}` : "") + (metal ? `&metal=${encodeURIComponent(metal)}` : "");
 };
 
@@ -66,7 +67,7 @@ try {
   // Warm-up: next dev compiles a route's client bundle on its first request,
   // which in this app can take a minute. Pay that once, with a long timeout,
   // before the per-card loop runs on a short one.
-  const first = `${BASE}/rcana-print?id=${encodeURIComponent(targets[0].id)}${queryFor(RCANA_ART[targets[0].id])}`;
+  const first = `${BASE}/rcana-print?id=${encodeURIComponent(targets[0].id)}${queryFor(RCANA_ART[targets[0].id], targets[0].id)}`;
   await page.goto(first, { waitUntil: "domcontentloaded", timeout: 180000 });
   try {
     await page.locator(".rc-stage").first().waitFor({ state: "visible", timeout: 180000 });
@@ -76,7 +77,7 @@ try {
   }
 
   for (const c of targets) {
-    const url = `${BASE}/rcana-print?id=${encodeURIComponent(c.id)}${queryFor(RCANA_ART[c.id])}`;
+    const url = `${BASE}/rcana-print?id=${encodeURIComponent(c.id)}${queryFor(RCANA_ART[c.id], c.id)}`;
     await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
     const stage = page.locator(".rc-stage").first();
     try {
