@@ -134,7 +134,7 @@ export const TRINITY_TEXT = {
   investigadora: "When you draw for your turn, look at the top three cards and take one. The others go to the bottom of your deck.", // written out on 2026-12-08: with Insight gone nobody else looks
   abuela: "Every die you roll counts one in your favor.", // Lucky Streak, widened on 2026-11-24 (it was gambles only)
   prospector: "Assets you buy cost $20M less.",
-  garth: "In a bear market, your Assets sell for more instead of less.",
+  garth: "In a bear market, your Assets' prices rise instead of fall.", // "…sell for more instead of less" until 2026-12-13: no line promises a sale
   general: "When a Calamity fails against your Nerve, collect $10M.",
   bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
@@ -144,13 +144,13 @@ export const TRINITY_TEXT = {
   unicornio: "Each unsold Asset counts toward your billion at its valuation, a round after you buy it.", // "In good standing," went on 2026-12-08: in scandal every special ability is off
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
-  bull: "A bull market: this round, every Asset sells for $50M more.",
-  moon: "A bull market: this round, every Asset sells for $50M more.",
-  squeeze: "The shorts are squeezed. A bull market: this round, every Asset sells for $50M more.",
-  unlock: "Everyone heads for the exit. A bear market: this round, every Asset sells for $50M less.", // The Sell-Off (Token Unlock until 2026-11-26)
-  crash: "Everyone holding $80M or more loses a quarter of it. A bear market: Assets sell for $50M less this round.",
+  bull: "A bull market: this round, every Asset's price is $50M higher.", // "…sells for $50M more" until 2026-12-13, here and on the market cards below: the market moves the price, the die makes the offer
+  moon: "A bull market: this round, every Asset's price is $50M higher.",
+  squeeze: "The shorts are squeezed. A bull market: this round, every Asset's price is $50M higher.",
+  unlock: "Everyone heads for the exit. A bear market: this round, every Asset's price is $50M lower.", // The Sell-Off (Token Unlock until 2026-11-26)
+  crash: "Everyone holding $80M or more loses a quarter of it. A bear market: every Asset's price is $50M lower this round.",
   // Bear Market is a market state (2026-12-02), and the cards that spoke of the Calamity speak of the state.
-  bear: "A bear market: this round, every Asset sells for $50M less.",
+  bear: "A bear market: this round, every Asset's price is $50M lower.",
   // THE GRAIL CARD (2026-12-07): its line came out of oneMoney as "Sells for $250M while three candles burn." The number on an Asset
   // is a valuation, and no card promises a sale (Michelle: "Let's update the Grail card wording"). The table prints this too.
   grail: "Valued at $250M while three candles burn.",
@@ -168,9 +168,9 @@ export const TRINITY_TEXT = {
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
   // Prosperity", "draws a card and collects 1 Liquidity", "until your next turn"). At this table each one is the round's market:
   // designs.js fuego.market and holyroller.marketRoll, and pt3-sim.js GOD_CANDLE_BONUS, which burns for the round it is turned in.
-  fuego: "She rides the fire horse through the market. A bull market: this round, every Asset sells for $75M more.",
-  holyroller: "She rolls the die. 5 or higher: a bull market, every Asset sells for $50M more this round. 4 or lower: a bear market, $50M less.",
-  godcandle: "A bull market: this round, every Asset sells for $100M more.",
+  fuego: "She rides the fire horse through the market. A bull market: this round, every Asset's price is $75M higher.",
+  holyroller: "She rolls the die. 5 or higher: a bull market, every Asset's price $50M higher this round. 4 or lower: a bear market, $50M lower.",
+  godcandle: "A bull market: this round, every Asset's price is $100M higher.",
   enigma: "When you turn a Fate, you may discard this: that Fate is cancelled for everyone.",
   singular: "From now on, every player takes one more action of any kind each turn.",
   geometry: "The Events you play from your hand pay $25M more.",

@@ -54,7 +54,7 @@ export const DESIGNS = [
   // General's Savings Bond grows that many times as fast.
   // Garth Gila (2026-11-26): the 80s corporate raider. He makes money when the market falls: in a bear market his Assets sell
   // for more instead of less (`bearish`; saleBonusFor() in the engine). Logos 4, Ethos 2, Pathos 2 (trinity.js).
-  D('garth', 'Garth Gila', 'trader', 2, { prefers: 'espresso', companion: { card: 'short', short: 'The Short pays $150M', kind: 'special', more: 5, text: 'pays $150M instead of $100M' }, abilityName: 'Avarice is Awesome', bearish: true, text: 'In a bear market, your Assets sell for more instead of less' }),
+  D('garth', 'Garth Gila', 'trader', 2, { prefers: 'espresso', companion: { card: 'short', short: 'The Short pays $150M', kind: 'special', more: 5, text: 'pays $150M instead of $100M' }, abilityName: 'Avarice is Awesome', bearish: true, text: 'In a bear market, your Assets\' prices rise instead of fall' }),
   D('prospector', 'El Gambusino', 'trader', 2, { prefers: 'alcohol', companion: { card: 'oil', short: 'Oil Field Claim: +1 winning face', kind: 'gamble', n: 1, text: 'gushes on one more face of the die' }, liq: 2, cred: 15, eq: 1, abilityName: 'Prospector’s Eye', text: 'Assets you buy cost 1 less' }),
   // The Byzantine Generals: a Calamity has to reach consensus before it lands.
   D('general', 'Byzantine General', 'trader', 2, { prefers: 'alcohol', companion: { card: 'bono', short: 'Savings Bond grows double', kind: 'special', growth: 2, text: 'grows twice as fast' }, liq: 2, cred: 14, eq: 3, abilityName: 'Fault Tolerance', text: 'When a Calamity fails against your Equanimity, collect 1 Liquidity', printName: 'El General' }),
@@ -70,7 +70,7 @@ export const DESIGNS = [
   // The old Moneda's job — a trickle of income — on a coin that holds its value.
   D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
   D('bluechip', 'Blue Chip', 'asset', 6, { cash: 10, pros: 250 }),
-  D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: sells for 100 — or 250 while you hold three lit candles' }),
+  D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: valued at 250 while you hold three lit candles' }),
   D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'Ride or die: while the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
   // The Rooster left this set on 2026-11-21 (a card of the traditional lotería deck, reserved for that edition).
   // Cult of Personal80 took its number and its place in the Degen deck.
@@ -82,7 +82,7 @@ export const DESIGNS = [
   D('cava', 'La Cava', 'asset', 3, { cash: 3, pros: 50, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
   D('bono', 'Savings Bond', 'asset', 2, { cash: 2, pros: 25, grow: 25, bearProof: true, text: 'Grandmother’s gift: worth 25 more each round held, and immune to The Bear' }),
   D('plata', 'La Plata', 'asset', 3, { set: 'metals', cash: 3, pros: 125, silver: true, text: 'Flight to safety: in a Flash Crash you lose nothing, and bank 25' }),
-  D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 75, perp: true, text: 'Leverage: sells for double — but a Bear Market played on you while it is held liquidates it' }),
+  D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 75, perp: true, text: 'Leverage: valued at double — but a Bear Market played on you while it is held liquidates it' }),
   // Events you CALL: played from the hand for their cost, banked on the spot —
   // where the other Events fire the moment they are drawn. `played` is the flag.
   D('bull', 'Bull Run', 'event', 2, { pros: 100, played: true }),
@@ -338,8 +338,8 @@ export const DESIGNS = [
   // market for the round they are turned, like the other market Fates. The Holy Roller rolls for it (marketRoll: `bull` or higher on the
   // die is a bull round, anything lower a bear round, by `amount` $M a sale), so nobody knows which until it resolves: an Ambiguity.
   // Animal Spirits (Fire Horse until 2026-12-12) is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
-  D('holyroller', 'The Holy Roller', 'event', 0, { apparition: true, subtype: 'Ambiguity', marketRoll: { bull: 5, amount: 50 }, text: 'She rolls through. Roll the die: 5 or higher, a bull market; 4 or lower, a bear market. This round, every Asset sells for $50M more or less' }),
-  D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'She rides the fire horse through the market: this round, every Asset sells for $75M more' }),
+  D('holyroller', 'The Holy Roller', 'event', 0, { apparition: true, subtype: 'Ambiguity', marketRoll: { bull: 5, amount: 50 }, text: 'She rolls through. Roll the die: 5 or higher, a bull market; 4 or lower, a bear market. This round, every Asset\'s price is $50M higher or lower' }),
+  D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'She rides the fire horse through the market: this round, every Asset\'s price is $75M higher' }),
   D('virtual', 'Virtual Mary', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'She flickers on every screen: every player shuffles their hand into their deck and draws that many' }),
   // The feast day of the shrine's own saint: the whole table lights a candle.
   D('feast', 'The Feast of Perpetual Profit', 'event', 0, { text: 'Feast day: every player lights a candle' }),

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { createRocketScreen } from './rocketScreen.mjs';
+import { createSeminarTexture, seminarVisibility } from './seminarScreen.mjs';
 import { screenGeometry } from './MissionScreenContent';
 import { displayInView } from './djVisibility.mjs';
 
@@ -27,17 +28,30 @@ export default function RocketScreen({ model }) {
       if (du > .9 && dv < .01) width = Math.max(width, p.distanceTo(q));
       if (dv > .9 && du < .01) height = Math.max(height, p.distanceTo(q));
     }
-    const pass = createRocketScreen(width && height ? width / height : 16 / 9);
+    const aspect = width && height ? width / height : 16 / 9;
+    const pass = createRocketScreen(aspect);
+    const seminar = createSeminarTexture(aspect);
+    const blend = { value: 1 };
     const material = new THREE.MeshBasicMaterial({ map: pass.texture, toneMapped: false, side: THREE.DoubleSide });
+    material.onBeforeCompile = shader => {
+      shader.uniforms.seminarMap = { value: seminar };
+      shader.uniforms.seminarBlend = blend;
+      shader.fragmentShader = 'uniform sampler2D seminarMap; uniform float seminarBlend;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+        #include <map_fragment>
+        diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(seminarMap, vMapUv).rgb, seminarBlend);
+      `);
+    };
+    material.customProgramCacheKey = () => 'mission-seminar-screen-v1';
     const original = { geometry: mesh.geometry, material: mesh.material, castShadow: mesh.castShadow };
     mesh.geometry = geometry; mesh.material = material; mesh.castShadow = false;
-    state.current = { mesh, pass, elapsed: 0, pending: 1 / 24 };
+    state.current = { mesh, pass, blend, elapsed: 0, pending: 1 / 24 };
     return () => {
       state.current = null;
       if (mesh.material === material) mesh.material = original.material;
       if (mesh.geometry === geometry) mesh.geometry = original.geometry;
       mesh.castShadow = original.castShadow;
-      pass.dispose(); geometry.dispose(); material.dispose();
+      pass.dispose(); seminar.dispose(); geometry.dispose(); material.dispose();
     };
   }, [model]);
   useFrame(({ camera }, delta) => {
@@ -48,7 +62,9 @@ export default function RocketScreen({ model }) {
     if (!displayInView(current.mesh, view.frustum, camera)) return;
     current.elapsed += delta; current.pending += delta;
     if (current.pending < 1 / 24) return;
-    current.pass.render(gl, current.elapsed, current.pending);
+    current.blend.value = seminarVisibility(current.elapsed);
+    // A static title card needs no offscreen rocket rendering.
+    if (current.blend.value < 1) current.pass.render(gl, current.elapsed, current.pending);
     current.pending %= 1 / 24;
   });
   return null;

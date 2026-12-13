@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { SpotLight } from '@react-three/drei';
 import * as THREE from 'three';
+import { findStatueDisplays } from './statueDisplays.mjs';
 
 const BACKDROP_STORAGE_KEY = 'mission-dj-backdrop-v1';
 const STORAGE_KEY = 'mission-gallery-spotlights-v1';
@@ -124,24 +125,7 @@ export default function GallerySpotlights({ model, lighting, editorVisible = tru
     });
     const roomCenter = floor.isEmpty() ? new THREE.Vector3(-1, 0, -1.5) : floor.getCenter(new THREE.Vector3());
     const floorY = floor.isEmpty() ? -0.41 : floor.max.y;
-    const found = [];
-    model.traverse((object) => {
-      if (!/statue|patronsaint/i.test(object.name) || /plinth/i.test(object.name)) return;
-      // A named parent owns its child meshes: avoid duplicate lights for a set.
-      for (let parent = object.parent; parent && parent !== model; parent = parent.parent) {
-        if (/statue|patronsaint/i.test(parent.name) && !/plinth/i.test(parent.name)) return;
-      }
-      const box = new THREE.Box3().setFromObject(object);
-      if (box.isEmpty()) return;
-      const center = box.getCenter(new THREE.Vector3());
-      const inward = roomCenter.clone().sub(center).setY(0).normalize().multiplyScalar(0.85);
-      found.push({
-        id: object.name,
-        label: object.name.replace(/_/g, ' '),
-        aim: [center.x, box.min.y + (box.max.y - box.min.y) * 0.58, center.z],
-        position: [center.x + inward.x, Math.max(floorY + 2.9, box.max.y + 0.6), center.z + inward.z],
-      });
-    });
+    const found = findStatueDisplays(model, roomCenter, floorY);
     // Treat the two turntables as one DJ display; exclude their named parts.
     const turntables = new THREE.Box3();
     model.traverse((object) => {

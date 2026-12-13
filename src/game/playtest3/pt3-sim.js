@@ -80,7 +80,7 @@ Object.assign(PT3.monje, { vow: 10 }); // $10M since 2026-11-28: with the prayer
 // Bull Run, Full Moon and Short Squeeze are bull Fates (+$50M a sale); Token Unlock (supply floods in) and Flash Crash are
 // bear Fates (-$50M; Flash Crash still takes its quarter of the cash). The God Candle's +$100M is the same thing, larger.
 // They were "pay $20M, collect $100M at once": free at the net amount played identically, so the price did nothing.
-for (const [k, m] of Object.entries(MARKET)) PT3[k] = k === 'crash' ? { market: m } : { played: false, cost: 0, market: m, pros: 0, perHaz: 0, rivalsCollect: 0, text: `${m > 0 ? 'Bull' : 'Bear'} market: this round, every Asset sells for $${Math.abs(m)}M ${m > 0 ? 'more' : 'less'}` }; // MARKET is in ../rcana/set/trinity.js, shared with the card frame
+for (const [k, m] of Object.entries(MARKET)) PT3[k] = k === 'crash' ? { market: m } : { played: false, cost: 0, market: m, pros: 0, perHaz: 0, rivalsCollect: 0, text: `${m > 0 ? 'Bull' : 'Bear'} market: this round, every Asset's price is $${Math.abs(m)}M ${m > 0 ? 'higher' : 'lower'}` }; // MARKET is in ../rcana/set/trinity.js, shared with the card frame
 // BEAR MARKET IS A MARKET STATE (2026-12-02; Michelle: "let's make bear and bull market cards both market states"). It was a Calamity
 // played on a rival ("bank at most 75 from a single card"), and "bear market" was also what The Sell-Off, Flash Crash and The Holy
 // Roller made of a round: one name for two things. The card is the mirror of Bull Run now, a Market Report that makes the round a bear
@@ -90,7 +90,7 @@ for (const [k, m] of Object.entries(MARKET)) PT3[k] = k === 'crash' ? { market: 
 // gave Devotion 50.5% and the first player 49.4%, games of 7.09 rounds and 2.06 Calamities played a game (before: 49.6%, 49.1%, 7.01, 2.08).
 Object.assign(PT3.bear, { type: 'event', subtype: 'Calamity' });
 PT3.stimulus = { ...(PT3.stimulus || {}), clears: ['taxman', 'trap', 'paperhands'], text: 'Collect $50M. If a Tax Collector or a Liquidity Trap is on your desk, clear it too' };
-PT3.godcandle = { ...(PT3.godcandle || {}), text: 'A bull market: this round, every Asset sells for $100M more' }; // it burns for the round (event(), below); the card and the table print TRINITY_TEXT.godcandle
+PT3.godcandle = { ...(PT3.godcandle || {}), text: 'A bull market: this round, every Asset\'s price is $100M higher' }; // it burns for the round (event(), below); the card and the table print TRINITY_TEXT.godcandle
 Object.assign(PT3.bot, { speed: false, arms: false, draws: 2, opens: 8, holds: 8, fastSell: false, first: true, graceSale: 3, abilityName: 'Eight Arms' });
 // THE TRAITS ARE OUT (2026-12-08; rules.traits, and the note at VULNERABILITY in trinity.js). What a Trader's traits did that was theirs
 // alone is written into their ability: Marisol LOOKS at three cards when she draws for her turn (`looks`; it was her Insight 4), and what
@@ -563,7 +563,7 @@ export class Game {
     if (c.key === 'feast') { this.log('THE FEAST OF PERPETUAL PROFIT — every player lights a candle'); for (const q of this.players) await this.lightCandle(q, 'the Feast'); }
     // THE HOLY ROLLER (2026-11-26): she rolls for the market. `marketRoll.bull` or higher is a bull round, lower a bear round. A plain roll: no Trader's ability touches it.
     if (c.key === 'holyroller' && c.marketRoll) { if (c.marketRoll.draw) for (const q of this.players) for (let i = 0; i < c.marketRoll.draw; i++) await this.draw(q, true); /* a knob: she still deals everyone a card */ const r = this.roll(), n = c.marketRoll.amount; this.market = r >= c.marketRoll.bull ? n : -n; this.fateRoll = { key: c.key, roll: r };
-      this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset sells for $${n}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits(); }
+      this.log(`THE HOLY ROLLER rolls through — the die shows ${r}: a ${this.market > 0 ? 'BULL' : 'BEAR'} market, every Asset's price $${n}M ${this.market > 0 ? 'higher' : 'lower'} this round`); if (this.market < 0) this.bearHits(); }
     else if (c.key === 'holyroller') { for (const q of this.players) { this.collect(q, 1); await this.draw(q, true); } this.log(`THE HOLY ROLLER rolls through — every player draws a card and collects ${this.m(1)}`); }
     if (c.key === 'fuego' && c.market) this.log(`${U('fuego')} run through the market`); /* "rides" until 2026-12-12, when the card was Fire Horse: it is Animal Spirits now */ // a bull Fate since 2026-11-26: flipFate has set the market from c.market
     else if (c.key === 'fuego') { this.log(`${U('fuego')} run through the market`); for (const q of this.players) { this.bank(q, 75, N('fuego')); if (this.over) break; } }
@@ -1468,7 +1468,7 @@ export class Game {
     if (this.hooks && this.hooks.onFate) await this.hooks.onFate(this.fateNow, d); // the table turns the card over before anything happens
     const machine = d.artifacts.find((a) => a.key === 'enigma'); // Intercept: the Machine can cancel the Fate turned for its owner
     if (machine && await d.policy.useEnigma(this, d, c)) { d.artifacts.splice(d.artifacts.indexOf(machine), 1); d.discard.push(machine); this.fateNow.cancelled = true; this.log(`✦ the ENIGMA MACHINE intercepts ${c.name}: the message never goes out`); if (this.hooks && this.hooks.render) await this.hooks.render(); return; }
-    this.market = c.market || 0; if (this.market) this.log(`THE MARKET turns ${this.market > 0 ? 'BULL' : 'BEAR'}: every Asset sells for $${Math.abs(this.market)}M ${this.market > 0 ? 'more' : 'less'} this round`); if (this.market < 0) this.bearHits();
+    this.market = c.market || 0; if (this.market) this.log(`THE MARKET turns ${this.market > 0 ? 'BULL' : 'BEAR'}: every Asset's price is $${Math.abs(this.market)}M ${this.market > 0 ? 'higher' : 'lower'} this round`); if (this.market < 0) this.bearHits();
     this.sale = c.sale || 0; this.saleRate = c.saleRate || 0; if (this.sale) this.log(`SPECIAL OFFER: every Asset costs ${this.m(this.sale)} less to buy this round`); if (this.saleRate) this.log(`SPECIAL OFFER: every Asset is ${Math.round(this.saleRate * 100)}% off this round`); // a sale lasts the round, like a market
     this.witness(d, c); await this.event(d, c);
     await this.reportTurned(c); // a vulnerability among the Market Reports

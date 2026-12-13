@@ -2299,7 +2299,7 @@
 					rc.inUpper = inUpper; // remembered for the isInUpperBowl save field
 					const level = inUpper ? RAPIER_WATER.upperLevel : lowerLevel;
 					// Splash SFX once per coin.
-					if (!rc.splashed) { rc.splashed = true; if (window.playCoinSplash) window.playCoinSplash(); }
+					if (!rc.splashed) { rc.splashed = true; if (window.playCoinSplash) window.playCoinSplash(p); }
 					// Surface ripple: poke the shared water heightmap at the impact point.
 					if (heightmapVariable && heightmapVariable.material) {
 						heightmapVariable.material.uniforms['mousePos'].value.set(p.x, p.z);
@@ -2354,10 +2354,11 @@
 					rc.lastPlink = now;
 					const otherHandle = rcA ? h2 : h1;             // the surface the coin struck
 					const intensity = Math.min(1, (rc.speed || 0) * 1.5);
+					const hitPos = rc.body.translation();          // where the coin is → where the sound comes from
 					if (rapierGrassColliders.has(otherHandle)) {
-						if (window.playCoinSoft) window.playCoinSoft(Math.min(1, 0.4 + intensity)); // grass → soft rustle
+						if (window.playCoinSoft) window.playCoinSoft(Math.min(1, 0.4 + intensity), hitPos); // grass → soft rustle
 					} else if (window.playCoinPlink) {
-						window.playCoinPlink(intensity);                                            // stone/coin → plink
+						window.playCoinPlink(intensity, hitPos);                                            // stone/coin → plink
 					}
 				});
 
@@ -4705,6 +4706,35 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					return { get: get, resume: resume };
 				})();
 
+				// --- Shared spatial routing for one-shot SFX. __faSpatialOut(ctx, gain, pos)
+				// connects `gain` to an HRTF panner at pos ({x,y,z}, e.g. coin.position) so
+				// the sound comes from where the coin hit; the listener rides the camera
+				// (see __fountainAudioListener). The panner thins level with distance, so
+				// gain is boosted to keep a hit at the basin, seen from the default framing,
+				// as loud as before. No pos → plain, non-positional (old behaviour). ---
+				window.__faSpatial = { REF: 1.5, ROLLOFF: 1.0, DEFAULT_DIST: 7.0 };
+				window.__faSpatialComp = function () {
+					const S = window.__faSpatial;
+					return (S.REF + S.ROLLOFF * Math.max(0, S.DEFAULT_DIST - S.REF)) / S.REF;
+				};
+				window.__faSpatialOut = function (c, gain, pos) {
+					if (!pos || !c.createPanner) { gain.connect(c.destination); return; }
+					try {
+						const S = window.__faSpatial;
+						const pn = c.createPanner();
+						pn.panningModel = 'HRTF';
+						pn.distanceModel = 'inverse';
+						pn.refDistance = S.REF;
+						pn.rolloffFactor = S.ROLLOFF;
+						pn.maxDistance = 100;
+						if (pn.positionX) { pn.positionX.value = pos.x; pn.positionY.value = pos.y; pn.positionZ.value = pos.z; }
+						else pn.setPosition(pos.x, pos.y, pos.z);
+						gain.gain.value *= window.__faSpatialComp();
+						gain.connect(pn);
+						pn.connect(c.destination);
+					} catch (e) { gain.connect(c.destination); }
+				};
+
 				// --- Ambient water sound + mute toggle. Loops quietly; browsers block
 				// autoplay until a user gesture, so we try immediately (if already
 				// unlocked) and otherwise start on the first interaction. A corner
@@ -4735,8 +4765,36 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					const iconEl = document.getElementById('waterSoundIcon');
 					const labelEl = document.getElementById('waterSoundLabel');
 
-					let ctx = null, gainNode = null, buffer = null, srcNode = null;
+					let ctx = null, gainNode = null, pannerNode = null, buffer = null, srcNode = null;
 					let decoding = false, failed = false;
+
+					// --- Spatial sound: the water sits at the basin and the listener rides
+					// the camera, so orbiting pans it left/right and zooming in makes it
+					// louder (best on headphones). Distance model is 'inverse':
+					// level = REF / (REF + ROLLOFF * (d - REF)), flat inside REF.
+					const WATER_POS = [0, 0.1, 0];       // between the upper (0.42) and lower (-0.5) water
+					const SPATIAL_REF = window.__faSpatial.REF;                   // full level inside this radius
+					const SPATIAL_ROLLOFF = window.__faSpatial.ROLLOFF;           // how fast it fades with distance
+					const SPATIAL_DEFAULT_DIST = window.__faSpatial.DEFAULT_DIST; // camera→basin at the default framing
+					const _lf = new THREE.Vector3(), _lu = new THREE.Vector3(), _lp = new THREE.Vector3();
+					// Called every frame from animate() with the scene camera.
+					window.__fountainAudioListener = function (cam) {
+						const ac = ctx || (window.__faCtx && window.__faCtx.get());
+						if (!ac || !cam || ac.state !== 'running') return;
+						const L = ac.listener;
+						cam.getWorldPosition(_lp);
+						cam.getWorldDirection(_lf);
+						_lu.set(0, 1, 0).applyQuaternion(cam.quaternion);
+						if (L.positionX) {
+							const t = ac.currentTime, k = 0.03; // short glide so fast orbits don't click
+							L.positionX.setTargetAtTime(_lp.x, t, k); L.positionY.setTargetAtTime(_lp.y, t, k); L.positionZ.setTargetAtTime(_lp.z, t, k);
+							L.forwardX.setTargetAtTime(_lf.x, t, k); L.forwardY.setTargetAtTime(_lf.y, t, k); L.forwardZ.setTargetAtTime(_lf.z, t, k);
+							L.upX.setTargetAtTime(_lu.x, t, k); L.upY.setTargetAtTime(_lu.y, t, k); L.upZ.setTargetAtTime(_lu.z, t, k);
+						} else {
+							L.setPosition(_lp.x, _lp.y, _lp.z);
+							L.setOrientation(_lf.x, _lf.y, _lf.z, _lu.x, _lu.y, _lu.z);
+						}
+					};
 
 					function ensureCtx() {
 						if (ctx || failed) return ctx;
@@ -4745,9 +4803,26 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						try {
 							ctx = shared; // single shared context — see __faCtx note above
 							gainNode = ctx.createGain();
-							gainNode.gain.value = WATER_VOLUME;
-							gainNode.connect(ctx.destination);
-							window.fountainWaterGain = gainNode; // live tuning: .gain.value = 0..1
+							// Spatial: gain → HRTF panner at the basin → speakers. The panner
+							// thins the level with distance, so the gain is boosted to keep the
+							// DEFAULT framing exactly as loud as WATER_VOLUME was before.
+							pannerNode = ctx.createPanner();
+							pannerNode.panningModel = 'HRTF';
+							pannerNode.distanceModel = 'inverse';
+							pannerNode.refDistance = SPATIAL_REF;
+							pannerNode.rolloffFactor = SPATIAL_ROLLOFF;
+							pannerNode.maxDistance = 100;
+							if (pannerNode.positionX) {
+								pannerNode.positionX.value = WATER_POS[0];
+								pannerNode.positionY.value = WATER_POS[1];
+								pannerNode.positionZ.value = WATER_POS[2];
+							} else { pannerNode.setPosition(WATER_POS[0], WATER_POS[1], WATER_POS[2]); }
+							const atDefault = SPATIAL_REF / (SPATIAL_REF + SPATIAL_ROLLOFF * Math.max(0, SPATIAL_DEFAULT_DIST - SPATIAL_REF));
+							gainNode.gain.value = WATER_VOLUME / atDefault;
+							gainNode.connect(pannerNode);
+							pannerNode.connect(ctx.destination);
+							window.fountainWaterGain = gainNode;     // live tuning: .gain.value
+							window.fountainWaterPanner = pannerNode; // live tuning: .refDistance / .rolloffFactor
 							// The label follows the REAL context state. A buffer source created
 							// while the context is still suspended is silent until iOS flips it to
 							// running (resume() is async); this fires then, so "Sound on" is only
@@ -4918,7 +4993,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
 					loadBuffer();
 
-					window.playCoinSplash = function playCoinSplash() {
+					window.playCoinSplash = function playCoinSplash(pos) {
 						if (failed || isMuted()) return;
 						const c = ensureCtx();
 						if (!c) return;
@@ -4932,7 +5007,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							src.playbackRate.value = 0.92 + Math.random() * 0.16;
 							const gain = c.createGain();
 							gain.gain.value = SPLASH_VOLUME * (0.85 + Math.random() * 0.3);
-							src.connect(gain).connect(c.destination);
+							src.connect(gain); window.__faSpatialOut(c, gain, pos);
 							src.start();
 						} catch (e) {}
 					};
@@ -4983,7 +5058,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
 					loadBuffer();
 
-					window.playCoinPlink = function playCoinPlink(intensity) {
+					window.playCoinPlink = function playCoinPlink(intensity, pos) {
 						if (failed || isMuted()) return;
 						const c = ensureCtx();
 						if (!c) return;
@@ -4999,7 +5074,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							src.playbackRate.value = 0.94 + Math.random() * 0.12;
 							const gain = c.createGain();
 							gain.gain.value = PLINK_VOLUME * amt * (0.85 + Math.random() * 0.3);
-							src.connect(gain).connect(c.destination);
+							src.connect(gain); window.__faSpatialOut(c, gain, pos);
 							src.start();
 						} catch (e) {}
 					};
@@ -5104,7 +5179,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
 					loadBuffer();
 
-					window.playCoinSoft = function playCoinSoft(intensity) {
+					window.playCoinSoft = function playCoinSoft(intensity, pos) {
 						if (failed || isMuted()) return;
 						const c = ensureCtx();
 						if (!c) return;
@@ -5119,7 +5194,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							src.playbackRate.value = 0.94 + Math.random() * 0.12;
 							const gain = c.createGain();
 							gain.gain.value = SOFT_VOLUME * amt * (0.85 + Math.random() * 0.3);
-							src.connect(gain).connect(c.destination);
+							src.connect(gain); window.__faSpatialOut(c, gain, pos);
 							src.start();
 						} catch (e) {}
 					};
@@ -7731,21 +7806,21 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 const now = performance.now();
                 if (typeof window.playCoinSplash === 'function' && now - coinStreamLastSplashSnd > 80) {
                     coinStreamLastSplashSnd = now;
-                    window.playCoinSplash();
+                    window.playCoinSplash({ x: x, y: WATER_SURFACE_Y, z: z });
                 }
             }
 
             // Hard-surface tap (stone, via playCoinPlink) or soft rustle (grass, via
             // playCoinSoft) — the SFX tossed coins make when they hit something solid,
             // scaled by impact speed and throttled so a cascade doesn't machine-gun it.
-            function coinStreamPlink(intensity, grass) {
+            function coinStreamPlink(intensity, grass, pos) {
                 const now = performance.now();
                 if (now - coinStreamLastPlink < 45) return;
                 coinStreamLastPlink = now;
                 if (grass) {
-                    if (typeof window.playCoinSoft === 'function') window.playCoinSoft(Math.min(1, 0.4 + intensity));
+                    if (typeof window.playCoinSoft === 'function') window.playCoinSoft(Math.min(1, 0.4 + intensity), pos);
                 } else if (typeof window.playCoinPlink === 'function') {
-                    window.playCoinPlink(Math.min(1, 0.2 + intensity * 2.5));
+                    window.playCoinPlink(Math.min(1, 0.2 + intensity * 2.5), pos);
                 }
             }
 
@@ -7875,12 +7950,13 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 // iOS-safe coin shower through the shared AudioContext helpers — a soft
                 // whoosh plus a short cascade of plinks (the tap is the user gesture that
                 // unlocks audio, so these are honoured on iOS).
-                if (typeof window.playCoinSoft === 'function') window.playCoinSoft(0.7);
+                const showerPos = (COIN_STREAM.hands && COIN_STREAM.hands[0]) || null; // the statue's hand
+                if (typeof window.playCoinSoft === 'function') window.playCoinSoft(0.7, showerPos);
                 if (typeof window.playCoinPlink === 'function') {
                     for (let k = 0; k < 5; k++) {
                         setTimeout(function () {
                             if (typeof window.playCoinPlink === 'function') {
-                                window.playCoinPlink(0.3 + Math.random() * 0.3);
+                                window.playCoinPlink(0.3 + Math.random() * 0.3, showerPos);
                             }
                         }, 140 + k * 130);
                     }
@@ -7979,7 +8055,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         c.lvx = (c.lvx + coinStreamHitNormal.x * 0.15) * 0.7;
                                         c.lvy *= 0.7;
                                         c.lvz = (c.lvz + coinStreamHitNormal.z * 0.15) * 0.7;
-                                        coinStreamPlink(Math.abs(c.lvy) * 0.5, false); // scrape
+                                        coinStreamPlink(Math.abs(c.lvy) * 0.5, false, { x: x, y: y, z: z }); // scrape
                                         y = c.ly;
                                     } else if (!coinStreamHitGrass &&
                                                coinStreamSupportFraction(x, gy, z, 0.03 * COIN_STREAM.scale) < 0.5) {
@@ -7989,17 +8065,17 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         c.lvx += coinStreamOffDir.x * 0.25;
                                         c.lvz += coinStreamOffDir.z * 0.25;
                                         if (c.lvy > -0.1) c.lvy = -0.1; // make sure it starts dropping
-                                        coinStreamPlink(0.2, false);     // a little clink as it tips off
+                                        coinStreamPlink(0.2, false, { x: x, y: y, z: z });     // a little clink as it tips off
                                         y = c.ly;
                                     } else {
                                         // Rest lying on the surface (grass → soft rustle).
                                         settleCoinStreamCoin(x, gy + fountainRest, z, COIN_STREAM.scale, coinStreamHitNormal);
-                                        coinStreamPlink(Math.abs(c.lvy), coinStreamHitGrass);
+                                        coinStreamPlink(Math.abs(c.lvy), coinStreamHitGrass, { x: x, y: y, z: z });
                                         c.settled = true; hideStreamInstance(mesh, i); continue;
                                     }
                                 } else if (y <= PLAZA_Y + plazaRest) {
                                     settleCoinStreamCoin(x, PLAZA_Y + plazaRest, z, COIN_STREAM.scale, COIN_STREAM_UP);
-                                    coinStreamPlink(Math.abs(c.lvy), false);
+                                    coinStreamPlink(Math.abs(c.lvy), false, { x: x, y: y, z: z });
                                     c.settled = true; hideStreamInstance(mesh, i); continue;
                                 }
                             }
@@ -9679,6 +9755,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				const deltaTime = Math.min((currentTime - lastTime) * 0.001, 0.1); // Convert to seconds, cap at 0.1s
 				lastTime = currentTime;
 
+				// Spatial water sound: move the audio listener with the camera.
+				window.__fountainAudioListener?.(camera);
+
 				// Advance the fountain GLB's looping NLA track (Combined_SitStand)
 				if (fountainMixer) fountainMixer.update(deltaTime);
 
@@ -10285,7 +10364,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                     const _nowStatue = performance.now();
                                     if (window.playCoinPlink && _nowStatue - (coin.userData.lastPlinkAt || 0) > 55) {
                                         coin.userData.lastPlinkAt = _nowStatue;
-                                        window.playCoinPlink(Math.min(1, 0.4 + closeness * 0.6)); // louder for closer hits
+                                        window.playCoinPlink(Math.min(1, 0.4 + closeness * 0.6), coin.position); // louder for closer hits
                                     }
                                     continue; // bounced off the statue — keep flying, never rests
                                 }
@@ -10320,7 +10399,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                     const _now = performance.now();
                                     if (window.playCoinPlink && _now - (coin.userData.lastPlinkAt || 0) > 55) {
                                         coin.userData.lastPlinkAt = _now;
-                                        window.playCoinPlink(Math.min(1, impactSpeed / 0.2));
+                                        window.playCoinPlink(Math.min(1, impactSpeed / 0.2), coin.position);
                                     }
                                     // Reflect velocity vector along normal (bounce) and reduce magnitude
                                     velocity.reflect(surfaceNormal).multiplyScalar(bounceCoefficient);
@@ -10359,7 +10438,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                     const _nowScrape = performance.now();
                                     if (window.playCoinPlink && _nowScrape - (coin.userData.lastPlinkAt || 0) > 80) {
                                         coin.userData.lastPlinkAt = _nowScrape;
-                                        window.playCoinPlink(Math.min(0.4, impactSpeed));          // soft scrape
+                                        window.playCoinPlink(Math.min(0.4, impactSpeed), coin.position);          // soft scrape
                                     }
                                     // The coin stays at the offset impact point this frame and keeps
                                     // falling next frame — never rests on the statue.
@@ -10373,7 +10452,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         // pose below (the settle), so don't stop it here.
                                         if (!coin.userData.splashed) {
                                             coin.userData.splashed = true;
-                                            if (window.playCoinSplash) window.playCoinSplash();
+                                            if (window.playCoinSplash) window.playCoinSplash(coin.position);
                                             // small droplet pop for the gentle upper-bowl entry (impactSpeed is low here)
                                             emitDroplets( coin.position.x, coin.position.y, coin.position.z,
                                                 Math.round( 2 + Math.min( impactSpeed * 8.0, 6.0 ) ), 0.3 + Math.min( impactSpeed * 2.0, 0.6 ) );
@@ -10385,10 +10464,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         coin.userData.stopped = true;
                                         if (isGrassHit) {
                                             // Coin lands in the grass — soft rustle instead of a stone tap.
-                                            if (window.playCoinSoft) window.playCoinSoft(Math.min(1, 0.5 + impactSpeed * 2));
+                                            if (window.playCoinSoft) window.playCoinSoft(Math.min(1, 0.5 + impactSpeed * 2), coin.position);
                                         } else if (window.playCoinPlink) {
                                             // Soft tap as the coin settles onto bare stone / the statue.
-                                            window.playCoinPlink(Math.min(0.5, 0.25 + impactSpeed * 2));
+                                            window.playCoinPlink(Math.min(0.5, 0.25 + impactSpeed * 2), coin.position);
                                         }
                                         // Align coin with surface - ensure the FLAT side is parallel to surface
                                         // First reset rotation
@@ -10578,7 +10657,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                             velocity.set(0, 0, 0);
                             coin.userData.stopped = true;
                             // Soft plink as the coin lands on the plaza stone (a miss).
-                            if (window.playCoinPlink) window.playCoinPlink(0.4);
+                            if (window.playCoinPlink) window.playCoinPlink(0.4, nextPosition);
                             // A real donation coin that missed the fountain isn't consumed —
                             // re-arm it so the donor can try again until it lands. (Free
                             // coins are session-local and just stay on the plaza.)
@@ -10655,7 +10734,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                             // against any double-fire across the two water-entry paths.)
                             if (!coin.userData.splashed) {
                                 coin.userData.splashed = true;
-                                if (window.playCoinSplash) window.playCoinSplash();
+                                if (window.playCoinSplash) window.playCoinSplash(coin.position);
                             }
 
                             // --- Trigger Splash Immediately ---
