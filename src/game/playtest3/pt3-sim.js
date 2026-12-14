@@ -347,7 +347,26 @@ export const DEED_WORTH = 25; // what a candle lit by a good deed is worth to th
 // first, the other player wins 48.4% (PLAYTEST3.md, "Going second without the two candles").
 export const PRAYER = { liq: 0, base: 15, candles: 0 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 export const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-export const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+// THE LAST PRAYER (the rule since 2026-12-13, for Michelle to play). After a game BOT won by about $1.15 billion to her $350M she asked
+// whether a player badly behind should have a shot at catching up on the last round; pt3-trial-longshot.mjs tried five ways. In the final
+// round (someone else holds the goal and the round is not over), a player behind may pray once a game: answered only on the die's
+// top `faces` (1: an 8; no candle needed, no Miracle may roll it again), it pays the gap and `plus` more, enough to overtake. It is the
+// turn's main action and burns the candles, as a Hail Mary does. In 20,000 bot games a seed, the bots praying it whenever they may: 7% of games won by it,
+// comebacks on the last turn 14% to 21%, and the first player's wins 53.4% to 48.8% (it falls to whoever moves after the leader). Answered on a 7 or an 8
+// it won 12% and tipped the seats the other way; more money for a player far behind earlier in the game (half the gap, or $500M)
+// changed almost nothing. lastPrayer: null, no prayer.
+// THE WHEEL, SPUN (the rule since 2026-12-14, for Michelle to play). Michelle: "It seems to kind of miss more interesting possibilities
+// with the spinning wheel", and "it should apply to the player who pulled it". Its art has eight wedges, as the die has eight faces: the
+// one who turns the Market Report rolls and takes the wedge it lands on, clockwise from the pointer. `next` is on that player's next
+// Asset sale. Table W2 of pt3-trial-wheel.mjs: in 40,000 bot games the spinner went on to win 50.3% (49.5% with the swap alone), from 59.7%
+// on the crown to 38.1% on the skull; the seats and the decks did not move.
+export const WHEEL = [
+  { w: 'bull', name: 'The bull', next: 50 }, { w: 'bars', name: 'The rising bars', next: 100 }, { w: 'purse', name: 'The empty purse', pay: 100 },
+  { w: 'skull', name: 'The skull', lose: 'best' }, { w: 'bear', name: 'The bear', next: -50 }, { w: 'hourglass', name: 'The hourglass', swap: true },
+  { w: 'laurel', name: 'The laurel', candle: true, else: 25 }, { w: 'crown', name: 'The crown', collect: 100 },
+];
+export const LAST_PRAYER = { faces: 1, plus: 50 };
+export const RULES = { lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -597,7 +616,16 @@ export class Game {
       const poor = byLiq[0], rich = byLiq[byLiq.length - 1];
       if (poor !== rich && rich.liq > poor.liq) { this.collect(poor, 5); rich.liq = Math.max(0, rich.liq - 2); this.log(`TOO BIG TO FAIL: ${poor.name} is bailed out (+${this.m(5)}); ${rich.name} pays for prudence (-${this.m(2)})`); }
     }
-    if (c.key === 'rueda') {
+    if (c.key === 'rueda' && c.wheel) { // THE WHEEL, SPUN (WHEEL, above): for the one who turned it
+      const roll = 1 + Math.floor(this.rng() * 8), W = WHEEL[roll - 1], val = (a) => this.paperValue(a); let lost = null, candle = false;
+      this.wheelSpin = { by: p.idx, roll, ...W }; p.stats.wheel = W.w; this.log(`THE WHEEL turns for ${p.name}: the die shows ${roll}, ${W.name.toUpperCase()}`);
+      if (W.collect) p.cash += W.collect;
+      if (W.next) p.wheelNext = (p.wheelNext || 0) + W.next;
+      if (W.pay) { const n = Math.min(p.cash, W.pay); p.cash -= n; this.wheelSpin.paid = n; }
+      if (W.lose) { const H = this.exposed(p).sort((x, y) => val(y) - val(x)); lost = H[0] || null; if (lost) { p.invest.splice(p.invest.indexOf(lost), 1); p.discard.push(lost); this.wheelSpin.lost = lost.name; } }
+      if (W.candle) { candle = await this.lightCandle(p, 'the Wheel'); if (!candle) p.cash += W.else; this.wheelSpin.candle = candle; }
+    }
+    if (c.key === 'rueda' && (!c.wheel || (this.wheelSpin && this.wheelSpin.swap))) { // the swap: the card as it was, and the Wheel's hourglass
       const seats = this.players.filter((q) => !this.rideOrDie(q)); const held = this.players.filter((q) => this.rideOrDie(q));
       const n = seats.length; const invs = seats.map((q) => this.hot(q)); const kept = seats.map((q) => q.invest.filter((a) => this.isCold(q, a))); // cold storage stays where it is
       for (let i = 0; i < n; i++) { if (n > 1) for (const a of invs[(i + n - 1) % n]) this.fateMoves.push({ card: a, from: seats[(i + n - 1) % n].idx, to: seats[i].idx }); seats[i].invest = [...kept[i], ...invs[(i + n - 1) % n]]; }
@@ -1051,6 +1079,7 @@ export class Game {
   async sell(p, a, wantPros) {
     const held = p.invest.includes(a), bonus = this.ethosBonus(p); const ok = await this.sellAsset(p, a, wantPros);
     if (held && !p.invest.includes(a) && bonus) { this.collect(p, bonus / this.rules.rate); p.stats.ethosPaid = (p.stats.ethosPaid || 0) + bonus; this.log(`${p.trader.name}'s good name: ${p.name} collects $${bonus}M more on the sale`); }
+    if (held && !p.invest.includes(a) && p.wheelNext) { const m = p.wheelNext; p.wheelNext = 0; p.cash = Math.max(0, p.cash + m); this.log(`THE WHEEL: ${p.name}'s sale ${m > 0 ? 'pays' : 'loses'} $${Math.abs(m)}M ${m > 0 ? 'more' : ''}`.trim()); } // THE WHEEL's bull, rising bars or bear (WHEEL)
     if (held && !p.invest.includes(a) && p.drink && p.drink.m) { const d = p.drink; p.drink = null; this.collect(p, d.m / this.rules.rate); p.stats.drinks = (p.stats.drinks || 0) + 1; p.stats.drinkM = (p.stats.drinkM || 0) + d.m; this.log(`${p.name} drinks the ${DRINK_NAMES[d.k] || d.k}: $${d.m}M more on the sale`); } // THE VENDING MACHINE: the drink on the desk
     return ok;
   }
@@ -1221,6 +1250,17 @@ export class Game {
     this.log(`${w.kind === 'hail' ? 'the Hail Mary' : w.name} shows ${w.roll} — ${p.name} spends a MIRACLE: roll again`); return true;
   }
   hailPay(p) { const k = this.rules.rekindle; return k && (p.prayers || 0) > 0 ? k.later : 200; } // what the next prayer would pay
+  // THE LAST PRAYER (RULES.lastPrayer): who leads, by how much, and whether p may pray it now.
+  lastLead(p) { const top = this.rivals(p).sort((x, y) => this.netWorth(y) - this.netWorth(x))[0]; return top ? { top, gap: this.netWorth(top) - this.netWorth(p) } : null; }
+  lastPrayerPay(p) { const L = this.lastLead(p); return L ? L.gap + this.rules.lastPrayer.plus : 0; }
+  canLastPrayer(p) { const R = this.rules.lastPrayer, L = R && !p.lastPrayed && this.lastLead(p); return !!L && this.netWorth(L.top) >= this.winAt && L.gap > 0; }
+  async lastPrayer(p) { const R = this.rules.lastPrayer, L = this.lastLead(p), pay = L.gap + R.plus; p.lastPrayed = true; p.stats.lastPrayer = (p.stats.lastPrayer || 0) + 1;
+    const roll = 1 + Math.floor(this.rng() * HAIL_DIE_SIDES), ok = roll > HAIL_DIE_SIDES - R.faces;
+    this.log(`✝ ${p.name} prays the LAST PRAYER for $${pay}M (${L.top.name} holds $${this.netWorth(L.top)}M)… the die shows ${roll}: ${ok ? 'ANSWERED' : 'unanswered'}`);
+    if (ok) { for (const h of [...p.hazards]) this.clearHazard(p, h, p, 'grace'); p.stats.lastPrayerWon = (p.stats.lastPrayerWon || 0) + 1; p.cash += pay; }
+    if (this.rules.rekindle) { p.deeds = 0; p.fountain = 0; }
+    await this.hooks?.onLastPrayer?.(p, { roll, ok, pay, faces: R.faces, top: L.top });
+    return ok; }
   canHail(p) { const k = this.rules.rekindle; return !p.hailUsed && !this.hasHaz(p, 'infierno') && !(k && (p.prayers || 0) > 0 && p.deeds < k.need); }
   async hailMary(p) {
     const pay = this.hailPay(p); p.prayers = (p.prayers || 0) + 1;
@@ -1288,6 +1328,7 @@ export class Game {
     if (this.rules.earnedHalo && p.trader && (this.rules.deedCandle ? this.canDeed(p) : !p.trader.earned)) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset' && !(c.type === 'event' && c.played)) A.push({ t: 'gift', c }); /* nor an Opportunity (Seed Round, The Short, The Inheritance, The Ponzi...): 2026-12-01 */ /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
     if (p.liq >= 3) for (const h of p.hazards) A.push({ t: 'payclear', h });
     if (this.canHail(p)) A.push({ t: 'hail' });
+    if (this.canLastPrayer(p)) A.push({ t: 'lastprayer' }); // THE LAST PRAYER (RULES.lastPrayer)
     if (this.rules.bar) for (const k of Object.keys(DRINKS)) { if (this.canTake(p, k)) A.push({ t: 'can', k }); for (const q of this.rivals(p)) if (this.canTreat(p, q, k)) A.push({ t: 'treat', k, target: q }); } // THE VENDING MACHINE
     if (this.canCandle(p)) A.push({ t: 'candle' });
     if (this.canPull(p)) A.push({ t: 'pull' }); // THE SLOT MACHINE: once a turn, no action
@@ -1315,6 +1356,7 @@ export class Game {
       case 'treat': return this.treat(p, a.target, a.k);
       case 'payclear': return this.payClear(p, a.h);
       case 'hail': return this.hailMary(p);
+      case 'lastprayer': return this.lastPrayer(p);
       case 'pass': p.stats.passes++; this.log(`${p.name} passes`); return true;
     }
   }
@@ -1647,6 +1689,7 @@ export class GreedyBot {
     return w + miracle;
   }
   score(g, p, a) {
+    if (a.t === 'lastprayer') return 1e6; // THE LAST PRAYER: in the final round, and behind, nothing else wins (above every other play: 99 lost it to two plays rated higher)
     const R = g.rules.rate, nw = (q) => g.netWorth(q);
     const counts = g.rules.countAssets || g.narrative(p); // do this player's unsold Assets count toward the goal?
     const lead = [...g.rivals(p)].sort((x, y) => nw(y) - nw(x))[0];

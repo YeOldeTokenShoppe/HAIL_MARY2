@@ -304,7 +304,11 @@ export function rcana3Model(data) {
 
 // The numeral in the top-left drop: two digits ($M) sit smaller and a touch higher than one.
 const dropNum = (value) => (String(value).length > 1 ? { size: 40, y: 91 } : { size: 50, y: 94 });
-const plateBox = (value) => { const w = String(value).length === 1 ? 120 : String(value).length === 2 ? 150 : 178; return { w, x: W - 4 - w, cx: (w + 12) / 2 }; };
+// Compact banners share the rounded top/right frame; longer values get room to breathe.
+const plateBox = (value, id, caption) => {
+  const w = String(value).length > 3 ? 146 : caption || String(value).length > 2 ? 122 : 102;
+  return { w, x: 505 - w, cx: w / 2, banner: true, shoulder: caption ? 94 : 84, height: caption ? 122 : 112 };
+};
 // The field of a Market Report's plate: the Asset plate's green for a bull market, the Calamity red for a bear.
 const PLATE_TONE = { bull: CLASS_COLOR.Asset, bear: CLASS_COLOR.Trader };
 const pts = (list) => list.map((p) => p.join(",")).join(" ");
@@ -313,6 +317,26 @@ const plateShapes = (w) => ({
   rim: pts([[12, 20], [w - 8, 20], [w - 8, 92], [42, 92], [12, 64]]),
   field: pts([[16, 24], [w - 12, 24], [w - 12, 88], [44, 88], [16, 62]]),
 });
+
+// Value panels share the inner frame instead of adding top/right rails.
+const integratedPlate = (model) => Boolean(model.plate);
+const cornerPlatePaths = (plate) => {
+  if (plate.banner) return {
+    field: `M8 15 H${plate.w - 19} Q${plate.w - 8} 15 ${plate.w - 8} 26 V${plate.shoulder} L${plate.cx} ${plate.shoulder + 20} L8 ${plate.shoulder} Z`,
+    divider: `M8 15 V${plate.shoulder} L${plate.cx} ${plate.shoulder + 20} L${plate.w - 8} ${plate.shoulder}`,
+    frame: `M8 15 H${plate.w - 19} Q${plate.w - 8} 15 ${plate.w - 8} 26 V${plate.shoulder}`,
+  };
+  const right = 497 - plate.x;
+  return {
+    field: `M12 15 H${right - 11} Q${right} 15 ${right} 26 V92 H42 L12 64 Z`,
+    divider: `M12 15 V64 L42 92 H${right}`,
+    frame: `M12 15 H${right - 11} Q${right} 15 ${right} 26 V92`,
+  };
+};
+const cornerPlateMask = (plate) => {
+  const p = cornerPlatePaths(plate);
+  return `<g transform="translate(${plate.x},0)"><path d="${p.divider}" fill="none" stroke="black" stroke-width="12" stroke-linejoin="round"/><path d="${p.field}" fill="black"/><path d="${p.divider}" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round"/><path d="${p.frame}" fill="none" stroke="white" stroke-width="2"/></g>`;
+};
 
 // Dice targets ("5+") and Calamities read as chips, so the game terms stand out of the sentence.
 function RulesText({ text }) {
@@ -483,12 +507,14 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
     </div>}
     {m.text && <p data-card-main-rule style={{ ...rule, fontSize: size }}>{fullArt ? m.text.split(/(?<=[.!?])\s+(?=[A-Z])/).map((sentence, index) => <span key={index} style={{ display: "block", marginTop: index ? 5 : 0 }}><RulesText text={sentence} /></span>) : emphasizedLead ? <><strong style={{ color: "inherit", fontWeight: 700 }}><RulesText text={m.text.slice(0, keywordEnd + 1)} /></strong><RulesText text={m.text.slice(keywordEnd + 1)} /></> : <RulesText text={m.text} />}</p>}
     {m.vul && <p data-card-vulnerability style={{ ...rule, fontSize: 12.5 * fit, color: "#7a1414", borderTop: "1px solid #b9892f", paddingTop: spacing }}><span style={{ ...pill, fontSize: 10.5, background: "#9c1c1c", marginRight: 6 }}>VULNERABILITY</span>{m.vul}</p>}
+    {/* Every category shares 16px italic flavor; only flavor-only cards use 20px.
+        The panel fit factor reduces crowded layouts only when measured overflow requires it. */}
     {m.flavor && <>
       {m.text && <svg aria-hidden="true" data-card-divider viewBox="0 0 180 12" style={{ width: 180, height: 10, alignSelf: "center", flexShrink: 0 }}>
         <path d="M0 6 H75 M105 6 H180" fill="none" stroke={fullArt ? GILT : "#b9892f"} strokeWidth="1.6" />
         <path d="M90 0 L96 6 L90 12 L84 6 Z" fill={fullArt ? GILT : pearl ? "#196b70" : m.color} />
       </svg>}
-      <p data-card-flavor style={{ ...rule, fontStyle: "italic", fontSize: (!m.text ? 20 : fullArt ? 14 : m.vul ? 13 : 16) * fit }}>{m.flavor}</p>
+      <p data-card-flavor style={{ ...rule, fontStyle: "italic", fontSize: (!m.text ? 20 : 16) * fit }}>{m.flavor}</p>
     </>}
   </div>;
 }
@@ -572,7 +598,7 @@ function filigreeMarkup(model, metalColor) {
 // <mask> (the still foils) and a CSS mask image (the mirror, which is a div so
 // its gradients can follow the tilt).
 function metalMaskMarkup(model, fullArt = false) {
-  const plate = model.plate ? plateBox(model.plate.value) : null;
+  const plate = model.plate ? plateBox(model.plate.value, model.id, model.plate.caption) : null;
   const shapes = plate ? plateShapes(plate.w) : null;
   const drop = (at) => `<g transform="translate(${at.x},${at.y}) scale(${at.sx},${at.sy})"><path d="${DROP_OUTER}" fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="round"/><path d="${DROP_OUTER}" fill="#fff"/></g>`;
   return [
@@ -586,7 +612,7 @@ function metalMaskMarkup(model, fullArt = false) {
 
     model.topLeft?.shape === "drop" ? drop(TL_DROP) : "",
     model.topLeft?.shape === "coin" ? `<g transform="translate(${TL.x},${TL.y})"><circle cx="50" cy="50" r="49" fill="#000"/><circle cx="50" cy="50" r="45" fill="#fff"/></g>` : "",
-    plate ? `<g transform="translate(${plate.x},0)"><polygon points="${shapes.hull}" fill="#000"/><polygon points="${shapes.rim}" fill="#fff"/><polygon points="${shapes.field}" fill="#000"/>${model.plate.halo ? `<ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#000" stroke-width="10"/><ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="5"/>` : ""}</g>` : "",
+    plate && integratedPlate(model) ? cornerPlateMask(plate) : plate ? `<g transform="translate(${plate.x},0)"><polygon points="${shapes.hull}" fill="#000"/><polygon points="${shapes.rim}" fill="#fff"/><polygon points="${shapes.field}" fill="#000"/>${model.plate.halo ? `<ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#000" stroke-width="10"/><ellipse cx="${plate.cx}" cy="20" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="5"/>` : ""}</g>` : "",
     model.corner?.shape === "drop" ? drop(BL_DROP) : "",
   ].join("");
 }
@@ -598,11 +624,11 @@ function metalMaskUrl(model, fullArt = false) {
 
 // Holographic outer and inner rails plus section edges; keep stat badges in gold.
 function pearlMaskUrl(model, fullArt) {
-  const plate = model.plate ? plateBox(model.plate.value) : null;
+  const plate = model.plate ? plateBox(model.plate.value, model.id, model.plate.caption) : null;
   const content = `<rect x="2.5" y="2.5" width="507" height="705" rx="21.5" fill="none" stroke="white" stroke-width="5"/><rect x="15" y="15" width="482" height="${fullArt ? FULL_ART_H + 2 : 680}" rx="11" fill="none" stroke="white" stroke-width="2"/>`
     + (fullArt ? "" : '<path d="M16 440 H496 M16 594 Q22 594 28 586 H484 Q490 594 496 594" fill="none" stroke="white" stroke-width="2"/>')
     + (model.topLeft ? `<rect x="0" y="0" width="103" height="${model.topLeft.shape === "drop" ? 114 : 103}" fill="black"/>` : "")
-    + (plate ? `<g transform="translate(${plate.x},0)"><polygon points="${plateShapes(plate.w).hull}" fill="black"/><polygon points="${plateShapes(plate.w).rim}" fill="white"/><polygon points="${plateShapes(plate.w).field}" fill="black"/></g>` : "");
+    + (plate && integratedPlate(model) ? cornerPlateMask(plate) : plate ? `<g transform="translate(${plate.x},0)"><polygon points="${plateShapes(plate.w).hull}" fill="black"/><polygon points="${plateShapes(plate.w).rim}" fill="white"/><polygon points="${plateShapes(plate.w).field}" fill="black"/></g>` : "");
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs><mask id="p">${content}</mask></defs><rect width="${W}" height="${H}" fill="white" mask="url(#p)"/></svg>`)}")`;
 }
 
@@ -1059,7 +1085,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   const mirror = metal === "mirror" || engraved || pearl;
   const apparition = APPARITIONS[data.id] || null;
   const fullArt = !!data.fullArt, artH = fullArt ? FULL_ART_H : 470;
-  const plate = m.plate ? plateBox(m.plate.value) : null;
+  const plate = m.plate ? plateBox(m.plate.value, m.id, m.plate.caption) : null;
   const shapes = plate ? plateShapes(plate.w) : null;
   const plateColor = PLATE_TONE[m.plate?.tone] || m.color;
   const plateShades = {
@@ -1651,11 +1677,16 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
 
         {/* Top right: the plate. */}
         {plate && (
-          <svg role="img" aria-label={m.plate.label} viewBox={`0 0 ${plate.w} 104`} style={{ ...abs, left: plate.x, top: 0, width: plate.w, height: 104 }}>
+          <svg role="img" aria-label={m.plate.label} viewBox={`0 0 ${plate.w} ${plate.height || 104}`} style={{ ...abs, left: plate.x, top: 0, width: plate.w, height: plate.height || 104 }}>
             <defs><radialGradient id={`${uid}-plate-depth`} cx="48%" cy="38%" r="75%"><stop stopColor={plateShades[0]}/><stop offset=".6" stopColor={plateShades[1]}/><stop offset="1" stopColor={plateShades[2]}/></radialGradient></defs>
-            <polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={`url(#${uid}-plate-depth)`} />
+            {integratedPlate(m) ? <g data-integrated-value-panel="">
+              <path d={cornerPlatePaths(plate).divider} fill="none" stroke={INK} strokeWidth="12" strokeLinejoin="round" />
+              <path d={cornerPlatePaths(plate).field} fill={`url(#${uid}-plate-depth)`} />
+              <path d={cornerPlatePaths(plate).divider} fill="none" stroke={GOLD} strokeWidth="4" strokeLinejoin="round" />
+              <path d={cornerPlatePaths(plate).frame} fill="none" stroke={GOLD} strokeWidth="2" />
+            </g> : <><polygon points={shapes.hull} fill={INK} /><polygon points={shapes.rim} fill={GOLD} /><polygon points={shapes.field} fill={`url(#${uid}-plate-depth)`} /></>}
             {m.plate.caption && <text x={plate.cx} y="38" style={{ fontFamily: CAPS, fontSize: 13.5, letterSpacing: "0.18em", fill: PARCHMENT, textAnchor: "middle" }}>{m.plate.caption.toUpperCase()}</text>}
-            <MirrorValue uid={uid} stageRef={stageRef} x={plate.cx} y={m.plate.caption ? 87 : String(m.plate.value).length > 3 ? 82 : 84} value={m.plate.value} textStyle={num(m.plate.caption ? 50 : String(m.plate.value).length > 3 ? 55 : 62, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })} />
+            <MirrorValue uid={uid} stageRef={stageRef} x={plate.cx} y={plate.banner && !m.plate.caption ? 78 : m.plate.caption ? 87 : String(m.plate.value).length > 3 ? 82 : 84} value={m.plate.value} textStyle={num(m.plate.caption ? 50 : String(m.plate.value).length > 3 ? 55 : 62, GILT, { stroke: INK, strokeWidth: 6, paintOrder: "stroke", strokeLinejoin: "round" })} />
             {m.plate.halo && <><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke={INK} strokeWidth="10" /><ellipse cx={plate.cx} cy="20" rx="30" ry="8" fill="none" stroke="#ffe066" strokeWidth="5" /></>}
           </svg>
         )}
@@ -1783,7 +1814,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
             the price the market's offer starts from. A d8 with its target: the number is what that roll pays. An hourglass: the number
             is only where the card starts, and it moves while the card is held. Drawn over the metal, in flat gold. */}
         {plate && m.plate.mark && (
-          <svg role="img" aria-label={m.plate.mark.kind === "die" ? `Roll ${m.plate.mark.need} or higher` : "It changes while you hold it"} viewBox="0 0 100 100" style={{ ...abs, left: plate.x - 10, top: 55, width: 58, height: 58 }}>
+          <svg role="img" aria-label={m.plate.mark.kind === "die" ? `Roll ${m.plate.mark.need} or higher` : "It changes while you hold it"} viewBox="0 0 100 100" style={{ ...abs, left: plate.x - 35, top: plate.shoulder - 25, width: 58, height: 58 }}>
             <title>{m.plate.label}</title>
             {m.plate.mark.kind === "die" ? (
               <>

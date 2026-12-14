@@ -622,6 +622,11 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .welcome select{background:var(--felt);border:1px solid var(--line);border-radius:.4rem;color:var(--ink);padding:.45rem;font:inherit}
 .deck-choices{width:min(100%,48rem);margin:1rem 0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem;min-width:0;text-align:left}
 .deck-choices legend{padding:0;text-align:center;margin:0 0 .35rem;font-weight:600;color:var(--ink)}
+/* THE THREE STEPS (2026-12-13): a gold number before Player mode, Your Trader and the Deal button, so the order reads at a glance though the steps stand left, right, left */
+.opening-table .deck-choices legend::before,.opening-table #starterHeading::before,.opening-table .deal-label::before{display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-right:.45em;border-radius:50%;background:#e8b84b;color:#2a1b06;font:700 .8em/1 system-ui,sans-serif;vertical-align:.12em}
+.opening-table .deck-choices legend::before{content:"1"}
+.opening-table #starterHeading::before{content:"2"}
+.opening-table .deal-label::before{content:"3";background:#3a2508;color:#ffe9a6}
 .deck-choices label{display:flex;align-items:flex-start;gap:.55rem;padding:.48rem .65rem;border:1px solid var(--line);border-radius:.4rem;cursor:pointer}
 .deck-choices label:has(:checked){border-color:var(--gold);background:#e8b84b22}
 .deck-choices input{accent-color:var(--gold);margin:.35rem 0 0}
@@ -674,6 +679,11 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .rivals .panel{container-type:inline-size;background:linear-gradient(105deg,var(--plum),var(--plum-dark) 75%);border-color:var(--plum);border-left:5px solid var(--plum-edge)}
 .titlecard .tc{background:var(--plum-dark);border-left:5px solid var(--plum-edge);border-radius:.3rem;padding:.4em .75em}
 .coachbar{display:flex;align-items:flex-start;gap:.65rem;margin:.35rem 0 .5rem;min-width:0}
+#hailBtn.last-prayer{border-color:#ffe39b;background:linear-gradient(#5a3b12,#2f1f0a);color:#ffe9a6;box-shadow:0 0 0 1px #ffe39b,0 0 .9rem #ffd36a99} /* THE LAST PRAYER (2026-12-13): the Hail Mary's button, gilded, while it is the Last Prayer's */
+#coach .coach-id{cursor:pointer} /* a tap shows her reason (coachWhyTap) */
+.coach-why{display:none;grid-column:1/-1;flex-basis:100%;margin:.2rem 0 0;padding:.25rem .5rem;border-left:.18rem solid var(--teal);background:#0f2f33;color:#d8f5ec;font-size:.82rem;line-height:1.3}
+.coach-why b{color:var(--teal)}
+#board.coach-why-open .coach-why{display:block}
 .coach-id{display:grid;justify-items:center;gap:.12rem;flex:none;color:var(--teal);font:400 .62rem/1.1 var(--display)}
 .calm-opt{display:none} /* THE CALM PHONE (2026-12-04): its switch is offered on an upright phone only */
 /* COACH VIRGIL (2026-12-12): the Coach has a face of his own, no longer a Trader's. CoachVirgil-icon.webp is a 256px crop of public/TCG/CoachVirgil.png on his face. */
@@ -919,18 +929,19 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 #board.awaiting-deal>:is(.rivals,.panel){display:none}
 .opening-table{display:none}
 .awaiting-deal .opening-table{display:grid;justify-items:center;position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:clamp(1.5rem,4vh,3rem) 1.25rem 1.4rem;border:1px solid #886943;border-radius:0 0 1rem 1rem;
- background:radial-gradient(ellipse at 50% 42%,#345552 0%,#1c383b 37%,#162a30 70%,#19232c)}
+ background:radial-gradient(ellipse at 50% 42%,#38304f 0%,#272140 37%,#1d1930 70%,#18141f)} /* THE START PAGE IN THE TABLE'S OWN INK (2026-12-13; it was YOUR teal, #345552 to #19232c). Michelle: "do you think the main section should be a different color than the player's green color?" The setup is the table's, not yours: teal is kept for what is yours (the Trader you pick) and plum for BOT. */
 .opening-table::before{content:"";position:absolute;inset:.5rem;pointer-events:none;border:1px solid #d6b57944;border-radius:0 0 .65rem .65rem;z-index:-1}
 .opening-table h2{font:400 clamp(1.85rem,4vw,3.4rem)/1.1 var(--display);color:#f5dfad;margin:0}
 /* The starting Trader: any Trader in the deck, chosen before the deal. */
 .starter-note{max-width:34rem;margin:.5rem 0 0;font-size:.95rem;line-height:1.35;color:#e4e7d9}
 .starter-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(.5rem,2vw,1.1rem);margin:1.1rem 0 0}
-.starter-pick .starter{display:grid;justify-items:center;align-content:start;gap:.2rem;width:clamp(7rem,16vw,11.25rem);padding:.4rem .4rem .5rem;border:2px solid transparent;border-radius:.75rem;background:#0f22264d;color:#e4e7d9;cursor:pointer}
+.starter-pick .starter{position:relative;display:grid;justify-items:center;align-content:start;gap:.2rem;width:clamp(7rem,16vw,11.25rem);padding:.4rem .4rem .5rem;border:2px solid transparent;border-radius:.75rem;background:#0b081a59;color:#e4e7d9;cursor:pointer}
 .starter-pick .starter img{display:block;width:100%;aspect-ratio:1027/1424;border-radius:.45rem;box-shadow:0 6px 14px #09181ba6}
 .starter-pick .starter strong{font-weight:600;font-size:.92rem;line-height:1.2;margin-top:.25rem}
 .starter-pick .starter small{font-size:.74rem;line-height:1.25;color:#cbd6cc}
-.starter-pick .starter[aria-pressed="true"]{border-color:#ffe39b;background:#ffe39b24}
-.starter-pick .starter[aria-pressed="true"] strong{color:#ffe39b}
+.starter-pick .starter[aria-pressed="true"]{border-color:var(--teal);background:#4fc3a124;box-shadow:0 0 0 1px var(--teal),0 0 1.1rem #4fc3a166} /* the one teal thing on the page: yours (2026-12-13; it was gold) */
+.starter-pick .starter[aria-pressed="true"]::after{content:"Your Trader";position:absolute;left:50%;top:-.62rem;transform:translateX(-50%);z-index:2;padding:.08rem .55rem;border-radius:.6rem;background:var(--teal);color:#06231b;font:700 .62rem/1.5 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;pointer-events:none}
+.starter-pick .starter[aria-pressed="true"] strong{color:#8ff0d4}
 .starter-pick .starter[aria-pressed="false"] img{opacity:.7}
 .starter-pick .starter:is(:hover,:focus-visible) img{opacity:1}
 .starter-pick .starter:focus-visible{outline:2px solid #ffe39b;outline-offset:2px}
@@ -955,7 +966,8 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
  .opening-deck:hover .opening-fan{transform:translateY(-3px)}
  @keyframes openingLift{from{opacity:0;transform:translateY(10px) scale(.96)}}
 }
-.opening-table #coach{align-items:center;justify-content:center;width:fit-content;max-width:34rem;margin:1.5rem 0 0;padding:.8rem .5rem 0;border:0;border-top:1px solid #d6b57955;background:none;text-align:left}
+.opening-table>#coach{order:-1} /* THE WELCOME FIRST (2026-12-13): it was the last thing on the page */
+.opening-table #coach{align-items:center;justify-content:center;width:fit-content;max-width:34rem;margin:0 0 1rem;padding:0 .5rem .7rem;border:0;border-bottom:1px solid #d6b57955;background:none;text-align:left}
 .opening-table #coachTxt{font-size:1rem;line-height:1.35;color:#e4e7d9}
 .opening-table #coachTxt strong{font-weight:500}
 @media(max-width:35rem){
@@ -1400,26 +1412,26 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  /* The table: the left column's three rows (title, mode, Deal), the right column across all three, the coach's line under both.
     The third row is the flexible one, so when the Traders need more height than the left column, the Deal button takes the slack.
     The coach's row is not in the template: it is there (with the gap above it) only while the coach has a line to say. */
- #board.awaiting-deal .opening-table{grid-template-columns:clamp(15rem,23%,18.5rem) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+ #board.awaiting-deal .opening-table{grid-template-columns:clamp(15rem,23%,18.5rem) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr); /* row 1: the coach's welcome, across both columns (2026-12-13) */
   gap:.6rem clamp(1rem,2vw,1.8rem);justify-items:stretch;align-items:start;
   padding:clamp(.7rem,calc(4vh - 1rem),2rem) 1.2rem clamp(.6rem,calc(3vh - .7rem),1.3rem)}
- #board.awaiting-deal .opening-table>h2{grid-area:1 / 1;font-size:clamp(1.3rem,1.9vw,1.6rem);text-wrap:balance}
- #board.awaiting-deal .opening-table>.deck-choices{grid-area:2 / 1;width:auto;margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem}
+ #board.awaiting-deal .opening-table>h2{grid-area:2 / 1;font-size:clamp(1.3rem,1.9vw,1.6rem);text-wrap:balance}
+ #board.awaiting-deal .opening-table>.deck-choices{grid-area:3 / 1;width:auto;margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem}
  #board.awaiting-deal .deck-choices legend{font-size:.95rem;margin-bottom:.25rem}
  #board.awaiting-deal .deck-choices label{padding:.38rem .6rem}
  #board.awaiting-deal .deck-choices strong{font-size:1.02rem}
  #board.awaiting-deal .deck-choices small{font-size:.8rem}
- #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:3 / 1;place-self:center;gap:.7rem;padding:.3rem .5rem .25rem}
+ #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:4 / 1;place-self:center;gap:.7rem;padding:.3rem .5rem .25rem}
  #board.awaiting-deal .opening-fan{height:clamp(0px,min(var(--fan-room,4.5rem),13vh),8rem);width:min(11rem,100%)}
  #board.awaiting-deal .opening-deck .deal-label{padding:.55rem 1.2rem}
- #board.awaiting-deal .opening-table>#coach{grid-area:4 / 1 / 5 / 3;justify-self:center;max-width:100%;margin:0;padding:.4rem .5rem 0}
+ #board.awaiting-deal .opening-table>#coach{grid-area:1 / 1 / 2 / 3;justify-self:center;max-width:100%;margin:0;padding:0 .5rem .45rem}
  #board.awaiting-deal .opening-table>#coach .coach-id{grid-auto-flow:column;align-items:center;gap:.35rem}
  #board.awaiting-deal .opening-table>#coach .coach-portrait{width:1.75rem;height:1.75rem}
  /* The Traders. --n is how many stand in a row and --rows how many rows, from how many there are; --by-w is the card width that
     fills the row, --by-h the width of a card as tall as the room allows (its picture is 1027 by 1424; 1.6rem + 4px is the rest of
     its height, .6rem + 4px the rest of its width), and the card takes the smaller. The column is a size container so that the row's
     width can be read (100cqi), and the picker is no wider than its rows, so that eleven stand six and five, not seven and four. */
- #board.awaiting-deal .starter-col{grid-area:1 / 2 / 4 / 3;display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;container-type:inline-size}
+ #board.awaiting-deal .starter-col{grid-area:2 / 2 / 5 / 3;display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;container-type:inline-size}
  #board.awaiting-deal #starterHeading{margin:0;font-size:1.15rem;line-height:1.3}
  #board.awaiting-deal .starter-note{max-width:none;margin:.15rem 0 0;font-size:.9rem;line-height:1.3}
  #board.awaiting-deal .starter-pick{--n:1;--rows:1;--gap:clamp(.35rem,.8vw,.6rem);--room:var(--pick-room,calc(100svh - 21rem));
@@ -1816,7 +1828,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.awaiting-deal .opening-table{display:flex;flex-direction:column;gap:.35rem;box-sizing:border-box;min-height:calc(100vh - var(--above,9rem) - 1.85rem);min-height:calc(100dvh - var(--above,9rem) - 1.85rem);padding:.6rem .6rem .7rem;justify-content:space-between;text-align:center}
  #board.awaiting-deal .opening-table>h2{font-size:1.2rem}
  #board.awaiting-deal .deck-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;width:100%;margin:0}
- #board.awaiting-deal .deck-choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* the heading says it */
+ #board.awaiting-deal .deck-choices legend{margin:0 0 .2rem;font-size:.82rem} /* shown again (2026-12-13), small: it carries step 1's number; it was hidden, "the heading says it" */
  #board.awaiting-deal .deck-choices label,#board.awaiting-deal .deck-choices label>span{display:contents}
  #board.awaiting-deal .deck-choices label>input{position:absolute;opacity:0;pointer-events:none}
  #board.awaiting-deal .deck-choices strong{grid-row:1;display:grid;place-items:center;min-height:2.75rem;padding:0 .2rem;border:1px solid var(--line);border-radius:.5rem;font-size:.92rem;line-height:1.1;text-align:center;cursor:pointer}
@@ -1826,7 +1838,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.awaiting-deal .deck-choices label:has(:checked) small{display:block;grid-area:2/1/3/-1;font-size:.76rem;text-align:center}
  #board.awaiting-deal #starterHeading{margin:.1rem 0 0;font-size:.95rem}
  #board.awaiting-deal .starter-note{max-width:none;margin:0;font-size:.74rem;line-height:1.3}
- #board.awaiting-deal #starterPick{flex:1 1 8rem;min-height:8rem;max-height:14rem;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:.5rem;margin:0;padding:0 .1rem;overflow-x:auto;overflow-y:hidden;container-type:size;scroll-snap-type:x proximity}
+ #board.awaiting-deal #starterPick{flex:1 1 8rem;min-height:8rem;max-height:14rem;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:.5rem;margin:0;padding:.7rem .1rem 0;overflow-x:auto;overflow-y:hidden;container-type:size;scroll-snap-type:x proximity}
  #board.awaiting-deal #starterPick .starter{flex:none;box-sizing:border-box;width:calc((100cqh - 2.7rem)/1.3866 + .6rem);padding:.3rem .3rem .35rem;scroll-snap-align:center}
  #board.awaiting-deal #starterPick .starter strong{max-width:100%;margin-top:.15rem;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #board.awaiting-deal .starter-col>.anatomy{margin:0;font-size:.74rem}
@@ -2556,12 +2568,10 @@ body #board.guided.spot.duel:not(.awaiting-deal) .panel.me .hand-mat:has(.card.c
 /* WHILE phoneFit() MEASURES THE DESK (.fitting, 2026-12-04; the calm phone only) the hand's mat clips its cards: they are still the size the last layout gave them. */
 #board.fitting .panel.me .hand-mat{overflow:hidden!important}
 /* THE BINDER AND AWARDS (2026-12-02): the Binder buttons, the binder (a dialog of pockets and awards), an award's note, the bell's lines */
-:root{--foil:repeating-linear-gradient(45deg,#fff8d6 0 1px,#f2b705 1px 2.6px,#a06a00 2.6px 3.6px)} /* the award's finish, small: engraved gold. It was the rainbow, which is Our Lady's (2026-12-02) */
 [data-binder] .n{margin-left:.25em;color:var(--gold);font-variant-numeric:tabular-nums}
 [data-binder].pulse{animation:binderPulse .9s ease-out}
 @keyframes binderPulse{from{box-shadow:0 0 0 0 #e8b84bd9}to{box-shadow:0 0 0 1rem #e8b84b00}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.foil-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--foil);box-shadow:0 0 0 1px #0006}
 #binder{box-sizing:border-box;width:min(74rem,96vw);height:min(92dvh,64rem);max-width:none;max-height:none;padding:0;color:var(--ink);background:var(--felt);border:1px solid var(--gold);border-radius:.75rem;overflow:hidden}
 #binder[open]{display:flex;flex-direction:column}
 #binder::backdrop{background:#110b1cd9}
@@ -2589,12 +2599,9 @@ button.pocket{cursor:zoom-in}
 .pocket .nm{font-size:.84rem;line-height:1.15;overflow-wrap:anywhere}
 .pocket .wh{font-size:.7rem;line-height:1.2;color:#8f81b0}
 button.pocket:is(:hover,:focus-visible) .sleeve{box-shadow:0 0 0 2px var(--gold)}
-.pocket.foil .sleeve{box-shadow:0 0 0 1px #fff4,0 0 .9rem #ffd84a80}
 button.pocket .sleeve{transition:transform .15s ease-out,box-shadow .15s}
 button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) scale(1.03)} /* a card you have lifts under the pointer: a click shows it large */
 @media(prefers-reduced-motion:reduce){button.pocket .sleeve{transition:none}button.pocket:is(:hover,:focus-visible) .sleeve{transform:none}}
-.pocket.foil .sleeve::after{content:"";position:absolute;inset:0;padding:3.4%;border-radius:inherit;background:var(--foil);pointer-events:none;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .award-rec{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--felt2);color:var(--muted);font-size:.92rem}
 .award-rec b{font:400 1.2rem var(--display);color:var(--gold);margin-right:.25em}
 .awards,.trader-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(18.5rem,1fr));gap:.5rem;list-style:none;margin:0;padding:0}
@@ -2674,7 +2681,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 </section>
 <div class="ticker" id="ticker" hidden><span class="tlabel">RL80 NEWS</span><span id="tickText"></span></div>
 <div class="board" id="board" hidden>
-  <section class="opening-table" aria-labelledby="openingTitle"><h2 id="openingTitle">Choose your mode &amp; Trader</h2>
+  <section class="opening-table" aria-labelledby="openingTitle"><h2 id="openingTitle">Set up your game</h2>
     <fieldset class="deck-choices">
       <legend>Player mode</legend>
       <label><input type="radio" name="starter" value="devotion" checked>
@@ -2717,7 +2724,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <div class="dealing-area">
       <section class="hand-zone" aria-label="Your hand">
         <section id="myEffects" aria-label="Events affecting you" hidden></section>
-        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div></aside>
+        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id" role="button" tabindex="0" title="Why this play?"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div></aside>
         <div class="mat-zone hand-mat" data-zone="Your hand"><div class="cards" id="meHand"></div></div>
       </section>
 
@@ -2755,15 +2762,15 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
     <p><strong>Winning.</strong> The round is always played out. When it ends, anyone holding $1 billion or more wins; if both players are there, the richer one takes it.</p>
     <details><summary>Traders: a special ability and a vulnerability</summary><p>A Trader is who you play as. You start with $150M, like your rival, and make money only by trading. Each Trader has two things printed on their card. Their <strong>special ability</strong> is the one rule that is theirs; its name is on the tab of the card’s text box. Their <strong>vulnerability</strong> is the one thing that costs them more than it costs anyone else: a Calamity, a Market Report or, for Connor, a roll of his own die. At the table they are two chips beside the Trader, and a third counts the drinks on the desk: point at a chip, or tap it, to read it. The number in the die at the foot of a Trader’s card is the roll that gives you that Trader in the General shuffle, and the eight are listed here by it.</p>
     <ol id="rulesTraders"></ol>
-    <p>A vulnerability among the Market Reports can be seen coming: next round’s report lies face up a round ahead, and the vulnerability’s chip turns red while it is yours. <strong>The Octobot</strong> is BOT’s Trader in the General shuffle, and has no vulnerability. Its Eight Arms are its speed: it takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for it (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in its hand for $30M as a main action. <strong>The Gambler’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, a Fluid80 Tea, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine).</p>
+    <p>A vulnerability among the Market Reports can be seen coming: next round’s report lies face up a round ahead, and the vulnerability’s chip turns red while it is yours. <strong>The Octobot</strong> is BOT’s Trader in the General shuffle, and has no vulnerability. Its Eight Arms are its speed: it takes the first turn and is dealt eight cards, not five, and it holds eight, not seven. It has no religious observances, so no candle lights for it (and with no candles to relight, it prays its Hail Mary once), but it sells any Grace in its hand for $30M as a main action. <strong>Miss Sadie’s Lucky Streak</strong> makes every die you roll as her count one in your favour (gambles, the Hail Mary, a Fluid80 Tea, Mardi Gras, The Lottery Ticket, a Black Swan you turn, the vending machine).</p>
     <p><strong>Credibility has two states.</strong> A Trader is in good standing or in scandal. Any Calamity that lands on you is a strike, and a strike puts your Trader in scandal: their special ability is off, and so is what their own Synergy card does for them. Their vulnerability stays: it is theirs whatever their standing. A second strike changes nothing more. Lighting a candle returns a Trader to good standing, but not while a Scandal sits on your desk.</p></details>
     <details><summary>Assets and your portfolio</summary><p>An Asset you buy goes into your portfolio. Starting on your next turn you can sell it for cash. Selling is not your main action, and you may sell as many Assets in a turn as you like, so you can hold them for a better round and sell them together. Its price is where the market’s offer starts (see Your turn); the price today stands on each of your holdings, with a green arrow up or a red arrow down when the round’s market is moving it, and a tap on the holding says how it is made up: some grow every second round, Forex is at its peak on every second round you hold it, the Grail Card is worth more while three candles burn, and a gamble lets you roll the d8 for its full price or take a smaller safe price. On the card that price is the number at the top right, under the word VALUATION. A die on the number marks a gamble instead (it is what that roll pays), and an hourglass marks a valuation that moves by itself while you hold the card. <strong>Saint’s Skull</strong>, a Relic, takes a cut: its holder collects $30M whenever any player sells an Asset, their own sales included. A bear market does not lower the price of Real Estate or a Savings Bond, it raises a Gold Bar’s, and it liquidates a Leveraged Fund: any in a portfolio are gone when the round turns bear (Garth Gila keeps his: to him a bear market is a bull market). The Classic Car keeps your portfolio out of the Whale’s and the Wheel’s reach. <strong>Synergy.</strong> Some cards are worth more together, and a small symbol on the card shows it. Assets of the same set pay $50M more on each sale while you hold another of that set: the collector’s set (Classic Car, Fine Art, Grail Card), the income set (Dividend Stock, Junk Bond, Money Market) and the metals (Gold Bar, Quicksilver). And each Trader has one card of their own that does more in their hands; it carries their portrait.</p></details>
-    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart or a Fluid80 Tea, or has since been cleared; one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, Virgil or a Miracle Tortilla (either clears any one), or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, The Swindle) hits once and is gone, so it cannot be cleared, only prevented. The Swindle can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands, and a Fluid80 Tea from the vending machine can make it fail. Otherwise it lands: no Trader turns a Calamity away. Several of the Market Reports are worth knowing. <strong>Tech Wreck</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves what every Asset costs to buy for the round. <strong>The Wheel</strong> swaps the two players’ portfolios, and <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: most light a candle; The Fountain raises your Hail Mary odds a step instead. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
+    <details><summary>Events, Calamities, Remedies and Relics</summary><p>The Events in your own deck are opportunities: they stay in your hand until you play them, as your main action. The Events that happen to everyone are the Market Reports, above. Of these, a Seed Round is planted and blooms four rounds later, The Inheritance is $50M now or $100M after five rounds in trust, The Ponzi pays from your rivals’ holdings. The Nativity is set out like a Seed Round: three rounds later the Niño arrives, a candle is lit and it pays $75M. Lost Soul is a bonus play: it lights a candle, or two if your rival has more cash than you. Day of the Dead is one too: it lights a candle for each Calamity in your discard pile (a Calamity you played that was a one-time hit, was stopped by a Sacred Heart or a Fluid80 Tea, or has since been cleared; one still on your rival’s desk is not there). The Audit is a bonus play as well: your rival’s hand is laid open to you, and one Calamity in it is discarded to their own discard pile (you choose which, if there are several). What you saw stays on show in their desk for as long as they hold it. Back to the 80s, in the General shuffle, stays in effect once it is played: for the rest of the game you look at one more card when you draw for your turn. Limit Order is not played as an action: when the market offers less than an Asset’s price, play it and the sale goes through at the price. Calamities come in two kinds. A <strong>condition</strong> (Tax Collector, Liquidity Trap, Scandal, The Inferno) sits on a rival’s desk until cleared (under a Liquidity Trap, everything its victim collects piles on the Trap until then): use a matching Remedy, Virgil or a Miracle Tortilla (either clears any one), or pay $30M to clear one from your own desk. The Stimulus pays $50M whenever you play it, and clears a Tax Collector or a Liquidity Trap from your desk if one is there. A <strong>fraud</strong> (Rug Pull, Quantum Hack, The Swindle) hits once and is gone, so it cannot be cleared, only prevented. The Swindle can only be played on a rival who holds an Asset. Against either kind, a Sacred Heart can cancel one as it lands, and a Fluid80 Tea from the vending machine can make it fail. Otherwise it lands: no Trader turns a Calamity away. Several of the Market Reports are worth knowing. <strong>Tech Wreck</strong> wrecks each player’s most valuable Asset, scrapped for $10M. <strong>The Black Swan</strong> is the long tail: the player whose round it is rolls the die. On a 1 the richest player loses $200M; on an 8 the poorest collects $200M; on anything else, nothing happens. When you and your rival hold the same cash there is no richest and no poorest: no die is rolled, and nothing happens. <strong>Special Offer</strong> halves what every Asset costs to buy for the round. <strong>The Wheel</strong> is spun by whoever turns it: they roll the die and take the wedge it lands on, clockwise from the pointer. 1 the bull: their next Asset sale pays $50M more. 2 the rising bars: $100M more. 3 the empty purse: they pay $100M. 4 the skull: they lose their most valuable Asset. 5 the bear: their next sale pays $50M less. 6 the hourglass: the two players swap portfolios. 7 the laurel: they light a candle (or collect $25M if they cannot). 8 the crown: they collect $100M. <strong>The Whale</strong> moves the best Asset of the richer portfolio to the other player; the Classic Car keeps its owner’s Assets out of both. A <strong>Flash Crash</strong> takes a quarter from anyone holding $80M or more. <strong>Mardi Gras</strong> has every player roll the die and collect $10M for each point. The Singular80, in the General shuffle only, gives every player one more action of any kind each turn, on top of their usual three, for the rest of the game: buy, sell or play once more, at any point of your turn. <strong>Rewind</strong>, a Remedy, takes the last card you discarded back into your hand.</p><p>Relics give ongoing effects: with Stop Loss, for one, the market’s offer is never worse than $25M under the price. You hold two at a time, three with the Motherboard, which takes no slot itself. The Chart Cathedral pays $25M whenever anyone lights a candle, and while it is equipped the market makes you two offers when you sell: you are shown the better. Graces are offerings at the shrine: most light a candle; The Fountain raises your Hail Mary odds a step instead. The Offering also passes the box: your rival pays you $10M for each candle you then have lit, the new one counted. Purgatory also makes one of your rival’s Assets wait: they cannot sell it on their next turn. A waiting Asset is not protected: a Rug Pull or a crash can still take it, and a Short on it still pays.</p></details>
     <details><summary>The Short</summary><p><strong>The Short</strong> is a bet against one Asset your rival holds: play it and choose the Asset. It costs $20M and is a bonus play, so you may play it beside your main action; one Short a turn. It waits on your desk until that Asset leaves their portfolio, however it leaves (sold, rugged, wrecked, moved), and then you collect $100M ($150M if you play as Garth Gila). The one way out for your rival is to sell it in a bull market: then The Short is lost. Each Asset carries one Short at most. An Asset of yours with a Short on it is flagged SHORT, and both its menu and the market’s offer say what selling it would hand your rival.</p></details>
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. Each drink works once. <strong>Coffee</strong>: on your next draw you look at three cards and keep one (the others stay on top, in their order). <strong>Fluid80 Tea</strong>: the next Calamity played on you fails on a roll of 5 or higher; the Tea is spent either way. <strong>Hopium Hops</strong>: your next Asset sale pays $25M more. A drink stands on your desk until it is used, and the machine does not sell you one you still have. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Animal Spirits, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report in your round, or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble or the Hail Mary), you may spend a Miracle to roll it again.</p></details>
-    <details><summary>Candles and the Hail Mary</summary><p>Candles are lit by Graces, the Feast, The Nativity, Lost Soul and Day of the Dead, up to three. You may spend your main action to attempt a Hail Mary. <strong>The prayer burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may pray again. (While The Rosary is equipped your candles do not burn.) Your first prayer pays $200M if it is answered; any later one pays $100M. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. The Gambler’s Lucky Streak adds one more. Your desk shows the odds after card effects. An answered prayer also clears your Calamities. On a miss you may spend a Miracle to roll again.</p></details>
-    <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, BOT’s Trader in the General shuffle, the first time you beat it. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Most awards give one card an <strong>engraved gold frame</strong>, in your binder and whenever you enlarge it (tap a card in the binder to see it large). It is a finish: it never changes what the card does. Your binder is kept in this browser.</p></details>
+    <details><summary>Candles and the Hail Mary</summary><p>Candles are lit by Graces, the Feast, The Nativity, Lost Soul and Day of the Dead, up to three. You may spend your main action to attempt a Hail Mary. <strong>The prayer burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may pray again. (While The Rosary is equipped your candles do not burn.) Your first prayer pays $200M if it is answered; any later one pays $100M. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. Miss Sadie’s Lucky Streak adds one more. Your desk shows the odds after card effects. An answered prayer also clears your Calamities. On a miss you may spend a Miracle to roll again.</p><p><strong>The Last Prayer.</strong> In the final round, once your rival holds $1 billion, if you are behind and still have a turn you may pray the Last Prayer, once a game. It needs no candle. Roll an 8 and you collect the gap between you and $50M more: enough to overtake. It is your main action, a Miracle cannot roll it again, and your candles burn out. (The Hail Mary’s button becomes the Last Prayer’s, unless the Hail Mary’s own pay would be enough to overtake.)</p></details>
+    <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, BOT’s Trader in the General shuffle, the first time you beat it. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Your binder is kept in this browser.</p></details>
   </article>
 </dialog>
 <dialog id="binder" aria-labelledby="binderTitle">
@@ -3807,7 +3814,7 @@ const DESIGNS = [
   D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
   D('bluechip', 'Blue Chip', 'asset', 6, { cash: 10, pros: 250 }),
   D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: valued at 250 while you hold three lit candles' }),
-  D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'Ride or die: while the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
+  D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'While the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
   // The Rooster left this set on 2026-11-21 (a card of the traditional lotería deck, reserved for that edition).
   // Cult of Personal80 took its number and its place in the Degen deck.
   // D('gallo', 'El Gallo', 'asset', 2, { cash: 2, pros: 75, rooster: true, text: 'The fighting rooster: at the start of your turn, roll — a 6 collects 2; a 1, and he is dead' }),
@@ -4085,7 +4092,7 @@ const DESIGNS = [
   // Initiation: the drawer is taken into the society; fires on draw like the
   // other market weather but PRINTS as an Opportunity (the face sets subClass).
   D('illuminati', 'The Illumin80', 'event', 0, { text: 'Unseen hands: the drawer is initiated — each rival passes them one random card' }),
-  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', text: 'The two players swap portfolios' }),
+  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', wheel: true, text: 'Whoever turns it spins: roll the die and take the wedge it lands on' }), // "The two players swap portfolios" until 2026-12-14: the swap is one wedge of eight now (WHEEL, pt3-sim.js)
   D('godcandle', 'God Candle', 'event', 0, { text: 'Until the drawer’s next turn, every Prosperity sale pays 100 more' }),
 
   // A reset, not a windfall: the weather clears and every hand grows. Whom it
@@ -4153,7 +4160,7 @@ const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", 
 const EDITION = "english";
 const ENGLISH_TITLES = {
   // Traders. Five go by their character's name: Connor (the little devil), Saint GR80 (the monk), Virgil (the cat), Eugene (the unicorn), Marisol (the investigator).
-  diablito: "Connor", monje: "Saint GR80", abuela: "The Gambler", unicornio: "Eugene",
+  diablito: "Connor", monje: "Saint GR80", abuela: "Miss Sadie", unicornio: "Eugene",
   gato: "Virgil", investigadora: "Marisol", prospector: "Brent Crude" /* the oil man, a wildcatter; The Prospector until 2026-11-26 */,
   general: "Byzantine General", bot: "The Octobot",
   // Assets
@@ -4198,7 +4205,7 @@ const FACE_FOCUS = {
   "brent-crude": [0.5, 0.177, 2.3], "byzantine-general": [0.49, 0.18, 2.3], "octobot": [0.47, 0.19, 2.3],
   // their companion cards
   "seed-round": [0.47, 0.3, 1.8], "blue-chip": [0.5, 0.28, 1.8], "rosario": [0.52, 0.28, 2.0], "the-perp": [0.55, 0.3, 1.8],
-  "meme-coin": [0.62, 0.3, 1.9], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
+  "meme-coin": [0.33, 0.195, 4.0], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
 };
 // The card art's height over its width (face3.webp is 1024 x 1420), for placing a framed crop: top = 50% - fy * z * FACE_TALL.
 const FACE_TALL = 1420 / 1024;
@@ -4382,6 +4389,7 @@ const TRINITY_TEXT = {
   // Prosperity", "draws a card and collects 1 Liquidity", "until your next turn"). At this table each one is the round's market:
   // designs.js fuego.market and holyroller.marketRoll, and pt3-sim.js GOD_CANDLE_BONUS, which burns for the round it is turned in.
   fuego: "She rides the fire horse through the market. A bull market: this round, every Asset's price is $75M higher.",
+  rueda: "Whoever turns it spins: roll the die and take the wedge it lands on.", // THE WHEEL, spun (2026-12-14): the eight wedges are in the art; the table and the Rules say what each does
   holyroller: "She rolls the die. 5 or higher: a bull market, every Asset's price $50M higher this round. 4 or lower: a bear market, $50M lower.",
   godcandle: "A bull market: this round, every Asset's price is $100M higher.",
   enigma: "When you turn a Fate, you may discard this: that Fate is cancelled for everyone.",
@@ -4735,7 +4743,26 @@ const DEED_WORTH = 25; // what a candle lit by a good deed is worth to the bots,
 // first, the other player wins 48.4% (PLAYTEST3.md, "Going second without the two candles").
 const PRAYER = { liq: 0, base: 15, candles: 0 }; // $150M each since the evening of 2026-12-01 (it was $100M + $25M a point of Liquidity, { liq: 2.5, base: 10 })
 const PRAYER_WINDFALL = { windfall: 20, rest: 10, candles: 2 };
-const RULES = { rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+// THE LAST PRAYER (the rule since 2026-12-13, for Michelle to play). After a game BOT won by about $1.15 billion to her $350M she asked
+// whether a player badly behind should have a shot at catching up on the last round; pt3-trial-longshot.mjs tried five ways. In the final
+// round (someone else holds the goal and the round is not over), a player behind may pray once a game: answered only on the die's
+// top `faces` (1: an 8; no candle needed, no Miracle may roll it again), it pays the gap and `plus` more, enough to overtake. It is the
+// turn's main action and burns the candles, as a Hail Mary does. In 20,000 bot games a seed, the bots praying it whenever they may: 7% of games won by it,
+// comebacks on the last turn 14% to 21%, and the first player's wins 53.4% to 48.8% (it falls to whoever moves after the leader). Answered on a 7 or an 8
+// it won 12% and tipped the seats the other way; more money for a player far behind earlier in the game (half the gap, or $500M)
+// changed almost nothing. lastPrayer: null, no prayer.
+// THE WHEEL, SPUN (the rule since 2026-12-14, for Michelle to play). Michelle: "It seems to kind of miss more interesting possibilities
+// with the spinning wheel", and "it should apply to the player who pulled it". Its art has eight wedges, as the die has eight faces: the
+// one who turns the Market Report rolls and takes the wedge it lands on, clockwise from the pointer. `next` is on that player's next
+// Asset sale. Table W2 of pt3-trial-wheel.mjs: in 40,000 bot games the spinner went on to win 50.3% (49.5% with the swap alone), from 59.7%
+// on the crown to 38.1% on the skull; the seats and the decks did not move.
+const WHEEL = [
+  { w: 'bull', name: 'The bull', next: 50 }, { w: 'bars', name: 'The rising bars', next: 100 }, { w: 'purse', name: 'The empty purse', pay: 100 },
+  { w: 'skull', name: 'The skull', lose: 'best' }, { w: 'bear', name: 'The bear', next: -50 }, { w: 'hourglass', name: 'The hourglass', swap: true },
+  { w: 'laurel', name: 'The laurel', candle: true, else: 25 }, { w: 'crown', name: 'The crown', collect: 100 },
+];
+const LAST_PRAYER = { faces: 1, plus: 50 };
+const RULES = { lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_ONCE /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: true, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -4985,7 +5012,16 @@ class Game {
       const poor = byLiq[0], rich = byLiq[byLiq.length - 1];
       if (poor !== rich && rich.liq > poor.liq) { this.collect(poor, 5); rich.liq = Math.max(0, rich.liq - 2); this.log(`TOO BIG TO FAIL: ${poor.name} is bailed out (+${this.m(5)}); ${rich.name} pays for prudence (-${this.m(2)})`); }
     }
-    if (c.key === 'rueda') {
+    if (c.key === 'rueda' && c.wheel) { // THE WHEEL, SPUN (WHEEL, above): for the one who turned it
+      const roll = 1 + Math.floor(this.rng() * 8), W = WHEEL[roll - 1], val = (a) => this.paperValue(a); let lost = null, candle = false;
+      this.wheelSpin = { by: p.idx, roll, ...W }; p.stats.wheel = W.w; this.log(`THE WHEEL turns for ${p.name}: the die shows ${roll}, ${W.name.toUpperCase()}`);
+      if (W.collect) p.cash += W.collect;
+      if (W.next) p.wheelNext = (p.wheelNext || 0) + W.next;
+      if (W.pay) { const n = Math.min(p.cash, W.pay); p.cash -= n; this.wheelSpin.paid = n; }
+      if (W.lose) { const H = this.exposed(p).sort((x, y) => val(y) - val(x)); lost = H[0] || null; if (lost) { p.invest.splice(p.invest.indexOf(lost), 1); p.discard.push(lost); this.wheelSpin.lost = lost.name; } }
+      if (W.candle) { candle = await this.lightCandle(p, 'the Wheel'); if (!candle) p.cash += W.else; this.wheelSpin.candle = candle; }
+    }
+    if (c.key === 'rueda' && (!c.wheel || (this.wheelSpin && this.wheelSpin.swap))) { // the swap: the card as it was, and the Wheel's hourglass
       const seats = this.players.filter((q) => !this.rideOrDie(q)); const held = this.players.filter((q) => this.rideOrDie(q));
       const n = seats.length; const invs = seats.map((q) => this.hot(q)); const kept = seats.map((q) => q.invest.filter((a) => this.isCold(q, a))); // cold storage stays where it is
       for (let i = 0; i < n; i++) { if (n > 1) for (const a of invs[(i + n - 1) % n]) this.fateMoves.push({ card: a, from: seats[(i + n - 1) % n].idx, to: seats[i].idx }); seats[i].invest = [...kept[i], ...invs[(i + n - 1) % n]]; }
@@ -5439,6 +5475,7 @@ class Game {
   async sell(p, a, wantPros) {
     const held = p.invest.includes(a), bonus = this.ethosBonus(p); const ok = await this.sellAsset(p, a, wantPros);
     if (held && !p.invest.includes(a) && bonus) { this.collect(p, bonus / this.rules.rate); p.stats.ethosPaid = (p.stats.ethosPaid || 0) + bonus; this.log(`${p.trader.name}'s good name: ${p.name} collects $${bonus}M more on the sale`); }
+    if (held && !p.invest.includes(a) && p.wheelNext) { const m = p.wheelNext; p.wheelNext = 0; p.cash = Math.max(0, p.cash + m); this.log(`THE WHEEL: ${p.name}'s sale ${m > 0 ? 'pays' : 'loses'} $${Math.abs(m)}M ${m > 0 ? 'more' : ''}`.trim()); } // THE WHEEL's bull, rising bars or bear (WHEEL)
     if (held && !p.invest.includes(a) && p.drink && p.drink.m) { const d = p.drink; p.drink = null; this.collect(p, d.m / this.rules.rate); p.stats.drinks = (p.stats.drinks || 0) + 1; p.stats.drinkM = (p.stats.drinkM || 0) + d.m; this.log(`${p.name} drinks the ${DRINK_NAMES[d.k] || d.k}: $${d.m}M more on the sale`); } // THE VENDING MACHINE: the drink on the desk
     return ok;
   }
@@ -5609,6 +5646,17 @@ class Game {
     this.log(`${w.kind === 'hail' ? 'the Hail Mary' : w.name} shows ${w.roll} — ${p.name} spends a MIRACLE: roll again`); return true;
   }
   hailPay(p) { const k = this.rules.rekindle; return k && (p.prayers || 0) > 0 ? k.later : 200; } // what the next prayer would pay
+  // THE LAST PRAYER (RULES.lastPrayer): who leads, by how much, and whether p may pray it now.
+  lastLead(p) { const top = this.rivals(p).sort((x, y) => this.netWorth(y) - this.netWorth(x))[0]; return top ? { top, gap: this.netWorth(top) - this.netWorth(p) } : null; }
+  lastPrayerPay(p) { const L = this.lastLead(p); return L ? L.gap + this.rules.lastPrayer.plus : 0; }
+  canLastPrayer(p) { const R = this.rules.lastPrayer, L = R && !p.lastPrayed && this.lastLead(p); return !!L && this.netWorth(L.top) >= this.winAt && L.gap > 0; }
+  async lastPrayer(p) { const R = this.rules.lastPrayer, L = this.lastLead(p), pay = L.gap + R.plus; p.lastPrayed = true; p.stats.lastPrayer = (p.stats.lastPrayer || 0) + 1;
+    const roll = 1 + Math.floor(this.rng() * HAIL_DIE_SIDES), ok = roll > HAIL_DIE_SIDES - R.faces;
+    this.log(`✝ ${p.name} prays the LAST PRAYER for $${pay}M (${L.top.name} holds $${this.netWorth(L.top)}M)… the die shows ${roll}: ${ok ? 'ANSWERED' : 'unanswered'}`);
+    if (ok) { for (const h of [...p.hazards]) this.clearHazard(p, h, p, 'grace'); p.stats.lastPrayerWon = (p.stats.lastPrayerWon || 0) + 1; p.cash += pay; }
+    if (this.rules.rekindle) { p.deeds = 0; p.fountain = 0; }
+    await this.hooks?.onLastPrayer?.(p, { roll, ok, pay, faces: R.faces, top: L.top });
+    return ok; }
   canHail(p) { const k = this.rules.rekindle; return !p.hailUsed && !this.hasHaz(p, 'infierno') && !(k && (p.prayers || 0) > 0 && p.deeds < k.need); }
   async hailMary(p) {
     const pay = this.hailPay(p); p.prayers = (p.prayers || 0) + 1;
@@ -5676,6 +5724,7 @@ class Game {
     if (this.rules.earnedHalo && p.trader && (this.rules.deedCandle ? this.canDeed(p) : !p.trader.earned)) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset' && !(c.type === 'event' && c.played)) A.push({ t: 'gift', c }); /* nor an Opportunity (Seed Round, The Short, The Inheritance, The Ponzi...): 2026-12-01 */ /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
     if (p.liq >= 3) for (const h of p.hazards) A.push({ t: 'payclear', h });
     if (this.canHail(p)) A.push({ t: 'hail' });
+    if (this.canLastPrayer(p)) A.push({ t: 'lastprayer' }); // THE LAST PRAYER (RULES.lastPrayer)
     if (this.rules.bar) for (const k of Object.keys(DRINKS)) { if (this.canTake(p, k)) A.push({ t: 'can', k }); for (const q of this.rivals(p)) if (this.canTreat(p, q, k)) A.push({ t: 'treat', k, target: q }); } // THE VENDING MACHINE
     if (this.canCandle(p)) A.push({ t: 'candle' });
     if (this.canPull(p)) A.push({ t: 'pull' }); // THE SLOT MACHINE: once a turn, no action
@@ -5703,6 +5752,7 @@ class Game {
       case 'treat': return this.treat(p, a.target, a.k);
       case 'payclear': return this.payClear(p, a.h);
       case 'hail': return this.hailMary(p);
+      case 'lastprayer': return this.lastPrayer(p);
       case 'pass': p.stats.passes++; this.log(`${p.name} passes`); return true;
     }
   }
@@ -6035,6 +6085,7 @@ class GreedyBot {
     return w + miracle;
   }
   score(g, p, a) {
+    if (a.t === 'lastprayer') return 1e6; // THE LAST PRAYER: in the final round, and behind, nothing else wins (above every other play: 99 lost it to two plays rated higher)
     const R = g.rules.rate, nw = (q) => g.netWorth(q);
     const counts = g.rules.countAssets || g.narrative(p); // do this player's unsold Assets count toward the goal?
     const lead = [...g.rivals(p)].sort((x, y) => nw(y) - nw(x))[0];
@@ -6242,7 +6293,7 @@ const FACES = {
   },
   "abuela": {
     "id": "abuela",
-    "name": "The Gambler",
+    "name": "Miss Sadie",
     "gloss": null,
     "number": 15,
     "rarity": "Rare",
@@ -6666,7 +6717,7 @@ const FACES = {
     "rarity": "Common",
     "face": "/TCG/rcana/la-cava/face3.webp",
     "frame": 3,
-    "metal": "rainbow",
+    "metal": "pearl",
     "art": null
   },
   "plata": {
@@ -7803,6 +7854,36 @@ function openSlot(g, me) { return new Promise((res) => { const host = $('overlay
   host.querySelectorAll('.vend-can').forEach((b) => { b.onclick = () => go(b.dataset.pick); });
   // THE ROWS ARE BUTTONS TOO (2026-12-01): on a phone the machine's own buttons are small, so a tap on a drink's row presses it.
   const va = host.querySelector('.vend-attrs'); if (va) { const tap = (e) => { const li = e.target.closest('[data-pick]'); if (li && (e.type === 'click' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(li.dataset.pick); } }; va.onclick = tap; va.onkeydown = tap; } }); }
+// BOT AT THE MACHINE (2026-12-13). Michelle: "i wonder if the vending machine should appear when the Bot uses it too", then, of a
+// flash at the machine's chip or the full machine: "let's start with the full machine for each visit". Each go of BOT's (three coins
+// a game at most) opens the machine as your own does: the coin, the rattle, what drops, with its sounds, and BOT's coins left. Nothing
+// to press: it shuts by itself RESULT_HOLD after the result, or at OK, and the engine waits for it (hooks.onPull).
+const BOT_VEND = { ready: 4000, hold: 3200 }; // ms: the most the 3D machine is waited for before the drawn one stands in; the result stays up this long
+function showBotPull(g, p, lp) { return new Promise((res) => { const host = $('overlayHost'); if (!host || !lp) { res(); return; }
+  const purse = hasPurse(g), left = purse ? g.coinsLeft(p) : 0, out = lp.out, pick = lp.pick && DRINK_NAMES[lp.pick];
+  const say = g.rules.slot.once && ONCE_DOES[out] ? [DRINK_NAMES[out], onceSay(g, out, false)]
+    : ({ eat: ['Nothing.', `It rattles, hums, and keeps ${p.name}’s ${purse ? 'coin' : 'money'}.`], refund: ['Coin return', `${p.name}’s ${purse ? 'coin drops' : 'coins drop'} straight back into the tray.`],
+      jackpot: ['JACKPOT', `${coins(g.rules.slot.jackpot)} pours out for ${p.name}.`] })[out] || pullSay(g, lp);
+  host.innerHTML = `<div class="overlay vend-ov bot-visit"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="${esc(p.name)} at the vending machine">
+    ${VEND_3D ? `<iframe class="vend-3d" src="${VEND_3D_URL}" title="Vending machine"></iframe>` : ''}
+    <div class="vend-m"${VEND_3D ? ' hidden' : ''}>${(g.rules.slot.drinks ? VEND_SHELF_ONE : VEND_SHELF).map((it) => `<span class="vend-can can-${it[0]}" data-art="${it[1]}" style="left:${it[2]}%;bottom:${it[3]}%;width:${it[4]}%"><img src="/TCG/rcana/vending/${it[1]}.webp" alt="" onerror="this.remove()"></span>`).join('')}<div class="vend-screen">${purse ? '●'.repeat(left + 1) : ''}</div><div class="vend-coins" aria-hidden="true"></div></div>
+    <div class="vend-attrs spent"><div class="kind">${esc(`${p.name} puts in ${purse ? 'a coin' : coins(g.rules.slot.stake)}${pick ? ` and presses ${pick}` : ''}`)}</div></div>
+    <div class="vend-cap" aria-live="polite"><span class="after">${purse ? 'A coin' : coins(g.rules.slot.stake)} in…</span></div>
+    <button type="button" class="vend-leave">OK</button></div></div>`;
+  const cap = host.querySelector('.vend-cap'), mach = host.querySelector('.vend-m'), frame = host.querySelector('.vend-3d'), leave = host.querySelector('.vend-leave'); let live3d = false, done = false, started = false, shut = 0, rattle = null;
+  const post = (m) => { if (frame && live3d === true && frame.contentWindow) frame.contentWindow.postMessage(m, location.origin); };
+  const flat = () => { if (!frame || live3d === 'off') return; live3d = 'off'; frame.remove(); mach.hidden = false; host.querySelector('.vend')?.classList.remove('is3d'); };
+  const close = () => { if (done) return; done = true; clearTimeout(shut); try { rattle && rattle.stop(); } catch (e) { /* ended */ } window.removeEventListener('message', onMsg); if (host.querySelector('.bot-visit')) host.innerHTML = ''; res(); setTimeout(render, 30); };
+  const result = () => { if (done) return; try { rattle && rattle.stop(); } catch (e) { /* ended */ } mach.classList.remove('shake'); post({ type: 'vm-result', out, kept: lp.kept });
+    playSound(out === 'jackpot' ? 'vmJackpot' : out === 'refund' ? 'vmCoin' : out === 'eat' ? 'vmNothing' : 'vmDrop');
+    if (live3d !== true && (out === 'jackpot' || out === 'refund')) { const c = mach.querySelector('.vend-coins'); c.textContent = out === 'jackpot' ? '● ● ● ● ● ● ●' : '● ●'; c.classList.add('on', out); }
+    cap.innerHTML = `<span><b class="pull-${out}">${esc(say[0])}</b></span><span class="after">${esc(say[1])}</span>${purse ? `<span class="after left">${esc(left ? `${p.name} has ${left === 1 ? 'one coin' : (NUM_WORD[left] || left) + ' coins'} left.` : `That was ${p.name}’s last coin.`)}</span>` : ''}`;
+    shut = setTimeout(close, BOT_VEND.hold); };
+  const start = () => { if (started || done) return; started = true; mach.classList.add('shake'); post({ type: 'vm-shake' }); playSound('vmCoin'); setTimeout(() => { if (!done) rattle = playSound('vmRattle'); }, 300); setTimeout(result, VEND_WAIT); };
+  const onMsg = (e) => { if (!frame || e.source !== frame.contentWindow || !e.data) return; if (e.data.type === 'vm-ready') { if (live3d !== 'off') { live3d = true; start(); } } else if (e.data.type === 'vm-error') { flat(); start(); } };
+  window.addEventListener('message', onMsg);
+  if (frame) setTimeout(() => { if (live3d !== true) { flat(); start(); } }, BOT_VEND.ready); else start();
+  leave.onclick = close; host.querySelector('.vend-ov').onclick = (e) => { if (e.target.classList.contains('vend-ov') && started) close(); }; }); }
 // Resolves { k, art } or null. (`forWhom` is kept for the retired "buy your rival a drink"; it is always null now.)
 function openVending(g, me, robot, forWhom) { if (g.rules.slot) return openSlot(g, me); return new Promise((res) => { const host = $('overlayHost');
   const items = VEND_SHELF.filter((s) => DRINKS[s[0]] || s[0] === 'candle'), thing = robot ? 'charge' : 'can';
@@ -8064,12 +8145,11 @@ function showFace(face, c) {
   // app route has loaded — same size, so the swap is invisible. The live card
   // is the real component on /rcana-print, in an iframe, so it tilts, sways
   // and catches touch exactly as it does on the table.
-  const foil = binderFoil(c.key) && !binderTheirs(c); // THE BINDER (2026-12-02): an award has turned your copy of this card to foil, so the live card wears BINDER_FOIL
-  const liveSrc = `/rcana-print?id=${encodeURIComponent(face.id)}&live=1&scale=1${face.frame === 3 ? '&frame=3' + (foil ? '&metal=' + BINDER_FOIL : face.metal ? '&metal=' + face.metal : '') : ''}`;
+  const liveSrc = `/rcana-print?id=${encodeURIComponent(face.id)}&live=1&scale=1${face.frame === 3 ? '&frame=3' + (face.metal ? '&metal=' + face.metal : '') : ''}`;
   lb.innerHTML = `<div class="lightbox" role="dialog" aria-label="${esc(c.name)}">
     <div class="lbcard"><img src="${face.face}" alt="${esc(c.name)}"><iframe src="${liveSrc}" title="${esc(c.name)}" loading="eager" scrolling="no"></iframe><button type="button" class="lb-zoom" aria-pressed="false" aria-label="Enlarge the card" hidden><span></span><b>Enlarge</b></button></div>
     <div class="lbtext" data-id="${esc(face.id)}" hidden></div>
-    <div class="cap">${esc(title)}<small>${esc(sub)}${foil ? ' · engraved gold' : ''} · tilt it · tap to flip</small></div>
+    <div class="cap">${esc(title)}<small>${esc(sub)} · tilt it · tap to flip</small></div>
     <button class="lbx" type="button" aria-label="Close">×</button></div>`;
   const close = () => { lb.innerHTML = ''; document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -8129,7 +8209,7 @@ const CALM_KEY = 'rl80.tcg.calm', CALM_DEFAULT = true;
 { const box = $('calmMode'); let on = CALM_DEFAULT; try { const v = localStorage.getItem(CALM_KEY); if (v === 'on' || v === 'off') on = v === 'on'; } catch {}
   const set = (v) => { box.checked = v; document.body.classList.toggle('calm', v); };
   set(on); box.onchange = () => { try { localStorage.setItem(CALM_KEY, box.checked ? 'on' : 'off'); } catch {} set(box.checked); if (S && S.g) render(); else phoneFit(); };
-  $('coach').addEventListener('click', (e) => { if (!document.body.classList.contains('calm') || !e.target.closest('.coach-id')) return; $('board').classList.toggle('coach-open'); phoneFit(); }); } // the Coach's portrait opens and shuts its sentence
+  $('coach').addEventListener('click', (e) => { if (!e.target.closest('.coach-id')) return; coachWhyTap(); }); $('coach').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.coach-id')) { e.preventDefault(); coachWhyTap(); } }); } // the Coach's portrait opens and shuts its sentence // since 2026-12-13 in every layout: coachWhyTap()
 $('coachMode').onchange = coachTips;
 $('revealHands').onchange = () => { if (S) render(); };
 for (const button of document.querySelectorAll('[data-rules]')) {
@@ -8146,8 +8226,8 @@ const rolled = () => $('meDeck').value === 'shuffle';
 function showStarters() {
   const chosen = $('meStarter').value, lot = rolled(), list = starterChoices($('meDeck').value);
   const shown = byKey[chosen] || list[0]; if (shown) $('anatomy').innerHTML = anatomyHTML(shown);
-  $('starterHeading').textContent = lot ? 'Roll for your Trader' : deckName($('meDeck').value) + ' Traders';
-  document.querySelector('.starter-note').textContent = lot ? 'The die gives you one of these eight when you deal. BOT plays as The Octobot.' : 'Choose your champion.';
+  $('starterHeading').textContent = lot ? 'Your Trader, by the die' : 'Your Trader'; // "Devotion Traders" until 2026-12-13: one heading per step; the deck is named in the line under it
+  document.querySelector('.starter-note').textContent = lot ? 'The die gives you one of these eight when you deal. BOT plays as The Octobot.' : `The ${deckName($('meDeck').value)} deck’s Traders: tap one to play as them.`;
   $('starterPick').replaceChildren(...list.map((d, i) => {
     const face = FACES[d.key];
     const button = document.createElement('button');
@@ -8279,8 +8359,9 @@ $('deal').onclick = async () => {
     render: async () => { render();
       if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) { await showTurnCard(g.active); await guideTurn(g); } else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
       if (g.active !== S.me) await sleep(240); },
+    onLastPrayer: (p, r) => showLastPrayerResult(p, r), // THE LAST PRAYER (2026-12-13; RULES.lastPrayer)
     onHailResult: (p, r) => { if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
-    onPull: (p) => (p === S.me && S.vendHold) || null, // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
+    onPull: (p, lp) => p === S.me ? (S.vendHold || null) : S.g && S.g.rules.slot ? showBotPull(S.g, p, lp) : null, // BOT's goes are shown too (2026-12-13) // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
     onPrayer: showPrayer,
     // A VULNERABILITY (2026-12-08). One that a Calamity sets off is said with the play itself (afterSay). One that a Market Report or
     // the Trader's own die sets off has no play to be said with: it gets a notice of its own, the engine's sentence, with the report's
@@ -8330,7 +8411,7 @@ $('deal').onclick = async () => {
       feedLine(said);
       if (defended) {
         await presentNotice(a.c.name + ' blocked', said, a.c, false, 5000, p === S.me, null, you ? 'gain' : ''); if (p !== S.me) await guideBlocked(); // a rival's Calamity, stopped at your desk
-      } else if (p !== S.me && S.running && a.t !== 'hail') { await showPlay(g, p, a, said, you); if (a.t === 'play' && a.c.type === 'hazard' && result === true) await guideStruck(); } // a rival's Calamity that landed: the Coach's word on it, in the guided first game (2026-12-12)
+      } else if (p !== S.me && S.running && a.t !== 'hail' && a.t !== 'lastprayer') { await showPlay(g, p, a, said, you); if (a.t === 'play' && a.c.type === 'hazard' && result === true) await guideStruck(); } // a rival's Calamity that landed: the Coach's word on it, in the guided first game (2026-12-12)
     },
     onEvent: (p, c, result) => { if (S.fateOpen && S.fateOpen.now.card === c) return finishFate(c, result); render(); { const gone = liquidatedSay(S.g, c); if (gone) toast('A bear market. ' + gone, 9000); } tick('MARKET WIRE · ' + (c.name + ': ' + fxText(c)).toUpperCase()); return showEvent(p, c, result); },
   };
@@ -8434,6 +8515,23 @@ async function showTurnCard(p) {
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('show'));
   await sleep(750); d.classList.remove('show'); await sleep(220); d.remove();
 }
+// THE LAST PRAYER's die (2026-12-13; RULES.lastPrayer): the Hail Mary's window, with its own words.
+async function showLastPrayerResult(p, { roll, ok, pay, faces, top }) {
+  const mine = p === S.me, dialog = document.createElement('dialog'); dialog.className = 'hail-reveal last-prayer'; dialog.setAttribute('aria-labelledby', 'last-title');
+  dialog.innerHTML = `<small>${esc(mine ? 'Your roll' : p.name + ' rolls')} · Eight-sided die · Once a game</small>
+    <h2 id="last-title">The Last Prayer</h2><p class="hail-target">${faces === 1 ? 'Roll an 8' : 'Roll ' + (HAIL_DIE_SIDES - faces + 1) + '–' + HAIL_DIE_SIDES} to succeed · ${top === S.me ? 'you hold' : esc(top.name) + ' holds'} ${usd(S.g.netWorth(top))}</p>
+    <div class="hail-die" aria-hidden="true">${d8Art}<span></span></div>
+    <div aria-live="polite" aria-atomic="true"><strong>Rolling…</strong><p class="hail-detail"></p></div><button class="primary" hidden>Continue</button>`;
+  document.body.appendChild(dialog); dialog.showModal();
+  const die = dialog.querySelector('.hail-die'), face = die.querySelector('span'), detail = dialog.querySelector('.hail-detail');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { die.classList.add('rolling'); for (const n of [3, 1, 6, 2, 4, 7, 5]) { face.textContent = n; await sleep(130); } }
+  face.textContent = roll; dialog.classList.toggle('answered', ok); if (ok) playSound('opening');
+  dialog.querySelector('strong').textContent = 'Rolled ' + roll + ' · ' + (ok ? 'Answered!' : 'Unanswered');
+  detail.textContent = ok ? `+${usd(pay)}: ${mine ? 'you overtake' : p.name + ' overtakes'} ${top === S.me ? 'you' : top.name}.` : `Nothing collected. ${mine ? 'Your' : p.name + '’s'} candles burn out.`;
+  const button = dialog.querySelector('button'); button.hidden = false; button.focus({ preventScroll: true }); button.onclick = () => dialog.close();
+  if (dialog.open) await new Promise((resolve) => { let pace = null; dialog.addEventListener('close', () => { if (pace) pace.stop(); resolve(); }, { once: true });
+    if (!mine && paceMode() !== 'step') { pace = paced(dialog, readMs(dialog.querySelector('strong').textContent + ' ' + detail.textContent, false, 3400)); pace.done.then(() => { if (dialog.open) dialog.close(); }); } });
+  dialog.remove(); render(); }
 function hailTarget(winningFaces) {
   return winningFaces === 1 ? 'Roll a 1' : 'Roll 1–' + winningFaces;
 }
@@ -8484,15 +8582,23 @@ function stayOpen(dialog) {
 // A bear market liquidates the Leveraged Fund (Perpetuals until 2026-12-07; the rule since 2026-12-02): whose, for the note that follows a bear Market Report.
 const liquidatedSay = (g, c) => { const L = g.fateNow && g.fateNow.card === c && g.fateNow.liquidated; return L && L.length ? L.map((x) => `${g.players[x.idx] === S.me ? 'Your' : g.players[x.idx].name + '’s'} ${x.name} ${/s$/.test(x.name) ? 'are' : 'is'} liquidated.`).join(' ') : ''; };
 function closeFate() { const f = S.fateOpen; if (!f) return; S.fateOpen = null; return fateContinue(f.dialog, f.now); }
+// THE WHEEL, SPUN (2026-12-14; WHEEL in pt3-sim.js): what the wedge did, for the one who turned it.
+function wheelSay(g, W, p) { const me = p === S.me, nm = p.name, your = me ? 'your' : nm + '’s', does = (you, they) => me ? 'you ' + you : nm + ' ' + they;
+  const say = { bull: `${your} next Asset sale pays ${usd(50)} more.`, bars: `${your} next Asset sale pays ${usd(100)} more.`, bear: `${your} next Asset sale pays ${usd(50)} less.`,
+    purse: W.paid ? `${does('pay', 'pays')} ${usd(W.paid)}.` : `${me ? 'you have' : nm + ' has'} nothing to pay.`,
+    skull: W.lost ? `${does('lose', 'loses')} ${W.lost}, ${me ? 'your' : 'their'} most valuable Asset.` : `${me ? 'you hold' : nm + ' holds'} no Asset to lose.`,
+    hourglass: 'round and round: the two portfolios swap.', laurel: W.candle ? `${does('light', 'lights')} a candle.` : `${does('collect', 'collects')} ${usd(25)}.`, crown: `${does('collect', 'collects')} ${usd(100)}.` }[W.w] || '';
+  return `${W.name}: ${say}`; }
 async function finishFate(c, result) { const f = S.fateOpen, g = S.g; S.fateOpen = null; const { dialog, forPlayer, now } = f, mine = forPlayer === S.me;
   const who = (i) => g.players[i] === S.me ? 'You' : g.players[i].name; let roll = null, outcome = '';
   const level = c.key === 'swan' && !!result.swan && !!result.swan.level; // THE BLACK SWAN, LEVEL (2026-12-04): no richest, no poorest, no roll
   if (c.key === 'swan' && result.swan && !level) { roll = result.swan.roll; outcome = !result.swan.hits.length ? 'Nothing happens. The market shrugs.'
     : result.swan.hits.map((h) => h.kind === 'lost' ? `${who(h.idx)}, the richest, ${g.players[h.idx] === S.me ? 'lose' : 'loses'} ${usd(h.n)}.` : `${who(h.idx)}, the poorest, ${g.players[h.idx] === S.me ? 'collect' : 'collects'} ${usd(h.n)}.`).join(' '); }
   else if (c.key === 'holyroller' && g.fateRoll && g.fateRoll.key === c.key) { roll = g.fateRoll.roll; const m = g.market || 0; outcome = m ? `A ${m > 0 ? 'bull' : 'bear'} market: every Asset's price is ${usd(Math.abs(m))} ${m > 0 ? 'higher' : 'lower'} this round.` : 'The market does not move.'; { const gone = liquidatedSay(g, c); if (gone) outcome += ' ' + gone; } }
+  else if (c.key === 'rueda' && g.wheelSpin) { roll = g.wheelSpin.roll; outcome = wheelSay(g, g.wheelSpin, forPlayer); } // THE WHEEL, SPUN (2026-12-14)
   // WHAT CHANGED HANDS (2026-12-01): The Wheel and The Whale move Assets between the players. Both directions are listed, by name
   // and picture: what you gave, and what you were given.
-  if (result.moves && dialog.isConnected) { const list = dialog.querySelector('.fate-roll'), rival = g.players.find((q) => q !== S.me), M = result.moves; list.hidden = false;
+  if (result.moves && dialog.isConnected && !(c.key === 'rueda' && g.wheelSpin && !g.wheelSpin.swap)) { // the Wheel moves Assets only on the hourglass const list = dialog.querySelector('.fate-roll'), rival = g.players.find((q) => q !== S.me), M = result.moves; list.hidden = false;
     const pic = (x) => { const f = FACES[x.key]?.face; return `<span class="fate-moved">${f ? `<img src="${esc(f)}" alt="">` : ''}${esc(x.name)}</span>`; };
     const row = (label, arr) => `<li><span><strong>${esc(label)}</strong><br>${arr.length ? arr.map((m) => pic(m.card)).join('') : 'Nothing.'}</span></li>`;
     list.innerHTML = M.length ? row(`You gave ${rival.name}`, M.filter((m) => g.players[m.from] === S.me)) + row(`${rival.name} gave you`, M.filter((m) => g.players[m.to] === S.me)) : '<li><span><strong>No Asset changed hands.</strong></span></li>'; }
@@ -8840,6 +8946,7 @@ function actionOutcome(p, a, before, result, lines) {
     return effect && !effect.includes(a.c.name) ? `${played}. ${effect}.` : effect || played;
   }
   if (a.t === 'hail') return `${actor} attempted a Hail Mary${result ? ' and collected ' + usd(banked) : ' and the prayer went unanswered'}.`;
+  if (a.t === 'lastprayer') return `${actor} prayed the Last Prayer${result ? ', and it was answered' : ', and it went unanswered'}.`;
   return lines.filter(line => !line.startsWith('***')).at(-1) || `${actor} finished the action.`;
 }
 // THE WHOLE TURN, KEPT (2026-12-03, night). "Last turn:" under BOT's cash held one sentence, the last one, and after a turn that ended
@@ -8855,6 +8962,7 @@ function briefOf(p, a, bal, result, lines, line, defended) { const banked = p.pr
   const of = (q, c) => `${q === S.me ? 'your' : q.name + '’s'} ${c.name.replace(/^The /, '')}`; // the article goes: "your Cellar" is how it is said
   if (a.t === 'sell') return result === false ? `kept ${a.a.name}` : `sold ${a.a.name}${gain}`;
   if (a.t === 'hail') return result ? `Hail Mary answered${gain}` : 'Hail Mary unanswered';
+  if (a.t === 'lastprayer') return result ? `the Last Prayer answered${gain}` : 'the Last Prayer unanswered';
   if (a.t === 'pull') { const lp = p.lastPull || {}, o = lp.out, say = { eat: 'nothing', refund: 'coins back', coffee: 'a coffee', energy: 'an RL80 Energy', beer: 'a beer', candle: 'a candle', jackpot: 'the jackpot' }[o];
     if (S.g.rules.slot && S.g.rules.slot.once && DRINK_NAMES[o]) return `vending machine: ${DRINK_NAMES[o]}`; // DRINKS THAT WORK ONCE (2026-12-08): the drink by its name; what it will do is in the turn's list
     if (lp.attr && DRINK_NAMES[o]) return `vending machine: ${DRINK_NAMES[o]}, ${lp.kept ? ATTR_NAME[lp.attr] + ' +1' : 'one too many'}`; // the drinks by their names, and the trait each raised (2026-12-04: Hopium Hops was still "an RL80 Energy" here, and Fluid80 Tea "a can")
@@ -9015,7 +9123,7 @@ function assetSaleNote(asset, options = S.g.legalActions(S.me)) {
   const trap = g.hasHaz(me, 'trap') ? ' (held in the Liquidity Trap)' : '';
   const full = options.some(action => action.t === 'sell' && action.a === asset && action.pros);
   const safe = options.some(action => action.t === 'sell' && action.a === asset && !action.pros);
-  const built = partsLine(priceParts(g, me, asset)), more = (built ? ` ${asset.gamble ? 'The payout' : 'Its price'}: ${built}.` : '') + (shortSay(g, me, asset) ? ' ' + shortSay(g, me, asset) : ''); // LIVE PRICES: how the price was built, and a rival's Short
+  const built = partsLine(priceParts(g, me, asset)), more = (built ? ` ${asset.gamble ? 'The payout' : 'Its price'}: ${built}.` : '') + (shortSay(g, me, asset) ? ' ' + shortSay(g, me, asset) : '') + (me.wheelNext ? ` The Wheel: your next sale pays ${usd(Math.abs(me.wheelNext))} ${me.wheelNext > 0 ? 'more' : 'less'}.` : ''); // THE WHEEL's bull, bars or bear (2026-12-14) // LIVE PRICES: how the price was built, and a rival's Short
   if (asset.heldTurn === g.turnNo && g.rules.sellRoll && g.rules.sellRoll.shop) return 'You turned down the market’s offer this turn. It makes a new one next turn.' + more; // it said "A Bear Market blocks this sale" until 2026-12-03
   if (!full && !safe) return (S.mainResolve && g.active === me ? 'A Bear Market blocks this sale.' : g.active === me ? 'Draw your cards first: then you may sell it.' : 'Wait for your turn to sell it.') + more; // off your turn it said a Bear Market blocked the sale
   if (!asset.gamble) return (g.rules.sellRoll && g.rules.sellRoll.offer ? `Ask the market for an offer: about ${prosperityQuote(g, me, asset)}, as the die falls. You can hold if you do not like it${trap}.` : `Sell for ${prosperityQuote(g, me, asset)}${trap}.`) + more;
@@ -9067,6 +9175,7 @@ const COACH_FLOOR = 1;
 const coachDrink = (g, p) => ($('coachMode').checked && g.rules.slot && (g.rules.slot.attr || g.rules.slot.once) && COACH.picks ? COACH.picks(g, p) : null);
 function coachLabel(g, p, a) {
   if (a.t === 'hail') return `attempt the Hail Mary at ${g.odds(p)}/${HAIL_DIE_SIDES}`;
+  if (a.t === 'lastprayer') return `pray the Last Prayer: an 8 pays ${usd(g.lastPrayerPay(p))}, enough to overtake ${g.lastLead(p).top.name}`;
   if (a.t === 'payclear') return `pay ${coins(3)} to clear ${a.h.name}`; // "pay 3 to clear" until 2026-12-12: coins, where the table says $30M
   if (a.t === 'sell') return a.pros && !a.a.gamble && g.rules.sellRoll && g.rules.sellRoll.offer ? `get an offer on ${a.a.name}` : `sell ${a.a.name}${a.pros ? '' : ' at its safe price'}`;
   if (a.t === 'gift') return `offer ${a.c ? a.c.name : 'a card'} as a gift — a candle if they accept`;
@@ -9103,7 +9212,7 @@ function coachPoint() {
     else if (S.mainResolve) {
       if (a && a.t === 'play') inHand = !!$('meHand').querySelector('.coach-pick');
       else if (a && a.a && me.invest.includes(a.a)) el = $('meInvest').children[me.invest.indexOf(a.a)] || null;
-      else if (a && a.t === 'hail') el = $('hailBtn');
+      else if (a && (a.t === 'hail' || a.t === 'lastprayer')) el = $('hailBtn');
       else if (a && a.t === 'payclear') el = [...document.querySelectorAll('#seatHazards>div,#meHazards figure')].find((x) => x.textContent.includes(a.h.name)) || null;
       else if (!a) el = $('coachPickText')?.tagName === 'BUTTON' ? $('vendChip') : $('passBtn'); } } // nothing ranked: the machine if that is its line, or End turn
   if (el) el.classList.add('coach-point');
@@ -9313,7 +9422,28 @@ function guideStart() { COACH_HELLO = false; GUIDE.openSay = '';
   $('seed').value = ''; // "Deal again" is an ordinary game
 }
 $('firstGame').onclick = guideStart;
-function coachTipsSay() {
+// "TAP MY PORTRAIT AND I'LL SAY WHY" (2026-12-13). Michelle: "it doesn't appear that tapping the coach does anything." The tap only
+// opened the calm phone's sentence, and there was no reason anywhere to show. Now a tap on her portrait (or the name under it), in every
+// layout, shows or hides a "Why" line under her advice (#board.coach-why-open; it stays as you left it, turn to turn), and on the calm
+// phone it still opens her sentence. On the guide's goodbye (line 20, which says to tap her) the tap ends the guide, so her own advice
+// and its reason come up in its place. The reason is built from the game's own numbers (coachWhy), then the play she rates next.
+function coachWhyTap() { const b = $('board');
+  if (GUIDE.on) { if (GUIDE.shown !== 20) return; guideEnd(); b.classList.add('coach-why-open'); render(); return; }
+  if (document.body.classList.contains('calm')) { const open = !b.classList.contains('coach-open'); b.classList.toggle('coach-open', open); b.classList.toggle('coach-why-open', open); }
+  else b.classList.toggle('coach-why-open');
+  phoneFit(); }
+function coachWhy(g, me, pick, next, holdTip) { let why = '';
+  if (pick.t === 'sell') { const a = pick.a, nx = nextRoundSay(g, me, a); why = `${a.name} would fetch about ${prosperityQuote(g, me, a)} before the die${g.market > 0 ? `, with the market up ${usd(g.market)} this round` : g.market < 0 ? `, even with the market down ${usd(-g.market)} this round` : ''}.` + (nx ? ' ' + nx : ''); }
+  else if (pick.t === 'hail') why = `With your candles lit, the Hail Mary answers on ${g.odds(me)} in ${HAIL_DIE_SIDES} now.`;
+  else if (pick.t === 'lastprayer') { const L = g.lastLead(me); why = `It is the last round and ${L.top.name} holds ${usd(g.netWorth(L.top))}: nothing else you can do this turn closes a gap of ${usd(L.gap)}. One roll: an 8 pays ${usd(L.gap + g.rules.lastPrayer.plus)} and wins it.`; }
+  else if (pick.c && pick.c.type === 'asset') { const c = pick.c, rule = TRINITY_TEXT[c.key] || ''; why = `It costs ${coins(g.costOf(me, c))} and is valued at ${usd(c.pros)}.${rule ? ' ' + rule.replace(/\.?$/, '.') : c.income ? ` It pays ${coins(c.income)} every turn you hold it.` : ''}`; } // its printed rule is often the reason (Savings Bond: it grows, and a bear market cannot touch it)
+  else why = cap(coachLabel(g, me, pick)) + '.';
+  why += next ? ` I rate it above the next best: ${coachLabel(g, me, next)}.` : ' Nothing else is worth playing this turn.';
+  if (holdTip) why += ` ${holdTip}.`;
+  return why; }
+function coachTipsSay() { if (S) S.coachWhy = ''; coachTipsSay0(); const t = $('coachTxt');
+  if (S && S.coachWhy && !$('coach').hidden && t) { const d = document.createElement('div'); d.className = 'coach-why'; d.innerHTML = `<b>Why:</b> ${esc(S.coachWhy)}`; t.appendChild(d); } }
+function coachTipsSay0() {
   const opening = $('board').classList.contains('awaiting-deal');
   const dealing = S?.running && !S.dealt;
   const drawing = S?.running && !!S.drawResolve;
@@ -9324,7 +9454,7 @@ function coachTipsSay() {
   if (!visible || !choosing) {
     markCoachPick(null);
     if (visible) {
-      const prompt = opening ? (rolled() ? 'Welcome to the table. Deal: the die gives you your Trader, and BOT plays as The Octobot. ' /* nothing to choose in the General shuffle (2026-12-08) */ : 'Welcome to the table. Choose your mode and your Trader, then deal. ') + ($('meDeck').value === 'shuffle' ? SHUFFLE_SAYS.coach : $('meDeck').value === 'devotion' ? 'Every candle you light improves your Hail Mary chances.' : 'With Degen, you can sell Meme Coin for cash or roll for a bigger payout.') :
+      const prompt = opening ? (rolled() ? 'Welcome to the table. Deal: the die gives you your Trader, and BOT plays as The Octobot. ' /* nothing to choose in the General shuffle (2026-12-08) */ : 'Welcome to the table. Pick a mode, choose your Trader, then deal.') + ($('meDeck').value === 'shuffle' ? SHUFFLE_SAYS.coach : '') /* the deck's tip (candles, Meme Coin) was here until 2026-12-13: it is for the game, not the setup */ :
         dealing ? 'Dealing your opening hand…' : S.g.topCard(S.me) ? 'Marisol shows you the top card of your deck. Draw it, or bury it first.' : 'Draw a card from your deck.';
       $('coachTxt').innerHTML = `<strong id="coachPickText">${prompt}</strong>`;
     }
@@ -9352,6 +9482,7 @@ function coachTipsSay() {
     holdTip = [holdTip, keptShort.length ? `Hold ${holdNames(keptShort)} for a bull market: sold now, ${many ? 'they pay' : 'it pays'} ${who}’s Short${many ? 's' : ''}` : '',
       keptGem.length ? `Hold ${holdNames(keptGem)}: one more candle and it is valued at ${usd(keptGem[0].a.gem)}` : ''].filter(Boolean).join('. '); }
   markCoachPick(scored[0]?.a);
+  S.coachWhy = scored.length ? coachWhy(g, me, scored[0].a, scored[1]?.a, holdTip) : holdTip ? holdTip + '.' : ranked.length ? 'Each play left scores below ending your turn: it would cost you more than it brings.' : '';
   // THE COACH MENTIONS THE MACHINE (2026-12-04; Michelle: "let the coach mention it without nagging too much"). A go costs no action and
   // a coin not spent by the end is worth nothing, so while you could have one the Coach says so, with the drink it would press
   // (coachDrink): on its own line only when it has no other play for you this turn, and as the last of "Other plays" the rest of the
@@ -9887,8 +10018,17 @@ function render() {
     : `Final turn · ${FT.top.name} holds ${usd(g.netWorth(FT.top))}: finish with more to win`) : '';
   if ($('turnNote').textContent !== (ftNote || turnNote)) $('turnNote').textContent = ftNote || turnNote;
   const hailAct = A.find((x) => x.t === 'hail');
-  $('hailBtn').disabled = !mine || !hailAct;
-  $('hailBtn').onclick = async () => {
+  // THE LAST PRAYER (2026-12-13; RULES.lastPrayer): in the final round, and behind, the Hail Mary's button is the Last Prayer's, unless
+  // the Hail Mary's own pay would overtake (its odds are better).
+  const lastOn = (() => { const lastAct = A.find((x) => x.t === 'lastprayer'), L = lastAct && g.lastLead(me), hailDoes = hailAct && L && g.hailPay(me) > L.gap, btn = $('hailBtn');
+    if (lastAct && mine && !hailDoes) { btn.textContent = 'Last Prayer'; btn.classList.add('last-prayer'); btn.disabled = false;
+      $('meHail').textContent = `An 8 to collect ${usd(g.lastPrayerPay(me))}`;
+      btn.onclick = async () => { const commit = await ask('Once per game · The Last Prayer', `${L.top.name} holds ${usd(g.netWorth(L.top))} and the game ends with this round. Roll an 8 on an eight-sided die and collect ${usd(g.lastPrayerPay(me))}: the gap and ${usd(g.rules.lastPrayer.plus)} more, enough to overtake. It is your main action, and your candles burn out.`, 'Pray', 'Not now');
+        if (commit) resolveMain(lastAct); };
+      return true; }
+    btn.textContent = 'Hail Mary'; btn.classList.remove('last-prayer'); return false; })();
+  if (!lastOn) $('hailBtn').disabled = !mine || !hailAct;
+  if (!lastOn) $('hailBtn').onclick = async () => {
     if (!guideGate(hailAct)) return;
     const commit = await ask(kindle ? 'Hail Mary' : 'Once per game · Hail Mary', `${hailTarget(winningFaces)} on an eight-sided die to clear your Calamities and bank ${usd(g.hailPay(me))}.${kindle ? ` Your candles burn out when you pray. Light ${kindle.need === 1 ? 'one' : kindle.need} and you may pray again, for ${usd(kindle.later)}.` : ''}`, 'Roll the die', 'Hold');
     if (commit) resolveMain(hailAct);
@@ -10047,14 +10187,7 @@ document.querySelector('.deck-choices').addEventListener('change', event => {
 // are only in the General shuffle (six until 2026-12-02, when Liquidity Trap went into Devotion), and The Singular80 only turns up there.
 //
 // AWARDS. Things done at the table (AWARDS, below), in three groups: the Traders (win as each one; put each one's
-// Synergy card to work), feats, and the collection itself. Most awards turn one card to FOIL, the code's word for the
-// award's finish: its pocket wears an engraved gold rim, and enlarged anywhere on the table the card is drawn in
-// BINDER_FOIL, the frame's engraved metal (RcanaCard3: the gold mirror with a cross-hatch cut into it). It was the
-// rainbow until 2026-12-02: the rainbow frame is reserved for Our Lady. The cards printed in rainbow (Our Lady's cards,
-// The Cellar, The Nativity) are never an award's card, so none of them is ever redrawn. An award can be earned before its
-// card has been played: the finish waits, and the card goes in with it. Players never read the word foil: they read
-// "engraved gold frame". Alt-art versions are to come (Michelle); this constant and showFace are where one would be shown.
-// A FINISH NEVER CHANGES WHAT A CARD DOES.
+// Synergy card to work), feats, and the collection itself. Awards do not change card finishes.
 //
 // Nothing here is in the engine and nothing here changes a game. binderGame() listens to the hooks the table already
 // has, after the table has shown each thing, so an award is never announced before the play that earned it. It is kept
@@ -10062,53 +10195,50 @@ document.querySelector('.deck-choices').addEventListener('change', event => {
 //   { v: 1, cards: { key: { n: times played, t: the first day } }, awards: { id: the day }, rec: { games, wins, run, best, fast } }
 // A key the set no longer has stays in the file and is not counted.
 const BINDER_KEY = 'rl80.tcg.binder.v1';
-const BINDER_FOIL = 'engraved'; // the metal an award's card wears when it is enlarged: one of /rcana-print's (flat, gold, mirror, rainbow, engraved). Never rainbow.
 const BINDER_SET = DESIGNS.filter((d) => !RETIRED.includes(d.key)) /* Pawn Shop, Prediction Market and The Catacombs left the set (2026-12-03): no pocket; what a binder already holds of them is kept and not shown */.map((d) => byKey[d.key] || d).sort((a, b) => (FACES[a.key]?.number ?? 999) - (FACES[b.key]?.number ?? 999));
 const binderIsReport = (d) => d.type === 'event' && !d.played;
-const binderFoilable = (k) => (k && byKey[k] && FACES[k] && FACES[k].frame === 3 && FACES[k].metal !== 'rainbow' ? k : null); // a card printed in rainbow keeps it
-// { id, group: 'trader' | 'feat' | 'set', name, how, foil: the card it turns to foil (or null) } · trader: whose row it sits in ·
+// { id, group: 'trader' | 'feat' | 'set', name, how } · trader: whose row it sits in ·
 // of, n: a collection award is earned with n of the cards in `of`
 const AWARDS = [];
 for (const t of BINDER_SET.filter((d) => d.type === 'trader')) {
   // THE OCTOBOT IS BOT'S (2026-12-08): nobody plays as it now, so its award is for beating it (the same id, so one already earned stays
   // earned), and it has no Synergy award. Virgil is a card, not a Trader: his two awards are no longer listed (a binder keeps what it holds).
   const house = t.key === ROSTER.house;
-  AWARDS.push({ id: 'win:' + t.key, group: 'trader', trader: t.key, name: t.abilityName || t.name, how: house ? `Beat ${t.name}.` : `Win as ${t.name}.`, foil: binderFoilable(t.key) });
+  AWARDS.push({ id: 'win:' + t.key, group: 'trader', trader: t.key, name: t.abilityName || t.name, how: house ? `Beat ${t.name}.` : `Win as ${t.name}.` });
   const c = !house && t.companion && byKey[t.companion.card];
-  if (c) AWARDS.push({ id: 'syn:' + t.key, group: 'trader', trader: t.key, name: `Synergy: ${c.name}`, how: `${c.type === 'asset' ? 'Hold' : c.type === 'artifact' ? 'Equip' : 'Play'} ${c.name} as ${t.name}.`, foil: binderFoilable(c.key) });
+  if (c) AWARDS.push({ id: 'syn:' + t.key, group: 'trader', trader: t.key, name: `Synergy: ${c.name}`, how: `${c.type === 'asset' ? 'Hold' : c.type === 'artifact' ? 'Equip' : 'Play'} ${c.name} as ${t.name}.` });
 }
-for (const [id, name, how, foil] of [
-  ['first', 'First Billion', 'Win a game.', 'goldbar'],
-  ['devotion', 'Devout', 'Win with the Devotion deck.', 'confession'],
-  ['degen', 'Full Degen', 'Win with the Degen deck.', 'ponzi'],
-  ['shuffle', 'Luck of the Draw', 'Win a General shuffle game.', 'eighties'],
-  ['clean', 'Clean Hands', 'Win without playing a Calamity.', 'index'],
-  ['photo', 'Photo Finish', 'Win with BOT at $900M or more.', 'plata'], // its frame was on the Prediction Market until that left the set (2026-12-03); Quicksilver had no award (the Racehorse has The Gambler's)
-  ['fast', 'Fast Money', 'Win in four rounds or fewer.', 'godcandle'],
-  ['comeback', 'Dead Cat Bounce', 'Win after trailing by $400M or more.', 'rueda'],
-  ['prayer', 'Answered Prayer', 'Have a Hail Mary answered.', 'heart'],
-  ['candles', 'Three Candles', 'Pray the Hail Mary with three candles lit.', 'catedral'],
-  ['miracle', 'Small Miracle', 'Spend a Miracle to roll again.', 'anima'],
-  ['jackpot', 'Jackpot', 'Win the vending machine’s jackpot.', 'lottery'],
-  ['called', 'Called It', 'Collect on The Short.', 'crash'],
-  ['squeeze', 'Squeeze Play', 'Escape BOT’s Short: sell the Asset in a bull market.', 'squeeze'],
-  ['moon', 'To the Moon', 'Roll for a gamble’s full price, and get it.', 'moon'],
-  ['ticket', 'Big Ticket', 'Take $400M or more from one sale.', 'fineart'],
-  ['nerve', 'Nerves of Steel', 'Have a Fluid80 Tea turn a Calamity away.', 'stoploss'], // with a Trader's Nerve until 2026-12-08: no Trader turns one away now
-  ['filled', 'Filled', 'Fill a sale with a Limit Order.', 'limit'],
-]) AWARDS.push({ id, group: 'feat', name, how, foil: binderFoilable(foil) });
-for (const [id, name, how, foil, want] of [
-  ['c8', 'The First Eight', 'Collect 8 cards.', null, 8],
-  ['c40', 'A Full Deck', 'Collect 40 cards.', null, 40],
-  ['c80', 'The 80', 'Collect 80 cards.', null, 80],
-  ['call', 'The Whole Set', `Collect all ${BINDER_SET.length} cards.`, 'feast', BINDER_SET.length],
-  ['traders', 'Every Seat', 'Play as every Trader.', null, (d) => d.type === 'trader' && d.key !== ROSTER.house], // the eight you can be: The Octobot is BOT's
-  ['assets', 'Diversified', 'Invest in every Asset.', 'porkbellies', (d) => d.type === 'asset'],
-  ['reports', 'Read All About It', 'See every Market Report.', 'illuminati', binderIsReport],
+for (const [id, name, how] of [
+  ['first', 'First Billion', 'Win a game.'],
+  ['devotion', 'Devout', 'Win with the Devotion deck.'],
+  ['degen', 'Full Degen', 'Win with the Degen deck.'],
+  ['shuffle', 'Luck of the Draw', 'Win a General shuffle game.'],
+  ['clean', 'Clean Hands', 'Win without playing a Calamity.'],
+  ['photo', 'Photo Finish', 'Win with BOT at $900M or more.'], // its frame was on the Prediction Market until that left the set (2026-12-03); Quicksilver had no award (the Racehorse has Miss Sadie's)
+  ['fast', 'Fast Money', 'Win in four rounds or fewer.'],
+  ['comeback', 'Dead Cat Bounce', 'Win after trailing by $400M or more.'],
+  ['prayer', 'Answered Prayer', 'Have a Hail Mary answered.'],
+  ['candles', 'Three Candles', 'Pray the Hail Mary with three candles lit.'],
+  ['miracle', 'Small Miracle', 'Spend a Miracle to roll again.'],
+  ['jackpot', 'Jackpot', 'Win the vending machine’s jackpot.'],
+  ['called', 'Called It', 'Collect on The Short.'],
+  ['squeeze', 'Squeeze Play', 'Escape BOT’s Short: sell the Asset in a bull market.'],
+  ['moon', 'To the Moon', 'Roll for a gamble’s full price, and get it.'],
+  ['ticket', 'Big Ticket', 'Take $400M or more from one sale.'],
+  ['nerve', 'Nerves of Steel', 'Have a Fluid80 Tea turn a Calamity away.'], // with a Trader's Nerve until 2026-12-08: no Trader turns one away now
+  ['filled', 'Filled', 'Fill a sale with a Limit Order.'],
+]) AWARDS.push({ id, group: 'feat', name, how });
+for (const [id, name, how, want] of [
+  ['c8', 'The First Eight', 'Collect 8 cards.', 8],
+  ['c40', 'A Full Deck', 'Collect 40 cards.', 40],
+  ['c80', 'The 80', 'Collect 80 cards.', 80],
+  ['call', 'The Whole Set', `Collect all ${BINDER_SET.length} cards.`, BINDER_SET.length],
+  ['traders', 'Every Seat', 'Play as every Trader.', (d) => d.type === 'trader' && d.key !== ROSTER.house], // the eight you can be: The Octobot is BOT's
+  ['assets', 'Diversified', 'Invest in every Asset.', (d) => d.type === 'asset'],
+  ['reports', 'Read All About It', 'See every Market Report.', binderIsReport],
 ]) { const of = typeof want === 'function' ? BINDER_SET.filter(want) : BINDER_SET, n = typeof want === 'function' ? of.length : want;
-  if (n > 0 && n <= of.length) AWARDS.push({ id, group: 'set', name, how, foil: binderFoilable(foil), of, n }); }
+  if (n > 0 && n <= of.length) AWARDS.push({ id, group: 'set', name, how, of, n }); }
 const AWARD_BY = Object.fromEntries(AWARDS.map((a) => [a.id, a]));
-const BINDER_FOILS = {}; for (const a of AWARDS) if (a.foil) (BINDER_FOILS[a.foil] ||= []).push(a); // card key -> the awards that turn it to foil
 
 const binderToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const binderFresh = () => ({ v: 1, cards: {}, awards: {}, rec: { games: 0, wins: 0, run: 0, best: 0, fast: 0 } });
@@ -10123,8 +10253,6 @@ let BINDER_KEPT = true; // false once the browser has refused to store it (priva
 const binderSave = () => { try { localStorage.setItem(BINDER_KEY, JSON.stringify(BINDER)); BINDER_KEPT = true; } catch { BINDER_KEPT = false; } };
 const binderHas = (k) => !!BINDER.cards[k];
 const binderCount = (of = BINDER_SET) => of.reduce((n, d) => n + (BINDER.cards[d.key] ? 1 : 0), 0);
-const binderFoilWon = (k) => !!BINDER_FOILS[k] && BINDER_FOILS[k].some((a) => BINDER.awards[a.id]); // an award for this card is earned
-const binderFoil = (k) => binderHas(k) && binderFoilWon(k); // and the card is in the binder: your copy is foil
 let BINDER_RUN = null; // the game in play: { cards, awards } it has added so far, for the bell · over: the game has ended (the bell says the rest)
 function binderCollect(key) {
   if (!byKey[key]) return;
@@ -10195,7 +10323,6 @@ const binderWhere = (d) => { if (binderIsReport(d)) return ((RULES.fates && RULE
   const decks = ['devotion', 'degen'].filter((r) => RECIPES[r].some((x) => x[0] === d.key) || (ROSTER[r] || []).includes(d.key) /* a Trader is on a deck's roster, not in the deck */).map(deckName);
   return decks.length ? decks.join(' · ') : 'General shuffle'; };
 // Foil is your copy's finish: a card that is the rival's (on their desk, in their piles, or theirs on yours) is shown as printed.
-const binderTheirs = (c) => !!(S && S.g) && S.g.players.some((q) => q !== S.me && (q.trader === c || q.location === c || c.owner === q || [q.hand, q.invest, q.artifacts, q.shorts, q.seeds, q.discard].some((z) => z && z.includes(c))));
 // The Binder buttons carry the count; a new card makes them pulse.
 // A FIRST VISIT (2026-12-12): nothing played and nothing collected on this device. The welcome page then leads with First game.
 function welcomeLead() { const first = !BINDER.rec.games && !Object.keys(BINDER.cards).length;
@@ -10211,7 +10338,7 @@ function binderMark(isNew) {
 // popover so that it shows over an open window (the Market Report, a prompt), which anything else on the page would sit under.
 function binderNote(a) {
   const host = $('awardNotes'), el = document.createElement('button'); el.type = 'button'; el.className = 'award-note';
-  el.innerHTML = `<span class="medal" aria-hidden="true">🏅</span><b>${esc(a.name)}</b><small>${esc(a.how)}${a.foil ? ` <i>${esc(binderFoilLine(a))}</i>` : ''}</small>`;
+  el.innerHTML = `<span class="medal" aria-hidden="true">🏅</span><b>${esc(a.name)}</b><small>${esc(a.how)}</small>`;
   const gone = () => { el.remove(); if (!host.children.length) { host.classList.remove('show'); try { host.hidePopover(); } catch {} } };
   el.onclick = () => { gone(); binderOpen('awards'); };
   host.append(el); host.classList.add('show');
@@ -10220,40 +10347,37 @@ function binderNote(a) {
 }
 function binderPocket(c) {
   const f = FACES[c.key], rec = BINDER.cards[c.key], no = f && f.number != null ? `No. ${f.number}` : '';
-  if (!rec) return `<li class="pocket missing"${binderFoilWon(c.key) ? ' title="Its engraved gold frame is earned: the card goes in with it when you play it."' : ''}><span class="sleeve"><img src="/TCG/rcana/cardBack.webp" alt="" loading="lazy" decoding="async"></span><span class="no">${no}${binderFoilWon(c.key) ? ' · <i class="foil-dot" aria-hidden="true"></i> engraved' : ''}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></li>`;
-  const foil = binderFoil(c.key), toFoil = !foil && BINDER_FOILS[c.key];
-  const tip = `${c.key === ROSTER.house ? 'Beaten' : 'Played'} ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + (foil ? ' Engraved gold frame.' : toFoil ? ' Engraved gold frame: ' + toFoil.map((a) => a.how).join(' ') : '') + ' Tap to see it large.';
-  return `<li><button type="button" class="pocket have${foil ? ' foil' : ''}" data-key="${esc(c.key)}" title="${esc(tip)}" aria-label="${esc(c.name)}. ${esc(tip)}"><span class="sleeve">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}</span><span class="no">${no}${foil ? ' · <i class="foil-dot" aria-hidden="true"></i> engraved' : ''}</span><span class="nm">${esc(c.name)}</span></button></li>`;
+  if (!rec) return `<li class="pocket missing"><span class="sleeve"><img src="/TCG/rcana/cardBack.webp" alt="" loading="lazy" decoding="async"></span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></li>`;
+  const tip = `${c.key === ROSTER.house ? 'Beaten' : 'Played'} ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + ' Tap to see it large.';
+  return `<li><button type="button" class="pocket have" data-key="${esc(c.key)}" title="${esc(tip)}" aria-label="${esc(c.name)}. ${esc(tip)}"><span class="sleeve">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}</span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span></button></li>`;
 }
-const binderFoilLine = (a) => `${byKey[a.foil].name} ${binderHas(a.foil) ? 'now has an engraved gold frame.' : 'gets an engraved gold frame when you play it.'}`; // said when the award is earned
-const binderUnlock = (a) => (a.foil ? `<small class="unlock"><i class="foil-dot" aria-hidden="true"></i> ${esc(byKey[a.foil].name)} ${!BINDER.awards[a.id] ? 'in an engraved gold frame' : binderHas(a.foil) ? 'has its engraved gold frame' : 'gets its engraved gold frame once you play it'}</small>` : '');
 function binderAward(a) {
   const day = BINDER.awards[a.id];
-  return `<li class="award${day ? ' won' : ''}"><span class="mark" aria-hidden="true">${day ? '✓' : ''}</span><b>${esc(a.name)}</b><small>${esc(a.how)}${a.group === 'set' && !day ? ` <span class="prog">${binderCount(a.of)}/${a.n}</span>` : ''}</small>${binderUnlock(a)}${day ? `<small class="when"><span class="sr">Earned </span>${esc(binderDay(day))}</small>` : ''}</li>`;
+  return `<li class="award${day ? ' won' : ''}"><span class="mark" aria-hidden="true">${day ? '✓' : ''}</span><b>${esc(a.name)}</b><small>${esc(a.how)}${a.group === 'set' && !day ? ` <span class="prog">${binderCount(a.of)}/${a.n}</span>` : ''}</small>${day ? `<small class="when"><span class="sr">Earned </span>${esc(binderDay(day))}</small>` : ''}</li>`;
 }
 function binderTrader(t) {
   const f = FACES[t.key], rows = AWARDS.filter((a) => a.trader === t.key);
-  return `<li class="trader-award${rows.every((a) => BINDER.awards[a.id]) ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : '<span></span>'}<div><b>${esc(t.name)}</b>${t.abilityName ? ` <small>${esc(t.abilityName)}</small>` : ''}<ul>${rows.map((a) => `<li class="${BINDER.awards[a.id] ? 'won' : ''}"><span class="mark" aria-hidden="true">${BINDER.awards[a.id] ? '✓' : ''}</span><span>${BINDER.awards[a.id] ? '<span class="sr">Earned: </span>' : ''}${esc(a.how)} ${binderUnlock(a)}</span></li>`).join('')}</ul></div></li>`;
+  return `<li class="trader-award${rows.every((a) => BINDER.awards[a.id]) ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : '<span></span>'}<div><b>${esc(t.name)}</b>${t.abilityName ? ` <small>${esc(t.abilityName)}</small>` : ''}<ul>${rows.map((a) => `<li class="${BINDER.awards[a.id] ? 'won' : ''}"><span class="mark" aria-hidden="true">${BINDER.awards[a.id] ? '✓' : ''}</span><span>${BINDER.awards[a.id] ? '<span class="sr">Earned: </span>' : ''}${esc(a.how)} </span></li>`).join('')}</ul></div></li>`;
 }
 function binderDraw() {
   const d = $('binder'), body = $('binderBody'), y = body.dataset.view === BINDER_VIEW.tab + '/' + BINDER_VIEW.show ? body.scrollTop : 0; // redrawn in place, it keeps its scroll
-  const have = binderCount(), all = BINDER_SET.length, won = AWARDS.filter((a) => BINDER.awards[a.id]).length, foils = BINDER_SET.filter((c) => binderFoil(c.key));
+  const have = binderCount(), all = BINDER_SET.length, won = AWARDS.filter((a) => BINDER.awards[a.id]).length;
   for (const b of d.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === BINDER_VIEW.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   $('binderTabCards').textContent = `Cards ${have}/${all}`; $('binderTabAwards').textContent = `Awards ${won}/${AWARDS.length}`;
   body.setAttribute('aria-labelledby', BINDER_VIEW.tab === 'cards' ? 'binderTabCards' : 'binderTabAwards');
   if (BINDER_VIEW.tab === 'cards') {
-    const shows = { all: ['All', BINDER_SET], have: ['Played', BINDER_SET.filter((c) => binderHas(c.key))], missing: ['Not yet played', BINDER_SET.filter((c) => !binderHas(c.key))], foil: ['Engraved', foils] };
+    const shows = { all: ['All', BINDER_SET], have: ['Played', BINDER_SET.filter((c) => binderHas(c.key))], missing: ['Not yet played', BINDER_SET.filter((c) => !binderHas(c.key))] };
     const list = (shows[BINDER_VIEW.show] || shows.all)[1];
     body.innerHTML = `<p class="binder-note">A card goes in your binder the first time you play it: play as a Trader, invest in an Asset, play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, which is BOT’s Trader, when you beat it. Tap a card you have to see it large: it tilts under your finger or the pointer, and a tap turns it over.</p>
       <div class="binder-filter" role="group" aria-label="Show">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}</button>`).join('')}</div>
-      ${list.length ? `<ol class="pockets">${list.map(binderPocket).join('')}</ol>` : `<p class="binder-note">${BINDER_VIEW.show === 'foil' ? 'No engraved frames yet. An award gives its card one: the Awards page says which.' : BINDER_VIEW.show === 'missing' ? 'Nothing is missing. The whole set is in your binder.' : 'Nothing here yet. Deal a game.'}</p>`}`;
+      ${list.length ? `<ol class="pockets">${list.map(binderPocket).join('')}</ol>` : `<p class="binder-note">${BINDER_VIEW.show === 'missing' ? 'Nothing is missing. The whole set is in your binder.' : 'Nothing here yet. Deal a game.'}</p>`}`;
   } else {
     const R = BINDER.rec, group = (g) => AWARDS.filter((a) => a.group === g).map(binderAward).join('');
-    body.innerHTML = `<div class="award-rec">${R.games ? `<span><b>${R.games}</b> game${R.games === 1 ? '' : 's'} finished</span><span><b>${R.wins}</b> won</span>${R.best > 1 ? `<span><b>${R.best}</b> in a row, at best</span>` : ''}${R.fast ? `<span><b>${R.fast}</b> rounds, your fastest win</span>` : ''}<span><b>${foils.length}</b> engraved card${foils.length === 1 ? '' : 's'}</span>` : '<span>No game finished yet.</span>'}</div>
+    body.innerHTML = `<div class="award-rec">${R.games ? `<span><b>${R.games}</b> game${R.games === 1 ? '' : 's'} finished</span><span><b>${R.wins}</b> won</span>${R.best > 1 ? `<span><b>${R.best}</b> in a row, at best</span>` : ''}${R.fast ? `<span><b>${R.fast}</b> rounds, your fastest win</span>` : ''}` : '<span>No game finished yet.</span>'}</div>
       <h3>Traders</h3><ul class="trader-awards">${BINDER_SET.filter((c) => c.type === 'trader').map(binderTrader).join('')}</ul>
       <h3>Feats</h3><ul class="awards">${group('feat')}</ul>
       <h3>The collection</h3><ul class="awards">${group('set')}</ul>
-      <p class="binder-note binder-foot">An engraved gold frame is a finish: it shows in your binder and whenever you enlarge the card, and it never changes what the card does. ${BINDER_KEPT ? 'Your binder is kept in this browser only.' : 'This browser is not storing your binder: it lasts until you close the page.'} <button type="button" id="binderReset">Empty the binder</button></p>`;
+      <p class="binder-note binder-foot">${BINDER_KEPT ? 'Your binder is kept in this browser only.' : 'This browser is not storing your binder: it lasts until you close the page.'} <button type="button" id="binderReset">Empty the binder</button></p>`;
   }
   body.dataset.view = BINDER_VIEW.tab + '/' + BINDER_VIEW.show; body.scrollTop = y;
 }
@@ -10273,7 +10397,7 @@ $('binder').addEventListener('click', (e) => {
   else if (show) { BINDER_VIEW.show = show.dataset.show; binderDraw(); $('binderBody').querySelector('[aria-pressed="true"]')?.focus(); }
   else if (pocket && FACES[pocket.dataset.key]?.face) showFace(FACES[pocket.dataset.key], byKey[pocket.dataset.key]);
   else if (reset) { // asked twice: the second press empties it
-    if (!reset.dataset.sure) { reset.dataset.sure = '1'; reset.textContent = 'Empty it: every card, award and engraved frame? Press again'; setTimeout(() => { if (reset.isConnected) { delete reset.dataset.sure; reset.textContent = 'Empty the binder'; } }, 5000); return; }
+    if (!reset.dataset.sure) { reset.dataset.sure = '1'; reset.textContent = 'Empty it: every card and award? Press again'; setTimeout(() => { if (reset.isConnected) { delete reset.dataset.sure; reset.textContent = 'Empty the binder'; } }, 5000); return; }
     BINDER = binderFresh(); if (BINDER_RUN) { BINDER_RUN.cards.length = 0; BINDER_RUN.awards.length = 0; } binderSave(); binderMark(false); binderDraw(); }
 });
 for (const b of document.querySelectorAll('[data-binder]')) b.onclick = () => binderOpen();
@@ -10283,7 +10407,7 @@ window.addEventListener('storage', (e) => { if (e.key === BINDER_KEY) { BINDER =
 function binderBell() { try {
   const run = BINDER_RUN; if (!run) return '';
   const cards = run.cards.map((k) => { const f = FACES[k], c = byKey[k]; return f && f.face ? `<button type="button" class="bell-card" data-key="${esc(k)}" title="${esc(c.name)}" aria-label="Inspect ${esc(c.name)}"><img src="${esc(f.face)}" alt=""></button>` : ''; }).join('');
-  const awards = run.awards.map((id) => AWARD_BY[id]).filter(Boolean).map((a) => `<li><span aria-hidden="true">🏅</span> <b>${esc(a.name)}</b>${esc(a.how)}${a.foil ? ` <i>${esc(binderFoilLine(a))}</i>` : ''}</li>`).join('');
+  const awards = run.awards.map((id) => AWARD_BY[id]).filter(Boolean).map((a) => `<li><span aria-hidden="true">🏅</span> <b>${esc(a.name)}</b>${esc(a.how)}</li>`).join('');
   return `<div class="bell-binder"><div class="kind">your binder · ${binderCount()} of ${BINDER_SET.length}${run.cards.length ? ` · ${run.cards.length} new` : ' · nothing new this game'}</div>${awards ? `<ul class="bell-awards">${awards}</ul>` : ''}${cards ? `<div class="bell-new">${cards}</div>` : ''}<button type="button" id="bellBinder">Open your binder</button></div>`;
 } catch (e) { console.error('binder', e); return ''; } }
 $('meDeck').value = document.querySelector('[name="starter"]:checked').value;

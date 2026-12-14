@@ -71,7 +71,7 @@ export const DESIGNS = [
   D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
   D('bluechip', 'Blue Chip', 'asset', 6, { cash: 10, pros: 250 }),
   D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: valued at 250 while you hold three lit candles' }),
-  D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'Ride or die: while the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
+  D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'While the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
   // The Rooster left this set on 2026-11-21 (a card of the traditional lotería deck, reserved for that edition).
   // Cult of Personal80 took its number and its place in the Degen deck.
   // D('gallo', 'El Gallo', 'asset', 2, { cash: 2, pros: 75, rooster: true, text: 'The fighting rooster: at the start of your turn, roll — a 6 collects 2; a 1, and he is dead' }),
@@ -349,7 +349,7 @@ export const DESIGNS = [
   // Initiation: the drawer is taken into the society; fires on draw like the
   // other market weather but PRINTS as an Opportunity (the face sets subClass).
   D('illuminati', 'The Illumin80', 'event', 0, { text: 'Unseen hands: the drawer is initiated — each rival passes them one random card' }),
-  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', text: 'The two players swap portfolios' }),
+  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', wheel: true, text: 'Whoever turns it spins: roll the die and take the wedge it lands on' }), // "The two players swap portfolios" until 2026-12-14: the swap is one wedge of eight now (WHEEL, pt3-sim.js)
   D('godcandle', 'God Candle', 'event', 0, { text: 'Until the drawer’s next turn, every Prosperity sale pays 100 more' }),
 
   // A reset, not a windfall: the weather clears and every hand grows. Whom it
@@ -417,7 +417,7 @@ export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "
 export const EDITION = "english";
 export const ENGLISH_TITLES = {
   // Traders. Five go by their character's name: Connor (the little devil), Saint GR80 (the monk), Virgil (the cat), Eugene (the unicorn), Marisol (the investigator).
-  diablito: "Connor", monje: "Saint GR80", abuela: "The Gambler", unicornio: "Eugene",
+  diablito: "Connor", monje: "Saint GR80", abuela: "Miss Sadie", unicornio: "Eugene",
   gato: "Virgil", investigadora: "Marisol", prospector: "Brent Crude" /* the oil man, a wildcatter; The Prospector until 2026-11-26 */,
   general: "Byzantine General", bot: "The Octobot",
   // Assets
@@ -462,7 +462,7 @@ export const FACE_FOCUS = {
   "brent-crude": [0.5, 0.177, 2.3], "byzantine-general": [0.49, 0.18, 2.3], "octobot": [0.47, 0.19, 2.3],
   // their companion cards
   "seed-round": [0.47, 0.3, 1.8], "blue-chip": [0.5, 0.28, 1.8], "rosario": [0.52, 0.28, 2.0], "the-perp": [0.55, 0.3, 1.8],
-  "meme-coin": [0.62, 0.3, 1.9], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
+  "meme-coin": [0.33, 0.195, 4.0], "racehorse": [0.4, 0.33, 1.8], "the-short": [0.47, 0.3, 1.9], "oil-field": [0.6, 0.32, 1.7], "tech-stock": [0.52, 0.3, 1.8],
 };
 // The card art's height over its width (face3.webp is 1024 x 1420), for placing a framed crop: top = 50% - fy * z * FACE_TALL.
 export const FACE_TALL = 1420 / 1024;

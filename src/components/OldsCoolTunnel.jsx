@@ -799,6 +799,91 @@ function buildCast(info, model, animations, root) {
   return entry
 }
 
+// Oil splats round a gusher (`gusher.splats`): glossy black blobs laid on
+// the named ground mesh, each dropped onto its surface and tilted to its
+// slope, then shown one by one after the eruption (see setSplats). Sizes and
+// distances are model units. `sink` collects geometries, materials and
+// textures for disposal.
+function makeSplatTexture(seed) {
+  const size = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const g = canvas.getContext('2d')
+  let r = seed
+  const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280 }
+  g.fillStyle = '#fff'
+  const blob = (x, y, radius) => { g.beginPath(); g.arc(x, y, radius, 0, Math.PI * 2); g.fill() }
+  blob(64, 64, 26 + rand() * 8)                     // the pool
+  for (let i = 0; i < 7; i++) {                      // lobes
+    const a = rand() * Math.PI * 2, d = 14 + rand() * 18
+    blob(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 8 + rand() * 12)
+  }
+  for (let i = 0; i < 9; i++) {                      // flung drops
+    const a = rand() * Math.PI * 2, d = 40 + rand() * 20
+    blob(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, 1.5 + rand() * 3.5)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.NoColorSpace
+  return texture
+}
+function buildSplats(model, centre, cfg, sink) {
+  const ground = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cfg.ground))
+  if (!ground) { console.warn(`Oil splats: ground mesh not found: ${cfg.ground}`); return null }
+  model.updateWorldMatrix(true, true)
+  const textures = [11, 29, 47].map(makeSplatTexture)
+  const materials = textures.map((alphaMap) => new THREE.MeshStandardMaterial({
+    color: 0x050403, roughness: 0.12, metalness: 0.1, alphaMap, transparent: true,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false,
+  }))
+  const geometry = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) // lies flat, facing +Y
+  sink.geometries.push(geometry)
+  sink.materials.push(...materials)
+  sink.textures.push(...textures)
+  const raycaster = new THREE.Raycaster()
+  const down = new THREE.Vector3(0, -1, 0)
+  const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert()
+  const keepOut = cfg.keepOut // [minX, minZ, maxX, maxZ]: under the derrick's deck
+  let r = cfg.seed ?? 5
+  const rand = () => { r = (r * 9301 + 49297) % 233280; return r / 233280 }
+  const items = []
+  for (let tries = 0; items.length < cfg.count && tries < cfg.count * 20; tries++) {
+    // Denser near the well: distance eased toward `near`.
+    const a = rand() * Math.PI * 2
+    const d = cfg.near + (cfg.far - cfg.near) * rand() * rand()
+    const x = centre.x + Math.cos(a) * d, z = centre.z + Math.sin(a) * d
+    if (keepOut && x > keepOut[0] && x < keepOut[2] && z > keepOut[1] && z < keepOut[3]) continue
+    const from = new THREE.Vector3(x, 5, z).applyMatrix4(model.matrixWorld)
+    raycaster.set(from, down.clone().transformDirection(model.matrixWorld))
+    const hit = raycaster.intersectObject(ground, false)[0]
+    if (!hit) continue
+    const point = hit.point.clone().applyMatrix4(toModel)
+    const normal = hit.face.normal.clone().transformDirection(ground.matrixWorld).transformDirection(toModel)
+    if (normal.y < 0.6) continue // too steep: the dune's side
+    const mesh = new THREE.Mesh(geometry, materials[items.length % materials.length])
+    mesh.name = 'OilSplat'
+    mesh.position.copy(point).addScaledVector(normal, 0.002)
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal)
+    mesh.rotateY(rand() * Math.PI * 2)
+    mesh.renderOrder = 5
+    mesh.visible = false
+    model.add(mesh)
+    const size = cfg.size[0] + (cfg.size[1] - cfg.size[0]) * rand()
+    items.push({ mesh, size, at: cfg.start + items.length * cfg.every + rand() * cfg.every })
+  }
+  return { items, grow: cfg.grow ?? 0.35 }
+}
+// Pose the splats `elapsed` seconds after the eruption (negative hides them).
+function setSplats(splats, elapsed) {
+  for (const { mesh, size, at } of splats.items) {
+    const p = (elapsed - at) / splats.grow
+    mesh.visible = p > 0
+    if (p <= 0) continue
+    const x = Math.min(p, 1)
+    const spread = 1 - (1 - x) * (1 - x) * (1 - x) // lands fast, spreads out
+    mesh.scale.setScalar(size * Math.max(spread, 0.01))
+  }
+}
+
 function buildSequence(info, model, animations, root, gusher) {
   const seq = info.sequence
   const byName = (name) => animations.find((clip) => clip.name === name)
@@ -869,6 +954,7 @@ function buildSequence(info, model, animations, root, gusher) {
       gusher.material.uniforms.uTime.value = 0
       gusher.material.uniforms.uOpacity.value = 0
       gusher.mesh.scale.y = gusher.height * 0.02
+      if (gusher.splats) setSplats(gusher.splats, -1)
     }
   }
   entry.tick = (dt) => {
@@ -894,6 +980,7 @@ function buildSequence(info, model, animations, root, gusher) {
       gusher.active = true
       gusher.mesh.scale.y = gusher.height * Math.max(e * e * (3 - 2 * e), 0.02)
       gusher.material.uniforms.uOpacity.value = Math.min(e * 2, 1)
+      if (gusher.splats) setSplats(gusher.splats, time - eruptAt)
     }
     if (!celebrating && time >= celebrateAt) {
       celebrating = true
@@ -1018,7 +1105,19 @@ class FloatingGallery extends THREE.Group {
         // Sizes are model units (the derrick is about 1 tall).
         // Narrow jet up to the opening, then opens (`flare`, 1 = the field's
         // full cap). `parabolum: 0` = plain black crude, 1 = the field's opal.
-        gusher: { anchor: 'opening', ground: 'tripo_node_fb7245ff', width: 0.6, height: 2.0, flare: 0.6, parabolum: 0 },
+        gusher: {
+          anchor: 'opening', ground: 'tripo_node_fb7245ff', width: 0.6, height: 2.0, flare: 0.6, parabolum: 0,
+          // Oil rains back down: black splats land round the derrick after it
+          // blows, one every `every` seconds from `start` after the eruption,
+          // each spreading over `grow` seconds. Model units (the derrick is
+          // about 1 tall); `keepOut` is the deck's footprint [x0, z0, x1, z1].
+          splats: {
+            ground: 'SM_Env_Ground_Hill_Flat_03',
+            count: 22, near: 0.15, far: 0.95, size: [0.05, 0.16],
+            start: 1.4, every: 0.35, grow: 0.35,
+            keepOut: [0.08, -0.7, 0.76, 0.06],
+          },
+        },
         animationSpeed: 1,
         year: 'OIL FIELD',
         description: 'Strike oil, and the desert turns to gold.',
@@ -1735,6 +1834,9 @@ class FloatingGallery extends THREE.Group {
           // `active` false parks the column (a sequence erupts it, see buildSequence).
           gusherRecord = { mesh, material, root, height, active: true }
           this.gushers.push(gusherRecord)
+          if (info.gusher.splats) {
+            gusherRecord.splats = buildSplats(model, mesh.position, info.gusher.splats, this)
+          }
         }
       }
       // Omens: nodes hidden until a set time after the station lights, then

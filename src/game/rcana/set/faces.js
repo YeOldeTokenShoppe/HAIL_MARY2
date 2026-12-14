@@ -63,7 +63,7 @@ export const FACES = [
     // Separate the trigger from its payout; the title has its own alignment.
     ability: "When you light a candle,\nbank 25 Prosperity.",
     // A Trader speaks; the quotation follows the rules and flourish.
-    flavor: "The Lord provides. I merely set the rate.",
+    flavor: "The lack of money is the root of much evil. Tech billionaires excepted.",
     printed: {},
   },
   {
@@ -74,7 +74,7 @@ export const FACES = [
     rarity: "Uncommon",
     // A Calamity narrates (the line follows the rule).
     ability: "The target banks at most 75\nfrom a single card.",
-    flavor: "The market only ever remembers one direction.",
+    flavor: "Everyone’s a long-term investor now.",
     printed: {},
   },
   {
@@ -86,7 +86,7 @@ export const FACES = [
     // An Asset's line says what it sells for; the boxes print value (100)
     // and cost (3), so the text carries the cash option.
     ability: "Sell for 5 coins,\nor bank 100 Prosperity.",
-    flavor: "It only goes up, until the day it does not.",
+    flavor: "The future is bright. The earnings are pending.",
     printed: {},
   },
   {
@@ -99,7 +99,7 @@ export const FACES = [
     // Keep the new threshold and the comparison on two balanced lines.
     ability: "Your gambles moon on 4+\ninstead of 5+.",
     // A Trader speaks; the quotation follows the rules and flourish.
-    flavor: "I have buried two husbands and a bear market, mijo.",
+    flavor: "I believe in taking chances. Preferably yours.",
     printed: {},
   },
   {
@@ -133,7 +133,7 @@ export const FACES = [
     number: 18,
     rarity: "Uncommon",
     ability: "When you light a candle,\ndraw a card.",
-    flavor: "A prayer for every bead. An answer in every hand.",
+    flavor: "An intercession for your portfolio.",
     printed: {},
   },
   {
@@ -144,7 +144,7 @@ export const FACES = [
     number: 19,
     rarity: "Uncommon",
     ability: "Whenever any player sells an Asset,\ncollect +3 coins.",
-    flavor: "Even the dead take their cut.",
+    flavor: "A good head for business.",
     printed: {},
   },
   {
@@ -158,7 +158,7 @@ export const FACES = [
     // simulator's line; the trigger and the payout on their own lines.
     ability: "In good standing, each unsold Asset counts\ntoward your billion at sale price plus $50M.",
     // A Trader speaks, so the line prints as a quotation.
-    flavor: "I don't sell. I tell.",
+    flavor: "In a dance-off, narrative beats numbers every time.",
     printed: {},
   },
   {
@@ -185,7 +185,7 @@ export const FACES = [
     // and cost (2); the text carries the cash option and the gamble.
     ability: "Sell for 4 coins, or roll:\n5+ banks 125 Prosperity, else zero.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "To the moon, or to nothing. Never in between.",
+    flavor: "How I Learned to Love the Hype",
     printed: {},
   },
   {
@@ -224,7 +224,7 @@ export const FACES = [
     // The toss and what it buys; the design's line is a simulator's.
     ability: "Toss in 2 Liquidity: your Hail Mary\nodds rise one step, past the shrine's three.",
     // A Grace narrates; the line follows the rule.
-    flavor: "Every coin sinks. Every wish floats.",
+    flavor: "The original liquidity pool.",
     printed: {},
   },
   {
@@ -250,7 +250,7 @@ export const FACES = [
     // The design's line is already a card's length; printed as is.
     ability: "Assets you buy cost 1 less.",
     // A Trader speaks; the quotation follows the rules and flourish.
-    flavor: "Oil's where you drill, not where they tell you.", // gold and dig until 2026-11-26
+    flavor: "When they say ‘running out,’ I hear ‘going up.’", // gold and dig until 2026-11-26
     printed: {},
   },
   {
@@ -289,7 +289,7 @@ export const FACES = [
     // and cost (3), so the text carries the cash option and the gem price.
     ability: "Sell for 5 coins, or bank 100 —\n250 while three candles burn.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "Worth exactly what the next buyer says it is.",
+    flavor: "The quest is eternal. The supply is limited.",
     printed: {},
   },
   {
@@ -315,7 +315,7 @@ export const FACES = [
     // and cost (5), so the text carries the cash option and the bear-proofing.
     ability: "Sell for 8 coins, or bank 150 Prosperity.\nBear Market cannot cap it.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "They are not making any more of it.",
+    flavor: "The first and last refuge of the portfolio.",
     printed: {},
   },
   // Treasure Map left the set on 2026-11-26. Its face, kept:
@@ -340,7 +340,7 @@ export const FACES = [
     // and cost (3); the text carries the cash option and the gamble.
     ability: "Sell for 3 coins, or roll:\n3+ gushes 175 Prosperity, else 25.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "Every dry hole was a sure thing on paper.",
+    flavor: "Yesterday’s dirt. Tomorrow’s dynasty.",
     printed: {},
   },
   {
@@ -351,8 +351,8 @@ export const FACES = [
     rarity: "Rare",
     // An Asset since 2026-11-15: the boxes print value (100) and cost (3).
     // The caption painted on the car is the card's title now, so the rules line no longer opens with it.
-    ability: "Ride or die: your Assets stay with you.\nThe Whale and The Wheel pass you by.",
-    flavor: "Nobody gets out of the car.",
+    ability: "Your Assets stay with you.\nThe Whale and The Wheel pass you by.",
+    flavor: "Our Lady. Your ride or die.",
     printed: {},
   },
   {
@@ -363,7 +363,7 @@ export const FACES = [
     rarity: "Uncommon",
     // A Calamity narrates (the line follows the rule).
     ability: "The target pays 1 to the bank\nat the start of each turn.",
-    flavor: "He always finds the door. He never knocks.",
+    flavor: "Your success has not gone unnoticed.",
     printed: {},
   },
   {
@@ -386,7 +386,7 @@ export const FACES = [
     rarity: "Uncommon",
     // A Calamity narrates (the line follows the rule).
     ability: "Everyone holding 8 or more Liquidity\nloses a quarter of it.", // a quarter since Playtest 3 (RULES.crash 0.25); the line said half until 2026-11-23
-    flavor: "The bottom is wherever the last bid was.",
+    flavor: "Going down. Skipping floors.",
     printed: {},
   },
   {
@@ -447,7 +447,7 @@ export const FACES = [
     // and cost (2); the text carries the cash option and the yield.
     ability: "Sell for 3 coins, or bank 50 Prosperity.\nWhile held: collect 1 Liquidity each turn.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "It never soars. It never has to.", // "It never moons" until 2026-12-07, when the Stablecoin became the Money Market
+    flavor: "Wealth building, like clockwork.", // "It never moons" until 2026-12-07, when the Stablecoin became the Money Market
     printed: {},
   },
   {
@@ -461,7 +461,7 @@ export const FACES = [
     // catch (until 2026-11-26 an Event discarded it; Dividend Stock simply pays).
     ability: "Collect 2 Liquidity at the start of your turn.",
     // An Asset narrates, so the flavor follows the rule unquoted.
-    flavor: "It pays you to do nothing. Most people can't.", // DRAFT (2026-11-26)
+    flavor: "Reliable yields, season after season.",
     printed: {},
   },
   {
@@ -487,7 +487,7 @@ export const FACES = [
     // A Calamity narrates (the line follows the rule). The design: the seated
     // Trader loses 5 Credibility when it breaks, then 2 more each turn until cleared.
     ability: "Until cleared, the seated Trader\nloses 5 Credibility now, then 2 each turn.",
-    flavor: "The ink was dry before the story was.",
+    flavor: "Not all publicity is good when your reputation is your stock-in-trade.",
     printed: {},
   },
   {
@@ -510,7 +510,7 @@ export const FACES = [
     // A Calamity narrates (the line follows the rule). The design: each player's
     // most valuable Asset is scrapped for 1 Liquidity (every Tech Stock, until 2026-11-23).
     ability: "Each player’s most valuable Asset is wrecked:\nits holder scraps it for 1 Liquidity.",
-    flavor: "The next big thing is a pile by the road.",
+    flavor: "Once valued by potential. Now valued by weight.",
     printed: {},
   },
   {
@@ -523,7 +523,7 @@ export const FACES = [
     // played from the hand), so the printed line is written here.
     ability: "Bank 150 Prosperity.",
     // An Event narrates; the line follows the rule.
-    flavor: "Held close enough, any coin is the moon.",
+    flavor: "Fortune is a matter of perspective.",
     printed: {},
   },
   {
@@ -537,7 +537,7 @@ export const FACES = [
     // code-drawn frame prints TRINITY_TEXT.holyroller (set/trinity.js) over it (2026-12-02).
     ability: "She rolls through: every player\ndraws a card and collects 1 Liquidity.",
     // An Event narrates; the line follows the rule.
-    flavor: "She stops for nobody and leaves nobody out.",
+    flavor: "Expect sudden shifts in direction.",
     printed: {},
   },
   {
@@ -551,7 +551,7 @@ export const FACES = [
     // effect alone.
     ability: "Every player shuffles their hand\ninto their deck and draws that many.",
     // An Event narrates; the line follows the rule.
-    flavor: "Every screen shows her. None of them agree.",
+    flavor: "Sufficiently advanced technology or a miracle? You decide.",
     printed: {},
   },
   {
@@ -566,7 +566,7 @@ export const FACES = [
     // code-drawn frame prints TRINITY_TEXT.fuego (set/trinity.js) over it (2026-12-02).
     ability: "She rides the fire horse through the market:\nevery player banks 75 Prosperity.",
     // An Event narrates; the line follows the rule.
-    flavor: "Everything she rides through catches.",
+    flavor: "To tame the market, know the nature of the beast.",
     printed: {},
   },
   {
@@ -579,7 +579,7 @@ export const FACES = [
     // The candle and who it brings back; the design's line is a simulator's.
     ability: "Light a candle. One of your rival's Assets waits:\nit cannot be sold on their next turn.", // its second line since 2026-12-03 (it brought a discredited Trader back until the cut list)
     // A Grace narrates; the line follows the rule.
-    flavor: "No one is left in the fire for good.",
+    flavor: "Poor planning. Long penance.",
     printed: {},
   },
   // Enigma Machine left the set on 2026-11-26. Its face, kept:
@@ -752,7 +752,7 @@ export const FACES = [
     // A Relic equips; the printed line is the design's upkeep heal.
     ability: "Inked devotion: at the start of your turn,\nyour seated Trader regains 1 Credibility.",
     // A Relic narrates; the line follows the rule.
-    flavor: "It does not wash off. Neither does she.",
+    flavor: "Universally beloved icon.",
     printed: {},
   },
   {
@@ -779,7 +779,7 @@ export const FACES = [
     // table it burns for the round, and the code-drawn frame prints TRINITY_TEXT.godcandle over this line (2026-12-02).
     ability: "Until your next turn,\nevery Asset sold pays 100 more.",
     // An Event narrates; the line follows the rule.
-    flavor: "One wick, and the whole sky bought in.",
+    flavor: "The heavens opened. The shorts closed.",
     printed: {},
   },
   {
@@ -1001,7 +1001,7 @@ export const FACES = [
     // line (3 coins, or 50 Prosperity) was no choice at all.
     ability: "Take 5 coins now, or put it in trust:\nfive rounds on, bank 100 Prosperity.",
     // An Event narrates; the line follows the rule.
-    flavor: "He left you the key. He kept the lock.",
+    flavor: "Where there’s a will, there are conditions.",
     printed: {},
   },
   {
@@ -1013,7 +1013,7 @@ export const FACES = [
     // A Calamity narrates (the line follows the rule). Playtest 3 idiom (2026-11-23): Credibility is two
     // states, so the old "loses 4 Credibility" is one strike on everyone at the table, the caster included.
     ability: "The fall: every seated Trader takes\na strike, yours included.",
-    flavor: "Everything has a melting point.",
+    flavor: "Fly high. Fall hard.",
     printed: {},
   },
   {
@@ -1027,7 +1027,7 @@ export const FACES = [
     // The tab already says "Until cleared", so the line does not repeat it. It is EVERYTHING the target collects
     // (a Trader's pay, sales, Event payouts), not only income; and what is trapped comes back when it is cleared.
     ability: "Everything the target collects goes under this card.\nWhen cleared, the pile is theirs.",
-    flavor: "The font is blessed. The lock is not.",
+    flavor: "Deposits welcome. Withdrawals, not so much.",
     printed: {},
   },
   {
@@ -1053,7 +1053,7 @@ export const FACES = [
     // lights a candle). DRAFT line.
     ability: "Feast day: every player lights a candle.",
     // An Event narrates; the line follows the rule. DRAFT.
-    flavor: "Nobody asks who is paying.",
+    flavor: "The food was rich. So were the guests.",
     printed: {},
   },
   {
@@ -1078,7 +1078,7 @@ export const FACES = [
     // Played when the market offers less than the price on a sale: the sale fills at the price. DRAFT lines.
     // 2026-12-07: "the printed price" became "an Asset's price". The sale fills at the price (the valuation, moved by the round's market), not at the printed number.
     ability: "When the market offers less than\nan Asset's price, sell at the price.",
-    flavor: "I can wait. The market cannot.",
+    flavor: "My price is firm. My afternoon is free.",
     printed: {},
   },
   {
@@ -1091,7 +1091,7 @@ export const FACES = [
     // A Grace goes to the shrine; the line is the candle and what it buys (pt3-sim: then draw). DRAFT line.
     ability: "Light a candle, then draw a card.", // the tab already says where it goes
     // A Grace narrates; the line follows the rule. DRAFT.
-    flavor: "Burns for a week. Asks for a lifetime.",
+    flavor: "Praying for the next candle to be green.",
     printed: {},
   },
   {
@@ -1141,7 +1141,7 @@ export const FACES = [
     // design's: she rides along and costs no slot. DRAFT line.
     ability: "An apparition for the road.\nShe takes no Relic slot.",
     // A Relic narrates; the line follows the rule. DRAFT.
-    flavor: "Eyes on the road. Hers, not yours.",
+    flavor: "Recalculating your salvation.",
     printed: {},
   },
   {
@@ -1154,7 +1154,7 @@ export const FACES = [
     // A Relic equips; the line is the design's: a one-use shield against a Calamity. DRAFT line.
     ability: "A shield, not a cure: discard it\nto cancel a Calamity as it lands.",
     // A Relic narrates; the line follows the rule. DRAFT.
-    flavor: "It burns. It has always burned.",
+    flavor: "This flame is your friend.",
     printed: {},
   },
   {
@@ -1208,7 +1208,7 @@ export const FACES = [
     // two are kept the same. DRAFT line.
     ability: "Everyone heads for the exit. A bear market: this\nround, every Asset sells for $50M less.",
     // A Fate narrates; the line follows the rule. DRAFT.
-    flavor: "The door is the same size it always was.",
+    flavor: "Everyone had an exit strategy. It was the same one.",
     printed: {},
   },
   {
@@ -1246,7 +1246,7 @@ export const FACES = [
     // A Fate; the line is the design's: 2 Liquidity, in money (MONEY_UNIT 10), to every player who holds an Asset. DRAFT line.
     ability: "Every player holding an Asset\ncollects $20M.",
     // A Fate narrates; the line follows the rule. DRAFT.
-    flavor: "Nobody asks who packed the chutes.",
+    flavor: "The winds shift in your favor.",
     printed: {},
   },
   {
@@ -1269,8 +1269,7 @@ export const FACES = [
     rarity: "Common",
     // An Opportunity that takes no action: a candle, and a second for whoever is behind. The design's line, broken for the frame.
     ability: "Bonus play: light a candle. If your rival\nhas more cash than you, light two.", // "Bonus play" since 2026-12-04 (it said "No action")
-    // DRAFT: Michelle's to change.
-    flavor: "There are no atheists in a bear market.",
+    flavor: "Followed every signal. Lost the plot.",
     printed: {},
   },
   {
@@ -1334,7 +1333,7 @@ export const FACES = [
     // the safe haven (design: haven). DRAFT line.
     ability: "Safe haven: a bear market raises\nits price instead of lowering it.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
-    flavor: "Heavy, dull, and never once sorry.",
+    flavor: "The oldest answer to the newest crisis.",
     printed: {},
   },
   {
@@ -1347,7 +1346,7 @@ export const FACES = [
     // the cash option and the gamble (design: gambleOn 6, a 7 or 8 wins). DRAFT line.
     ability: "Sell her for $30M, or race her:\na 7 or 8 wins $350M, else nothing.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
-    flavor: "Bred to run. Fed on hope.",
+    flavor: "A magnificent way to turn money into suspense.",
     printed: {},
   },
   {
@@ -1360,7 +1359,7 @@ export const FACES = [
     // the one condition (design: bullOnly). DRAFT line.
     ability: "Priceless until someone is buying:\nit can only be sold in a bull market.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
-    flavor: "Worth whatever the last fool paid.",
+    flavor: "Beauty is in the eye of the affluent.",
     printed: {},
   },
   {
@@ -1386,7 +1385,7 @@ export const FACES = [
     // the one protection (design: diversified). DRAFT line.
     ability: "Diversified: Rug Pull and Tech Wreck\ncannot take it.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
-    flavor: "A little of everything, and nothing to brag about.",
+    flavor: "Slow and steady owns the race.",
     printed: {},
   },
   // PORK BELLIES, off the set since 2026-12-12 (Forex has its design, its number and its place). Its face as it was, kept
@@ -1413,7 +1412,7 @@ export const FACES = [
     // The text carries the swing (design: swing), shortened for the frame. DRAFT line.
     ability: "Exchange rate: $150M on every second\nround you hold it. $50M in between.",
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT, for Michelle to change.
-    flavor: "Strong today. Ask again tomorrow.",
+    flavor: "Currencies move in currents.",
     printed: {},
   },
 ];
