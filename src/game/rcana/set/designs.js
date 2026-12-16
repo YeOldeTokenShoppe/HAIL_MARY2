@@ -63,13 +63,18 @@ export const DESIGNS = [
   D('tech', 'Tech Stock', 'asset', 3, { cash: 5, pros: 100, tech: true }),
   // The degen asset, and the only gamble: sell safe for cash, or roll the die for
   // Prosperity. (Was two cards — Meme Coin's body with Shitcoin's upside.)
-  D('meme', 'Meme Coin', 'asset', 2, { cash: 4, pros: 125, gamble: true, text: 'Sell for Prosperity: a die decides — 5+ moons for 125, else zero' }),
+  D('meme', 'Meme Coin', 'asset', 1 /* $20M until 2026-12-14 */, { cash: 0.5 /* the safe sale, $5M: a loss (it was $40M) */, pros: 250 /* $125M */, gamble: true, gambleOn: 7 /* an 8 only (6 or more until 2026-12-14) */, text: 'Sell for Prosperity: a die decides — 5+ moons for 125, else zero' }),
   // Collectibles — the flip that pays in standing more than in cash.
   // Slow and safe: the one pile The Bear cannot cap.
-  D('realestate', 'Real Estate', 'asset', 5, { cash: 8, pros: 150, bearProof: true, text: 'While held, immune to The Bear' }),
+  D('realestate', 'Real Estate', 'asset', 6 /* $50M, target $150M until 2026-12-14 */, { cash: 8, pros: 120, bearProof: true, text: 'While held, immune to The Bear' }),
   // The old Moneda's job — a trickle of income — on a coin that holds its value.
-  D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 50, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
-  D('bluechip', 'Blue Chip', 'asset', 6, { cash: 10, pros: 250 }),
+  D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 30 /* $50M until 2026-12-14 */, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
+  // RISK AND REWARD (2026-12-14; Michelle: "It doesn't really make sense that 'Blue Chip' costs 60M if its valuation is 250M", then "Let's match
+  // risk and profit potential" and "Usually Meme Coin is going to lose money as are all the speculative assets"). Safe Assets pay least,
+  // growth Assets more, speculative most on the rare win, and most speculative buys lose money. Measured in pt3-trial-assets.mjs (the
+  // General shuffle, each Trader against The Octobot): safe +$70M to +$107M a purchase, growth +$105M to +$139M, speculative most often a
+  // loss (Meme Coin 64% of the time). Each card's numbers before are beside it.
+  D('bluechip', 'Blue Chip', 'asset', 8, { cash: 10, pros: 150, bearProof: true, text: 'A bear market does not lower its price' }), // $60M, target $250M, no protection
   D('grail', 'Grail Card', 'asset', 3, { set: 'collector', cash: 5, pros: 100, gem: 250, text: 'Gem mint: valued at 250 while you hold three lit candles' }),
   D('rideordie', 'Classic Car', 'asset', 3, { set: 'collector', apparition: true, cash: 4, pros: 100, text: 'While the Classic Car is in your portfolio, your Assets stay with you — the Whale and the Wheel pass you by' }), // Classic Car since 2026-11-25 (Ride or Die before; the key and the face id keep that name) // titled The Lowrider until 2026-11-21
   // The Rooster left this set on 2026-11-21 (a card of the traditional lotería deck, reserved for that edition).
@@ -79,10 +84,10 @@ export const DESIGNS = [
   // D('vaca', 'La Vaca', 'asset', 3, { cash: 6, pros: 75, income: 1, text: 'Milk: collect 1 at the start of your turn — or sell her for meat, 6 Liquidity' }),
   // The Avocado left this set on 2026-11-21 (kept for the Lotería edition). The Prediction Market took its number and its place in the Degen deck.
   // D('aguacate', 'El Aguacate', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Green gold: ripe on the second round, worth 150. Green before, 50 — then it rots, 50 less each round' }),
-  D('cava', 'La Cava', 'asset', 3, { cash: 3, pros: 50, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
+  D('cava', 'La Cava', 'asset', 3, { cash: 3, pros: 75 /* $50M until 2026-12-14 */, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
   D('bono', 'Savings Bond', 'asset', 2, { cash: 2, pros: 25, grow: 25, bearProof: true, text: 'Grandmother’s gift: worth 25 more each round held, and immune to The Bear' }),
   D('plata', 'La Plata', 'asset', 3, { set: 'metals', cash: 3, pros: 125, silver: true, text: 'Flight to safety: in a Flash Crash you lose nothing, and bank 25' }),
-  D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 75, perp: true, text: 'Leverage: valued at double — but a Bear Market played on you while it is held liquidates it' }),
+  D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 100 /* $75M until 2026-12-14 (the card prints double) */, perp: true, text: 'Leverage: valued at double — but a Bear Market played on you while it is held liquidates it' }),
   // Events you CALL: played from the hand for their cost, banked on the spot —
   // where the other Events fire the moment they are drawn. `played` is the flag.
   D('bull', 'Bull Run', 'event', 2, { pros: 100, played: true }),
@@ -134,7 +139,7 @@ export const DESIGNS = [
   // D('virtue', 'The Virtue Signal', 'hazard', 2, { text: 'Performative piety: their candles add no winning faces to the Hail Mary until cleared' }),
   // Hellfire: a spiritual lock, not damage. Prayers do not leave hell. (Keeps
   // its Spanish name in the English row by the user's choice, like the apparitions.)
-  D('infierno', 'El Infierno', 'hazard', 3, { text: 'Hellfire: they cannot attempt the Hail Mary or offer a Grace until cleared' }),
+  D('infierno', 'El Infierno', 'hazard', 3, { text: 'Hellfire: they cannot ask Our Lady for her Favor or offer a Grace until cleared' }),
   D('rug', 'Rug Pull', 'hazard', 3, { hit: true, text: 'Your rival discards the Asset they bought most recently' }),
   // Paper Hands (2026-11-21): a condition. Each turn it stays, its victim sells the Asset they bought most
   // recently (the same Asset a Rug Pull would take) at its cash price, the lower of its two. Cleared by
@@ -185,7 +190,7 @@ export const DESIGNS = [
   // Not your keys, not your coins: self-custody. (A Remedy until 2026-11-20; it cleared Rug Pull.)
   // The Keys left the set on 2026-11-21, merged with The Audit into The Talisman (below). Design, face and art kept.
   // D('keys', 'The Keys', 'artifact', 2, { wards: ['hack', 'scam'], text: 'Quantum Hack and Exit Scam cannot be played on you', printName: 'Las Llaves' }),
-  D('rosary', 'The Rosary Beads', 'artifact', 2, { text: 'Your candles do not burn when you pray the Hail Mary. When you light a candle, draw a card', printName: 'El Rosario' }),
+  D('rosary', 'The Rosary Beads', 'artifact', 2, { text: 'Your candles do not burn when you ask for Our Lady’s Favor. When you light a candle, draw a card', printName: 'El Rosario' }),
   // Intercepted traffic: the market's message is decoded before it is sent.
   // Enigma Machine left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('enigma', 'Enigma Machine', 'artifact', 2, { text: 'Intercept: when an Event fires on your draw, discard the Machine — the Event is cancelled for everyone', printName: 'El Enigma' }),
@@ -267,8 +272,8 @@ export const DESIGNS = [
   D('visitor', 'The Visitor', 'grace', 1, { apparition: true, visit: true, text: 'To the shrine: light a candle. Then choose: she arrives (draw two cards) or she departs (take a card back from your discard pile)' }),
   // Coin-Op Confession (The Confession until 2026-11-21, when its art arrived: a coin-operated booth with a robot confessor).
   D('confession', 'Coin-Op Confession', 'grace', 1, { savingGrace: 3, text: 'To the shrine: light a candle, and your seated Trader returns to good standing, even under a Scandal. The Inferno cannot stop it, and it lifts The Inferno', printName: 'La Confesión' }),
-  D('fountain', 'The Fountain', 'grace', 2, { apparition: true, text: 'Toss in 2 Liquidity: your Hail Mary odds rise one step, even past the shrine’s three', printName: 'La Fuente' }),
-  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Offer it to a rival: if they accept, they keep it (worth 50 Prosperity) and you light a candle — your Hail Mary odds rise', printName: 'La Rosa' }),
+  D('fountain', 'The Fountain', 'grace', 2, { apparition: true, text: 'Toss in 2 Liquidity: your odds of Our Lady’s Favor rise one step, even past the shrine’s three', printName: 'La Fuente' }),
+  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Offer it to a rival: if they accept, they keep it (worth 50 Prosperity) and you light a candle — your odds of her Favor rise', printName: 'La Rosa' }),
   // Locations — places you build. One stands per player, takes no Relic slot, is never sold.
   D('nacimiento', 'The Nativity', 'location', 2, { text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
   D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', printName: 'La Catedral' }),
@@ -306,22 +311,22 @@ export const DESIGNS = [
   //   ripe         The Avocado's old rule: $50M, then $150M on the second round held, then $50M less each round
   //   swing        Forex (2026-12-12): its printed valuation, and this many $M on every second round held (the 2nd, 4th, 6th...). It never spoils
   //   bullOnly     it can only be sold in a round when the market adds to sale prices
-  D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 100, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
-  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 75, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
-  D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 25, income: 2, junk: 1, text: 'At the start of your turn, roll the die: on a 1 it defaults and is discarded. Otherwise, collect $20M' }),
+  D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 80 /* $100M until 2026-12-14 */, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
+  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 60 /* $75M until 2026-12-14 */, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
+  D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 50 /* $25M until 2026-12-14 */, income: 2, junk: 2 /* a 1 until 2026-12-14 */, text: 'At the start of your turn, roll the die: on a 1 or 2 it defaults and is discarded. Otherwise, collect $20M' }),
   // FOREX (2026-12-12; Michelle: "i'd like to replace Pork Bellies with another asset", then "What about Forex?"). The card that was Pork Bellies:
   // the same key, number (69), cost and place in Degen, with a new name, a new face (faces.js: "forex") and the rot taken out of its rule. A
   // currency does not spoil, so its rate swings: the peak comes round again (`swing`; pt3-sim.js baseProsOf). Pork Bellies, as it was, on file:
   // D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
   D('porkbellies', 'Forex', 'asset', 3, { cash: 2, pros: 50, swing: 150, text: 'Exchange rate: worth $150M on every second round you hold it; $50M in between' }),
   D('fineart', 'Fine Art', 'asset', 5, { set: 'collector', cash: 5, pros: 300, bullOnly: true, text: 'It can only be sold in a bull market' }),
-  D('racehorse', 'Racehorse', 'asset', 3, { venue: { location: 'predict', n: 1 }, cash: 3, pros: 350, gamble: true, gambleOn: 6, text: 'Sell her for $30M, or race her: on a 7 or 8 she wins $350M, else nothing' }),
+  D('racehorse', 'Racehorse', 'asset', 3, { venue: { location: 'predict', n: 1 }, cash: 1 /* $30M until 2026-12-14: a sale at a loss now */, pros: 350, gamble: true, gambleOn: 6, text: 'Sell her for $10M, or race her: on a 7 or 8 she wins $350M, else nothing' }),
   // Hail Mary Prospecting Co. — three claims:
   // the map leads somewhere (cards), the mine pays the longer you dig, the well is a wildcat.
   // The Mother Lode (The Mine until 2026-11-21): the heap of ore reads as Our Lady, mantle and rays, a happy
   // accident in the art. Named for it, it is an apparition: playing it is witnessing her. (The key stays `mine`.)
-  D('mine', 'The Mother Lode', 'asset', 4, { apparition: true, cash: 4, pros: 75, grow: 25, text: 'Each round held, worth 25 more Prosperity' }),
-  D('oil', 'Oil Field Claim', 'asset', 3, { cash: 3, pros: 175, gamble: true, gambleOn: 3, bust: 25, text: 'Sell for Prosperity: a die decides — 3+ gushes for 175, else it runs dry for 25' }),
+  D('mine', 'The Mother Lode', 'asset', 4, { apparition: true, cash: 4, pros: 100 /* $75M until 2026-12-14 */, grow: 25, text: 'Each round held, worth 25 more Prosperity' }),
+  D('oil', 'Oil Field Claim', 'asset', 3, { cash: 1 /* $30M until 2026-12-14 */, pros: 225 /* $175M */, gamble: true, gambleOn: 5 /* 6 or more (4 or more until 2026-12-14) */, bust: 10 /* $25M */, text: 'Sell for Prosperity: a die decides — 3+ gushes for 175, else it runs dry for 25' }),
   D('semilla', 'Seed Round', 'event', 1, { pros: 150, bloom: 4, played: true, text: 'Plant it: four rounds on, it blooms — bank 150' }),
   // Events: the market's own voice. They fire the moment they are drawn, hit the whole
   // table, then the drawer draws a replacement card. Nobody chooses an Event.
@@ -445,6 +450,56 @@ export const SYNERGY_GLYPHS = {
 // 0% to 1% opaque where the initials sit, and 28% or more on every other card), so their medallion was initials with a scrap of
 // art at its edge: these show their initials alone, on the card frame and on the table. By face id. A card with no subject
 // layer at all (Connor) needs no entry. After new art for one of the four, take it off this list and look at its medallion.
+// THE THREE KINDS OF ASSET (2026-12-14). Michelle, after a test player who knew nothing about investing was "confused and discouraged":
+// "the coach should explain how the assets are categorized", and "should we also give some visual indicators of the assets based on their
+// risk category?" Each Asset is SAFE (earns a little, reliably: protected or steady), GROWTH (earns more, and the market can hurt it) or
+// SPECULATIVE (usually loses money, now and then pays big), as the numbers were set (RISK AND REWARD, above). The word and its colour print
+// on the Asset's tab, where "Invest" was (cardFace.js); the table, the Rules and the guided game's Coach say the same.
+export const RISK = {
+  safe: { word: 'Safe', color: '#2f6a3f', say: 'earns a little, reliably' },
+  growth: { word: 'Growth', color: '#8a5a12', say: 'earns more, but the market can hurt it' },
+  speculative: { word: 'Speculative', color: '#8e2a2a', say: 'usually loses money, now and then pays big' },
+};
+export const ASSET_RISK = {
+  bono: 'safe', stablecoin: 'safe', jardin: 'safe', index: 'safe', goldbar: 'safe', realestate: 'safe', bluechip: 'safe',
+  tech: 'growth', cava: 'growth', mine: 'growth', rideordie: 'growth', plata: 'growth', grail: 'growth', porkbellies: 'growth',
+  meme: 'speculative', racehorse: 'speculative', oil: 'speculative', perp: 'speculative', junk: 'speculative', fineart: 'speculative',
+};
+// WHAT THE WORDS MEAN (2026-12-15; Michelle: "provide definitions/explanations for certain card types like 'limit order' or 'short'. Any
+// investing terms that a non-trader might not know, including 'god candle'", and of the list: "short and informative"). Keyed by face id.
+// Printed under the card's name like a dictionary entry (RcanaCard3), and shown larger when the card is enlarged on the table.
+export const DEFINE = {
+  'el-toro': 'a stretch when prices keep rising',
+  'el-oso': 'a stretch when prices keep falling',
+  'blue-chip': 'stock in a big, long-trusted company',
+  'meme-coin': 'a crypto coin driven by jokes and hype',
+  'the-whale': 'an investor big enough to move prices alone',
+  'seed-round': 'a startup’s first money from investors',
+  'flash-crash': 'prices plunging in minutes, then bouncing back',
+  'rug-pull': 'creators vanish with investors’ money',
+  'stablecoin': 'a safe fund that pays steady interest',
+  'yield-farm': 'a stock that pays you part of its profits',
+  'short-squeeze': 'a rising price forces short sellers to buy, driving it higher',
+  'god-candle': 'one huge green bar on a price chart',
+  'the-perp': 'borrowed money that multiplies gains and losses',
+  'limit-order': 'an order to trade only at a price you set',
+  'the-short': 'a bet that a price will fall',
+  'stop-loss': 'an order to sell before a loss gets bigger',
+  'moral-hazard': 'taking risks because someone else pays for failure',
+  'liquidity-trap': 'when cheap money stops getting anyone to spend',
+  'black-swan': 'a rare shock nobody saw coming',
+  'the-sell-off': 'everyone selling at once, so prices drop',
+  'the-ponzi': 'early investors paid with newer investors’ money',
+  'the-stimulus': 'government money pumped into the economy',
+  'prediction-market': 'trading bets on what will happen',
+  'junk-bond': 'a high-interest loan to a shaky company',
+  'index-fund': 'one fund that owns a slice of the whole market',
+  'forex': 'trading one country’s money for another’s',
+  'savings-bond': 'a safe government loan that grows slowly',
+  'tech-wreck': 'tech stocks crashing together',
+  'fire-horse': 'the emotions that move markets',
+  'collectibles': 'the rare card every collector wants',
+};
 export const MEDAL_INITIALS = ["savings-bond"]; // "garth-raider", "octobot", "the-short" until 2026-12-13: FACE_FOCUS (below) frames them from their card art
 // FRAMED FROM THE CARD (2026-12-13). Michelle: "The assets with synergy traders need fixed so that the small round image is maximally
 // visible. Some of the cards feature the first name letter, and some show a full body image instead of a head shot." A medallion
@@ -475,3 +530,7 @@ export const titleOf = (d) => (EDITION === "loteria" ? loteriaTitleOf(d) : ENGLI
 // (The Sacred Heart and The Bell were on this list; on 2026-11-20 both were kept in this set for good.
 // The Burro, not a traditional lotería card but made for that edition, left the set the same day.)
 export const LOTERIA_RESERVED = ["diablito", "rose", "skull"]; // El Gallo was the fourth; it left the set on 2026-11-21
+
+// Each Asset carries its kind (THE THREE KINDS OF ASSET, above) as `risk`, for the engine: Our Lady's Favor pays off the speculative ones
+// (2026-12-15, OUR LADY'S FAVOR, pt3-sim.js).
+for (const d of DESIGNS) if (ASSET_RISK[d.key]) d.risk = ASSET_RISK[d.key];

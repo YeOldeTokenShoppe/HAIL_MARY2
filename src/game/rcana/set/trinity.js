@@ -136,12 +136,12 @@ export const TRINITY_TEXT = {
   prospector: "Assets you buy cost $20M less.",
   garth: "In a bear market, your Assets' prices rise instead of fall.", // "…sell for more instead of less" until 2026-12-13: no line promises a sale
   general: "When a Calamity fails against your Nerve, collect $10M.",
-  bot: "Goes first. Opens with eight cards and holds eight. No religious observances: sells a Grace for $30M.", // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
+  bot: "Goes first. Opens with eight cards but holds only five.", // "No religious observances: sells a Grace for $30M." until 2026-12-16: it keeps the faith now // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
   // EUGENE (2026-12-07, twice). "At its sale price" became "at its valuation": the engine counts the valuation, which the market does not move
   // (paperValue). Then, with his move to Devotion: no premium, and an Asset counts a round after it is bought, when it could first be sold
   // (pt3-sim.js: PT3.unicornio, `tellAfter`). It read "at its valuation plus $25M" and counted on the spot.
-  unicornio: "Each unsold Asset counts toward your billion at its valuation, a round after you buy it.", // "In good standing," went on 2026-12-08: in scandal every special ability is off
+  unicornio: "Each unsold Asset counts toward your billion at its target, a round after you buy it.", // "at its valuation" until 2026-12-14 (TARGET) // "In good standing," went on 2026-12-08: in scandal every special ability is off
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset's price is $50M higher.", // "…sells for $50M more" until 2026-12-13, here and on the market cards below: the market moves the price, the die makes the offer
@@ -153,7 +153,7 @@ export const TRINITY_TEXT = {
   bear: "A bear market: this round, every Asset's price is $50M lower.",
   // THE GRAIL CARD (2026-12-07): its line came out of oneMoney as "Sells for $250M while three candles burn." The number on an Asset
   // is a valuation, and no card promises a sale (Michelle: "Let's update the Grail card wording"). The table prints this too.
-  grail: "Valued at $250M while three candles burn.",
+  grail: "Its target is $250M while three candles burn.", // "Valued at…" until 2026-12-15 (TARGET, not VALUATION, since 2026-12-14)
   realestate: "A bear market does not lower its price.", // it opened with "Sell it for $150M." until 2026-12-07: the number is where the market's offer starts, not what the card sells for
   // GROWTH (2026-12-03): The Cellar, the Savings Bond and The Mother Lode said "$25M more each round". The engine has always added it
   // every SECOND round (pt3-sim.js: baseProsOf), and every balance figure was measured that way, so for now the cards say what the
@@ -185,8 +185,11 @@ export const TRINITY_TEXT = {
   // an Asset of the rival's waits with the soul in the fire, and cannot be sold on their next turn.
   anima: "Light a candle. One of your rival's Assets waits: it cannot be sold on their next turn.",
   confession: "Light a candle. Your seated Trader returns to good standing, even under a Scandal. It lifts The Inferno, which cannot stop it.",
-  meme: "On sale, roll: 6+ moons for $125M, else zero. Or take the safe $40M.",
-  oil: "On sale, roll: 4+ gushes for $175M, else $25M. Or take the safe $30M.",
+  meme: "On sale, roll: an 8 moons for $250M, else zero. Or take the safe $5M.", // "6+ moons for $125M ... the safe $40M" until 2026-12-14 (RISK AND REWARD, designs.js)
+  racehorse: "Sell her for $10M, or race her: on a 7 or 8 she wins $350M, else nothing.",
+  junk: "At the start of your turn, roll: on a 1 or 2 it defaults and is lost. Otherwise, collect $20M.",
+  bluechip: "A bear market does not lower its price.",
+  oil: "On sale, roll: 6+ gushes for $225M, else $10M. Or take the safe $10M.", // "4+ gushes for $175M, else $25M ... the safe $30M" until 2026-12-14
   gallo: "Each turn, roll: an 8 collects $20M; a 1 kills him.",
   lottery: "At the start of each turn, roll: an 8 wins $150M, and the Ticket is spent.",
   // The odds are die faces, not coins: without this line oneMoney pins "3+" and "5+" as Liquidity pills.

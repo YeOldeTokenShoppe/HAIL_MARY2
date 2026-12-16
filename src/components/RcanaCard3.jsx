@@ -220,6 +220,7 @@ export function rcana3Model(data) {
     tab: cls === "Trader" ? data.abilityName || "Trader" : firesOnDraw ? "Market" : data.keyword || data.subClass || cls,
     text: TRINITY_TEXT[key] || oneMoney(data.ability, cls),
     flavor: data.flavor ? (data.flavorQuoted ? `“${data.flavor}”` : data.flavor) : null,
+    define: data.define || null, // what the name means (DEFINE, set/designs.js), printed under it
     collector: data.collector ? `${data.collector.number} / ${data.collector.of}` : null,
     apparition: !!design.apparition, // one of the cards with Our Lady's image: an eight-pointed star by the type line
     // The keyword badge at the head of the text box. An apparition wears Epiphany (Radi8 until 2026-11-26); a card with Saving Face (it may be given up
@@ -286,9 +287,11 @@ export function rcana3Model(data) {
     // THE WORD ON THE PLATE (2026-12-07, later; Michelle chose it over a "~", which "could be seen as a minus sign"): VALUATION, set
     // small over the number of every Asset but a gamble, whose number is what a roll pays. A price on the left and a bare, larger
     // number on the right read as buy and sell; the word says the right-hand one is what the market values the card at.
-    const caption = cls === "Asset" && mark?.kind !== "die" ? "Valuation" : null;
+    // TARGET (2026-12-14): "Valuation" until then. Michelle: "It doesn't really make sense that 'Blue Chip' costs 60M if its valuation is 250M." A valuation is
+    // what a thing is worth now, and you pay about that; the number is what it might fetch: a price target. The offer die lands over or under it.
+    const caption = cls === "Asset" && mark?.kind !== "die" ? "Target" : null;
     if (value) model.plate = { value, halo: false, ...(mark ? { mark } : null), ...(caption ? { caption } : null), label: sure ? `Pays $${value}M at once, or more in trust` : cls !== "Asset" ? `Pays $${value}M`
-      : mark?.kind === "die" ? `A roll of ${mark.need} or higher pays $${value}M` : mark?.kind === "time" ? `Valuation $${value}M to begin with: it changes while you hold it` : `Valuation $${value}M: where the market’s offer starts` };
+      : mark?.kind === "die" ? `A roll of ${mark.need} or higher pays $${value}M` : mark?.kind === "time" ? `Target $${value}M to begin with: it changes while you hold it` : `Target $${value}M: where the market’s offer starts` };
     // A MARKET REPORT'S NUMBER (2026-12-07): what the round adds to or takes from every sale, in the plate, where an Asset
     // prints its price, so the two add up at a glance. Bull green, bear red; The Holy Roller rolls for which.
     const move = !firesOnDraw ? null : key === "godcandle" ? GOD_CANDLE : MARKET[key] ?? (typeof design.market === "number" ? design.market : null);
@@ -1856,9 +1859,12 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
             <polygon fill={GILT} stroke={INK} strokeWidth="0.8" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.4; const a = (k * Math.PI) / 8 - Math.PI / 2; return `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`; }).join(" ")} />
           </svg>
         )}
-        <div style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 604 : 624, width: nameWidth, height: data.id === "feast" ? 72 : 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 604 : m.define ? 617 : 624, width: nameWidth, height: data.id === "feast" ? 72 : m.define ? 56 : 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <CardTitle name={data.id === "feast" ? "The Feast of\nPerpetual Profit" : m.name} width={nameWidth} style={{ ...(metal === "rainbow" || pearl ? giltText : { color: GILT }), WebkitTextStroke: metal === "rainbow" || pearl ? "0px" : "2px #fff8e8", paintOrder: "stroke fill", textShadow: metal === "rainbow" || pearl ? "none" : "0 2px 4px rgba(0,0,0,.7)" }} />
         </div>
+
+        {/* WHAT IT MEANS (2026-12-15): a dictionary line under the name, for a player who has never traded (DEFINE in set/designs.js). */}
+        {m.define && <p data-card-define style={{ ...abs, left: nameLeft, top: 676, width: nameWidth, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: BODY, fontStyle: "italic", fontSize: m.define.length > 50 ? 10 : m.define.length > 42 ? 11 : 12, lineHeight: 1, letterSpacing: "0.02em", color: "#e8cd8c", ...(fullArt ? ON_ART : null) }}>{m.define}</p>}
 
         {/* Bottom right: the seal over the collector number. */}
         <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 426, top: 608, width: 60, height: "auto", display: "block" }} />

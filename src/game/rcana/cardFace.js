@@ -418,6 +418,7 @@ import { LIQUIDITY_BOXES } from "./liquidityBox.js";
 export { RCANA_SET, RCANA_SET3, RCANA_SET as RCANA_DEMO, UNPRINTED, TYPE_CLASS } from "./set/index.js";
 import { RCANA_SET_SIZE } from "./set/index.js";
 import { HEADER_COLORS } from "./headerColors.js";
+import { ASSET_RISK, RISK, DEFINE } from "./set/designs.js";
 
 // The collector line sits in the gold margin under the inner border,
 // right-aligned with the cost/income coins.
@@ -486,12 +487,15 @@ export function toRcanaCard(card, overrides = {}) {
     abilityName: card.abilityName ?? null,
     // One primary body badge per card. Traders use their named ABIL80;
     // Assets use Invest; Event/Artifact badges describe usage or timing.
-    keyword: cls === "Trader" ? null : card.keyword ?? subtypeTemplate?.label ?? (cls === "Asset" ? "Invest" : null),
-    keywordColor: subtypeTemplate?.color || HEADER_COLORS[cls] || HEADER_COLORS.Artifact,
+    // An Asset's tab says what kind it is, in its colour (THE THREE KINDS OF ASSET, set/designs.js; "Invest" until 2026-12-14).
+    keyword: cls === "Trader" ? null : card.keyword ?? subtypeTemplate?.label ?? (cls === "Asset" ? (RISK[ASSET_RISK[card.designKey]]?.word || "Invest") : null),
+    keywordColor: (cls === "Asset" && RISK[ASSET_RISK[card.designKey]]?.color) || subtypeTemplate?.color || HEADER_COLORS[cls] || HEADER_COLORS.Artifact,
     traits: card.traits ?? [],
     // "19 / 80": the lotería number over the set size.
     collector: card.number != null ? { number: card.number, of: card.setSize ?? RCANA_SET_SIZE } : null,
     flavor: card.flavor ?? null,
+    // What the card's name means, for a player who has never traded (DEFINE in set/designs.js).
+    define: DEFINE[card.id] ?? null,
     // A person's flavor is quoted; all flavor follows the gameplay text.
     flavorQuoted: card.flavorQuoted ?? SPEAKING_CLASSES.includes(cls),
     halo: card.halo ?? card.grace ?? null,

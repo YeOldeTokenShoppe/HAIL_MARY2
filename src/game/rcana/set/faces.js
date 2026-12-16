@@ -222,7 +222,7 @@ export const FACES = [
     number: 25,
     rarity: "Uncommon",
     // The toss and what it buys; the design's line is a simulator's.
-    ability: "Toss in 2 Liquidity: your Hail Mary\nodds rise one step, past the shrine's three.",
+    ability: "Toss in 2 Liquidity: your odds of\nOur Lady’s Favor rise one step, past the shrine's three.",
     // A Grace narrates; the line follows the rule.
     flavor: "The original liquidity pool.",
     printed: {},
@@ -960,7 +960,7 @@ export const FACES = [
     number: 61,
     rarity: "Uncommon",
     // A Calamity narrates (the line follows the rule).
-    ability: "The target cannot attempt\nthe Hail Mary or offer a Grace.",
+    ability: "The target cannot ask for\nOur Lady’s Favor or offer a Grace.",
     flavor: "Nine circles. Good news: your guide has nine lives. Bad news: you don't.",
     printed: {},
   },
