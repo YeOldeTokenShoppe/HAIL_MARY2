@@ -1,6 +1,14 @@
-// El Diablito — art planes, far to near, plus the flame sheet in front.
-// See art/README.md for how a card's art file is laid out.
-import { ART_PLANES, FLAME3_REFLECTION } from "../artSpec.js";
+// El Diablito (Connor) — art planes, far to near, with the flame sheet as a
+// plane of its own at the very front. See art/README.md for how a card's art
+// file is laid out.
+//
+// The flame was an `fx` sheet (drawn over the frame, with FLAME3_REFLECTION
+// for its light) until 2026-12-16. The code-drawn frame (RcanaCard3) never
+// draws fx sheets, so the frame-3 face had no fire over the figure. It is an
+// ordinary layer now, which frame 3 clips at the window, and its light is a
+// `facets` roll, as on Sacred Heart. The first frame's face.webp was rendered
+// with the fx sheet and keeps that look.
+import { ART_PLANES } from "../artSpec.js";
 
 export default {
   // No `frame`: the plate follows the card's type (FRAME_BY_BOXES).
@@ -33,7 +41,7 @@ export default {
       offset: { x: 0, y: -1.0 },
     },
 
-    // A thrown coin, in front of everything — figure, frame and flame alike.
+    // A thrown coin, in front of the figure and the frame; the fire is ahead of it.
     // Authored
     // on the frame's own canvas, so scale 1 and no offset land it exactly
     // where it was drawn. It is deliberately NOT in register with the
@@ -45,26 +53,47 @@ export default {
       scale: 1,
       z: ART_PLANES.prop,
     },
-  ],
 
-  fx: [
+    // The fire. flame3.webp was drawn arch-up, and in the window, over the
+    // hair, that read as fire hanging from the ceiling. flame.webp (in this
+    // card's own folder, 2026-12-16) is that sheet on the card's canvas,
+    // turned 180 degrees so the heavy band is low with the tongues rising,
+    // and moved up 33.6% so the band sits just inside the window's foot
+    // (the window ends at 68%): fire climbing round the figure from below,
+    // the crescent now up the right, the tail at the left, the tuft right.
+    // To re-bake: resize flame3.webp to 1027x1424, rotate 180, paste it
+    // 33.6% of the height higher on a clear canvas, save as flame.webp.
+    //
+    // The TOPMOST plane, drawn last and ahead of the coin at FX_CEILING's
+    // edge, and screened so it reads as light. (Parallax clamps at about
+    // z 75, so past that a rung only sets the stacking order.) Frame 3
+    // clips it at the window; the die badge is chrome drawn over it.
+    //
+    // `facets`: the light rolls round the sheet, tongue to tongue. The
+    // patches are the sheet's own luminance peaks (the ten FLAME3_REFLECTION
+    // used), turned and shifted with it; in % of the layer, r in px of the
+    // card. cx, cy is the middle they all face away from. Nothing moves.
     {
       id: "flame",
-      // Drawn for this card: 612x850 at the card's own aspect, content
-      // stopping short of all four edges and of the banner below.
-      src: "/TCG/fx-overlays/flame3.webp",
+      // Over-scaled: the tail (left) and the crescent (right) run to the
+      // sheet's own edges, which the window's 3% margin hid at rest but not
+      // on tilt. At 1.08 those edges sit 4% past the card on either side.
+      scale: 1.08,
+      z: 126,
       blend: "screen",
-      opacity: 0.95,
-      // Nothing to trim: this sheet puts no ink below the window or at
-      // any edge, so it is painted as drawn.
-      clip: "none",
-      // The sheet runs over the whole card, so it crosses the number tab.
-      // Thin it there and "7 TRADER" reads through the fire.
-      clear: ["numberTab"],
-      // Light anchored to the flame itself. Each facet catches the light
-      // at its own angle, so curls flare as the card turns rather than
-      // the whole sheet brightening at once.
-      reflection: FLAME3_REFLECTION,
+      facets: { cx: 50, cy: 32.4, period: 4.5, idle: 0.62, strength: 1,
+        at: [
+          { x: 89, y: 47.4, r: 30 }, // was the left crescent, now right
+          { x: 81, y: 56.4, r: 30 },
+          { x: 69, y: 61.4, r: 34 }, // the crown
+          { x: 56, y: 62.4, r: 34 },
+          { x: 42, y: 63.4, r: 34 },
+          { x: 28, y: 60.4, r: 32 },
+          { x: 18, y: 56.4, r: 30 }, // now bottom left
+          { x: 9, y: 20.4, r: 30 }, // the tail, now left
+          { x: 17, y: 11.4, r: 30 },
+          { x: 85, y: 20.4, r: 26 }, // the tuft, now right
+        ] },
     },
   ],
 };

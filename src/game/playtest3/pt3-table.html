@@ -7672,6 +7672,7 @@ const soundFiles = {
   collect: ['/playtest2/audio/chipsStack1.ogg', '/playtest2/audio/chipsStack2.ogg'],
   spend: ['/playtest2/audio/chipsCollide1.ogg'],
   card: ['/playtest2/audio/cardPlace1.ogg', '/playtest2/audio/cardPlace2.ogg'],
+  dieRoll: ['/audio/dieRoll.mp3'], // THE DIE (2026-12-16; Michelle: "the die roll didn't have a sound effect"): every die that tumbles on the table
   // The vending machine (Michelle's, 2026-11-30): the coin and the rattle as the money goes in; then what drops, or does not.
   vmCoin: ['/playtest3/vm-coin.mp3'], vmRattle: ['/playtest3/vm-rattle.mp3'], vmDrop: ['/playtest3/vm-drop.mp3'], vmNothing: ['/playtest3/vm-nothing.mp3'], vmJackpot: ['/playtest3/vm-jackpot.mp3'],
 };
@@ -7872,20 +7873,24 @@ const anatPlate = (v, word, fill = '#8a6420') => `<path d="M152 6 H192 V46 L172 
 const anatTab = (word, fill) => `<rect x="62" y="156" width="76" height="14" rx="3" fill="${fill}" stroke="#f2b705"/><text x="100" y="166" text-anchor="middle" font-size="7" fill="#fff3d2" letter-spacing=".8">${word}</text>`;
 const anatName = (type, name, define) => `<text x="100" y="236" text-anchor="middle" font-size="6.5" fill="#ffd84a" letter-spacing="2">${type}</text><text x="100" y="253" text-anchor="middle" font-size="15" font-weight="800" fill="#ffd84a">${name}</text>${define ? `<text x="100" y="265" text-anchor="middle" font-size="6.2" font-style="italic" fill="#e8cd8c">${define}</text>` : ''}`;
 const anatLines = `<g stroke="#5a4326" stroke-width="2.5" stroke-linecap="round"><line x1="40" y1="182" x2="160" y2="182"/><line x1="52" y1="191" x2="148" y2="191"/></g><text x="100" y="214" text-anchor="middle" font-size="6.5" font-style="italic" fill="#7a6040">a line of flavor</text>`;
+// The sets, from the cards (designs.js `set`): { collector: ['Grail Card', ...], ... } (2026-12-16)
+const ASSET_SETS = () => { const o = {}; for (const d of Object.values(byKey)) if (d.set && d.type === 'asset') (o[d.set] ||= []).push(d.name); return o; };
 function anatomyAssetHTML() {
   const g = RISK.growth;
   return `<div class="anat-panel"><svg viewBox="0 0 200 277" role="img" aria-label="An Asset card, labelled">${anatFrame()}${anatCoin(30)}${anatPlate(50, 'TARGET')}
     <g transform="translate(150 50)"><circle r="9" fill="#e3c06b" stroke="#1b1430" stroke-width="2"/><path d="M-4 -5 H4 L0 0 L4 5 H-4 L0 0 Z" fill="#1b1430"/></g>
     ${anatTab(g.word.toUpperCase(), g.color)}${anatLines}
+    <g transform="translate(26 162)"><circle r="9" fill="#1b1430" stroke="#f2b705" stroke-width="1.6"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#f2b705" stroke-width="1.6"/></g><text x="26" y="180" text-anchor="middle" font-size="4.6" letter-spacing=".6" fill="#7a4f00">COLLECTOR</text>
     <path d="M17 232 C17 232 9 242 9 247 A8 8 0 0 0 25 247 C25 242 17 232 17 232 Z" fill="#e3c06b" stroke="#1b1430" stroke-width="1.5"/><text x="17" y="250" text-anchor="middle" font-size="7" font-weight="800" fill="#1b1430">20</text>
     ${anatName('ASSET', 'Name', 'what the name means')}
-    ${anatDot(1, 44, 14)}${anatDot(2, 140, 14)}${anatDot(3, 134, 62)}${anatDot(4, 54, 150)}${anatDot(5, 33, 233)}${anatDot(6, 42, 263)}
+    ${anatDot(1, 44, 14)}${anatDot(2, 140, 14)}${anatDot(3, 134, 62)}${anatDot(4, 54, 150)}${anatDot(5, 10, 148)}${anatDot(6, 33, 233)}${anatDot(7, 42, 263)}
   </svg>
   <ol>
     <li><b>Cost.</b> What you pay to buy it, in $M.</li>
     <li><b>Target.</b> About what it may fetch when you sell. It’s no promise: the market’s offer starts here and lands over or under it, and the round’s Market Report pushes every price up or down.</li>
     <li><b>A badge on the target.</b> An <b>hourglass</b> means the number moves while you hold it: some Assets grow every second round, some ripen and then fade, and Forex swings back and forth. A <b>die</b> means a gamble: roll that number or higher on the d8 and it pays the target; otherwise it pays little or nothing.</li>
     <li><b>Its kind.</b> ${Object.values(RISK).map((k) => `${riskChip(k)} ${esc(k.say)}`).join('; ')}.</li>
+    <li><b>A set badge</b> (on some Assets). Hold two Assets of the same set, and each sells for $50M more. ${Object.entries(ASSET_SETS()).map(([k, v]) => `<b>${esc(k[0].toUpperCase() + k.slice(1))}:</b> ${esc(v.join(', '))}`).join('; ')}.</li>
     <li><b>A drop</b> (on some Assets). It pays you that much at the start of each of your turns while you hold it.</li>
     <li><b>What the name means</b>, under it, on cards named for a market term.</li>
   </ol>
@@ -8244,7 +8249,7 @@ function nextRoundSay(g, p, a) { const n = g.foresees(p) ? g.nextFate() : null; 
   if (n.key === 'holyroller' && n.marketRoll) return 'Next round is The Holy Roller: she rolls for a bull or a bear market.';
   const d = g.nextBonusFor(p, a) - g.saleBonusFor(p, a), s = shortOn(g, p, a), bullNext = (n.market || 0) + (n.key === 'godcandle' ? GOD_CANDLE_BONUS : 0) > 0;
   return `Next round is ${n.name}${d ? `: the market will be ${usd(Math.abs(d))} ${d > 0 ? 'better' : 'worse'} for this sale` : ''}.` + (s && bullNext && !(g.saleBonus() > 0) ? ` Sold then, ${s.by.name}\u2019s Short is lost.` : s && !bullNext && g.saleBonus() > 0 ? ` Sold then, ${s.by.name}\u2019s Short pays.` : ''); }
-function showOffer(g, p, a, o, opts = {}) { return new Promise((res) => { const host = $('overlayHost'), d = o.dice, eth = g.ethosBonus(p), ahead = nextRoundSay(g, p, a), built = partsLine(priceParts(g, p, a)), short = shortSay(g, p, a, 'offer');
+function showOffer(g, p, a, o, opts = {}) { return new Promise((res) => { playSound('dieRoll'); /* the market's die */ const host = $('overlayHost'), d = o.dice, eth = g.ethosBonus(p), ahead = nextRoundSay(g, p, a), built = partsLine(priceParts(g, p, a)), short = shortSay(g, p, a, 'offer');
   const move = d ? `${usd(Math.abs(d))} ${d > 0 ? 'over' : 'under'} its price of ${money(o.par)}` : 'its price, to the dollar';
   host.innerHTML = `<div class="overlay"><div class="box offer"><div class="kind">The market’s offer</div><div><strong>${esc(a.name)}</strong></div>
     <ul class="parade-rolls rolling"><li><span class="hail-die parade-die" aria-hidden="true">${d8Art}<span>?</span></span><span class="offer-line" style="visibility:hidden"><strong class="${d > 0 ? 'offer-up' : d < 0 ? 'offer-down' : ''}">${usd(o.price)}</strong><br>${esc(move)}.${eth ? ` ${esc(p.trader.name)}’s good name adds ${usd(eth)}.` : ''}${built ? `<small class="offer-parts">Its price: ${esc(built)}.</small>` : ''}</span></li></ul>${short ? `<div class="menu-note warn">${esc(short)}</div>` : ''}
@@ -8815,7 +8820,7 @@ async function showLastPrayerResult(p, { roll, ok, pay, faces, top }) {
     <div aria-live="polite" aria-atomic="true"><strong>Rolling…</strong><p class="hail-detail"></p></div><button class="primary" hidden>Continue</button>`;
   document.body.appendChild(dialog); dialog.showModal();
   const die = dialog.querySelector('.hail-die'), face = die.querySelector('span'), detail = dialog.querySelector('.hail-detail');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { die.classList.add('rolling'); for (const n of [3, 1, 6, 2, 4, 7, 5]) { face.textContent = n; await sleep(130); } }
+  playSound('dieRoll'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { die.classList.add('rolling'); for (const n of [3, 1, 6, 2, 4, 7, 5]) { face.textContent = n; await sleep(130); } }
   face.textContent = roll; dialog.classList.toggle('answered', ok); if (ok) playSound('opening');
   dialog.querySelector('strong').textContent = 'Rolled ' + roll + ' · ' + (ok ? 'It lands!' : 'It falls short');
   detail.textContent = ok ? `+${usd(pay)}: ${mine ? 'you overtake' : p.name + ' overtakes'} ${top === S.me ? 'you' : top.name}.` : `Nothing collected. ${mine ? 'Your' : p.name + '’s'} candles burn out.`;
@@ -8900,7 +8905,7 @@ async function finishFate(c, result) { const f = S.fateOpen, g = S.g; S.fateOpen
   if (level && dialog.isConnected) { const list = dialog.querySelector('.fate-roll'); list.hidden = false; list.innerHTML = swanLevelHTML(result.swan); }
   if (roll != null && dialog.isConnected) { const list = dialog.querySelector('.fate-roll'); list.hidden = false;
     list.innerHTML = `<li><span class="hail-die parade-die" aria-hidden="true">${d8Art}<span></span></span><span class="fate-out" style="visibility:hidden"><strong>${mine ? 'You roll' : esc(forPlayer.name) + ' rolls'} ${roll}</strong><br>${esc(outcome)}</span></li>`;
-    const face = list.querySelector('.hail-die span'); playSound('spend');
+    const face = list.querySelector('.hail-die span'); playSound('dieRoll');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { list.classList.add('rolling'); for (let i = 0; i < 7 && list.isConnected; i++) { face.textContent = 1 + (3 * i) % 8; await sleep(95); } list.classList.remove('rolling'); }
     face.textContent = roll; list.querySelector('.fate-out').style.visibility = ''; }
   if (dialog.isConnected) await fateContinue(dialog, now); }
@@ -8919,7 +8924,7 @@ async function showTraderRoll(g, me) {
   const die = dialog.querySelector('.hail-die'), num = die.querySelector('span'), button = dialog.querySelector('button'), card = dialog.querySelector('.roll-card');
   const press = () => new Promise((res) => { button.hidden = false; button.focus({ preventScroll: true }); button.onclick = () => { button.hidden = true; res(); }; });
   await press();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { die.classList.add('rolling'); playSound('card');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { die.classList.add('rolling'); playSound('dieRoll');
     for (const n of [8, 3, 1, 6, 2, 4, 7]) { num.textContent = 1 + (n + lot.roll) % lot.of; await sleep(110); } die.classList.remove('rolling'); }
   num.textContent = lot.roll; dialog.querySelector('.hail-target').hidden = true; dialog.classList.add('answered'); playSound('opening');
   if (face) { card.src = face; card.alt = t.name; }
@@ -8944,7 +8949,7 @@ async function showPrayer(pr) {
   for (let n = 0; n < pr.rounds.length; n++) {
     await press(); dialog.querySelector('.hail-target').hidden = true; // the instruction goes once the dice are rolled (2026-11-28)
     const rolls = [me, rival].map((q) => pr.rounds[n].find((x) => x.idx === q.idx)?.roll);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { mine.classList.add('rolling'); theirs.classList.add('rolling'); playSound('card');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { mine.classList.add('rolling'); theirs.classList.add('rolling'); playSound('dieRoll');
       for (const number of [8, 3, 1, 6, 2, 4, 7]) { faces[0].textContent = number; faces[1].textContent = 9 - number; await sleep(110); }
       mine.classList.remove('rolling'); theirs.classList.remove('rolling'); }
     faces[0].textContent = rolls[0]; faces[1].textContent = rolls[1];
@@ -8990,6 +8995,7 @@ async function showHailResult(p, { rolls, winningFaces, ok, banked, cleared, bur
   const roll = rolls[rolls.length - 1];
   const detail = dialog.querySelector('.hail-detail');
   if (rolls.length > 1) detail.textContent = '✦ A Miracle: rolled again. The first roll was ' + rolls[0] + '.';
+  playSound('dieRoll');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     die.classList.add('rolling');
     for (const number of [8, 3, 1, 6, 2, 4, 7]) {
@@ -9098,6 +9104,7 @@ async function showParade(drawer, card, rolls) {
   const duration = (samples.get(soundFiles.parade[0])?.duration ?? 16.5) * 1000;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const notice = presentNotice(card.name + ' · ' + eventBy(drawer), `Each player rolls a d${MARDI_GRAS_DIE_SIDES} and collects ${coins(1)} a pip.`, card, true, duration + (reducedMotion ? 0 : 570), false, list);
+  playSound('dieRoll');
   if (!reducedMotion) {
     list.classList.add('rolling');
     for (let step = 0; step < 6 && list.isConnected; step++) {
@@ -9157,7 +9164,7 @@ async function showSwan(p, c, sw) {
   row.innerHTML = `<span><strong>${p === S.me ? 'You' : esc(p.name)}</strong><br>Rolled ${sw.roll} · ${esc(outcome)}</span>`; row.prepend(die); list.appendChild(row); // the tumble hides this line until the die lands
   const face = die.lastElementChild, reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const notice = presentNotice(c.name + ' · ' + eventBy(p), fxText(c), c, true, 0, true, list);
-  if (!reducedMotion) { list.classList.add('rolling'); for (let step = 0; step < 7 && list.isConnected; step++) { face.textContent = 1 + (3 * step) % 8; await sleep(95); } list.classList.remove('rolling'); }
+  playSound('dieRoll'); if (!reducedMotion) { list.classList.add('rolling'); for (let step = 0; step < 7 && list.isConnected; step++) { face.textContent = 1 + (3 * step) % 8; await sleep(95); } list.classList.remove('rolling'); }
   face.textContent = sw.roll;
   return notice;
 }

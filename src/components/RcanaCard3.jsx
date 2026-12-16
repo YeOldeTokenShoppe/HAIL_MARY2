@@ -248,7 +248,7 @@ export function rcana3Model(data) {
   // (with the effect when it fits the line), a set Asset its set.
   if (!model.keyword) {
     if (partner) model.keyword = { name: "Synergy", syn: true, gift: design.companion.short || titleOf(partner) };
-    else if (owner) { const full = `${titleOf(owner)}: ${owner.companion.text}`; model.keyword = { name: "Synergy", syn: true, gift: full.length <= 40 ? full : `With ${titleOf(owner)}` }; }
+    else if (owner) { model.keyword = { name: "Synergy", syn: true, gift: `With ${titleOf(owner)}`, effect: `In ${titleOf(owner)}’s hands, it ${owner.companion.text}.` }; } // the partner, then what the pair does, on a line of its own (2026-12-16; Michelle: "both option 1 and the explanatory text")
     else if (design.synergy) { model.keyword = { name: "Synergy", syn: true, gift: design.synergy.short }; const d2 = designByKey[design.synergy.card]; if (d2) model.pair = { ...medal(d2), label: `Synergy with ${titleOf(d2)}: it ${design.synergy.text}.` }; } // THE TRACK: Prediction Market and Racehorse
     else if (design.set) model.keyword = { name: "Synergy", syn: true, gift: `${design.set[0].toUpperCase()}${design.set.slice(1)} set: hold two, next sale +$50M` };
   }
@@ -506,8 +506,10 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
         {m.keyword.syn ? <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 14, height: 12, flex: "none" }}><circle cx="-3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/></svg> : <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 12, height: 12, flex: "none", ...(pearl ? { color: "#fff8df", filter: "drop-shadow(0 0 2px #d9eaff) drop-shadow(0 0 4px rgba(249,229,255,.55))", opacity: "calc(.82 + var(--lit, 0) * .18)" } : {}) }}>{m.keyword.star ? <polygon fill="currentColor" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.6; const a = k * Math.PI / 8 - Math.PI / 2; return `${r * Math.cos(a)},${r * Math.sin(a)}`; }).join(" ")} /> : <ellipse cx="0" cy="-1" rx="8" ry="3.4" fill="none" stroke="currentColor" strokeWidth="2.4" />}</svg>}
         {m.keyword.name}
       </span>
+      {m.keyword.syn && m.pair && <PairMedal pair={m.pair} size={36} /* 22 until 2026-12-16: "too small to see" */ />}
       <span style={{ fontFamily: CAPS, fontSize: 11, lineHeight: 1.1, letterSpacing: ".08em", color: fullArt ? "#ffe08a" : "#7a4f00", textTransform: "uppercase", textAlign: "center" }}>{m.keyword.gift}</span>
     </div>}
+    {m.keyword && m.keyword.effect && <p data-card-synergy-effect style={{ ...rule, marginTop: -2, fontSize: 12.5 * fit, color: fullArt ? "#ffe08a" : "#5a3e1a" }}>{m.keyword.effect}</p>}
     {m.text && <p data-card-main-rule style={{ ...rule, fontSize: size }}>{fullArt ? m.text.split(/(?<=[.!?])\s+(?=[A-Z])/).map((sentence, index) => <span key={index} style={{ display: "block", marginTop: index ? 5 : 0 }}><RulesText text={sentence} /></span>) : emphasizedLead ? <><strong style={{ color: "inherit", fontWeight: 700 }}><RulesText text={m.text.slice(0, keywordEnd + 1)} /></strong><RulesText text={m.text.slice(keywordEnd + 1)} /></> : <RulesText text={m.text} />}</p>}
     {m.vul && <p data-card-vulnerability style={{ ...rule, fontSize: 12.5 * fit, color: "#7a1414", borderTop: "1px solid #b9892f", paddingTop: spacing }}><span style={{ ...pill, fontSize: 10.5, background: "#9c1c1c", marginRight: 6 }}>VULNERABILITY</span>{m.vul}</p>}
     {/* Every category shares 16px italic flavor; only flavor-only cards use 20px.
@@ -826,6 +828,17 @@ function ApparitionFoil({ stageRef, scale, interactive, gold = false }) {
 // written straight to CSS variables on the stage, never through React state, so
 // following the pointer costs no re-render. Every metal tilts; the "mirror"
 // metal also moves — its bands slide and a glare follows the pointer.
+// THE SYNERGY LINE'S PORTRAIT (2026-12-16; Michelle: "the 'Synergy' text and pill are separated from the small icon positioned on the text box
+// border"): the partner's medallion, small, inside the Synergy line, between the pill and the partner's name. It was on the text box's top edge, at
+// the right, far from the words it belongs to.
+function PairMedal({ pair, size = 22 }) {
+  if (!pair) return null;
+  return <span role="img" aria-label={pair.label} title={pair.label} style={{ position: "relative", flex: "none", display: "inline-grid", placeItems: "center", width: size, height: size, boxSizing: "border-box", borderRadius: "50%", border: `2px solid ${GOLD}`, background: INK, overflow: "hidden", verticalAlign: "middle", boxShadow: "0 1px 3px rgba(0,0,0,.35)" }}>
+    <span style={{ gridArea: "1 / 1", fontFamily: CAPS, fontSize: size * 0.42, lineHeight: 1, letterSpacing: "0.04em", color: "#ffe9a6" }}>{pair.initials}</span>
+    {pair.art && <img src={pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={pair.focus ? { position: "absolute", maxWidth: "none", width: `${pair.focus[2] * 100}%`, height: "auto", left: `calc(50% - ${pair.focus[0] * pair.focus[2] * 100}%)`, top: `calc(50% - ${pair.focus[1] * pair.focus[2] * FACE_TALL * 100}%)`, background: INK } : { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", background: INK }} />}
+  </span>;
+}
+
 export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, interactive = false, className = "", style }) {
   const metal = rcana3MetalFor(data, metalProp, "mirror");
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -1714,6 +1727,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
               </svg>}
               {m.keyword.name}
             </span>
+            {m.keyword.syn && m.pair && <PairMedal pair={m.pair} size={24} /* the Trader line is 18 high, with the rules close under it */ />}
             <span style={{ fontFamily: CAPS, fontSize: 11, lineHeight: 1, letterSpacing: "0.14em", textTransform: "uppercase", color: "#7a4f00", ...(fullArt ? { color: "#ffe08a", ...ON_ART, WebkitTextStroke: "2.4px #0a0613" } : null) }}>{m.keyword.gift}</span>
           </div>
         )}
@@ -1836,7 +1850,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
           </svg>
         )}
         {/* COMPANION AND SET (m.pair, m.set; rcana3Model): two small medallions on the text box's top edge, either side of the tab. */}
-        {!fullArt && m.pair && (
+        {!fullArt && m.pair && !(m.keyword && m.keyword.syn) /* in the Synergy line instead (PairMedal), since 2026-12-16 */ && (
           <div role="img" aria-label={m.pair.label} title={m.pair.label} style={{ ...abs, left: 436, top: 422, width: 36, height: 36, boxSizing: "border-box", borderRadius: "50%", border: `2px solid ${GOLD}`, background: INK, overflow: "hidden", display: "grid", placeItems: "center" }}>
             <span style={{ gridArea: "1 / 1", fontFamily: CAPS, fontSize: 15, lineHeight: 1, letterSpacing: "0.04em", color: "#ffe9a6" }}>{m.pair.initials}</span>
             {m.pair.art && <img src={m.pair.art} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} style={m.pair.focus ? { position: "absolute", maxWidth: "none", width: `${m.pair.focus[2] * 100}%`, height: "auto", left: `calc(50% - ${m.pair.focus[0] * m.pair.focus[2] * 100}%)`, top: `calc(50% - ${m.pair.focus[1] * m.pair.focus[2] * FACE_TALL * 100}%)`, background: INK /* framed on the face or the subject (FACE_FOCUS) */ } : { gridArea: "1 / 1", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 24%" /* the face, not the feet */, background: INK /* over the initials: they are for a card with no art */ }} />}
@@ -1847,6 +1861,9 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
             <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 22, height: 22, color: GOLD_HI }} dangerouslySetInnerHTML={{ __html: SYNERGY_GLYPHS[m.set.glyph] || '<polygon points="0,-9 7,0 0,9 -7,0" fill="currentColor"/>' }} />
           </div>
         )}
+        {/* THE SET'S NAME under its badge (2026-12-16; Michelle asked what the badge meant: on a card whose Synergy line is taken, by its Epiphany,
+            nothing said). Small capitals on the cream, clear of the keyword line, which is centred. */}
+        {!fullArt && m.set && <p aria-hidden="true" style={{ ...abs, left: 22, top: 461, width: 72, margin: 0, textAlign: "center", fontFamily: CAPS, fontSize: 9.5, lineHeight: 1, letterSpacing: "0.12em", textTransform: "uppercase", color: "#7a4f00" }}>{m.set.name} set</p>}
         {/* The tab sits over the foil, so its lettering is never glazed. */}
         <div style={{ ...abs, left: 0, top: 423, width: W, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
           <p style={{ margin: 0, height: 34, boxSizing: "border-box", padding: "0 22px", border: `2px solid ${GOLD}`, borderRadius: 8, background: m.color, color: "#ffe9a6", fontFamily: CAPS, fontSize: 21, lineHeight: "30px", letterSpacing: "0.14em", textTransform: "uppercase", whiteSpace: "nowrap" }}>{m.tab}</p>
