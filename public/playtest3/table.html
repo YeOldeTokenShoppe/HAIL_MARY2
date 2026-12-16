@@ -2729,6 +2729,51 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 .coach-portrait.talk-open{background-image:url("/TCG/CoachVirgil-talk-open.webp")}
 .turn-list .turn-head{display:block;list-style:none;margin:.55rem 0 .15rem;padding:0;font:400 .78rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)} /* the turn's kinds (2026-12-15) */
 .tb b{color:var(--gold);font-weight:600}
+
+/* Collector album: brass-edged purple cover, clear sleeves, numbered spreads. */
+#binder{width:min(78rem,97vw);height:94dvh;border:1px solid #b59457;border-radius:1rem;box-shadow:0 1.5rem 5rem #0009,inset 0 0 0 5px #332547;background:#21182f}
+#binder>header{padding:1rem 1.4rem;background:#30213f;border-bottom:1px solid #735a45}
+#binder h2{font-size:1.35rem}
+#binder :is(button,input,select):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.binder-summary{display:flex;align-items:center;gap:1rem;padding:.75rem 1.4rem;background:#271d37;font-size:.9rem}
+.binder-summary strong{color:var(--gold);white-space:nowrap}
+.binder-summary progress{flex:1;min-width:3rem;height:.45rem;accent-color:var(--gold)}
+.binder-summary span{color:#c6b9d9}
+.binder-tools{display:flex;flex-wrap:wrap;align-items:end;gap:.65rem;padding:.7rem 1.4rem;border-bottom:1px solid #584563}
+.binder-tools[hidden]{display:none}
+.binder-tools label{display:grid;gap:.15rem;font-size:.78rem;color:#c6b9d9}
+.binder-tools label:first-child{flex:1;min-width:9rem}
+.binder-tools :is(input,select){box-sizing:border-box;width:100%;min-height:2.5rem;padding:.45rem .65rem;border:1px solid #756187;border-radius:.35rem;background:#1b1430;color:var(--ink);font:inherit;font-size:.9rem}
+#binder .binder-body{padding:1rem 1.4rem 1.4rem}
+#binder .binder-filter{margin:0;gap:.3rem}
+#binder .binder-filter button{min-height:2.4rem;border-radius:.3rem}
+#binder .binder-filter button[aria-pressed=true]{background:#483451;color:#ffe1a0;border-color:#bd9854}
+.binder-pagehead,.binder-pagination{display:flex;align-items:center;justify-content:space-between;gap:.7rem;font-size:.85rem;color:#c6b9d9}
+.binder-pagehead{margin:.5rem 0 .75rem}
+#binder .pockets{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.2rem .8rem;padding:1rem;background:linear-gradient(90deg,#332942 49.7%,#130e20 49.7%,#130e20 50.3%,#332942 50.3%);border:1px solid #675575;border-radius:.5rem;box-shadow:inset 0 0 1.5rem #0003}
+#binder .pockets>li{box-sizing:border-box;min-width:0;padding:.5rem;border:1px solid #8c7e9c55;border-radius:.35rem;background:linear-gradient(140deg,#ffffff0b,transparent 60%);box-shadow:0 2px 3px #0003}
+#binder .pocket .sleeve{box-shadow:0 .2rem .5rem #0005}
+#binder .pocket .nm{font-size:.9rem;line-height:1.25}
+#binder .pocket .no{font-size:.7rem;color:#c0b0d0}
+#binder .pocket .wh{font-size:.75rem;color:#bcb0ce;line-height:1.3}
+#binder .pocket.missing .sleeve img{filter:grayscale(1) brightness(.85)}
+#binder .pocket .uncollected{position:absolute;bottom:.7rem;background:#21182feb;border:1px solid #8c7e9c66;padding:.2rem .4rem;border-radius:.2rem;font-size:.7rem;color:#e1d4ef}
+.binder-pagination{margin-top:1rem}
+.binder-pagination button{min-height:2.6rem}
+.binder-help{margin-top:1rem;color:#c6b9d9;font-size:.85rem;line-height:1.5}
+.binder-help summary{cursor:pointer;color:var(--gold)}
+.binder-empty{text-align:center;padding:3rem 1rem;border:1px dashed #756187;border-radius:.5rem}
+.binder-empty p{color:#c6b9d9}
+#binder .awards,#binder .trader-awards{grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr))}
+@media(max-width:850px){#binder .pockets{grid-template-columns:repeat(3,minmax(0,1fr));background:#332942}}
+@media(max-width:540px){#binder{width:100vw;height:100dvh;border-radius:0}#binder>header{padding:.7rem;gap:.6rem}#binder h2{font-size:1.05rem;flex:1}#binder>header form{order:1}#binder .binder-tabs{order:2;width:100%}.binder-summary{padding:.6rem .75rem;flex-wrap:wrap;gap:.4rem .7rem}.binder-summary span{font-size:.78rem}.binder-tools{padding:.6rem .75rem;gap:.5rem}.binder-tools label:first-child{flex-basis:100%}.binder-tools label{flex:1}#binder .binder-body{padding:.75rem}#binder .pockets{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;padding:.6rem}#binder .pockets>li{padding:.35rem}.binder-pagehead{font-size:.78rem}.binder-pagination{gap:.4rem}.binder-pagination button{padding:.4rem .65rem}}
+
+
+#binder .binder-collect-hint{display:grid;gap:.25rem;max-width:32rem;margin:.65rem auto 0;padding:.65rem .9rem;border:1px solid #917747;border-radius:.4rem;background:#30213f;color:var(--ink);font:400 .9rem/1.4 var(--body);text-align:left;cursor:auto}
+#binder .binder-collect-hint strong{color:var(--gold);font-weight:600}
+#binder .binder-inspection .lbcard{height:min(65dvh,calc(85vw * 1424 / 1027))}
+#binder .binder-inspection{overflow-y:auto}
+@media(max-width:640px){#binder .binder-inspection .lbcard{height:min(36dvh,calc(85vw * 1424 / 1027))}#binder .binder-collect-hint{font-size:.85rem}}
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
@@ -2867,13 +2912,19 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 </dialog>
 <dialog id="binder" aria-labelledby="binderTitle">
   <header>
-    <h2 id="binderTitle">Your binder</h2>
+    <h2 id="binderTitle">Collector’s binder</h2>
     <div class="binder-tabs" role="tablist" aria-label="Binder pages">
       <button type="button" role="tab" id="binderTabCards" data-tab="cards" aria-controls="binderBody">Cards</button>
       <button type="button" role="tab" id="binderTabAwards" data-tab="awards" aria-controls="binderBody">Awards</button>
     </div>
     <form method="dialog"><button autofocus>Close</button></form>
   </header>
+  <div class="binder-summary" id="binderSummary"></div>
+  <div class="binder-tools" id="binderTools">
+    <label>Find a card<input id="binderSearch" type="search" placeholder="Name or collector number" autocomplete="off"></label>
+    <label>Card type<select id="binderType"><option value="all">All types</option></select></label>
+    <label>Sort by<select id="binderSort"><option value="number">Collector number</option><option value="name">Card name</option><option value="recent">Recently collected</option><option value="played">Most played</option></select></label>
+  </div>
   <div class="binder-body" id="binderBody" role="tabpanel" tabindex="-1"></div>
 </dialog>
 <div id="awardNotes" popover="manual" role="status" aria-live="polite"></div>
@@ -8405,7 +8456,8 @@ function miniHTML(card, index) {
 // The enlarged view of a printed card. Its own layer (not overlayHost), so
 // it can open over a play prompt without replacing it; any click or Escape
 // closes it.
-function showFace(face, c) {
+function showFace(face, c, collectionHint = '') {
+  const binderOpener = document.activeElement?.closest('#binder button.pocket');
   let lb = document.getElementById('lightbox');
   if (!lb) { lb = document.createElement('div'); lb.id = 'lightbox'; document.body.appendChild(lb); }
   if (!face?.face) {
@@ -8432,9 +8484,19 @@ function showFace(face, c) {
     <div class="lbtext" data-id="${esc(face.id)}" hidden></div>
     <div class="cap">${esc(title)}${riskOf(c) ? ' ' + riskChip(riskOf(c)) : ''}${defineOf(c) ? `<span class="cap-define"><b>${esc(c.name)}:</b> ${esc(defineOf(c))}.</span>` : ''}<small>${riskOf(c) ? esc(riskOf(c).word + ' Asset: ' + riskOf(c).say) + '<br>' : ''}${esc(sub)} · tilt it · tap to flip</small></div>
     <button class="lbx" type="button" aria-label="Close">×</button></div>`;
-  const close = () => { lb.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+  const close = () => { lb.innerHTML = ''; document.removeEventListener('keydown', onKey); binderOpener?.focus({preventScroll:true}); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   const box = lb.querySelector('.lightbox');
+  if (collectionHint) {
+    box.classList.add('binder-inspection');
+    const hint = document.createElement('div'); hint.className = 'binder-collect-hint'; hint.id = 'binderCollectHint';
+    const heading = document.createElement('strong'); heading.textContent = 'Not collected · How to collect';
+    const instruction = document.createElement('span'); instruction.textContent = collectionHint;
+    hint.append(heading, instruction); box.querySelector('.cap').append(hint);
+    box.setAttribute('aria-describedby', hint.id);
+    hint.addEventListener('click', e => e.stopPropagation());
+  }
+  if (binderOpener) box.querySelector('.lbx').focus();
   const fr = lb.querySelector('iframe');
   fr.onload = () => fr.classList.add('ready');
   cardWordsShow(lb.querySelector('.lbtext')); cardInspect(lb); // on a phone: the card's words, in type large enough to read, and a button to see the card itself as large as the screen allows
@@ -10752,7 +10814,10 @@ function binderWatch(g, me) {
   catch (e) { console.error('binder', e); return { action() {}, report() {}, hail() {}, end() {} }; }
 }
 // ── the binder on the page: the buttons, the dialog (pockets and awards), the note for an award, the bell's lines ──
-const BINDER_VIEW = { tab: 'cards', show: 'all' };
+const BINDER_VIEW = { tab: 'cards', show: 'all', query: '', type: 'all', sort: 'number', page: 0 };
+const BINDER_PAGE_SIZE = 12;
+const binderTypeName = (type) => type.charAt(0).toUpperCase() + type.slice(1);
+$('binderType').innerHTML += [...new Set(BINDER_SET.map(c => c.type))].sort().map(type => `<option value="${esc(type)}">${esc(binderTypeName(type))}</option>`).join('');
 const binderDay = (t) => { const d = new Date(t + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 // Where a card you have not played is to be found.
 const binderWhere = (d) => { if (binderIsReport(d)) return ((RULES.fates && RULES.fates.skip) || []).includes(d.key) ? 'Market Report · General shuffle' : 'Market Report';
@@ -10782,9 +10847,15 @@ function binderNote(a) {
   try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch {} // shown again, it is on top again
   playSound('collect'); setTimeout(gone, 6500);
 }
+function binderCollectHint(c) {
+  if (c.key === ROSTER.house) return 'Beat The Octobot in the General shuffle to collect this card.';
+  if (binderIsReport(c)) return `This card is collected when its Market Report appears in a game you play. Find it in ${((RULES.fates && RULES.fates.skip) || []).includes(c.key) ? 'the General shuffle' : 'either deck or the General shuffle'}.`;
+  const action = c.type === 'trader' ? 'Play as this Trader' : c.type === 'asset' ? 'Invest in this Asset' : c.limit ? 'Fill a sale with this Limit Order' : 'Play this card';
+  return `${action} to collect it. Find it in: ${binderWhere(c)}.`;
+}
 function binderPocket(c) {
   const f = FACES[c.key], rec = BINDER.cards[c.key], no = f && f.number != null ? `No. ${f.number}` : '';
-  if (!rec) return `<li class="pocket missing"><span class="sleeve"><img src="/TCG/rcana/cardBack.webp" alt="" loading="lazy" decoding="async"></span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></li>`;
+  if (!rec) return `<li><button type="button" class="pocket missing" data-key="${esc(c.key)}" aria-label="${esc(c.name)}. Not collected. Inspect to learn how to collect."><span class="sleeve">${f?.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}<span class="uncollected" aria-hidden="true">Not collected</span></span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></button></li>`;
   const tip = `${c.key === ROSTER.house ? 'Beaten' : 'Played'} ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + ' Tap to see it large.';
   return `<li><button type="button" class="pocket have" data-key="${esc(c.key)}" title="${esc(tip)}" aria-label="${esc(c.name)}. ${esc(tip)}"><span class="sleeve">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}</span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span></button></li>`;
 }
@@ -10801,13 +10872,25 @@ function binderDraw() {
   const have = binderCount(), all = BINDER_SET.length, won = AWARDS.filter((a) => BINDER.awards[a.id]).length;
   for (const b of d.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === BINDER_VIEW.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   $('binderTabCards').textContent = `Cards ${have}/${all}`; $('binderTabAwards').textContent = `Awards ${won}/${AWARDS.length}`;
+  $('binderTools').hidden = BINDER_VIEW.tab !== 'cards';
+  $('binderSummary').innerHTML = `<strong>${have} / ${all} collected</strong><progress value="${have}" max="${all}" aria-label="Collection completion"></progress><span>${all - have} left to discover · ${won} awards earned</span>`;
   body.setAttribute('aria-labelledby', BINDER_VIEW.tab === 'cards' ? 'binderTabCards' : 'binderTabAwards');
   if (BINDER_VIEW.tab === 'cards') {
-    const shows = { all: ['All', BINDER_SET], have: ['Played', BINDER_SET.filter((c) => binderHas(c.key))], missing: ['Not yet played', BINDER_SET.filter((c) => !binderHas(c.key))] };
-    const list = (shows[BINDER_VIEW.show] || shows.all)[1];
-    body.innerHTML = `<p class="binder-note">A card goes in your binder the first time you play it: play as a Trader, invest in an Asset, play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, which is BOT’s Trader, when you beat it. Tap a card you have to see it large: it tilts under your finger or the pointer, and a tap turns it over.</p>
-      <div class="binder-filter" role="group" aria-label="Show">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}</button>`).join('')}</div>
-      ${list.length ? `<ol class="pockets">${list.map(binderPocket).join('')}</ol>` : `<p class="binder-note">${BINDER_VIEW.show === 'missing' ? 'Nothing is missing. The whole set is in your binder.' : 'Nothing here yet. Deal a game.'}</p>`}`;
+    const shows = { all: ['All cards', BINDER_SET], have: ['Collected', BINDER_SET.filter(c => binderHas(c.key))], missing: ['Missing', BINDER_SET.filter(c => !binderHas(c.key))] };
+    const query = BINDER_VIEW.query.trim().toLocaleLowerCase();
+    const list = (shows[BINDER_VIEW.show] || shows.all)[1].filter(c => (BINDER_VIEW.type === 'all' || c.type === BINDER_VIEW.type) && (!query || c.name.toLocaleLowerCase().includes(query) || String(FACES[c.key]?.number ?? '').includes(query)));
+    if (BINDER_VIEW.sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+    if (BINDER_VIEW.sort === 'recent') list.sort((a,b) => (BINDER.cards[b.key]?.t || '').localeCompare(BINDER.cards[a.key]?.t || ''));
+    if (BINDER_VIEW.sort === 'played') list.sort((a,b) => (BINDER.cards[b.key]?.n || 0) - (BINDER.cards[a.key]?.n || 0));
+    const pages = Math.max(1, Math.ceil(list.length / BINDER_PAGE_SIZE));
+    BINDER_VIEW.page = Math.max(0, Math.min(BINDER_VIEW.page, pages - 1));
+    const start = BINDER_VIEW.page * BINDER_PAGE_SIZE;
+    body.innerHTML = `<div class="binder-filter" role="group" aria-label="Collection status">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}</button>`).join('')}</div>
+      <div class="binder-pagehead"><span role="status">${list.length ? `${start + 1}–${Math.min(start + BINDER_PAGE_SIZE, list.length)} of ${list.length} cards` : '0 cards'}</span><span>${BINDER_VIEW.type === 'all' ? 'The complete set' : esc(binderTypeName(BINDER_VIEW.type))}</span></div>
+      ${list.length ? `<ol class="pockets" start="${start + 1}">${list.slice(start, start + BINDER_PAGE_SIZE).map(binderPocket).join('')}</ol>
+      <nav class="binder-pagination" aria-label="Binder pages"><button type="button" data-page="-1" ${!BINDER_VIEW.page ? 'disabled' : ''}>‹ Previous</button><span>Page ${BINDER_VIEW.page + 1} of ${pages}</span><button type="button" data-page="1" ${BINDER_VIEW.page === pages - 1 ? 'disabled' : ''}>Next ›</button></nav>` : `<div class="binder-empty"><strong>${BINDER_VIEW.show === 'missing' && have === all ? 'Your set is complete.' : 'No cards in this view.'}</strong><p>${query || BINDER_VIEW.type !== 'all' ? 'Try another name or clear your filters.' : 'Play a game to start filling these pockets.'}</p><button type="button" data-clear-binder>Show all cards</button></div>`}
+      <details class="binder-help"><summary>How to fill your binder</summary><p>Play as a Trader, invest in an Asset, or play a card to collect it. Market Reports are collected when they appear in your game. Beat The Octobot to collect its card. Try both decks and the General shuffle to find the whole set.</p><p>Select any card to inspect it, tilt it, or turn it over. Missing cards also show how to collect them.</p></details>
+      <p class="binder-note binder-foot">${BINDER_KEPT ? 'Saved in this browser.' : 'Storage unavailable. This collection lasts until you close the page.'}</p>`;
   } else {
     const R = BINDER.rec, group = (g) => AWARDS.filter((a) => a.group === g).map(binderAward).join('');
     body.innerHTML = `<div class="award-rec">${R.games ? `<span><b>${R.games}</b> game${R.games === 1 ? '' : 's'} finished</span><span><b>${R.wins}</b> won</span>${R.best > 1 ? `<span><b>${R.best}</b> in a row, at best</span>` : ''}${R.fast ? `<span><b>${R.fast}</b> rounds, your fastest win</span>` : ''}` : '<span>No game finished yet.</span>'}</div>
@@ -10831,12 +10914,15 @@ $('binder').addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('li
 $('binder').addEventListener('click', (e) => {
   const tab = e.target.closest('[data-tab]'), show = e.target.closest('[data-show]'), pocket = e.target.closest('button.pocket'), reset = e.target.closest('#binderReset');
   if (tab) { BINDER_VIEW.tab = tab.dataset.tab; binderDraw(); }
-  else if (show) { BINDER_VIEW.show = show.dataset.show; binderDraw(); $('binderBody').querySelector('[aria-pressed="true"]')?.focus(); }
-  else if (pocket && FACES[pocket.dataset.key]?.face) showFace(FACES[pocket.dataset.key], byKey[pocket.dataset.key]);
+  else if (show) { BINDER_VIEW.show = show.dataset.show; BINDER_VIEW.page = 0; binderDraw(); $('binderBody').querySelector('[aria-pressed="true"]')?.focus(); }
+  else if (e.target.closest('[data-page]')) { const direction = e.target.closest('[data-page]').dataset.page; BINDER_VIEW.page += Number(direction); binderDraw(); $('binderBody').scrollTop = 0; const next = $('binderBody').querySelector(`[data-page="${direction}"]:not(:disabled)`) || $('binderBody').querySelector('[data-page]:not(:disabled)'); next?.focus({preventScroll:true}); }
+  else if (e.target.closest('[data-clear-binder]')) { Object.assign(BINDER_VIEW, {show:'all',query:'',type:'all',page:0}); $('binderSearch').value = ''; $('binderType').value = 'all'; binderDraw(); $('binderSearch').focus(); }
+  else if (pocket) { const c = byKey[pocket.dataset.key]; if (c) showFace(FACES[c.key], c, binderHas(c.key) ? '' : binderCollectHint(c)); }
   else if (reset) { // asked twice: the second press empties it
     if (!reset.dataset.sure) { reset.dataset.sure = '1'; reset.textContent = 'Empty it: every card and award? Press again'; setTimeout(() => { if (reset.isConnected) { delete reset.dataset.sure; reset.textContent = 'Empty the binder'; } }, 5000); return; }
     BINDER = binderFresh(); if (BINDER_RUN) { BINDER_RUN.cards.length = 0; BINDER_RUN.awards.length = 0; } binderSave(); binderMark(false); binderDraw(); }
 });
+for (const [id, prop, event] of [['binderSearch','query','input'],['binderType','type','change'],['binderSort','sort','change']]) $(id).addEventListener(event, e => { BINDER_VIEW[prop] = e.target.value; BINDER_VIEW.page = 0; binderDraw(); $('binderBody').scrollTop = 0; });
 for (const b of document.querySelectorAll('[data-binder]')) b.onclick = () => binderOpen();
 // Another window of the table has written the binder: take its copy, so that this one does not write over it.
 window.addEventListener('storage', (e) => { if (e.key === BINDER_KEY) { BINDER = binderLoad(); binderMark(false); } });
