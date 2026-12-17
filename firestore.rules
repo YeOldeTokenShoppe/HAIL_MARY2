@@ -616,6 +616,12 @@
         }
       }
 
+      // Ranked play: ratings, names, the queue and results are the server's alone. The leaderboard is read through /api/pt3.
+      match /pt3Ratings/{userId} { allow read, write: if false; }
+      match /pt3Names/{name} { allow read, write: if false; }
+      match /pt3Queue/{userId} { allow read, write: if false; }
+      match /pt3Results/{roomId} { allow read, write: if false; }
+
       // Default rules — DENY by default. Firestore ORs all matching rules, so a
       // permissive catch-all here would override every explicit `read: if false`
       // above. Anything not explicitly granted read access is private.

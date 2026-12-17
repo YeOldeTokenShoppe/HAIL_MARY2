@@ -5,9 +5,14 @@
 //   move   { room, v, n }                     one answer; `n` is how many answers the table believes have been given
 //   claim  { room }                           the waiting player asks the server to act on a rival who has run out of time, or gone
 //   rematch { room }                          after a game: a new room for the same two players, back at the choosing screen
+// Ranked play, under a Clerk account (the session cookie):
+//   me                                        whether you are signed in, and your name and rating
+//   name   { name }                           pick the name you show (once; nobody else's)
+//   queue  { action: "join" | "leave" }       wait for a ranked game; called every couple of seconds, it answers with `room` once paired
+//   board                                     the leaderboard
 // A first call is answered with `guest`: a signed id for the table to keep and send back as the x-pt3-guest header.
 import { NextResponse } from "next/server";
-import { whoIs, createRoom, sit, look, move, claim, rematch, BUILD, storeInUse } from "@/lib/pt3Server";
+import { whoIs, createRoom, sit, look, move, claim, rematch, me, setName, queue, board, devClean, devVoid, BUILD, storeInUse } from "@/lib/pt3Server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,12 +22,18 @@ export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({})); who = await whoIs(req);
     const { op, room } = body; let out;
-    if (op === "create") out = { room: await createRoom(who.uid, body) };
-    else if (op === "sit") out = { room: await sit(who.uid, room, body) };
-    else if (op === "look") out = await look(who.uid, room, body);
-    else if (op === "move") out = await move(who.uid, room, body);
-    else if (op === "claim") out = await claim(who.uid, room);
-    else if (op === "rematch") out = { room: await rematch(who.uid, room) };
+    if (op === "create") out = { room: await createRoom(who, body) };
+    else if (op === "sit") out = { room: await sit(who, room, body) };
+    else if (op === "look") out = await look(who, room, body);
+    else if (op === "move") out = await move(who, room, body);
+    else if (op === "claim") out = await claim(who, room);
+    else if (op === "rematch") out = { room: await rematch(who, room) };
+    else if (op === "me") out = await me(who);
+    else if (op === "name") out = { profile: await setName(who, body.name) };
+    else if (op === "queue") out = await queue(who, body.action, body.limits);
+    else if (op === "devclean") out = await devClean();
+    else if (op === "devvoid") out = await devVoid(room);
+    else if (op === "board") out = await board(who);
     else return NextResponse.json({ error: "unknown op" }, { status: 400 });
     return NextResponse.json({ ...out, build: BUILD, ...(who.token ? { guest: who.token } : {}), ...(process.env.NODE_ENV !== "production" ? { store: storeInUse() } : {}) });
   } catch (e) {

@@ -2845,6 +2845,24 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
 .friend-bar button{font:inherit;padding:.25rem .7rem}
 .friend-bar #friendStatus{flex:1 1 100%;font-weight:500;color:#e9dcc0}
 #board.friend-game #botTurnMascot{display:none}
+/* RANKED PLAY (step 8): the leaderboard and the two-question gate (sign in; pick a name) are dialogs in the Rules dialog's clothes. */
+#ranks,#rankGate{box-sizing:border-box;width:min(32rem,94vw);max-height:85dvh;padding:0;color:var(--ink);background:var(--felt2);border:1px solid var(--gold);border-radius:.75rem}
+#ranks::backdrop,#rankGate::backdrop{background:#110b1cd9}
+#ranks header,#rankGate header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.8rem 1.1rem;background:var(--felt2);border-bottom:1px solid var(--line)}
+#ranks h2,#rankGate h2{font:400 1.15rem var(--display);color:var(--gold);margin:0}
+#ranks article,#rankGate article{padding:.9rem 1.1rem 1.2rem;line-height:1.45}
+#ranks p,#rankGate p{margin:0 0 .8rem}
+#ranks table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#ranks th,#ranks td{padding:.3rem .45rem;text-align:left;border-bottom:1px solid var(--line)}
+#ranks th{font:600 .8rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+#ranks td.num,#ranks th.num{text-align:right}
+#ranks tr.you td{background:#d4af3722;font-weight:700}
+#ranks .board-note{font-size:.85rem;opacity:.8;margin:.8rem 0 0}
+#rankGate input{font:inherit;color:inherit;background:#0d0a1a;border:1px solid #d4af3755;border-radius:.4rem;padding:.3rem .5rem;width:11rem}
+#rankGateErr{color:#ffb4a8}
+.friend-bar.ranked label,.friend-bar.ranked #friendLink,.friend-bar.ranked #friendCopy{display:none}
+.friend-bar.playing #friendShare,.friend-bar.playing #friendBot{display:none}
+#gameBar [data-board] .lb-word{display:none}
 /* Once the game is dealt the strip is one line: the name and the link have done their work (step 7). */
 .friend-bar.playing label,.friend-bar.playing #friendLink,.friend-bar.playing #friendCopy{display:none}
 .friend-bar.playing{flex-wrap:nowrap;padding:.3rem .8rem}
@@ -2932,8 +2950,10 @@ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.re
       <button class="primary" id="enterTable" type="button">Start Game</button>
       <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span class="fg-cap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 12.7V16c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-3.3l-6 3-6-3z"/><path d="M20.3 10.1h1.4V16h-1.4z"/></svg></span> First game</button>
       <button type="button" id="playFriend" title="Play another person: you are given a link to send them"><span aria-hidden="true">👥</span> Play a friend</button>
+      <button type="button" id="playRanked" title="Play whoever is waiting, for a rating. Needs an account."><span aria-hidden="true">🏆</span> Play ranked</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
+      <button type="button" data-board aria-haspopup="dialog" aria-controls="ranks" title="The leaderboard: ranked players by rating"><span aria-hidden="true">🏆</span><span class="lb-word"> Leaderboard</span></button>
     </div>
     <details><summary>Table settings</summary><div class="welcome-options" id="welcomeOptions"></div></details>
   </div>
@@ -2953,6 +2973,7 @@ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.re
   <button class="primary" id="deal">Deal</button>
   <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
   <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
+      <button type="button" data-board aria-haspopup="dialog" aria-controls="ranks" title="The leaderboard: ranked players by rating"><span aria-hidden="true">🏆</span><span class="lb-word"> Leaderboard</span></button>
   <button type="button" id="tableSound" aria-label="Table sounds" aria-pressed="false">Sound off</button>
   <span class="note" id="status">Press Deal. You earn only by trading; a Trader in scandal loses their special ability. First to $1 billion in cash.</span>
 </div>
@@ -2963,11 +2984,14 @@ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.re
 </section>
 <div class="ticker" id="ticker" hidden><span class="tlabel">RL80 NEWS</span><span id="tickText"></span></div>
 <div class="friend-bar" id="friendBar" hidden>
-  <b>FRIEND GAME</b>
+  <b id="friendKind">FRIEND GAME</b>
   <label>Your name <input id="friendName" maxlength="16" autocomplete="nickname" placeholder="Player"></label>
+  <button type="button" class="primary" id="friendShare" hidden><span aria-hidden="true">📨</span> Invite someone</button>
   <input id="friendLink" readonly aria-label="The link to send your friend" hidden><button type="button" id="friendCopy" hidden>Copy link</button>
+  <button type="button" id="friendBot" hidden title="Stop waiting, and play the computer">Play BOT instead</button>
   <button type="button" class="primary" id="friendClaim" hidden>Claim the game</button>
   <button type="button" class="primary" id="friendRematch" hidden>Rematch</button>
+  <button type="button" id="rankLeave" hidden>Leave the queue</button>
   <span id="friendStatus" role="status"></span>
 </div>
 <div class="board" id="board" hidden>
@@ -3039,6 +3063,16 @@ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.re
 <details class="history" id="hist" hidden><summary>Table history</summary><div class="log" id="log"></div></details>
 <details class="history" id="decksD"><summary>Deck lists</summary><div id="decks" class="decklists"></div></details>
 <details class="history" id="galleryD"><summary>All cards in this playtest</summary><div id="gallery"></div></details>
+<dialog id="ranks" aria-labelledby="boardTitle">
+  <header><h2 id="boardTitle">Leaderboard · ranked play</h2><form method="dialog"><button autofocus>Close</button></form></header>
+  <article><p id="boardYou"></p><div id="boardRows"></div><p class="board-note" id="boardNote"></p></article>
+</dialog>
+<dialog id="rankGate" aria-labelledby="rankGateTitle">
+  <header><h2 id="rankGateTitle">Play ranked</h2><form method="dialog"><button>Close</button></form></header>
+  <article><p id="rankGateSay"></p>
+    <p id="rankNameRow" hidden><label>The name you play under <input id="rankName" maxlength="16" autocomplete="nickname"></label></p>
+    <p><button type="button" class="primary" id="rankGateGo"></button> <span id="rankGateErr" role="alert"></span></p></article>
+</dialog>
 <dialog id="rules" aria-labelledby="rulesTitle">
   <header><h2 id="rulesTitle">Playtest 3 rules · One Money</h2><form method="dialog"><button autofocus>Close</button></form></header>
   <article>
@@ -9299,7 +9333,7 @@ function showStarters() {
   const chosen = $('meStarter').value, lot = false, shuffle = $('meDeck').value === 'shuffle', list = starterChoices($('meDeck').value); // every Trader a choice now; the roll is its own card
   const shown = byKey[chosen] || list[0]; if (shown) { ANAT_SHOWN = shown; $('anatomy').innerHTML = readCardsHTML(shown); }
   $('starterHeading').textContent = 'Your Trader'; // "Devotion Traders" until 2026-12-13: one heading per step; the deck is named in the line under it
-  document.querySelector('.starter-note').textContent = shuffle ? (ROOM.on ? 'Tap one to play as them, or let the die choose. Your friend chooses theirs; you cannot both play the same Trader.' : 'Tap one to play as them, or let the die choose. BOT plays as The Octobot.') : `The ${deckName($('meDeck').value)} deck’s Traders: tap one to play as them.`;
+  document.querySelector('.starter-note').textContent = shuffle ? (ROOM.on ? `Tap one to play as them, or let the die choose. Your ${ROOM.ranked ? 'rival' : 'friend'} chooses theirs; you cannot both play the same Trader.` : 'Tap one to play as them, or let the die choose. BOT plays as The Octobot.') : `The ${deckName($('meDeck').value)} deck’s Traders: tap one to play as them.`;
   $('starterPick').replaceChildren(...list.map((d, i) => {
     const face = FACES[d.key];
     const button = document.createElement('button');
@@ -9411,7 +9445,7 @@ const PT3_QUERY = (() => { const q = new URLSearchParams(location.search); try {
 const PT3_GUEST_KEY = 'rcana.pt3.guest' + (PT3_QUERY.get('guest') ? '.' + PT3_QUERY.get('guest').replace(/\W/g, '') : '');
 async function pt3Api(op, body = {}) {
   let token = ''; try { token = localStorage.getItem(PT3_GUEST_KEY) || ''; } catch {}
-  const res = await fetch('/api/pt3', { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { 'x-pt3-guest': token } : {}) }, body: JSON.stringify({ op, ...body }) });
+  const res = await fetch('/api/pt3', { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { 'x-pt3-guest': token } : {}), ...(PT3_QUERY.get('devuser') ? { 'x-pt3-dev-user': PT3_QUERY.get('devuser') } : {}) }, body: JSON.stringify({ op, ...body }) }); // ?devuser=A: a test account (the server ignores it in production)
   const out = await res.json().catch(() => ({ error: 'The table could not be reached.' }));
   if (out.guest) { try { localStorage.setItem(PT3_GUEST_KEY, out.guest); } catch {} }
   if (!res.ok) throw Object.assign(new Error(out.error || 'The table could not be reached.'), { status: res.status });
@@ -9425,12 +9459,19 @@ const friendName = () => { const v = $('friendName').value.trim(); try { if (v) 
 function friendSay(text) { $('friendStatus').textContent = text; }
 function friendShow(room) {
   const was = ROOM.state; ROOM.state = room; ROOM.at = performance.now(); ROOM.seat = room.you; const rival = room.seats[1 - room.you], me = room.seats[room.you];
-  if (room.status === 'lobby') friendSay(!rival ? 'Send the link to your friend. Waiting for them to join…' : (rival.ready ? `${rival.name} is ready.` : `${rival.name} has joined and is choosing a Trader.`) + (me.ready ? ` Waiting for ${rival.name}…` : ' Choose your Trader, then press Ready.'));
+  if (room.status === 'lobby') { $('friendShare').hidden = !!rival || room.mode === 'ranked'; $('friendBot').hidden = !!rival; } // while you wait alone: invite someone, or play BOT
+  if (room.status === 'lobby' && room.mode === 'ranked') { const their = room.ratings ? room.ratings[1 - room.you] : null, left = room.lobbyEnds ? room.lobbyEnds - room.now : 0;
+    friendSay(`You are playing ${rival.name}${their != null ? ' (' + their + ')' : ''}. ` + (me.ready ? (rival.ready ? 'Dealing…' : `Waiting for ${rival.name}…`) : 'Choose your Trader, then press Ready.') + (left > 0 ? ` The game is dealt in ${mmss(left)} at the latest.` : '')); }
+  else if (room.status === 'lobby') friendSay(!rival ? 'Send the link to your friend. Waiting for them to join…' : (rival.ready ? `${rival.name} is ready.` : `${rival.name} has joined and is choosing a Trader.`) + (me.ready ? ` Waiting for ${rival.name}…` : ' Choose your Trader, then press Ready.'));
   else if (room.status === 'playing') friendClock();
+  else if (room.status === 'void') { $('friendClaim').hidden = true; clearInterval(ROOM.timer); friendSay('This table was closed before the game could finish (the game was updated, or the table was withdrawn). It does not count, and no rating moved.');
+    ROOM.over = true; $('friendRematch').textContent = 'Play ranked again'; $('friendRematch').hidden = false; }
   else { $('friendClaim').hidden = true; const won = room.result && room.result.winnerSeat === room.you, left = room.result && room.result.reason === 'forfeit';
     // The game has ended on the server while a question sits in front of you (a forfeit, claimed on your own turn): nothing more
     // will come by itself, so the table loads again and comes back at the end.
     if (ROOM.dealt && !ROOM.over && ROOM.driver && ROOM.driver.asking && !ROOM.reloading) { ROOM.reloading = true; setTimeout(() => location.reload(), 1200); }
+    if (ROOM.over && room.mode === 'ranked') { $('friendRematch').textContent = 'Play ranked again'; $('friendRematch').hidden = false; const R = room.rated;
+      friendSay((left ? (won ? `${rival.name} left the table. The game is yours.` : `You were away too long: the game went to ${rival.name}.`) : won ? 'You won.' : room.result && room.result.winnerSeat < 0 ? 'A draw.' : `${rival.name} won.`) + (R ? ` Your rating: ${R.before[room.you]} → ${R.after[room.you]}.` : ' Working out the ratings…')); return; }
     if (ROOM.over) { $('friendRematch').hidden = false; if (room.next) { $('friendRematch').textContent = 'Join the rematch'; friendSay(`${rival.name} is at a new table, waiting for you.`); return; } } // A REMATCH: the old room points to the new one
     friendSay(!room.result ? 'The game is over.' : left ? (won ? `${rival.name} left the table. The game is yours.` : `You were away too long: the game went to ${rival.name}.`) : won ? 'You won.' : `${rival.name} won.`); }
   if (!ROOM.dealt && (!was || JSON.stringify(was.seats) !== JSON.stringify(room.seats))) { openingMatchup(); const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = me.ready ? (rival ? `Waiting for ${rival.name}…` : 'Waiting for your friend…') : 'Ready'; }
@@ -9462,32 +9503,59 @@ async function friendBeat() {
 // A REMATCH (step 7; decided: both players go back to the choosing screen). The server opens a new room for the same two people
 // and this page goes to it. Whoever asks second is taken to the same room.
 function friendGo(id) { const q = '?room=' + id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : ''); try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
-async function friendRematch() { if (ROOM.going) return; ROOM.going = true;
+function rankedAgain() { const q = '?ranked=1' + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : ''); try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
+async function friendRematch() { if (ROOM.going) return; if (ROOM.ranked) { ROOM.going = true; rankedAgain(); return; } ROOM.going = true;
   try { friendGo((await pt3Api('rematch', { room: ROOM.id })).room.id); } catch (e) { ROOM.going = false; friendSay(e.message || 'The table could not be reached.'); } }
+// RANKED PLAY (step 8). "Play ranked" asks two things first, each once: that you are signed in (a rating has to be someone's), and
+// the name you play under. Then you wait in the queue, asked after every two seconds, until the server pairs you; from there it is
+// the friend game's road (choose a Trader, Ready, the deal), with a room the server opened and a clock on the choosing.
+async function rankedOpen() {
+  if (ROOM.on) return; const gate = $('rankGate'), err = (t) => { $('rankGateErr').textContent = t || ''; }; err('');
+  let m; try { m = await pt3Api('me'); } catch (e) { toast(e.message || 'The table could not be reached.'); return; }
+  if (!m.signedIn) { $('rankGateSay').textContent = 'A ranked game moves your rating, so it needs an account. Sign in, and you come straight back here.'; $('rankNameRow').hidden = true; $('rankGateGo').textContent = 'Sign in';
+    $('rankGateGo').onclick = () => { const back = encodeURIComponent('/playtest3?ranked=1'); try { top.location.href = '/sign-in?redirect_url=' + back; } catch { location.href = '/sign-in?redirect_url=' + back; } }; gate.showModal(); return; }
+  if (!m.profile || !m.profile.name) { $('rankGateSay').textContent = 'Pick the name you play under. It is shown to your rivals and on the leaderboard, and it is yours alone.'; $('rankNameRow').hidden = false; $('rankGateGo').textContent = 'Use this name';
+    $('rankGateGo').onclick = async () => { err(''); try { await pt3Api('name', { name: $('rankName').value }); gate.close(); rankedOpen(); } catch (e) { err(e.message); } }; gate.showModal(); $('rankName').focus(); return; }
+  ROOM.on = true; ROOM.ranked = true; $('enterTable').onclick(); $('board').classList.add('friend-game'); $('friendBar').classList.add('ranked'); $('friendKind').textContent = 'RANKED GAME';
+  $('friendBar').hidden = false; $('rankLeave').hidden = false; $('friendShare').hidden = false; $('friendBot').hidden = false; // waiting in the queue: invite someone to it, or play BOT fillStarters(); { const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = 'Ready'; }
+  friendSay(`Looking for an opponent… You play as ${m.profile.name} (${m.profile.rating}).`);
+  const ask = async () => { if (ROOM.id || !ROOM.on) return; try { const q = await pt3Api('queue', { action: 'join', ...(PT3_QUERY.get('clock') ? { limits: Object.fromEntries(PT3_QUERY.get('clock').split(',').map((x, i) => [['turn', 'reply', 'slow', 'gone'][i], +x * 1000])) } : {}) });
+      if (q.room) { clearInterval(ROOM.queue); $('rankLeave').hidden = true; $('friendShare').hidden = true; $('friendBot').hidden = true; friendJoin(q.room); }
+      else friendSay(`Looking for an opponent… ${q.waiting ? '' : 'Nobody else is waiting yet. '}You play as ${m.profile.name} (${m.profile.rating}).`); } catch (e) { friendSay(e.message || 'The table could not be reached.'); } };
+  ROOM.queue = setInterval(ask, 2000); ask();
+}
 async function friendOpen(code) {
   if (ROOM.on) return; ROOM.on = true; $('enterTable').onclick(); $('board').classList.add('friend-game');
   try { $('friendName').value = localStorage.getItem('rcana.pt3.name') || ''; } catch {}
   $('friendBar').hidden = false; friendSay(code ? 'Joining the table…' : 'Opening a table…'); fillStarters();
   { const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = 'Ready'; }
+  return friendJoin(code);
+}
+async function friendJoin(code) {
   try {
     const out = code ? await pt3Api('sit', { room: code, name: friendName() }) : await pt3Api('create', { name: friendName(), ...(PT3_QUERY.get('clock') ? { limits: Object.fromEntries(PT3_QUERY.get('clock').split(',').map((x, i) => [['turn', 'reply', 'slow', 'gone'][i], +x * 1000])) } : {}) }); // ?clock=8,5,4,25: shorter times in seconds, for trying the clock (the server ignores them in production)
     if (out.build !== PT3_BUILD) { friendSay('This page is from an older version of the game. Reload it, then open the link again.'); return; }
     ROOM.id = out.room.id; const link = location.origin + '/playtest3?room=' + ROOM.id; $('friendLink').value = link; $('friendLink').hidden = $('friendCopy').hidden = false;
-    try { parent.history.replaceState(null, '', '/playtest3?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '')); } catch {}
+    if (out.room.mode === 'ranked' && !ROOM.ranked) { ROOM.ranked = true; $('friendBar').classList.add('ranked'); $('friendKind').textContent = 'RANKED GAME'; } // coming back to a ranked table by its address
+    try { parent.history.replaceState(null, '', '/playtest3?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '') + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : '')); } catch {}
     friendShow(out.room);
+    if (out.room.status === 'void') return; // a table that was closed: the strip says so, and offers the queue again
     if (out.room.status !== 'lobby') { ROOM.ready = true; $('deal').onclick(); return; } // coming back to a game already dealt
-    ROOM.timer = setInterval(async () => { if (ROOM.dealt || !ROOM.id) return; try { friendShow((await pt3Api('look', { room: ROOM.id })).room); } catch {} }, 1500);
+    ROOM.timer = setInterval(async () => { if (ROOM.dealt || !ROOM.id) return; try { const r = (await pt3Api('look', { room: ROOM.id })).room; friendShow(r);
+        if (r.status === 'playing' && !ROOM.ready && !ROOM.readying) { ROOM.ready = true; $('deal').onclick(); } // a ranked game is dealt when the choosing time is up, Ready or not
+      } catch {} }, 1500);
   } catch (e) { friendSay(e.status === 404 ? 'That table is not there any more. Ask your friend for a new link.' : e.message || 'The table could not be reached.'); ROOM.id = null; }
 }
 // Ready: your name and Trader go to the server; then wait until it has dealt (both ready).
 async function friendReady() {
   const out = await pt3Api('sit', { room: ROOM.id, name: friendName(), starter: $('meStarter').value || null, ready: true }); ROOM.ready = true; friendShow(out.room);
   while (ROOM.state.status === 'lobby') { await sleep(1000); try { friendShow((await pt3Api('look', { room: ROOM.id })).room); } catch {} }
+  if (ROOM.state.status === 'void') throw new Error('This table was closed before the game could start. It does not count.');
 }
 async function roomDeal() {
   const { roomServer, frameDriver } = PT3NET, seat = ROOM.seat, mine = new HumanPolicy(); clearInterval(ROOM.timer); ROOM.dealt = true;
   const server = roomServer({ api: pt3Api, room: ROOM.id, sleep, onRoom: friendShow }), driver = frameDriver({ Game, server, seat });
-  const g = await driver.deal(); g.players[seat].policy = mine; ROOM.server = server; ROOM.driver = driver; $('friendBar').classList.add('playing');
+  const g = await driver.deal(); g.players[seat].policy = mine; ROOM.server = server; ROOM.driver = driver; $('friendBar').classList.add('playing'); $('friendShare').hidden = true; $('friendBot').hidden = true;
   setInterval(friendClock, 1000); setInterval(friendBeat, 20000);
   try { if (sessionStorage.getItem('rcana.pt3.timedOut')) { sessionStorage.removeItem('rcana.pt3.timedOut'); setTimeout(() => toast('Your time ran out, and the turn was passed for you.', 8000), 1500); } } catch {}
   return { g, seat, resumed: driver.resumed, run: () => driver.run(mine) };
@@ -9620,7 +9688,7 @@ $('deal').onclick = async () => {
   }
   if (lot) { await showTraderRoll(g, S.me); $('board').classList.remove('trader-roll'); }
   await Promise.all([Promise.race([audioReady, sleep(1500)]), net && net.resumed ? null : dealFlights()]); S.dealt = true;
-  const r = net ? await net.run() : await g.run(); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
+  const r = net ? await net.run() : await g.run(); ROOM.forfeit = !!(r && r.forfeit); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
   if (ROOM.on) { ROOM.over = true; $('deal').textContent = 'Leave the table'; $('friendRematch').hidden = false; // and watch for the rival asking for a rematch
     setInterval(async () => { if (ROOM.going) return; try { friendShow((await pt3Api('look', { room: ROOM.id, brief: true })).room); } catch {} }, 3000); }
 };
@@ -10270,7 +10338,7 @@ function bell(r) { const host = $('overlayHost'), g = S.g, me = S.me, goal = g.w
   const cross = W && (S.crossed || {})[W.idx], L = W && g.players.find((q) => q !== W);
   const how = r.forfeit && W ? (W === me ? `${g.players.find((q) => q !== me).name} left the table, and the game is yours.` : `You were away too long, and the game went to ${W.name}.`) : !W ? `Nobody reached ${goalSay} in ${r.turns} rounds.` : cross && cross.line ? `${cross.line} That took ${W === me ? 'you' : W.name} past ${goalSay} in round ${cross.round}.` : `${W === me ? 'You' : W.name} passed ${goalSay} in round ${cross ? cross.round : r.turns}.`;
   const gap = !L || r.forfeit ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${worth(W) === worth(L) ? 'and level with ' + (W === me ? 'you' : W.name) + ': a tie goes to the desk that played last in the round.' : usd(worth(W) - worth(L)) + ' behind: the richer desk takes it.'}` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
-  host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">${ROOM.on ? 'Rematch' : 'Deal again'}</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
+  host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">${ROOM.ranked ? 'Play ranked again' : ROOM.on ? 'Rematch' : 'Deal again'}</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
   if (W) endSound(W === me); // THE CLOSING BELL
   { const lim = PHONE.matches ? [6, 1] : [14, 3], nb = host.querySelector('.bell-new'), ul = host.querySelector('.bell-awards'); // one screen: the rest is in the binder
     if (nb && nb.children.length > lim[0] + 1) { const more = nb.children.length - lim[0]; [...nb.children].slice(lim[0]).forEach((e) => e.remove()); nb.insertAdjacentHTML('beforeend', `<button type="button" class="bell-more" aria-label="${more} more new cards: open your binder">+${more}</button>`); nb.lastElementChild.onclick = () => binderOpen('cards'); }
@@ -10770,6 +10838,37 @@ function guideStart() { COACH_HELLO = false; GUIDE.openSay = ''; GUIDE.evening =
 }
 $('firstGame').onclick = guideStart;
 $('playFriend').onclick = () => friendOpen(null);
+$('playRanked').onclick = rankedOpen;
+// AN EASY INVITE (2026-12-17; Michelle: "We need an easy way to invite people to play. Or opt to play the bot."). One button, shown
+// while you wait alone. On a phone it opens the share sheet (Messages, WhatsApp, mail...); where there is none, the link is copied.
+// A friend game's invite is its table; a ranked one is the queue itself: whoever follows it and joins is paired with you.
+$('friendShare').onclick = async () => {
+  const url = ROOM.ranked ? location.origin + '/playtest3?ranked=1' : $('friendLink').value; if (!url) return;
+  const text = ROOM.ranked ? 'I am in the ranked queue at the RL80 Trading Card Game. Join it and we are paired:' : 'Play me at the RL80 Trading Card Game. This link takes you to my table:';
+  const done = (t) => { const b = $('friendShare'), was = b.innerHTML; b.textContent = t; setTimeout(() => { b.innerHTML = was; }, 1800); };
+  try { if (navigator.share) { await navigator.share({ title: 'RL80 Trading Card Game', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } // the sheet was closed: nothing to say
+  try { await navigator.clipboard.writeText(text + ' ' + url); done('Invite copied'); } catch { $('friendLink').hidden = false; $('friendLink').value = url; $('friendLink').select(); }
+};
+// OR PLAY BOT: stop waiting (leave the queue; a friend table nobody joined is simply left) and go to the ordinary game.
+$('friendBot').onclick = async () => { $('friendBot').disabled = true; clearInterval(ROOM.queue); clearInterval(ROOM.timer);
+  if (ROOM.ranked && !ROOM.id) { try { await pt3Api('queue', { action: 'leave' }); } catch {} }
+  const q = '?bot=1'; try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; };
+if (PT3_QUERY.get('bot') === '1') setTimeout(() => { $('enterTable').onclick(); try { parent.history.replaceState(null, '', '/playtest3'); } catch {} }, 0); // from "Play BOT instead": straight to the table against BOT
+$('rankLeave').onclick = async () => { clearInterval(ROOM.queue); try { await pt3Api('queue', { action: 'leave' }); } catch {} try { parent.location.href = '/playtest3'; } catch { location.href = location.pathname; } };
+// THE LEADERBOARD (decided 2026-12-17: a panel in the table, beside Rules and Binder; ranked games only; the name a player picked).
+async function boardOpen() {
+  const d = $('ranks'); $('boardYou').textContent = ''; $('boardNote').textContent = ''; $('boardRows').textContent = 'Reading the board…'; if (!d.open) d.showModal();
+  try { const b = await pt3Api('board'), you = b.you;
+    $('boardYou').textContent = !b.signedIn ? 'Sign in and play ranked to be on it.' : !you ? 'Play ranked to be on it: you pick your name before your first game.'
+      : `${you.name}: rating ${you.rating} · ${you.games} ranked game${you.games === 1 ? '' : 's'}, ${you.wins} won` + (you.rank ? ` · number ${you.rank}` : you.games < b.minGames ? ` · listed after ${b.minGames}` : '');
+    $('boardRows').innerHTML = b.rows.length ? '<table><thead><tr><th class="num">#</th><th>Player</th><th class="num">Rating</th><th class="num">Games</th><th class="num">Won</th></tr></thead><tbody>'
+      + b.rows.map((r) => `<tr class="${r.you ? 'you' : ''}"><td class="num">${r.rank}</td><td>${esc(r.name)}</td><td class="num">${r.rating}</td><td class="num">${r.games}</td><td class="num">${r.wins}</td></tr>`).join('') + '</tbody></table>'
+      : '<p>Nobody is on the board yet. The first names go up after a few ranked games.</p>';
+    $('boardNote').textContent = `Ranked games only. Everyone starts at 1,000; a player is listed after ${b.minGames} ranked games.`;
+  } catch (e) { $('boardRows').textContent = e.message || 'The board could not be reached.'; }
+}
+for (const button of document.querySelectorAll('[data-board]')) button.onclick = boardOpen;
+if (PT3_QUERY.get('ranked') === '1' && !PT3_QUERY.get('room')) setTimeout(rankedOpen, 0); // back from signing in, or "Play ranked again"
 $('friendRematch').onclick = friendRematch;
 $('friendClaim').onclick = () => { $('friendClaim').disabled = true; pt3Api('claim', { room: ROOM.id }).then((o) => friendShow(o.room)).catch((e) => friendSay(e.message)).finally(() => { $('friendClaim').disabled = false; }); };
 $('friendCopy').onclick = async () => { try { await navigator.clipboard.writeText($('friendLink').value); $('friendCopy').textContent = 'Copied'; setTimeout(() => { $('friendCopy').textContent = 'Copy link'; }, 1600); } catch { $('friendLink').select(); } };
@@ -11258,7 +11357,7 @@ function render() {
     if (g.active === q && S.running) d.classList.add('hot');
     d.innerHTML = `<header class="opponent-head">
       <span class="opponent-id">${portraitHTML(q.trader, rivalPortrait)}
-        <span><small>${S.room ? 'Your friend' : 'Computer opponent'} · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? '<span class="seated-as">Seated Trader · </span>' + esc(q.trader.name) : 'No Trader seated'}</small>
+        <span><small>${ROOM.ranked ? 'Your rival' : S.room ? 'Your friend' : 'Computer opponent'} · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? '<span class="seated-as">Seated Trader · </span>' + esc(q.trader.name) : 'No Trader seated'}</small>
         ${g.active === q && S.running ? '<small class="opponent-turn">Taking a turn</small>' : ''}</span></span>
       <div class="opponent-stats"><section class="rival-effects" aria-label="Events affecting ${esc(q.name)}" hidden></section><span><small>Cards in hand</small><b>${q.hand.length}</b><span class="minihand" aria-hidden="true">${Array.from({length: Math.min(9, q.hand.length)}, (_, i) => {
         const offset = i - (Math.min(9, q.hand.length) - 1) / 2;
@@ -11722,7 +11821,10 @@ function binderLoad() {
 }
 let BINDER = binderLoad();
 let BINDER_KEPT = true; // false once the browser has refused to store it (private windows, storage switched off): it then lasts until the page closes
-const binderSave = () => { try { localStorage.setItem(BINDER_KEY, JSON.stringify(BINDER)); BINDER_KEPT = true; } catch { BINDER_KEPT = false; } };
+// Not while the table is being tried out with a test account or a shortened clock (?devuser, ?clock, ?pt3debug): those games are
+// not the player's, and must not reach their binder.
+const BINDER_TRIAL = (() => { let q = location.search; try { q += parent.location.search; } catch {} return /[?&](devuser|pt3debug|clock)=/.test(q); })();
+const binderSave = () => { if (BINDER_TRIAL) return; try { localStorage.setItem(BINDER_KEY, JSON.stringify(BINDER)); BINDER_KEPT = true; } catch { BINDER_KEPT = false; } };
 const binderHas = (k) => !!BINDER.cards[k];
 const binderCount = (of = BINDER_SET) => of.reduce((n, d) => n + (BINDER.cards[d.key] ? 1 : 0), 0);
 // SEEN AND WANTED (2026-12-17). A pin is a key in BINDER.pins; one whose card has since been collected, or has left the set, is not counted.
@@ -11757,7 +11859,7 @@ function binderCollect(key) {
 }
 function binderEarn(id) {
   const a = AWARD_BY[id]; if (!a || BINDER.awards[id]) return;
-  if (ROOM.on) return; // A FRIEND GAME earns no awards (decided 2026-12-17: sightings are recorded, awards held back)
+  if (ROOM.on && (!ROOM.ranked || ROOM.forfeit)) return; // A FRIEND GAME earns no awards; a ranked game does, unless it ended by a forfeit (nothing was won at the table) (decided 2026-12-17: sightings are recorded, awards held back)
   BINDER.awards[id] = binderToday(); if (BINDER_RUN) BINDER_RUN.awards.push(id);
   binderSave(); binderMark(false);
   if (!BINDER_RUN || !BINDER_RUN.over) binderNote(a);
