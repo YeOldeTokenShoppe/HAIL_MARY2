@@ -418,7 +418,7 @@ import { LIQUIDITY_BOXES } from "./liquidityBox.js";
 export { RCANA_SET, RCANA_SET3, RCANA_SET as RCANA_DEMO, UNPRINTED, TYPE_CLASS } from "./set/index.js";
 import { RCANA_SET_SIZE } from "./set/index.js";
 import { HEADER_COLORS } from "./headerColors.js";
-import { ASSET_RISK, RISK, DEFINE } from "./set/designs.js";
+import { ASSET_RISK, RISK, DEFINE, HANDLE } from "./set/designs.js";
 
 // The collector line sits in the gold margin under the inner border,
 // right-aligned with the cost/income coins.
@@ -496,6 +496,7 @@ export function toRcanaCard(card, overrides = {}) {
     flavor: card.flavor ?? null,
     // What the card's name means, for a player who has never traded (DEFINE in set/designs.js).
     define: DEFINE[card.id] ?? null,
+    handle: HANDLE[card.id] ?? null, // a Trader's social handle, under the name (Katy: @k80trades)
     // A person's flavor is quoted; all flavor follows the gameplay text.
     flavorQuoted: card.flavorQuoted ?? SPEAKING_CLASSES.includes(cls),
     halo: card.halo ?? card.grace ?? null,

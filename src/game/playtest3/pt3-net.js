@@ -1,0 +1,287 @@
+// ONLINE PLAY, the shared part (2026-12-17). Step 1 of the build brief ("Playtest 3 online play: build brief"): the replay proof.
+// The server never stores a game. It stores the setup, the seed and the answers the players gave, and rebuilds the game by
+// playing the answers back into a fresh engine. This file holds what that needs, and nothing here touches the engine:
+//
+//   encodeAnswer / decodeAnswer   an answer as plain JSON. A policy answers with live objects (a card, an action, a player), which
+//                                 mean nothing in another game object; they are sent by position instead.
+//   recording(policy, log)        wraps a policy so every answer it gives is written to `log`, encoded
+//   replayPolicy(shape, tape)     a policy that answers from a log, and stops the engine (NeedAnswer) at the first unanswered question
+//   shapeOf(policy)               which questions a policy answers. The engine asks `if (p.policy.pickDraw)` before some questions,
+//                                 so a replay must offer exactly the methods the original did.
+//   stateHash(g)                  a short fingerprint of everything in the game, for the tests
+//
+//
+// Step 3, views and frames (the second half of this file):
+//   tagCards(g)                   gives every card of a new game a number (uid), so a card can be followed from one view to the next
+//   capture(g, extra, who)        the game as one seat may see it, as JSON: the rival's hand and every deck face down, no dice, no policies
+//   rebuild(Game, view)           that JSON as a real Game object again, so render(), the Coach and legalActions work on it unchanged
+//   replayFor({...})              what a server request does: replay the log for one seat and hand back the frames it has not seen yet
+//
+// Read by pt3-net-test.mjs and pt3-view-test.mjs today; by the server routes (src/app/api/pt3-*) and the table's online driver later.
+import { byKey } from './pt3-sim.js';
+
+// ── where a game object lives ──
+// Every card is in exactly one place: a zone of a seat, or one of the Market piles. A reference is [seat, zone, index].
+const SEAT_ZONES = ['hand', 'invest', 'hazards', 'artifacts', 'seeds', 'standing', 'shorts', 'discard', 'deck'];
+const SEAT_SLOTS = ['trader', 'location'];
+function locate(g, o) {
+  for (const p of g.players) {
+    for (const z of SEAT_ZONES) { const i = (p[z] || []).indexOf(o); if (i >= 0) return [p.idx, z, i]; }
+    for (const z of SEAT_SLOTS) if (p[z] === o) return [p.idx, z, 0];
+  }
+  for (const z of ['fates', 'fatesGone']) { const i = (g[z] || []).indexOf(o); if (i >= 0) return [-1, z, i]; }
+  if (g.fateNow && g.fateNow.card === o) return [-1, 'fateNow', 0];
+  return null;
+}
+function resolve(g, [seat, z, i]) {
+  if (seat < 0) return z === 'fateNow' ? g.fateNow.card : g[z][i];
+  const p = g.players[seat]; return SEAT_SLOTS.includes(z) ? p[z] : p[z][i];
+}
+const isObj = (v) => v !== null && typeof v === 'object';
+const isRef = (g, v) => isObj(v) && (g.players.includes(v) || !!locate(g, v));
+
+// ── a value as JSON, and back ──
+// stats.loose counts objects that are neither a player nor a card in a zone nor a plain literal the engine can rebuild: they
+// arrive as a copy, so anything that compares them by identity would miss. The tests report the count; it should be 0.
+export function encodeValue(g, v, stats) {
+  if (v === undefined || v === null) return null;
+  if (!isObj(v)) return v;
+  if (g.players.includes(v)) return { $p: v.idx };
+  const at = locate(g, v); if (at) return { $c: at };
+  if (Array.isArray(v)) return v.map((x) => encodeValue(g, x, stats));
+  if (stats && (v.key || v.type)) stats.loose = (stats.loose || 0) + 1; // looks like a card, but is in no zone
+  return { $o: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encodeValue(g, x, stats)])) };
+}
+export function decodeValue(g, v) {
+  if (!isObj(v)) return v;
+  if (Array.isArray(v)) return v.map((x) => decodeValue(g, x));
+  if ('$p' in v) return g.players[v.$p];
+  if ('$c' in v) return resolve(g, v.$c);
+  if ('$o' in v) return Object.fromEntries(Object.entries(v.$o).map(([k, x]) => [k, decodeValue(g, x)]));
+  throw new Error('pt3-net: unknown encoded value ' + JSON.stringify(v));
+}
+
+// ── a main action against the engine's own list ──
+// legalActions(p) builds fresh objects on every call, so an action is matched by what it says: same `t`, same card, same choice.
+// A player may add to a legal action (the drink they pressed on a pull, the Asset a Short is put on): those ride along as `x`.
+function covers(g, legal, got) { // every field of the legal action is in the answer, and equal
+  for (const k of Object.keys(legal)) {
+    const a = legal[k], b = got[k];
+    if (a === b) continue;
+    if (a == null && b == null) continue;
+    if (isObj(a) && isObj(b) && !isRef(g, a) && !isRef(g, b) && !Array.isArray(a)) { if (!covers(g, a, b)) return false; continue; }
+    return false;
+  }
+  return true;
+}
+function extras(g, legal, got, stats) { // what the answer adds to the legal action, encoded; null when it adds nothing
+  let out = null;
+  for (const k of Object.keys(got)) {
+    const a = legal[k], b = got[k];
+    if (!(k in legal) || (a == null && b != null)) { if (b !== undefined) (out ||= {})[k] = encodeValue(g, b, stats); continue; }
+    if (isObj(a) && isObj(b) && a !== b && !isRef(g, a) && !isRef(g, b)) { const inner = extras(g, a, b, stats); if (inner) (out ||= {})[k] = { $x: inner }; }
+  }
+  return out;
+}
+const countKeys = (x) => (x ? Object.values(x).reduce((n, v) => n + (v && v.$x ? countKeys(v.$x) : 1), 0) : 0);
+function merge(g, legal, x) {
+  const out = { ...legal };
+  for (const [k, v] of Object.entries(x || {})) out[k] = v && v.$x ? merge(g, legal[k] || {}, v.$x) : decodeValue(g, v);
+  return out;
+}
+
+// ── one answer ──
+// main:            { i, x? }     the index into g.legalActions(p), and what the player added to it
+//                  { raw }       an action that is not on the list (the tests count these: the server must refuse them)
+// a pick from a list the engine offered:  { l: [argument, index] }
+// anything else:   { v }         true / false / null, a drink's key, or a card by its place
+export function encodeAnswer(g, p, ask, args, res, stats) {
+  const note = (k) => { if (stats) { const s = (stats.kinds ||= {}); s[k] = (s[k] || 0) + 1; } };
+  if (ask === 'main') {
+    const act = res || { t: 'pass' }, L = g.legalActions(p); let best = -1, bx = null, bn = Infinity;
+    for (let i = 0; i < L.length; i++) { if (!covers(g, L[i], act)) continue; const x = extras(g, L[i], act, null), n = countKeys(x); if (n < bn) { best = i; bx = x; bn = n; if (!n) break; } }
+    if (best < 0) { note('main:raw:' + act.t); return { raw: encodeValue(g, act, stats) }; }
+    if (!bx) { note('main:exact'); return { i: best }; }
+    const x = extras(g, L[best], act, stats); note('main:extra:' + act.t + ':' + Object.keys(x).map((k) => (x[k].$x ? k + '.' + Object.keys(x[k].$x).join('+') : k)).join('+'));
+    return { i: best, x };
+  }
+  if (isObj(res)) for (let a = 0; a < args.length; a++) if (Array.isArray(args[a])) { const i = args[a].indexOf(res); if (i >= 0) { note(ask + ':list'); return { l: [a, i] }; } }
+  note(ask + ':' + (isObj(res) ? 'ref' : typeof res));
+  return { v: encodeValue(g, res, stats) };
+}
+export function decodeAnswer(g, p, ask, args, e) {
+  if (ask === 'main') {
+    if ('raw' in e) return decodeValue(g, e.raw);
+    const L = g.legalActions(p); if (!(e.i >= 0 && e.i < L.length)) throw new Desync(`main: option ${e.i} of ${L.length}`);
+    return e.x ? merge(g, L[e.i], e.x) : L[e.i];
+  }
+  if ('l' in e) { const list = args[e.l[0]]; if (!Array.isArray(list) || !(e.l[1] >= 0 && e.l[1] < list.length)) throw new Desync(`${ask}: pick ${e.l[1]} of a list of ${list && list.length}`); return list[e.l[1]]; }
+  return decodeValue(g, e.v);
+}
+
+// ── policies ──
+export class NeedAnswer extends Error { constructor(seat, ask, args = []) { super(`pt3-net: seat ${seat} is asked "${ask}"`); this.seat = seat; this.ask = ask; this.args = args; } }
+export class Desync extends Error {}
+
+// Which questions a policy answers, and its plain flags (`human` words a few log lines). Symbols and the constructor are not questions.
+export function shapeOf(policy) {
+  const asks = new Set(), flags = {};
+  for (let o = policy; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) for (const k of Object.getOwnPropertyNames(o)) {
+    if (k === 'constructor') continue; const d = Object.getOwnPropertyDescriptor(o, k);
+    if (typeof d.value === 'function') asks.add(k); else if (o === policy && ['boolean', 'number', 'string'].includes(typeof d.value)) flags[k] = d.value;
+  }
+  return { asks: [...asks].sort(), flags };
+}
+
+// Every answer the policy gives goes to `log` as { seat, ask, v, h? }. The engine sees the policy's own answer, untouched.
+// `picks` is called without an await (Game.pull), so an answer that is not a promise is passed back as it is.
+export function recording(policy, log, { hash = false, stats = null } = {}) {
+  return new Proxy(policy, { get(target, prop) {
+    const val = target[prop]; if (typeof val !== 'function' || typeof prop !== 'string') return val;
+    return (g, p, ...args) => {
+      const done = (res) => { const e = { seat: p.idx, ask: prop, v: encodeAnswer(g, p, prop, args, res, stats) }; if (hash) e.h = stateHash(g); log.push(e); return res; };
+      const r = val.call(target, g, p, ...args); return r && typeof r.then === 'function' ? r.then(done) : done(r);
+    };
+  } });
+}
+
+// A policy that answers from the tape. One tape is shared by every seat of a game: { log, i, check? }.
+// When the tape runs out the engine is stopped where it stands, by a NeedAnswer that names the seat and the question.
+export function replayPolicy(shape, tape) {
+  const policy = { ...shape.flags };
+  for (const ask of shape.asks) policy[ask] = (g, p, ...args) => {
+    if (tape.onAsk) tape.onAsk(g, p, ask, args);
+    if (tape.i >= tape.log.length) throw new NeedAnswer(p.idx, ask, args);
+    const e = tape.log[tape.i];
+    if (e.seat !== p.idx || e.ask !== ask) throw new Desync(`answer ${tape.i} is seat ${e.seat} "${e.ask}", but the engine asks seat ${p.idx} "${ask}"`);
+    if (tape.check) tape.check(g, e, tape.i);
+    tape.i++; return decodeAnswer(g, p, ask, args, e.v);
+  };
+  return policy;
+}
+
+// ── a fingerprint of the whole game ──
+// Every card of every zone by key and order, the money, the Market piles, the turn. Two games with the same hash are, for
+// the engine's purposes, the same game. (FNV-1a over the JSON; eight hex digits.)
+export function stateShape(g) {
+  const keys = (a) => (a || []).map((c) => (c && c.key) || '?').join(',');
+  return { t: g.turnNo, over: !!g.over, win: g.winner ? g.winner.idx : -1, active: g.active ? g.active.idx : -1,
+    fates: keys(g.fates), gone: keys(g.fatesGone), now: g.fateNow && g.fateNow.card ? g.fateNow.card.key : null, fx: Object.keys(g.fx || {}).sort().join(','),
+    seats: g.players.map((p) => ({ cash: p.cash, liq: p.liq, pros: p.pros, deeds: p.deeds, miracles: p.miracles, hail: !!p.hailUsed, can: p.can || null, purse: p.purse ?? null,
+      trader: p.trader ? [p.trader.key, p.trader.credNow ?? null, !!p.trader.earned, !!p.trader.disgraced] : null, location: p.location ? p.location.key : null,
+      ...Object.fromEntries(SEAT_ZONES.map((z) => [z, keys(p[z])])) })) };
+}
+export function stateHash(g) {
+  const s = JSON.stringify(stateShape(g)); let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+// ══ STEP 3: VIEWS AND FRAMES ══
+
+// Every card of a new game gets a number, in a fixed order, straight after `new Game(...)`. No card is made after the deal.
+export function tagCards(g) {
+  let n = 0; const tag = (c) => { if (c && c.uid == null) c.uid = ++n; };
+  for (const p of g.players) { for (const z of SEAT_ZONES) (p[z] || []).forEach(tag); for (const z of SEAT_SLOTS) tag(p[z]); }
+  for (const z of ['fates', 'fatesGone']) (g[z] || []).forEach(tag);
+  return n;
+}
+const isCard = (o) => isObj(o) && o.uid != null && typeof o.key === 'string' && !!byKey[o.key];
+const HIDDEN = () => ({ hidden: true, key: 'hidden', type: 'hidden', name: 'Face-down card' });
+
+// What one seat may not see. `seen`: cards of a rival's hand this seat has been shown (The Audit), for as long as they stay there.
+// `shown`: cards the question in front of this seat puts on the table (the cards a draw chooses between, a card offered in a trade).
+export function hiddenFrom(g, seat, { seen = null, shown = null } = {}) {
+  const me = g.players[seat], H = new Set(), open = (c) => (shown && shown.has(c)) || false;
+  for (const q of g.players) {
+    if (q !== me) for (const c of q.hand) if (!(seen && seen.has(c)) && !open(c)) H.add(c);
+    for (const c of q.deck) if (!open(c)) H.add(c);
+  }
+  const peek = me && g.fates && g.foresees(me); // the next Market Report, to a seat that may read it
+  (g.fates || []).forEach((c, i) => { if (!(i === 0 && peek) && !open(c)) H.add(c); });
+  for (const c of H) if (!isCard(c)) H.delete(c);
+  return H;
+}
+const SKIP = new Set(['policy', 'hooks', 'rng', 'verbose']);
+const same = (a, b) => a === b || (isObj(a) && isObj(b) && JSON.stringify(a) === JSON.stringify(b));
+
+// The game (and anything else that points into it: a hook's arguments, a question's) as one graph of plain JSON.
+// Every object is written once and referred to by number, so what was one object is one object again after rebuild().
+// A card is written as its key and whatever differs from its design; a hidden card as { $h: 1 } wherever it is referred to.
+export function capture(g, extra, { seat, seen = null, shown = null } = {}) {
+  const hidden = hiddenFrom(g, seat, { seen, shown }), ids = new Map(), objs = [];
+  const enc = (v) => {
+    if (v === null || v === undefined || typeof v === 'function' || typeof v === 'symbol') return null;
+    if (!isObj(v)) return typeof v === 'number' && !Number.isFinite(v) ? null : v;
+    if (hidden.has(v)) return { $h: 1 };
+    if (ids.has(v)) return { $r: ids.get(v) };
+    const id = objs.length; ids.set(v, id); objs.push(null);
+    if (Array.isArray(v)) objs[id] = { a: v.map(enc) };
+    else if (v instanceof Set) objs[id] = { a: [...v].map(enc) };
+    else if (isCard(v)) { const D = byKey[v.key], d = {}, gone = [];
+      for (const k of Object.keys(v)) if (typeof v[k] !== 'function' && v[k] !== undefined && !(k in D && same(D[k], v[k]))) d[k] = enc(v[k]);
+      for (const k of Object.keys(D)) if (!(k in v)) gone.push(k);
+      objs[id] = gone.length ? { c: v.key, d, x: gone } : { c: v.key, d }; }
+    else { const o = {}; for (const k of Object.keys(v)) { if (SKIP.has(k) || typeof v[k] === 'function' || v[k] === undefined) continue; o[k] = enc(v[k]); }
+      if (g.players.includes(v)) o.policy = { $pol: v.idx === seat };
+      objs[id] = { o }; }
+    return { $r: id };
+  };
+  const root = enc(g), ex = enc(extra);
+  return { seat, root, extra: ex, objs };
+}
+
+// A view as a Game again: the engine's own methods on the seat's own picture of the table. It has no dice and no policies:
+// anything that would roll or ask throws. Returns { g, extra }.
+export function rebuild(Game, view) {
+  const made = view.objs.map((e) => (e.a ? [] : e.c ? { ...byKey[e.c] } : {}));
+  const dec = (v) => { if (!isObj(v)) return v; if ('$r' in v) return made[v.$r]; if ('$h' in v) return HIDDEN(); if ('$pol' in v) return { human: v.$pol }; return v; };
+  view.objs.forEach((e, i) => {
+    if (e.a) { for (const x of e.a) made[i].push(dec(x)); return; }
+    for (const [k, x] of Object.entries(e.c ? e.d : e.o)) made[i][k] = dec(x);
+    if (e.x) for (const k of e.x) delete made[i][k];
+  });
+  const g = dec(view.root); Object.setPrototypeOf(g, Game.prototype);
+  g.rng = () => { throw new Error('pt3-net: a view has no dice'); }; g.hooks = null;
+  // liq and pros are accessors the engine hangs on each seat (Game.oneMoney), so they are not in the JSON: hang them again.
+  if (typeof g.oneMoney === 'function') for (const p of g.players) { const cash = p.cash; g.oneMoney(p); p.cash = cash; }
+  return { g, extra: dec(view.extra) };
+}
+
+// The cards a question shows the seat it is put to: a card among the arguments, or one level inside a list or a small record.
+// A player among the arguments is not opened: being asked about a rival shows nothing of their hand, except by The Audit.
+function shownBy(g, ask, args) {
+  const S = new Set(), add = (x) => { if (isCard(x)) S.add(x); };
+  for (const a of args) { if (!isObj(a) || g.players.includes(a)) continue; add(a);
+    if (Array.isArray(a)) for (const x of a) { add(x); if (isObj(x) && !isCard(x) && !g.players.includes(x)) Object.values(x).forEach(add); }
+    else if (!isCard(a)) Object.values(a).forEach(add); }
+  if (ask === 'auditPick') for (const a of args) if (g.players.includes(a)) a.hand.forEach(add); // the person is shown the hand
+  return S;
+}
+
+// WHAT A SERVER REQUEST DOES. Rebuild the game from its setup and log, as `seat` sees it, and return the frames after answer `since`.
+//   setup   { seed, rules?, seats: [{ name, recipe, starter, shape }] }   shape: shapeOf(the policy that seat answers with)
+//   returns { frames, pending: { seat, ask } | null, over, result, count }
+// A frame is { n, kind, ...view }: `kind` is the hook the table would have been called with ('render', 'onAction', ...), or 'ask'
+// for the question now in front of this seat (its arguments are the frame's `extra`), or 'wait' when the rival is being asked.
+// The seat's own policy is marked human, the rival's is not, so the log lines read as the table's always have: your draws by name,
+// the rival's without. (The flag words lines only; pt3-view-test.mjs checks the game is the same game either way.)
+export async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false }) {
+  const tape = { log, i: 0, check }, frames = [], seen = new Set();
+  const prune = (g) => { for (const c of seen) if (!g.players.some((q) => q.idx !== seat && q.hand.includes(c))) seen.delete(c); };
+  tape.onAsk = (g, p, ask, args) => { if (ask === 'auditPick' && p.idx === seat) for (const a of args) if (g.players.includes(a)) a.hand.forEach((c) => seen.add(c)); };
+  // The engine keeps its log lines only when `verbose`, and then prints them all when the game ends: keep them, print nothing.
+  class Quiet extends Game { log(t) { this.lines.push(`[T${this.turnNo}] ${t}`); } }
+  const g = new Quiet({ seed: setup.seed, rules: setup.rules || {}, players: setup.seats.map((s, i) => ({ name: s.name, recipe: s.recipe, starter: s.starter || null,
+    policy: replayPolicy({ asks: s.shape.asks, flags: { ...s.shape.flags, human: i === seat } }, tape) })) });
+  tagCards(g);
+  const live = () => everyFrame || tape.i >= since;
+  g.hooks = new Proxy({}, { get: (_, kind) => (typeof kind !== 'string' ? undefined : (...args) => { if (live()) { prune(g); frames.push({ n: tape.i, kind, ...capture(g, args, { seat, seen }) }); } }) });
+  let pending = null, result = null;
+  try { result = await g.run(); }
+  catch (err) { if (!(err instanceof NeedAnswer)) throw err; pending = { seat: err.seat, ask: err.ask }; prune(g);
+    if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, shown: shownBy(g, err.ask, err.args) }) });
+    else frames.push({ n: tape.i, kind: 'wait', ask: err.ask, ...capture(g, null, { seat, seen }) }); }
+  if (!pending) frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen }) });
+  return { frames, pending, over: !pending, result, count: tape.i, game: g, seen };
+}

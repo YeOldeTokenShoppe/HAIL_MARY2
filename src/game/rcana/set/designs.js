@@ -423,6 +423,7 @@ export const EDITION = "english";
 export const ENGLISH_TITLES = {
   // Traders. Five go by their character's name: Connor (the little devil), Saint GR80 (the monk), Virgil (the cat), Eugene (the unicorn), Marisol (the investigator).
   diablito: "Connor", monje: "Saint GR80", abuela: "Miss Sadie", unicornio: "Eugene",
+  celebridad: "Katy Trades", // "Katy" for an hour, then (Michelle): "maybe i should put 'Katy Trades' for the card title" // The Influencer until 2026-12-17 (Michelle: "'The Influencer' is the only trader without a name. Let's try 'Katy' and '@k80trades' (her social handle)"); her handle: HANDLE
   gato: "Virgil", investigadora: "Marisol", prospector: "Brent Crude" /* the oil man, a wildcatter; The Prospector until 2026-11-26 */,
   general: "Byzantine General", bot: "The Octobot",
   // Assets
@@ -468,6 +469,8 @@ export const ASSET_RISK = {
 // WHAT THE WORDS MEAN (2026-12-15; Michelle: "provide definitions/explanations for certain card types like 'limit order' or 'short'. Any
 // investing terms that a non-trader might not know, including 'god candle'", and of the list: "short and informative"). Keyed by face id.
 // Printed under the card's name like a dictionary entry (RcanaCard3), and shown larger when the card is enlarged on the table.
+// A TRADER'S HANDLE (2026-12-17): printed under the name where an Asset prints what it means (DEFINE). Keyed by face id.
+export const HANDLE = { "the-celebrity": "@k80trades" };
 export const DEFINE = {
   'el-toro': 'a stretch when prices keep rising',
   'el-oso': 'a stretch when prices keep falling',

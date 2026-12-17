@@ -20,7 +20,8 @@
 //                 VALUATION, and a badge on the plate's corner marks a number that
 //                 is something else (a die: what a roll pays, and no valuation; an
 //                 hourglass: a valuation that moves while the card is held)
-//   top left      a circled d8 on Traders, retaining the original die artwork;
+//   top left      nothing on a Trader (its circled d8 was here until 2026-12-17)
+//   foot, left    a Trader's circled d8, left of the name, opposite the RL80 seal;
 //   bottom left   a small drop for what an Asset pays each turn
 //   bottom right  the RL80 seal over the collector number
 //
@@ -486,16 +487,20 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
     let live = true;
     document.fonts.ready.then(() => {
       const panel = panelRef.current;
-      if (live && panel && panel.scrollHeight > panel.clientHeight + 1 && fit > 0.72) {
-        setFit((value) => Math.max(0.72, value * 0.96));
+      if (live && panel && panel.scrollHeight > panel.clientHeight + 1 && fit > 0.62) {
+        setFit((value) => Math.max(0.62, value * 0.96)); // 0.72 until 2026-12-17: the Racehorse's flavor still ran out of the box at that floor
       }
     });
     return () => { live = false; };
   }, [fit, m.id, m.text, m.flavor, m.vul]);
   const total = m.text.length + (m.vul?.length || 0);
   const dense = !!m.vul && (total > 95 || m.text.length > 60);
-  const spacing = dense || m.vul ? 3 : 7;
-  const size = (fullArt ? (m.text.length > 150 ? 17 : 20) : m.vul ? (total > 230 ? 14 : total > 150 ? 16 : total > 95 ? 18 : 20) : (m.text.length > 150 ? 18 : m.text.length > 90 ? 21 : 24)) * fit;
+  // A SYNERGY'S OWN LINE (2026-12-17; Michelle: "i have a flavor line that is going below its div", the Racehorse): the partner's sentence under the
+  // Synergy pill takes a line of its own, so a card with one starts its rule smaller, sets the gaps closer, and lets the gaps and the medal
+  // come down with the rest when the box still overflows (fit).
+  const withEffect = !!(m.keyword && m.keyword.effect);
+  const spacing = (dense || m.vul ? 3 : withEffect ? 4 : 7) * Math.max(fit, 0.75);
+  const size = (fullArt ? (m.text.length > 150 ? 17 : 20) : m.vul ? (total > 230 ? 14 : total > 150 ? 16 : total > 95 ? 18 : 20) : (m.text.length > 150 ? 18 : m.text.length > 90 ? (withEffect ? 18 : 21) : (withEffect ? 20 : 24))) * fit;
   const keywordEnd = m.text.indexOf(":");
   const emphasizedLead = keywordEnd > 0 && keywordEnd < 24;
   const rule = { margin: 0, flexShrink: 0, textAlign: "center", fontFamily: BODY, letterSpacing: 0, lineHeight: 1.25, textWrap: "balance" };
@@ -506,7 +511,7 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
         {m.keyword.syn ? <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 14, height: 12, flex: "none" }}><circle cx="-3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/></svg> : <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 12, height: 12, flex: "none", ...(pearl ? { color: "#fff8df", filter: "drop-shadow(0 0 2px #d9eaff) drop-shadow(0 0 4px rgba(249,229,255,.55))", opacity: "calc(.82 + var(--lit, 0) * .18)" } : {}) }}>{m.keyword.star ? <polygon fill="currentColor" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.6; const a = k * Math.PI / 8 - Math.PI / 2; return `${r * Math.cos(a)},${r * Math.sin(a)}`; }).join(" ")} /> : <ellipse cx="0" cy="-1" rx="8" ry="3.4" fill="none" stroke="currentColor" strokeWidth="2.4" />}</svg>}
         {m.keyword.name}
       </span>
-      {m.keyword.syn && m.pair && <PairMedal pair={m.pair} size={36} /* 22 until 2026-12-16: "too small to see" */ />}
+      {m.keyword.syn && m.pair && <PairMedal pair={m.pair} size={Math.round((withEffect ? 32 : 36) * Math.max(fit, 0.8))} /* 22 until 2026-12-16: "too small to see" */ />}
       <span style={{ fontFamily: CAPS, fontSize: 11, lineHeight: 1.1, letterSpacing: ".08em", color: fullArt ? "#ffe08a" : "#7a4f00", textTransform: "uppercase", textAlign: "center" }}>{m.keyword.gift}</span>
     </div>}
     {m.keyword && m.keyword.effect && <p data-card-synergy-effect style={{ ...rule, marginTop: -2, fontSize: 12.5 * fit, color: fullArt ? "#ffe08a" : "#5a3e1a" }}>{m.keyword.effect}</p>}
@@ -1116,7 +1121,7 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
   }[plateColor] || [plateColor, plateColor, INK];
   // Equal side reserves keep the type and title centered, clear of both corner badges.
   const hasLeftBadge = m.corner?.shape === "drop" || (m.corner?.shape === "die" && m.topLeft);
-  const nameLeft = Math.max(fullArt ? 110 : 94, hasLeftBadge ? 96 : 0);
+  const nameLeft = Math.max(fullArt ? 110 : 94, hasLeftBadge ? 96 : 0, m.corner?.shape === "die" && !m.topLeft ? 120 : 0); // a Trader's d8 at the foot (2026-12-17): the name keeps clear of it, both sides alike
   const nameWidth = W - nameLeft * 2;
   // Rules and flavor are set in spaced capitals, so they run wide: size by length to hold three or four lines.
   const textSize0 = (m.text.length <= 60 ? 17 : m.text.length <= 100 ? 14 : 12.5) * (tri ? 0.9 : 1);
@@ -1764,9 +1769,10 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
 
         </>}
         {tri && <><Trinity at={m.attrs} color={m.color} style={{ ...abs, left: 36, top: 449, width: 124, height: 124 }} tipBox={{ left: 162, top: 452, width: 308, height: 130 }} /><div style={{ ...abs, left: 156, top: 458, width: 1, height: 118, background: "#b9892f", opacity: 0.6 }} /></>}
-        {/* The original trader d8, circled at top left; asset income remains at bottom left. */}
+        {/* THE TRADER'S d8, AT THE FOOT (2026-12-17; Michelle: "Should we move the Trader number down to the left of the Trader name"): left of the
+            name, mirroring the RL80 seal on the right (left 426, top 608, 60 wide), so the top left is a price on every card and the art is clear. */}
         {m.corner?.shape === "die" && (
-          <svg role="img" aria-label={m.corner.label} viewBox="0 0 100 100" style={{ ...abs, left: m.topLeft ? BL_DIE.x : 16, top: m.topLeft ? BL_DIE.y : 16, width: 90, height: 90 }}>
+          <svg role="img" aria-label={m.corner.label} viewBox="0 0 100 100" style={{ ...abs, left: 38, top: 612, width: 78, height: 78 }}> {/* 62 wide at left 24 for an hour: "smaller and too far left" (Michelle); now as large as it was at the top, centred on the name */}
             <circle cx="50" cy="50" r="48" fill={INK} stroke={GOLD} strokeWidth="2" />
             <g transform="translate(10 7) scale(.8)">
             <polygon points={D8_HULL} fill={INK} stroke={INK} strokeWidth="8" strokeLinejoin="round" />
@@ -1880,12 +1886,15 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
             <polygon fill={GILT} stroke={INK} strokeWidth="0.8" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.4; const a = (k * Math.PI) / 8 - Math.PI / 2; return `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`; }).join(" ")} />
           </svg>
         )}
-        <div style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 604 : m.define ? 617 : 624, width: nameWidth, height: data.id === "feast" ? 72 : m.define ? 56 : 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ ...abs, left: nameLeft, top: data.id === "feast" ? 604 : (m.define || m.handle) ? 617 : 624, width: nameWidth, height: data.id === "feast" ? 72 : (m.define || m.handle) ? 56 : 58, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <CardTitle name={data.id === "feast" ? "The Feast of\nPerpetual Profit" : m.name} width={nameWidth} style={{ ...(metal === "rainbow" || pearl ? giltText : { color: GILT }), WebkitTextStroke: metal === "rainbow" || pearl ? "0px" : "2px #fff8e8", paintOrder: "stroke fill", textShadow: metal === "rainbow" || pearl ? "none" : "0 2px 4px rgba(0,0,0,.7)" }} />
         </div>
 
         {/* WHAT IT MEANS (2026-12-15): a dictionary line under the name, for a player who has never traded (DEFINE in set/designs.js). */}
         {m.define && <p data-card-define style={{ ...abs, left: nameLeft, top: 676, width: nameWidth, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: BODY, fontStyle: "italic", fontSize: m.define.length > 50 ? 10 : m.define.length > 42 ? 11 : 12, lineHeight: 1, letterSpacing: "0.02em", color: "#e8cd8c", ...(fullArt ? ON_ART : null) }}>{m.define}</p>}
+
+        {/* A TRADER'S HANDLE (2026-12-17): where an Asset's definition goes, upright and spaced (Katy: @k80trades). */}
+        {!m.define && m.handle && <p data-card-handle style={{ ...abs, left: nameLeft, top: 676, width: nameWidth, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: BODY, fontSize: 13, lineHeight: 1, letterSpacing: "0.06em", color: "#e8cd8c", ...(fullArt ? ON_ART : null) }}>{m.handle}</p>}
 
         {/* Bottom right: the seal over the collector number. */}
         <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 426, top: 608, width: 60, height: "auto", display: "block" }} />

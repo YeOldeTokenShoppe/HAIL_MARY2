@@ -3250,3 +3250,32 @@ Michelle: "I just re-rendered the 'subject' image of the 'Motherboard' card. It 
 **Checked** on the live card (`/rcana-print?id=motherboard&frame=3&live=1`): two rings and two glows running on the new picture, no error from the dev server, no broken image; with the other layers hidden and the rings held still, the inner ring lights the new traces round the heart and the outer one the outer traces and the two chips; with the glows held at their brightest, before the change and after it, the slot's glow reads 49.90%, 57.00%, 184 by 40 points, and the thump is on the heart. Old board (the still of 12-04) and new side by side with the same grid, for the heart and for the slot. The two memory sticks (`prop.webp`, not re-rendered) still sit in the first and second slots. Lint 0 errors, the five standing warnings.
 **The table's still.** Michelle re-rendered the Motherboard's face (`face3.webp`) and rebuilt the table at 21:38, while this was being checked: the table, binder included, shows the new board (seen: the new still; the built table's script parses, and its sources are those of the Animal Spirits build). The stills carry no pulse and no glow, so the change above shows on the live card only and nothing in the game changed.
 **Files.** `src/game/rcana/art/motherboard.js` (the one number, and the comment above the layer).
+
+## Trial: how a card gets into the binder (2026-12-17; sim only, nothing built)
+Michelle: "Currently if a player uses a card, they collect it. But is that the most engaging way to collect the cards?" `pt3-trial-binder.mjs` plays careers of General shuffle games against The Octobot (a Trader rolled each game, a GreedyBot in the player's seat, which never chases a pocket) and reads every way of collecting off the same games. 400 careers of 80 games, 88 pockets, the player wins 52.6%, 7.6 rounds a game.
+
+| | after game 1 | 3 | 5 | 10 | 20 | half (median) | 80% | all (median · 9 in 10) |
+|---|---|---|---|---|---|---|---|---|
+| seen (turned up at all) | 45.7 | 71.7 | 79.3 | 85.2 | 87.4 | | | |
+| built (use it) | 23.6 | 52.0 | 66.6 | 80.5 | 86.4 | 3 | 6 | 28 · 42 |
+| deeds, strict | 16.9 | 40.5 | 54.5 | 71.9 | 82.0 | 4 | 10 | 59 · 80+ (a quarter of careers not full at 80) |
+| deeds, gentle | 21.5 | 48.6 | 63.4 | 78.6 | 85.7 | 3 | 7 | 32 · 56 |
+
+**Strict:** win as each Trader · sell an Asset for more than you paid · come out of a Market Report's round ahead (cash plus Assets at cost) · have a Calamity land on you · win with a Relic equipped · play a Grace or Remedy · play an Event and see it pay (The Short collects, Seed Round blooms, a Limit Order fills). **Gentle:** the same with three eased: play as each Trader, see a Market Report, a Calamity played or landed, a Relic still equipped at the end.
+
+**A page at a time** (games to fill every pocket of one kind, median · 9 in 10): Traders, play as 20 · 33, win as 39 · 66 · Assets, invest 8 · 13, sell for a profit 17 · 34 · Market Reports, see 10 · 15, come out ahead 17 · 29 · Calamities, play 10 · 18, land on you 15 · 28, either 5 · 10 · Relics, equip 20 · 38, equipped at the end 25 · 50, win with it 51 · 80+ · Graces, play 10 · 19, play and her Favor granted 19 · 37 · Remedies 13 · 28 · Events, play 10 · 20, play and see it pay 13 · 24.
+
+**What it says.** As built, the binder is four-fifths full after six games and then waits about twenty more for the last cards: in the General shuffle only half the deck is dealt to your side. Deeds slow the middle (80% at game 10, strict) and do nothing for the wait; two of them, win as each Trader and win with each Relic, make it much longer. Sacred Heart is the slowest pocket under any rule that wants a Relic kept: it is discarded when it does its job.
+
+**Wanted** (`--pin 3`: before the deal, up to three cards the binder lacks are dealt to the player's side; 120 careers): built, all at 29 becomes 23 (9 in 10: 41 to 33); gentle 34 to 26 (58 to 36); the player's wins 52.6% to 52.1%. With the strict deeds it is worse (full by game 80 in 44% of careers, from 77%): a pinned Calamity is dealt to the player, and so never lands on them. A wanted Calamity would have to go to BOT's side.
+
+Nothing is changed in the table or the engine.
+
+## Built: deeds, seen and wanted in the binder (2026-12-17)
+Michelle, of the trial above: "please build the gentle deeds version plus the pins". In `pt3-table.src.html` only; the engine is untouched.
+
+**Deeds** (`binderDeed`, `binderGame`). A Trader: play as them (The Octobot: beat it). A Market Report: see it turn up. An Asset: sell it for more than you paid (what it cost is kept by the card; one that came to you for nothing cost nothing). A Calamity: play it, or have it land on you (on your desk, or BOT's play whose log line says it landed; one blocked or stopped is not collected). A Relic: still on your desk at the bell; Sacred Heart also when it cancels a Calamity and the Lottery Ticket when it wins, since doing their job takes them off the desk. A Grace, a Remedy, an Event: play it; The Short when it collects, a Seed Round, The Nativity or a trust when it pays, a Limit Order when it fills (as before).
+**Seen.** A card that has turned up in a game of yours (your hand, either desk, either side's play, a report) is marked Seen on its empty pocket.
+**Wanted** (`binderPin`, `binderDeal`). Up to three cards the binder lacks can be pinned from the card's "how to collect" panel (not a Trader, not a Market Report). In the General shuffle each is dealt to your side: it changes places with a card of your deck, by the game's seed. A note at the deal names them. Not in the guided first game, nor with a starter deck. A collected card is unpinned. The binder has a Wanted filter.
+**The record.** `seen` and `pins` are new keys in the same record (v 1). A binder filled under the first rule keeps every card. The award "Diversified" now reads "Collect every Asset."
+**Checked.** The binder's own code run headless against the engine, a bot in the player's seat, 60 careers of 40 games: 22.2 cards after game 1, 49.5 after 3, 64.8 after 5, 81.3 after 10, full at game 24 (median); with three pins kept up, full at game 22, every pinned card on the player's side at every deal, the decks 29 and 28 cards as dealt. In the browser (127.0.0.1, a binder of its own, removed after): an old record loads, the hints read by kind, a pin shows on the pocket and in the filter, and the deal's note names the pinned card. Not played through by hand to a bell.

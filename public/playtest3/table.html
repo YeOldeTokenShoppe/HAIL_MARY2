@@ -2782,7 +2782,7 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 #binder .pocket .no{font-size:.7rem;color:#c0b0d0}
 #binder .pocket .wh{font-size:.75rem;color:#bcb0ce;line-height:1.3}
 #binder .pocket.missing .sleeve img{filter:grayscale(1) brightness(.85)}
-#binder .pocket .uncollected{position:absolute;bottom:.7rem;background:#21182feb;border:1px solid #8c7e9c66;padding:.2rem .4rem;border-radius:.2rem;font-size:.7rem;color:#e1d4ef}
+#binder .pocket .uncollected{position:absolute;top:.4rem;right:.4rem;max-width:calc(100% - .8rem);white-space:nowrap /* at the top right since 2026-12-17 (Michelle: "so they won't cover the card titles"): clear of the title at the foot and of the cost coin at the top left; it was bottom:.7rem, centred */;background:#21182feb;border:1px solid #8c7e9c66;padding:.2rem .4rem;border-radius:.2rem;font-size:.7rem;color:#e1d4ef}
 .binder-pagination{margin-top:1rem}
 .binder-pagination button{min-height:2.6rem}
 .binder-help{margin-top:1rem;color:#c6b9d9;font-size:.85rem;line-height:1.5}
@@ -2796,6 +2796,11 @@ button.pocket:is(:hover,:focus-visible) .sleeve{transform:translateY(-.2rem) sca
 
 #binder .binder-collect-hint{display:grid;gap:.25rem;max-width:32rem;margin:.65rem auto 0;padding:.65rem .9rem;border:1px solid #917747;border-radius:.4rem;background:#30213f;color:var(--ink);font:400 .9rem/1.4 var(--body);text-align:left;cursor:auto}
 #binder .binder-collect-hint strong{color:var(--gold);font-weight:600}
+#binder .pocket.wanted .uncollected{border-color:var(--gold);color:var(--gold)}
+#binder .pocket.seen:not(.wanted) .uncollected{color:#ffe1a0}
+#binder .binder-pin{justify-self:start;margin-top:.35rem;padding:.35rem .8rem;font-size:.9rem;border-color:#bd9854}
+#binder .binder-pin[aria-pressed=true]{background:#483451;color:#ffe1a0}
+#binder .binder-pin-note{color:#c6b9d9;font-size:.82rem}
 #binder .binder-inspection .lbcard{height:min(65dvh,calc(85vw * 1424 / 1027))}
 #binder .binder-inspection{overflow-y:auto}
 @media(max-width:640px){#binder .binder-inspection .lbcard{height:min(36dvh,calc(85vw * 1424 / 1027))}#binder .binder-collect-hint{font-size:.85rem}}
@@ -2968,7 +2973,7 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
     <details><summary>The vending machine</summary><p>Tap the Vending Machine at the right of the Market Report to visit it. You start the game with <strong>three coins</strong> of loose change for it, and there are no more: a coin buys one go at the machine and nothing else, and a coin you have not spent by the end is worth nothing. The gold disc on the Vending Machine counts the coins you have left. Put one in and press the drink you want, once a turn; it does not use up your main action. The machine malfunctions: half the time you get the drink you pressed; otherwise it keeps your coin, or, now and then, pours out <strong>$25M</strong>. There are two drinks, and each works at once. <strong>Coffee</strong>: you draw a card, and you alone read the next Market Report, and keep reading one report ahead until the end of your next turn. <strong>RL80 Energy</strong>: you get one more action this turn. With the Coach on, it reminds you of a coin you could spend when it has no other play for you, and its pick is ringed at the machine. You can win without going near it.</p></details>
     <details><summary>Apparitions, Epiphany and Miracles</summary><p>Fourteen cards carry Our Lady’s image and wear the <strong>Epiphany</strong> badge: The Holy Roller, Animal Spirits, Virtual Mary, Mardi Gras, The Rose, The Fountain, Miracle Tortilla, The Tattoo, the Classic Car, Dashboard Mary, The Mother Lode, The Visitor, The Motherboard and The Votive. (The Visitor is a Grace: it lights a candle, and then you say what you saw. She arrives: draw two cards. Or she departs: take any card back from your discard pile.) When one appears, because an apparition turns up as the Market Report (then everyone witnesses it), or because you play one of the others from your hand, you witness an apparition. That is Epiphany, and it gives you a <strong>Miracle</strong> (✦). You may hold three. When a die of yours fails you (a gamble or Our Lady’s Favor), you may spend a Miracle to roll it again.</p></details>
     <details><summary>Candles, Our Lady’s Favor and the Hail Mary</summary><p><strong>Why candles?</strong> On a price chart a candle shows the price moving, and every trader hopes for a green one; here Our Lady of Perpetual Profit is listening: you light candles to her, and ask for her Favor.</p><p>Candles are lit by Graces, the Feast, The Nativity, Lost Soul and Day of the Dead, up to three. You may spend your main action to ask Our Lady for her Favor, <strong>when you are in need</strong>: a Calamity on you, a Short against one of your Assets, or a Speculative Asset in your portfolio. <strong>Asking burns your candles:</strong> answered or not, they all go out (The Fountain’s coin too). Light one more and you may try again. (While The Rosary is equipped your candles do not burn.) If she grants it, she clears your Calamities, voids every Short held against your Assets (they pay nothing), and every Speculative Asset you hold comes good, at once: a gamble wins (a Meme Coin goes to the moon, the Racehorse wins, the Oil Field strikes oil), and any other sells at its price, with no offer die. She pays nothing of her own: her help comes through what you hold. With zero, one, two, or three lit candles, the odds are 1, 2, 3, or 4 winning faces on the d8; The Fountain adds one winning face per use, up to 5 in 8. Miss Sadie’s Lucky Streak adds one more. Your desk shows the odds after card effects. On a miss you may spend a Miracle to roll again.</p><p><strong>The Hail Mary.</strong> A Hail Mary is a long-shot throw when nothing else will save you. In the final round, once your rival holds $1 billion, if you are behind and still have a turn you may throw the Hail Mary, once a game. It needs no candle. Roll an 8 and you collect the gap between you and $50M more: enough to overtake. It is your main action, a Miracle cannot roll it again, and your candles burn out. (The Ask Our Lady button becomes the Hail Mary’s, unless her Favor’s own pay would be enough to overtake.)</p></details>
-    <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). A card goes in the first time you play it: play as a Trader, invest in an Asset, or play any other card. A Market Report goes in when it turns up in a game you play, and The Octobot, BOT’s Trader in the General shuffle, the first time you beat it. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Your binder is kept in this browser.</p></details>
+    <details><summary>Your binder and awards</summary><p>Every card in the set has a pocket in your <strong>binder</strong> (the Binder button). Each kind of card goes in its own way: play as a Trader; sell an Asset for more than you paid for it; play a Calamity, or have one land on you; keep a Relic on your desk to the end of the game; play a Grace, a Remedy or an Event (one that pays later goes in when it pays). A Market Report goes in when it turns up in a game you play, and The Octobot, BOT’s Trader in the General shuffle, the first time you beat it. You can pin up to three cards you are missing as <strong>wanted</strong>: they are dealt to your side of the General shuffle. Filling it takes all three ways of playing: five cards are only in the General shuffle (The Inheritance, Rewind, The Rose, Back to the 80s and The Mother Lode), and The Singular80 only turns up there. <strong>Awards</strong> are earned at the table: win as each Trader, put a Trader’s Synergy card to work, and a list of feats. Your binder is kept in this browser.</p></details>
   </article>
 </dialog>
 <dialog id="binder" aria-labelledby="binderTitle">
@@ -4391,6 +4396,7 @@ const EDITION = "english";
 const ENGLISH_TITLES = {
   // Traders. Five go by their character's name: Connor (the little devil), Saint GR80 (the monk), Virgil (the cat), Eugene (the unicorn), Marisol (the investigator).
   diablito: "Connor", monje: "Saint GR80", abuela: "Miss Sadie", unicornio: "Eugene",
+  celebridad: "Katy Trades", // "Katy" for an hour, then (Michelle): "maybe i should put 'Katy Trades' for the card title" // The Influencer until 2026-12-17 (Michelle: "'The Influencer' is the only trader without a name. Let's try 'Katy' and '@k80trades' (her social handle)"); her handle: HANDLE
   gato: "Virgil", investigadora: "Marisol", prospector: "Brent Crude" /* the oil man, a wildcatter; The Prospector until 2026-11-26 */,
   general: "Byzantine General", bot: "The Octobot",
   // Assets
@@ -4436,6 +4442,8 @@ const ASSET_RISK = {
 // WHAT THE WORDS MEAN (2026-12-15; Michelle: "provide definitions/explanations for certain card types like 'limit order' or 'short'. Any
 // investing terms that a non-trader might not know, including 'god candle'", and of the list: "short and informative"). Keyed by face id.
 // Printed under the card's name like a dictionary entry (RcanaCard3), and shown larger when the card is enlarged on the table.
+// A TRADER'S HANDLE (2026-12-17): printed under the name where an Asset prints what it means (DEFINE). Keyed by face id.
+const HANDLE = { "the-celebrity": "@k80trades" };
 const DEFINE = {
   'el-toro': 'a stretch when prices keep rising',
   'el-oso': 'a stretch when prices keep falling',
@@ -6786,7 +6794,7 @@ const FACES = {
   },
   "celebridad": {
     "id": "the-celebrity",
-    "name": "The Influencer",
+    "name": "Katy Trades",
     "gloss": null,
     "number": 29,
     "rarity": "Uncommon",
@@ -8637,7 +8645,7 @@ function showFace(face, c, collectionHint = '') {
   lb.innerHTML = `<div class="lightbox" role="dialog" aria-label="${esc(c.name)}">
     <div class="lbcard"><img src="${face.face}" alt="${esc(c.name)}"><iframe src="${liveSrc}" title="${esc(c.name)}" loading="eager" scrolling="no"></iframe><button type="button" class="lb-zoom" aria-pressed="false" aria-label="Enlarge the card" hidden><span></span><b>Enlarge</b></button></div>
     <div class="lbtext" data-id="${esc(face.id)}" hidden></div>
-    <div class="cap">${esc(title)}${riskOf(c) ? ' ' + riskChip(riskOf(c)) : ''}${defineOf(c) ? `<span class="cap-define"><b>${esc(c.name)}:</b> ${esc(defineOf(c))}.</span>` : ''}<small>${riskOf(c) ? esc(riskOf(c).word + ' Asset: ' + riskOf(c).say) + '<br>' : ''}${esc(sub)} · tilt it · tap to flip</small></div>
+    <div class="cap">${esc(title)}${riskOf(c) ? ' ' + riskChip(riskOf(c)) : ''}${defineOf(c) ? `<span class="cap-define"><b>${esc(c.name)}:</b> ${esc(defineOf(c))}.</span>` : ''}${HANDLE[face.id] ? `<span class="cap-define">${esc(HANDLE[face.id])}</span>` : ''}<small>${riskOf(c) ? esc(riskOf(c).word + ' Asset: ' + riskOf(c).say) + '<br>' : ''}${esc(sub)} · tilt it · tap to flip</small></div>
     <button class="lbx" type="button" aria-label="Close">×</button></div>`;
   const close = () => { lb.innerHTML = ''; document.removeEventListener('keydown', onKey); binderOpener?.focus({preventScroll:true}); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -8863,6 +8871,7 @@ $('deal').onclick = async () => {
   const players = tableSeats().map((seat, i) => ({...seat, starter:i ? seat.starter || null : seat.recipe === 'shuffle' ? ($('meStarter').value || null) /* chosen, or null: the engine rolls for it (p.traderRoll) */ : $('meStarter').value, policy:i ? new GreedyBot() : new HumanPolicy()}));
   const g = new Game({ players, seed, verbose: true, stack: GUIDE.on ? GUIDE_GAME.stack : null }); // the guided first game's stacked deal (GUIDE_GAME)
   S = { g, me: g.players[0], startingLiquidity: g.players[0].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null };
+  binderDeal(g, S.me, seed); // WANTED (2026-12-17): your pinned cards, dealt to your side of the General shuffle
   S.binder = binderWatch(g, S.me); // THE BINDER AND AWARDS (2026-12-02): this game, watched from your seat
   const seats = [g.players[1], S.me];
   // ONE MONEY FIGURE A SEAT (2026-12-02): its Cash. "To $1 billion" was the same figure taken from a billion; the race is now a
@@ -10955,6 +10964,19 @@ document.querySelector('.deck-choices').addEventListener('change', event => {
 // in this browser only (localStorage, BINDER_KEY):
 //   { v: 1, cards: { key: { n: times played, t: the first day } }, awards: { id: the day }, rec: { games, wins, run, best, fast } }
 // A key the set no longer has stays in the file and is not counted.
+// DEEDS, SEEN AND WANTED (2026-12-17; Michelle: "Currently if a player uses a card, they collect it. But is that the most engaging way to
+// collect the cards?"; of the trial's gentle set and the pins: "please build the gentle deeds version plus the pins"). What is above
+// is as it was built; what puts a card in the binder is now a deed that suits its kind (binderDeed):
+//   a Trader: play as them (The Octobot: beat it) · a Market Report: see it turn up · a Grace, a Remedy, an Event: play it, as before
+//   an Asset: sell it for more than you paid · a Calamity: play it, or have it land on you
+//   a Relic: still on your desk when the game ends (Sacred Heart also when it cancels a Calamity, the Lottery Ticket when it wins)
+//   an Event that pays later: when it pays (The Short collects, a Seed Round or The Nativity comes due, a trust pays out)
+// SEEN: a card that has turned up in a game of yours (your hand, either desk, either side's play, a report) says so on its empty pocket.
+// WANTED: up to three cards the binder lacks can be pinned (binderPin). In the General shuffle a pinned card is dealt to your side of
+// the shuffle (binderDeal: it changes places with a card of yours; nobody's deck is a card longer). Not a Trader (the die seats those)
+// nor a Market Report (that deck is shared). PLAYTEST3.md, "Trial: how a card gets into the binder": three pins bring the full binder
+// from game 34 to game 26 at the median, and the player's wins from 52.6% to 52.1%.
+// A binder filled under the first rule keeps every card it holds. `seen` and `pins` are new keys in the same record (v stays 1).
 const BINDER_KEY = 'rl80.tcg.binder.v1';
 const BINDER_SET = DESIGNS.filter((d) => !RETIRED.includes(d.key)) /* Pawn Shop, Prediction Market and The Catacombs left the set (2026-12-03): no pocket; what a binder already holds of them is kept and not shown */.map((d) => byKey[d.key] || d).sort((a, b) => (FACES[a.key]?.number ?? 999) - (FACES[b.key]?.number ?? 999));
 const binderIsReport = (d) => d.type === 'event' && !d.played;
@@ -10995,17 +11017,17 @@ for (const [id, name, how, want] of [
   ['c80', 'The 80', 'Collect 80 cards.', 80],
   ['call', 'The Whole Set', `Collect all ${BINDER_SET.length} cards.`, BINDER_SET.length],
   ['traders', 'Every Seat', 'Play as every Trader.', (d) => d.type === 'trader' && d.key !== ROSTER.house], // the eight you can be: The Octobot is BOT's
-  ['assets', 'Diversified', 'Invest in every Asset.', (d) => d.type === 'asset'],
+  ['assets', 'Diversified', 'Collect every Asset.' /* 'Invest in every Asset.' until the deeds (2026-12-17): an Asset is collected when it is sold for more than it cost */, (d) => d.type === 'asset'],
   ['reports', 'Read All About It', 'See every Market Report.', binderIsReport],
 ]) { const of = typeof want === 'function' ? BINDER_SET.filter(want) : BINDER_SET, n = typeof want === 'function' ? of.length : want;
   if (n > 0 && n <= of.length) AWARDS.push({ id, group: 'set', name, how, of, n }); }
 const AWARD_BY = Object.fromEntries(AWARDS.map((a) => [a.id, a]));
 
 const binderToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const binderFresh = () => ({ v: 1, cards: {}, awards: {}, rec: { games: 0, wins: 0, run: 0, best: 0, fast: 0 } });
+const binderFresh = () => ({ v: 1, cards: {}, seen: {}, pins: [], awards: {}, rec: { games: 0, wins: 0, run: 0, best: 0, fast: 0 } });
 function binderLoad() {
   try { const o = JSON.parse(localStorage.getItem(BINDER_KEY) || 'null');
-    if (o && o.v === 1 && o.cards && typeof o.cards === 'object' && o.awards && typeof o.awards === 'object') return { ...binderFresh(), ...o, rec: { ...binderFresh().rec, ...(o.rec || {}) } };
+    if (o && o.v === 1 && o.cards && typeof o.cards === 'object' && o.awards && typeof o.awards === 'object') return { ...binderFresh(), ...o, seen: o.seen && typeof o.seen === 'object' ? o.seen : {}, pins: Array.isArray(o.pins) ? o.pins.filter((k) => typeof k === 'string') : [], rec: { ...binderFresh().rec, ...(o.rec || {}) } };
   } catch {}
   return binderFresh();
 }
@@ -11014,11 +11036,33 @@ let BINDER_KEPT = true; // false once the browser has refused to store it (priva
 const binderSave = () => { try { localStorage.setItem(BINDER_KEY, JSON.stringify(BINDER)); BINDER_KEPT = true; } catch { BINDER_KEPT = false; } };
 const binderHas = (k) => !!BINDER.cards[k];
 const binderCount = (of = BINDER_SET) => of.reduce((n, d) => n + (BINDER.cards[d.key] ? 1 : 0), 0);
+// SEEN AND WANTED (2026-12-17). A pin is a key in BINDER.pins; one whose card has since been collected, or has left the set, is not counted.
+const BINDER_PINS = 3;
+const binderCanPin = (d) => !!d && !binderHas(d.key) && d.type !== 'trader' && !binderIsReport(d) && BINDER_SET.some((x) => x.key === d.key);
+const binderPins = () => BINDER.pins.filter((k) => binderCanPin(byKey[k])).slice(0, BINDER_PINS);
+function binderPin(key) { const on = binderPins(), i = on.indexOf(key); // pressed again, it is unpinned
+  if (i >= 0) on.splice(i, 1); else if (on.length < BINDER_PINS && binderCanPin(byKey[key])) on.push(key); else return false;
+  BINDER.pins = on; binderSave(); return true; }
+function binderSeen(key) { if (!byKey[key] || BINDER.seen[key]) return; BINDER.seen[key] = 1; binderSave(); if ($('binder').open) binderDraw(); }
+// THE DEAL: your wanted cards come to your side of the General shuffle. Each changes places with a card of your deck that is not itself
+// wanted, anywhere in the deck (not on top: it is still to be drawn). One already on your side stays where it fell. Not in the guided
+// first game (its deal is stacked), nor with a starter deck, whose list is fixed. The seed places them, so a seed dealt again deals the same.
+function binderDeal(g, me, seed) { try {
+  if (!g.general || g.shared || GUIDE.on) return;
+  const them = g.players.find((q) => q !== me), pins = binderPins(), got = []; let s = (seed >>> 0) || 1; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (const key of pins) {
+    if ([me.deck, me.hand].some((a) => a.some((c) => c.key === key))) { got.push(key); continue; }
+    const from = [them.deck, them.hand].find((a) => a.some((c) => c.key === key)); if (!from) continue;
+    const mine = me.deck.map((c, i) => i).filter((i) => !pins.includes(me.deck[i].key)); if (!mine.length) break;
+    const j = mine[Math.floor(rnd() * mine.length)], i = from.findIndex((c) => c.key === key); [from[i], me.deck[j]] = [me.deck[j], from[i]]; got.push(key); }
+  if (!got.length) return; const names = got.map((k) => byKey[k].name);
+  binderNote({ icon: '📌', tab: 'cards', quiet: true, name: 'Wanted', how: `${names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' are' : names[0] + ' is'} on your side of the shuffle this game.` });
+} catch (e) { console.error('binder', e); } }
 let BINDER_RUN = null; // the game in play: { cards, awards } it has added so far, for the bell · over: the game has ended (the bell says the rest)
 function binderCollect(key) {
   if (!byKey[key]) return;
   const had = BINDER.cards[key];
-  if (had) had.n = (had.n || 0) + 1; else { BINDER.cards[key] = { n: 1, t: binderToday() }; if (BINDER_RUN) BINDER_RUN.cards.push(key); }
+  if (had) had.n = (had.n || 0) + 1; else { BINDER.cards[key] = { n: 1, t: binderToday() }; BINDER.seen[key] = 1; BINDER.pins = BINDER.pins.filter((k) => k !== key); if (BINDER_RUN) BINDER_RUN.cards.push(key); }
   binderSave();
   if (!had) { binderMark(true); for (const a of AWARDS) if (a.group === 'set' && binderCount(a.of) >= a.n) binderEarn(a.id); }
 }
@@ -11034,9 +11078,21 @@ function binderGame(g, me) {
   const rival = g.players.find((q) => q !== me), run = BINDER_RUN = { cards: [], awards: [], over: false };
   const limitKey = (BINDER_SET.find((d) => d.limit) || {}).key;
   let seated = null, hazards = 0, behind = 0, limits = 0, hail = null;
+  // DEEDS (2026-12-17). paid: what each Asset of yours cost, by the card · landed: the Calamities that have landed on you, by the card ·
+  // seeds: your cards set out to pay later · worn: the Relics on your desk at the last look · shorts: the Shorts that have paid · said: the log read so far
+  const paid = new WeakMap(), landed = new Set(), seeds = new Set(), shortKey = (BINDER_SET.find((d) => d.short) || {}).key; let worn = new Set(), shorts = 0, said = g.lines.length;
   const look = () => { // everything that can be read off the table at any moment
     const t = me.trader, st = me.stats;
     if (t && t.key !== seated) { seated = t.key; binderCollect(t.key); } // however they came to the desk
+    if (rival.trader) binderSeen(rival.trader.key);
+    for (const c of [...me.hand, ...me.invest, ...me.artifacts, ...me.hazards, ...(me.seeds || []), ...rival.invest, ...rival.artifacts, ...rival.hazards]) binderSeen(c.key); // SEEN: in your hand, or on either desk
+    for (const h of me.hazards) if (!landed.has(h)) { landed.add(h); binderCollect(h.key); } // a Calamity on your desk has landed on you, however it came
+    for (const sd of me.seeds || []) seeds.add(sd);
+    for (const sd of [...seeds]) if (!(me.seeds || []).includes(sd)) { seeds.delete(sd); binderCollect(sd.key); } // it has come due and paid: only a payout takes a card out of the seeds
+    while (shortKey && shorts < (st.shortsPaid || 0)) { shorts++; binderCollect(shortKey); } // The Short, when it collects
+    const lines = g.lines.slice(said); said = g.lines.length; // a Relic spent doing its job is collected then: it will not be on the desk at the bell
+    for (const w of worn) if (!me.artifacts.includes(w) && ((w.key === 'heart' && lines.some((l) => l.includes(`spent ${w.name} to block`))) || (w.key === 'lottery' && lines.some((l) => /LOTTERY TICKET.*WINNER/.test(l))))) binderCollect(w.key);
+    worn = new Set(me.artifacts);
     behind = Math.max(behind, g.netWorth(rival) - g.netWorth(me));
     while (limitKey && limits < (st.limits || 0)) { limits++; binderCollect(limitKey); binderEarn('filled'); } // a Limit Order is not played as an action
     if (hail) { if (hail.ok) binderEarn('prayer'); if (hail.burned >= 3) binderEarn('candles'); hail = null; }
@@ -11051,8 +11107,16 @@ function binderGame(g, me) {
   look();
   return {
     action(p, a, before, result) {
-      if (p === me && a.t === 'play' && result !== false) { if (a.c.type !== 'trader') binderCollect(a.c.key); if (a.c.type === 'hazard') hazards++; }
+      if (a.t === 'play' && a.c) binderSeen(a.c.key); // either side's play
+      if (p === me && a.t === 'play' && result !== false) { const c = a.c, was = before && before.balances && before.balances[me.idx];
+        if (c.type === 'asset') paid.set(c, was ? Math.max(0, Math.round((was.liq - me.liq) * g.rules.rate)) : 0); // collected when it is sold for more than this
+        else if (c.type === 'artifact') {} // a Relic: at the bell, if it is still on your desk (end, below), or when it is spent doing its job (look)
+        else if (c.type !== 'trader' && !c.short && !(me.seeds || []).includes(c)) binderCollect(c.key); // The Short and a card set out to pay later are collected when they pay (look)
+        if (c.type === 'hazard') hazards++; }
+      // A Calamity of BOT's that lands on you: the engine's own line says it landed (one that was blocked, or stopped by a Sacred Heart or a can, says otherwise).
+      if (p !== me && a.t === 'play' && a.c && a.c.type === 'hazard' && result !== false && before && !landed.has(a.c) && g.lines.slice(before.logStart).some((l) => l.includes(`plays ${a.c.name} on ${me.name}`))) { landed.add(a.c); binderCollect(a.c.key); }
       if (p === me && a.t === 'sell' && result) { const was = before && before.balances && before.balances[me.idx];
+        if (was && !me.invest.includes(a.a) && Math.round((me.liq - was.liq) * g.rules.rate) > (paid.get(a.a) || 0)) binderCollect(a.a.key); // an Asset: sold for more than you paid (one that came to you for nothing cost nothing)
         if (was && Math.round((me.liq - was.liq) * g.rules.rate) >= 400) binderEarn('ticket');
         if (a.pros && a.a.gamble && before && g.lines.slice(before.logStart).some((l) => / IT (MOONS|GUSHES)/.test(l))) binderEarn('moon'); }
       look();
@@ -11060,6 +11124,7 @@ function binderGame(g, me) {
     report(card) { if (card) binderCollect(card.key); look(); },
     hail(p, res) { if (p === me) hail = res; }, // read at the action's end, when the die has been shown
     end(r) { run.over = true; look();
+      for (const a of me.artifacts) binderCollect(a.key); // a Relic still on your desk at the bell
       const won = !!r && r.winner === me.name, rec = BINDER.rec; rec.games++;
       if (won) { rec.wins++; rec.run++; rec.best = Math.max(rec.best, rec.run); rec.fast = rec.fast ? Math.min(rec.fast, r.turns) : r.turns;
         binderEarn('first'); binderEarn(me.recipe); if (me.trader) binderEarn('win:' + me.trader.key);
@@ -11102,23 +11167,43 @@ function binderMark(isNew) {
 // popover so that it shows over an open window (the Market Report, a prompt), which anything else on the page would sit under.
 function binderNote(a) {
   const host = $('awardNotes'), el = document.createElement('button'); el.type = 'button'; el.className = 'award-note';
-  el.innerHTML = `<span class="medal" aria-hidden="true">🏅</span><b>${esc(a.name)}</b><small>${esc(a.how)}</small>`;
+  el.innerHTML = `<span class="medal" aria-hidden="true">${a.icon || '🏅'}</span><b>${esc(a.name)}</b><small>${esc(a.how)}</small>`;
   const gone = () => { el.remove(); if (!host.children.length) { host.classList.remove('show'); try { host.hidePopover(); } catch {} } };
-  el.onclick = () => { gone(); binderOpen('awards'); };
+  el.onclick = () => { gone(); binderOpen(a.tab || 'awards'); };
   host.append(el); host.classList.add('show');
   try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch {} // shown again, it is on top again
-  playSound('collect'); setTimeout(gone, 6500);
+  if (!a.quiet) playSound('collect'); setTimeout(gone, a.quiet ? 9000 : 6500);
 }
 function binderCollectHint(c) {
   if (c.key === ROSTER.house) return 'Beat The Octobot in the General shuffle to collect this card.';
   if (binderIsReport(c)) return `This card is collected when its Market Report appears in a game you play. Find it in ${((RULES.fates && RULES.fates.skip) || []).includes(c.key) ? 'the General shuffle' : 'either deck or the General shuffle'}.`;
-  const action = c.type === 'trader' ? 'Play as this Trader' : c.type === 'asset' ? 'Invest in this Asset' : c.limit ? 'Fill a sale with this Limit Order' : 'Play this card';
-  return `${action} to collect it. Find it in: ${binderWhere(c)}.`;
+  return `${BINDER.seen[c.key] ? 'You have seen this card. ' : ''}${binderDeed(c)} to collect it. Find it in: ${binderWhere(c)}.`;
 }
+// THE DEED that puts a card in the binder (2026-12-17), in the words its pocket uses.
+function binderDeed(c) {
+  if (c.type === 'trader') return 'Play as this Trader';
+  if (c.type === 'asset') return 'Sell this Asset for more than you paid for it';
+  if (c.type === 'hazard') return 'Play this Calamity, or have it land on you,';
+  if (c.type === 'artifact') return c.key === 'heart' ? 'Cancel a Calamity with this Relic, or have it still on your desk when the game ends,' : c.key === 'lottery' ? 'Win with this Relic, or have it still on your desk when the game ends,' : 'Have this Relic still on your desk when the game ends';
+  if (c.limit) return 'Fill a sale with this Limit Order';
+  if (c.short) return 'Play this card and collect on it';
+  if (c.bloom) return 'Play this card and be there when it pays';
+  if (c.trust) return 'Play this card and take the money, now or when the trust pays,';
+  return 'Play this card';
+}
+// WANTED: the pin under an empty pocket's card, where how to collect it is said.
+function binderPinButton(c) { const hint = $('binderCollectHint'); if (!hint || !binderCanPin(c)) return;
+  const b = document.createElement('button'), note = document.createElement('span'); b.type = 'button'; b.className = 'binder-pin'; note.className = 'binder-pin-note';
+  const say = () => { const on = binderPins(), pinned = on.includes(c.key), full = !pinned && on.length >= BINDER_PINS; b.setAttribute('aria-pressed', String(pinned)); b.disabled = full;
+    b.textContent = pinned ? '📌 Wanted · unpin' : full ? `📌 ${BINDER_PINS} cards are already wanted` : '📌 Pin as wanted';
+    note.textContent = pinned ? `It is dealt to your side of the next General shuffle. ${on.length} of ${BINDER_PINS} pinned.` : full ? 'Unpin one of them to pin this card.' : `A wanted card is dealt to your side of the General shuffle. ${on.length} of ${BINDER_PINS} pinned.`; };
+  b.onclick = () => { binderPin(c.key); say(); binderDraw(); };
+  hint.append(b, note); say(); }
 function binderPocket(c) {
   const f = FACES[c.key], rec = BINDER.cards[c.key], no = f && f.number != null ? `No. ${f.number}` : '';
-  if (!rec) return `<li><button type="button" class="pocket missing" data-key="${esc(c.key)}" aria-label="${esc(c.name)}. Not collected. Inspect to learn how to collect."><span class="sleeve">${f?.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}<span class="uncollected" aria-hidden="true">Not collected</span></span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></button></li>`;
-  const tip = `${c.key === ROSTER.house ? 'Beaten' : 'Played'} ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + ' Tap to see it large.';
+  const wanted = !rec && binderPins().includes(c.key), seen = !rec && !!BINDER.seen[c.key];
+  if (!rec) return `<li><button type="button" class="pocket missing${wanted ? ' wanted' : ''}${seen ? ' seen' : ''}" data-key="${esc(c.key)}" aria-label="${esc(c.name)}. ${wanted ? 'Wanted. ' : ''}${seen ? 'Seen, not collected' : 'Not collected'}. Inspect to learn how to collect."><span class="sleeve">${f?.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}<span class="uncollected" aria-hidden="true">${wanted ? '📌 Wanted' : seen ? 'Seen' : 'Not collected'}</span></span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span><span class="wh">${esc(binderWhere(c))}</span></button></li>`;
+  const tip = `${c.key === ROSTER.house ? 'Beaten' : 'Earned'} ${rec.n} time${rec.n === 1 ? '' : 's'}, first on ${binderDay(rec.t)}.` + ' Tap to see it large.';
   return `<li><button type="button" class="pocket have" data-key="${esc(c.key)}" title="${esc(tip)}" aria-label="${esc(c.name)}. ${esc(tip)}"><span class="sleeve">${f && f.face ? `<img src="${esc(f.face)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(c.name)}</b>`}</span><span class="no">${no}</span><span class="nm">${esc(c.name)}</span></button></li>`;
 }
 function binderAward(a) {
@@ -11138,7 +11223,7 @@ function binderDraw() {
   $('binderSummary').innerHTML = `<strong>${have} / ${all} collected</strong><progress value="${have}" max="${all}" aria-label="Collection completion"></progress><span>${all - have} left to discover · ${won} awards earned</span>`;
   body.setAttribute('aria-labelledby', BINDER_VIEW.tab === 'cards' ? 'binderTabCards' : 'binderTabAwards');
   if (BINDER_VIEW.tab === 'cards') {
-    const shows = { all: ['All cards', BINDER_SET], have: ['Collected', BINDER_SET.filter(c => binderHas(c.key))], missing: ['Missing', BINDER_SET.filter(c => !binderHas(c.key))] };
+    const shows = { all: ['All cards', BINDER_SET], have: ['Collected', BINDER_SET.filter(c => binderHas(c.key))], missing: ['Missing', BINDER_SET.filter(c => !binderHas(c.key))], wanted: ['📌 Wanted', BINDER_SET.filter(c => binderPins().includes(c.key))] };
     const query = BINDER_VIEW.query.trim().toLocaleLowerCase();
     const list = (shows[BINDER_VIEW.show] || shows.all)[1].filter(c => (BINDER_VIEW.type === 'all' || c.type === BINDER_VIEW.type) && (!query || c.name.toLocaleLowerCase().includes(query) || String(FACES[c.key]?.number ?? '').includes(query)));
     if (BINDER_VIEW.sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
@@ -11147,11 +11232,11 @@ function binderDraw() {
     const pages = Math.max(1, Math.ceil(list.length / BINDER_PAGE_SIZE));
     BINDER_VIEW.page = Math.max(0, Math.min(BINDER_VIEW.page, pages - 1));
     const start = BINDER_VIEW.page * BINDER_PAGE_SIZE;
-    body.innerHTML = `<div class="binder-filter" role="group" aria-label="Collection status">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}</button>`).join('')}</div>
+    body.innerHTML = `<div class="binder-filter" role="group" aria-label="Collection status">${Object.entries(shows).map(([k, [label, cards]]) => `<button type="button" data-show="${k}" aria-pressed="${k === BINDER_VIEW.show}">${label} ${cards.length}${k === 'wanted' ? '/' + BINDER_PINS : ''}</button>`).join('')}</div>
       <div class="binder-pagehead"><span role="status">${list.length ? `${start + 1}–${Math.min(start + BINDER_PAGE_SIZE, list.length)} of ${list.length} cards` : '0 cards'}</span><span>${BINDER_VIEW.type === 'all' ? 'The complete set' : esc(binderTypeName(BINDER_VIEW.type))}</span></div>
       ${list.length ? `<ol class="pockets" start="${start + 1}">${list.slice(start, start + BINDER_PAGE_SIZE).map(binderPocket).join('')}</ol>
-      <nav class="binder-pagination" aria-label="Binder pages"><button type="button" data-page="-1" ${!BINDER_VIEW.page ? 'disabled' : ''}>‹ Previous</button><span>Page ${BINDER_VIEW.page + 1} of ${pages}</span><button type="button" data-page="1" ${BINDER_VIEW.page === pages - 1 ? 'disabled' : ''}>Next ›</button></nav>` : `<div class="binder-empty"><strong>${BINDER_VIEW.show === 'missing' && have === all ? 'Your set is complete.' : 'No cards in this view.'}</strong><p>${query || BINDER_VIEW.type !== 'all' ? 'Try another name or clear your filters.' : 'Play a game to start filling these pockets.'}</p><button type="button" data-clear-binder>Show all cards</button></div>`}
-      <details class="binder-help"><summary>How to fill your binder</summary><p>Play as a Trader, invest in an Asset, or play a card to collect it. Market Reports are collected when they appear in your game. Beat The Octobot to collect its card. Try both decks and the General shuffle to find the whole set.</p><p>Select any card to inspect it, tilt it, or turn it over. Missing cards also show how to collect them.</p></details>
+      <nav class="binder-pagination" aria-label="Binder pages"><button type="button" data-page="-1" ${!BINDER_VIEW.page ? 'disabled' : ''}>‹ Previous</button><span>Page ${BINDER_VIEW.page + 1} of ${pages}</span><button type="button" data-page="1" ${BINDER_VIEW.page === pages - 1 ? 'disabled' : ''}>Next ›</button></nav>` : `<div class="binder-empty"><strong>${BINDER_VIEW.show === 'missing' && have === all ? 'Your set is complete.' : 'No cards in this view.'}</strong><p>${query || BINDER_VIEW.type !== 'all' ? 'Try another name or clear your filters.' : BINDER_VIEW.show === 'wanted' ? `Nothing is pinned. Open a card you have not collected and pin it: up to ${BINDER_PINS} wanted cards are dealt to your side of the General shuffle.` : 'Play a game to start filling these pockets.'}</p><button type="button" data-clear-binder>Show all cards</button></div>`}
+      <details class="binder-help"><summary>How to fill your binder</summary><p>Each kind of card is collected its own way. Play as a Trader. Sell an Asset for more than you paid. Play a Calamity, or have one land on you. Keep a Relic on your desk to the end of the game. Play a Grace, a Remedy or an Event (one that pays later is collected when it pays). Market Reports are collected when they appear in your game. Beat The Octobot to collect its card.</p><p>A pocket marked Seen holds a card that has turned up in one of your games. Select any card to inspect it, tilt it, or turn it over; a missing card shows how to collect it, and can be pinned as wanted. Up to ${BINDER_PINS} wanted cards are dealt to your side of the General shuffle.</p></details>
       <p class="binder-note binder-foot">${BINDER_KEPT ? 'Saved in this browser.' : 'Storage unavailable. This collection lasts until you close the page.'}</p>`;
   } else {
     const R = BINDER.rec, group = (g) => AWARDS.filter((a) => a.group === g).map(binderAward).join('');
@@ -11179,7 +11264,7 @@ $('binder').addEventListener('click', (e) => {
   else if (show) { BINDER_VIEW.show = show.dataset.show; BINDER_VIEW.page = 0; binderDraw(); $('binderBody').querySelector('[aria-pressed="true"]')?.focus(); }
   else if (e.target.closest('[data-page]')) { const direction = e.target.closest('[data-page]').dataset.page; BINDER_VIEW.page += Number(direction); binderDraw(); $('binderBody').scrollTop = 0; const next = $('binderBody').querySelector(`[data-page="${direction}"]:not(:disabled)`) || $('binderBody').querySelector('[data-page]:not(:disabled)'); next?.focus({preventScroll:true}); }
   else if (e.target.closest('[data-clear-binder]')) { Object.assign(BINDER_VIEW, {show:'all',query:'',type:'all',page:0}); $('binderSearch').value = ''; $('binderType').value = 'all'; binderDraw(); $('binderSearch').focus(); }
-  else if (pocket) { const c = byKey[pocket.dataset.key]; if (c) showFace(FACES[c.key], c, binderHas(c.key) ? '' : binderCollectHint(c)); }
+  else if (pocket) { const c = byKey[pocket.dataset.key]; if (c) { showFace(FACES[c.key], c, binderHas(c.key) ? '' : binderCollectHint(c)); binderPinButton(c); } }
   else if (reset) { // asked twice: the second press empties it
     if (!reset.dataset.sure) { reset.dataset.sure = '1'; reset.textContent = 'Empty it: every card and award? Press again'; setTimeout(() => { if (reset.isConnected) { delete reset.dataset.sure; reset.textContent = 'Empty the binder'; } }, 5000); return; }
     BINDER = binderFresh(); if (BINDER_RUN) { BINDER_RUN.cards.length = 0; BINDER_RUN.awards.length = 0; } binderSave(); binderMark(false); binderDraw(); }
