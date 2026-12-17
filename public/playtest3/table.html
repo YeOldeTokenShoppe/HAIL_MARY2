@@ -969,7 +969,8 @@ button#coachPickText{padding:0;border:0;border-radius:.15rem;background:transpar
 .holdings-row .folio{margin:0}
 .relic-tray{min-width:0;padding:.5rem;border:1px solid #628d87;border-radius:.55rem;background:#1b333c}
 .relic-tray header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem .6rem;color:#caece2}
-.relic-tray h3{margin:0;font:400 .9rem var(--display)}
+.relic-tray h3{margin:0;font:400 1.05rem var(--display)}
+.duel .relic-tray h3{font-size:.83rem}
 .relic-count{font-size:.8rem}
 .relic-cards{--cw:clamp(4.6rem,10.8vh,7.2rem);display:flex;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;gap:.4rem;padding:.3rem .1rem;scrollbar-width:thin}
 .relic-cards>.card{box-sizing:border-box;flex:0 0 var(--cw);width:var(--cw)}
@@ -2844,6 +2845,82 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
 .friend-bar button{font:inherit;padding:.25rem .7rem}
 .friend-bar #friendStatus{flex:1 1 100%;font-weight:500;color:#e9dcc0}
 #board.friend-game #botTurnMascot{display:none}
+/* Once the game is dealt the strip is one line: the name and the link have done their work (step 7). */
+.friend-bar.playing label,.friend-bar.playing #friendLink,.friend-bar.playing #friendCopy{display:none}
+.friend-bar.playing{flex-wrap:nowrap;padding:.3rem .8rem}
+.friend-bar.playing #friendStatus{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){
+ .friend-bar{font-size:.8rem;gap:.3rem .5rem;padding:.4rem .55rem;margin:.25rem 0}
+ .friend-bar #friendName{width:7rem}
+ .friend-bar #friendLink{flex-basis:100%;font-size:.75rem}
+ .friend-bar.playing #friendStatus{white-space:normal}
+}
+
+/* Devotional niche: walnut carving, worn gilding and velvet-backed arches.
+   Keep this separate from the shared Liabilities tray. */
+#board .holdings-row .relic-tray.reliquary,
+body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .relic-tray.reliquary{
+ --niche-wood:repeating-radial-gradient(ellipse at 28% -160%,transparent 0 9px,#13090530 10px 11px,#cb98521a 12px,transparent 14px 20px),repeating-linear-gradient(3deg,transparent 0 3px,#d39c5710 4px,#12090430 5px,transparent 7px 12px),linear-gradient(100deg,#2c190f,#654025 35%,#3b2214 72%,#53321c);
+ position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;
+ padding:.35rem .5rem .3rem;border:3px solid #765331;border-radius:.8rem;
+ background:var(--niche-wood);
+ box-shadow:inset 0 0 0 1px #d3aa67,inset 0 0 0 4px #29180e,inset 0 0 12px 5px #10090599,0 2px 0 #23140c,0 5px 10px #0006;
+}
+#board .reliquary>header,
+body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .reliquary>header{
+ flex:none;align-items:center;justify-content:space-between;gap:.4rem;padding:.1rem .2rem .35rem;color:#efdbad;
+ border-bottom:1px solid #b98b4666;box-shadow:0 1px #170c08aa;
+}
+#board .reliquary>header h3,
+body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row .reliquary>header h3{
+ padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+ color:#f5e2b7;text-shadow:0 2px 1px #1b0c05;font-family:var(--display);font-weight:400;line-height:1.3;letter-spacing:0;text-transform:none;
+}
+#board .reliquary .relic-count{color:#edd5a5;white-space:nowrap;font-size:.72rem;text-shadow:0 1px #170c08}
+#board .holdings-row .reliquary .relic-cards{
+ display:flex;flex:1 1 auto;align-items:stretch;gap:.45rem;min-height:0;
+ padding:.55rem .2rem .3rem;margin:0;overflow:auto;scrollbar-color:#9b7344 #352013;
+}
+/* Layered CSS molding follows each arch, including extra slots. No image assets. */
+#board .reliquary .relic-niche{
+ position:relative;isolation:isolate;box-sizing:border-box;flex:1 0 calc(var(--cw) + 1.3rem);min-width:calc(var(--cw) + 1.3rem);
+ min-height:6rem;max-height:100%;padding:1.3rem .65rem .45rem;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;
+ border:7px solid transparent;border-radius:50% 50% .15rem .15rem / 33% 33% .15rem .15rem;color:#efddb1;
+ background:radial-gradient(ellipse at 50% 110%,#285451,#0a2529 75%) padding-box,
+ repeating-conic-gradient(from 20deg,#a97b3d 0deg 8deg,#c59a56 9deg 10deg,#71502d 11deg 18deg,#b28a4e 19deg 29deg) border-box;
+ box-shadow:0 0 0 1px #e0b86b99,0 0 0 3px #24130c,0 2px 4px 3px #10080488,inset 0 4px 12px #000b;
+ font:400 .65rem/1.3 var(--body);
+}
+#board .reliquary .relic-niche::before{
+ content:'';position:absolute;inset:-5px;z-index:-1;border-radius:inherit;pointer-events:none;
+ border:3px solid #50301b;border-top-color:#825431;border-bottom-color:#352012;
+ box-shadow:0 1px 1px #f1c88188,inset 0 1px 1px #edc57899,inset 1px 0 2px #150b07;
+}
+#board .reliquary .relic-niche::after{
+ content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:repeating-linear-gradient(97deg,#ffffff03 0 1px,transparent 1px 3px);
+ border:1px solid #b88d4c;box-shadow:inset 0 0 0 2px #160d0999,inset 0 7px 9px #0007;
+}
+#board .reliquary .relic-slot{aspect-ratio:1/1.12}
+#board .reliquary .relic-slot-mark{font:400 1.8rem/1 Georgia,serif;color:#c39b58;text-shadow:0 1px 2px #000;opacity:.9}
+#board .reliquary .relic-niche>.card{box-sizing:border-box;align-self:center;flex:0 0 auto;width:var(--cw);max-width:100%;margin:0;box-shadow:0 4px 6px #0009}
+#board .reliquary .relic-niche>.card:focus-visible{outline:2px solid #f2d99c;outline-offset:3px}
+#board .reliquary .reliquary-note{flex:none;margin:.15rem 0 0;padding:.25rem .1rem .05rem;border-top:1px solid #b98b4666;box-shadow:0 -2px 3px #160b0877;color:#e5cda1;text-align:center;font-size:.65rem;font-style:italic;line-height:1.35;text-shadow:0 1px #170c08}
+#board .reliquary .reliquary-note[hidden]{display:none}
+@media(min-width:52rem){
+ body.calm #board.duel:not(.awaiting-deal) .panel.me .reliquary .relic-cards{--cw:3.3rem}
+ body.calm #board.duel.tight:not(.awaiting-deal) .panel.me .reliquary .relic-cards{--cw:2.7rem}
+ #board.duel:not(.awaiting-deal) .panel.me .reliquary .reliquary-note{font-size:.55rem}
+}
+
+/* The same Alfa Slab One face as the leather portfolio, including the calm layout. */
+#board .holdings-row :is(.folio,.reliquary) h3,
+body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.reliquary) h3{
+ font-family:var(--display);font-weight:400;letter-spacing:0;text-transform:none;
+}
+
+
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
@@ -2889,6 +2966,8 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
   <b>FRIEND GAME</b>
   <label>Your name <input id="friendName" maxlength="16" autocomplete="nickname" placeholder="Player"></label>
   <input id="friendLink" readonly aria-label="The link to send your friend" hidden><button type="button" id="friendCopy" hidden>Copy link</button>
+  <button type="button" class="primary" id="friendClaim" hidden>Claim the game</button>
+  <button type="button" class="primary" id="friendRematch" hidden>Rematch</button>
   <span id="friendStatus" role="status"></span>
 </div>
 <div class="board" id="board" hidden>
@@ -6609,7 +6688,7 @@ class GreedyBot {
 }
 
 
-const PT3_BUILD = "f13bf157b9";
+const PT3_BUILD = "0da24f794f";
 const PT3NET = (() => {
 // ONLINE PLAY, the shared part (2026-12-17). Step 1 of the build brief ("Playtest 3 online play: build brief"): the replay proof.
 // The server never stores a game. It stores the setup, the seed and the answers the players gave, and rebuilds the game by
@@ -6765,6 +6844,22 @@ function answerAllowed(g, p, ask, args, e) {
     if (!o || !Object.entries(o).every(([k, x]) => (k === 'a' ? x === null || rivalAsset(x) : plain(x)))) no('not a rival\'s Asset'); return true; }
   if (plain(v)) return true; // a number off a list of numbers (the Prediction Market's odds), or nothing: the engine checks these itself
   no('names something that is not on offer');
+}
+
+// THE ANSWER GIVEN FOR A PLAYER WHO DOES NOT ANSWER (step 6: the turn timer). The least that can be done: end the turn, say no,
+// let go of the newest card. Encoded, as a table would send it; the server logs it like any other answer.
+function defaultAnswer(g, p, ask, args) {
+  if (ask === 'main') { const L = g.legalActions(p), i = L.findIndex((a) => a.t === 'pass'); return { i: i < 0 ? L.length - 1 : i }; }
+  if (ask === 'discardOne') return { v: { $c: [p.idx, 'hand', p.hand.length - 1] } };
+  if (ask === 'pickDraw') return { l: [0, 0] }; // the top card, as if there had been no choice
+  if (ask === 'auditPick') return Array.isArray(args[0]) && args[0].length ? { l: [0, 0] } : { v: null };
+  return { v: YESNO.has(ask) && ask !== 'beforeDraw' ? false : null };
+}
+// The engine's result for a game that ends without the engine ending it (a forfeit): the same shape Game.run() returns.
+function resultOf(g, winnerIdx, extra = {}) {
+  const w = g.players[winnerIdx] || null;
+  return { winner: w ? w.name : null, winnerIdx: w ? w.idx : -1, turns: g.turnNo, ...extra,
+    players: g.players.map((q) => ({ name: q.name, recipe: q.recipe, trader: q.trader ? q.trader.key : null, starter: q.starter || null, pros: q.pros, cash: q.cash, paper: q.invest.reduce((s, a) => s + g.paperValue(a), 0), ...q.stats })) };
 }
 
 // ── policies ──
@@ -6938,13 +7033,14 @@ function shownBy(g, ask, args) {
 //           you: the seat being served is named YOU in its own copy, as the table's words expect ("You draw", "YOU WIN"); the
 //           rival keeps their name. A name words log lines and nothing else.
 //   resume  a table coming back to a game in progress: one 'deal' frame of the table as it stands, then the question
+//   forfeit a seat: the game was ended where it stands, and that seat won. The last frame is 'over' in place of a question.
 //   returns { frames, pending: { seat, ask } | null, over, result, count }  (and, for the server's own use: game, pendingArgs, seen)
 // A frame is { n, kind, ...view }. `n`: how many answers had been given. `kind`: 'deal' (the table as dealt, when since is 0); the
 // hook the table would have been called with ('render', 'onAction', ...; its arguments are the frame's `extra`); 'ask', the question
 // now in front of this seat (its arguments are `extra`); 'wait', when the rival is the one being asked; 'over' (the result is `extra`).
 // The seat's own policy is marked human, the rival's is not, so the log lines read as the table's always have: your draws by name,
 // the rival's without. (The flag words lines only; pt3-view-test.mjs checks the game is the same game either way.)
-async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false, resume = false }) {
+async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false, resume = false, forfeit = null }) {
   const tape = { log, i: 0, check }, frames = [], seen = new Set(), idn = newIdentity();
   const prune = (g) => { for (const c of seen) if (!g.players.some((q) => q.idx !== seat && q.hand.includes(c))) seen.delete(c); };
   tape.onAsk = (g, p, ask, args) => { stamp(g, args, idn); if (ask === 'auditPick' && p.idx === seat) for (const a of args) if (g.players.includes(a)) a.hand.forEach((c) => seen.add(c)); };
@@ -6962,7 +7058,8 @@ async function replayFor({ Game, setup, log, seat, since = 0, check = null, ever
   try { result = await g.run(); }
   catch (err) { if (!(err instanceof NeedAnswer)) throw err; pending = { seat: err.seat, ask: err.ask }; pendingArgs = err.args; prune(g);
     if (resume) frames.push({ n: tape.i, kind: 'deal', resumed: true, ...capture(g, null, { seat, seen, idn }) });
-    if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, idn, shown: shownBy(g, err.ask, err.args) }) });
+    if (forfeit != null) { result = resultOf(g, forfeit, { forfeit: true }); frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen, idn }) }); } // the game ended here, by a forfeit: no question is put
+    else if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, idn, shown: shownBy(g, err.ask, err.args) }) });
     else frames.push({ n: tape.i, kind: 'wait', ask: err.ask, ...capture(g, null, { seat, seen, idn }) }); }
   if (!pending && resume) frames.push({ n: tape.i, kind: 'deal', resumed: true, ...capture(g, null, { seat, seen, idn }) });
   if (!pending) frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen, idn }) });
@@ -7002,17 +7099,18 @@ function standInServer({ Game, setup, bots = {} }) {
 // tests). `hooks()`: the table's hooks, asked for at each frame, as the engine would call them. Returns the result at the end.
 //   const d = frameDriver({ Game, server, seat }); const g = await d.deal(); ...set g.hooks, the seat's policy...; const r = await d.run(policy);
 function frameDriver({ Game, server, seat }) {
-  const reg = new Map(); let g = null, queue = [], before, resumed = false;
+  const reg = new Map(); let g = null, queue = [], before, resumed = false, asking = false;
   const lay = (f) => { const r = applyView(Game, f, reg); g = r.g; return r.extra; };
   return {
     async deal() { const r = await server.start(seat); queue = r.frames; const f = queue.shift(); if (!f || f.kind !== 'deal') throw new Error('pt3-net: no deal'); resumed = !!f.resumed; lay(f); return g; },
-    get resumed() { return resumed; }, // the table came back to a game under way: there is no deal to show
+    get resumed() { return resumed; },
+    get asking() { return asking; }, // a question is in front of the player now // the table came back to a game under way: there is no deal to show
     async run(policy) {
       for (;;) { const f = queue.shift(); if (!f) throw new Error('pt3-net: the frames ran out before a question');
         const extra = lay(f), me = g.players[seat], hooks = g.hooks || {};
         if (f.kind === 'over') return extra;
         if (f.kind === 'wait') { queue = (await server.wait(seat, f.n)).frames; continue; } // a rival who is a person: step 5
-        if (f.kind === 'ask') { const args = extra || [], res = await policy[f.ask](g, me, ...args); queue = (await server.move(seat, encodeAnswer(g, me, f.ask, args, res))).frames; continue; }
+        if (f.kind === 'ask') { const args = extra || []; asking = true; let res; try { res = await policy[f.ask](g, me, ...args); } finally { asking = false; } queue = (await server.move(seat, encodeAnswer(g, me, f.ask, args, res))).frames; continue; }
         if (f.kind === 'beforeAction') { before = hooks.beforeAction ? hooks.beforeAction(...(extra || [])) : undefined; continue; } // the table's own note of how things stood
         const args = [...(extra || [])]; if (f.kind === 'onAction') args[2] = before;
         if (typeof hooks[f.kind] === 'function') await hooks[f.kind](...args);
@@ -7029,6 +7127,7 @@ function frameDriver({ Game, server, seat }) {
 function roomServer({ api, room, pause = 1500, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRoom = null }) {
   let last = 0; const took = (out) => { if (out.frames && out.frames.length) last = out.frames.at(-1).n; if (onRoom) onRoom(out.room); return out; };
   return {
+    get last() { return last; }, // how many answers this table knows of
     async start() { for (;;) { const seen = await api('look', { room, since: 0, resume: true }); // resume: nothing but where things stand
         if (seen.frames) { if (seen.room.count === 0) return took(await api('look', { room, since: 0 })); return took(seen); } // a fresh game is shown from the deal
         if (onRoom) onRoom(seen.room); await sleep(pause); } },
@@ -7041,7 +7140,7 @@ function roomServer({ api, room, pause = 1500, sleep = (ms) => new Promise((r) =
   };
 }
 
-return { encodeValue, decodeValue, encodeAnswer, decodeAnswer, answerAllowed, NeedAnswer, Desync, shapeOf, recording, replayPolicy, stateShape, stateHash, tagCards, hiddenFrom, newIdentity, stamp, capture, applyView, rebuild, replayFor, standInServer, frameDriver, roomServer };
+return { encodeValue, decodeValue, encodeAnswer, decodeAnswer, answerAllowed, defaultAnswer, resultOf, NeedAnswer, Desync, shapeOf, recording, replayPolicy, stateShape, stateHash, tagCards, hiddenFrom, newIdentity, stamp, capture, applyView, rebuild, replayFor, standInServer, frameDriver, roomServer };
 })();
 // ── Printed faces, by design key — injected by pt2-build.js from set/faces.js + the art registry ──
 // { number, rarity, face: "/TCG/rcana/<id>/face.webp" | null, art: subject src | null }
@@ -9242,7 +9341,7 @@ function openingMatchup() {
   const [me, rival] = tableSeats();
   $('scoreSeats').innerHTML = [rival, me].map(seat => {
     const mine = seat === me;
-    const portrait = mine ? portraitHTML(byKey[$('meStarter').value], '/TCG/rcana/cardBack.webp') : portraitHTML(null, rivalPortrait);
+    const portrait = mine ? portraitHTML(byKey[$('meStarter').value], '/TCG/rcana/cardBack.webp') : portraitHTML(null, ROOM.on ? '/TCG/rcana/cardBack.webp' : rivalPortrait);
     return `<section class="score-seat${mine ? ' mine' : ''}">${portrait}<div><h2>${seat.name}</h2><small>${deckName(seat.recipe)}</small></div></section>`;
   }).join('');
   coachTips();
@@ -9325,19 +9424,53 @@ async function pt3Api(op, body = {}) {
 const friendName = () => { const v = $('friendName').value.trim(); try { if (v) localStorage.setItem('rcana.pt3.name', v); } catch {} return v || 'Player'; };
 function friendSay(text) { $('friendStatus').textContent = text; }
 function friendShow(room) {
-  const was = ROOM.state; ROOM.state = room; ROOM.seat = room.you; const rival = room.seats[1 - room.you], me = room.seats[room.you];
+  const was = ROOM.state; ROOM.state = room; ROOM.at = performance.now(); ROOM.seat = room.you; const rival = room.seats[1 - room.you], me = room.seats[room.you];
   if (room.status === 'lobby') friendSay(!rival ? 'Send the link to your friend. Waiting for them to join…' : (rival.ready ? `${rival.name} is ready.` : `${rival.name} has joined and is choosing a Trader.`) + (me.ready ? ` Waiting for ${rival.name}…` : ' Choose your Trader, then press Ready.'));
-  else if (room.status === 'playing') friendSay(room.turn && room.turn.seat !== room.you ? `Waiting for ${rival.name}…` : 'Your move.');
-  else friendSay(room.result && room.result.winnerSeat === room.you ? 'You won.' : room.result ? `${rival.name} won.` : 'The game is over.');
+  else if (room.status === 'playing') friendClock();
+  else { $('friendClaim').hidden = true; const won = room.result && room.result.winnerSeat === room.you, left = room.result && room.result.reason === 'forfeit';
+    // The game has ended on the server while a question sits in front of you (a forfeit, claimed on your own turn): nothing more
+    // will come by itself, so the table loads again and comes back at the end.
+    if (ROOM.dealt && !ROOM.over && ROOM.driver && ROOM.driver.asking && !ROOM.reloading) { ROOM.reloading = true; setTimeout(() => location.reload(), 1200); }
+    if (ROOM.over) { $('friendRematch').hidden = false; if (room.next) { $('friendRematch').textContent = 'Join the rematch'; friendSay(`${rival.name} is at a new table, waiting for you.`); return; } } // A REMATCH: the old room points to the new one
+    friendSay(!room.result ? 'The game is over.' : left ? (won ? `${rival.name} left the table. The game is yours.` : `You were away too long: the game went to ${rival.name}.`) : won ? 'You won.' : `${rival.name} won.`); }
   if (!ROOM.dealt && (!was || JSON.stringify(was.seats) !== JSON.stringify(room.seats))) { openingMatchup(); const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = me.ready ? (rival ? `Waiting for ${rival.name}…` : 'Waiting for your friend…') : 'Ready'; }
 }
+// THE CLOCK (step 6). The server keeps the time: three minutes for a question on your own turn, 45 seconds for a yes or no on your
+// rival's, and it says in every reply what time it is there. The strip counts down from that. When your rival's time is up this
+// table asks the server to act (`claim`): it answers for them (the turn is passed, the answer is No) and the game goes on. A rival
+// whose table has gone quiet for three minutes has left, and the button to claim the game appears.
+const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function friendClock() {
+  const r = ROOM.state; if (!ROOM.on || !r || r.status !== 'playing' || !r.turn) return;
+  const now = r.now + (performance.now() - ROOM.at), rival = r.seats[1 - r.you], mine = r.turn.seat === r.you;
+  const left = r.turn.since + r.turn.limit - now, away = now - (r.seen[1 - r.you] || now);
+  $('friendClaim').hidden = !(away > r.gone);
+  if (away > 30000) friendSay(`${rival.name}’s table has gone quiet (${mmss(away)}). ` + (away > r.gone ? 'You may claim the game.' : `You may claim the game in ${mmss(r.gone - away)}.`));
+  else friendSay(mine ? `Your move · ${mmss(left)}` : `Waiting for ${rival.name} · ${mmss(left)}`);
+  if (!mine && left <= 0 && ROOM.claimed !== r.turn.since) { ROOM.claimed = r.turn.since; // their time is up: the frames come by the table's own next look
+    pt3Api('claim', { room: ROOM.id }).then((o) => friendShow(o.room)).catch(() => setTimeout(() => { ROOM.claimed = null; }, 4000)); }
+}
+// Every 20 seconds this table says it is still here, and hears how the room stands. If answers have been given for you while a
+// question sat unanswered in front of you (your time ran out), the table is stale: it loads again, and comes back where things are.
+async function friendBeat() {
+  if (!ROOM.dealt || ROOM.over || !ROOM.id) return;
+  try { const o = await pt3Api('look', { room: ROOM.id, since: 1e9 });
+    if (ROOM.driver && ROOM.driver.asking && o.room.count > ROOM.server.last) { try { sessionStorage.setItem('rcana.pt3.timedOut', '1'); } catch {} location.reload(); return; }
+    friendShow(o.room);
+  } catch {}
+}
+// A REMATCH (step 7; decided: both players go back to the choosing screen). The server opens a new room for the same two people
+// and this page goes to it. Whoever asks second is taken to the same room.
+function friendGo(id) { const q = '?room=' + id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : ''); try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
+async function friendRematch() { if (ROOM.going) return; ROOM.going = true;
+  try { friendGo((await pt3Api('rematch', { room: ROOM.id })).room.id); } catch (e) { ROOM.going = false; friendSay(e.message || 'The table could not be reached.'); } }
 async function friendOpen(code) {
   if (ROOM.on) return; ROOM.on = true; $('enterTable').onclick(); $('board').classList.add('friend-game');
   try { $('friendName').value = localStorage.getItem('rcana.pt3.name') || ''; } catch {}
   $('friendBar').hidden = false; friendSay(code ? 'Joining the table…' : 'Opening a table…'); fillStarters();
   { const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = 'Ready'; }
   try {
-    const out = code ? await pt3Api('sit', { room: code, name: friendName() }) : await pt3Api('create', { name: friendName() });
+    const out = code ? await pt3Api('sit', { room: code, name: friendName() }) : await pt3Api('create', { name: friendName(), ...(PT3_QUERY.get('clock') ? { limits: Object.fromEntries(PT3_QUERY.get('clock').split(',').map((x, i) => [['turn', 'reply', 'slow', 'gone'][i], +x * 1000])) } : {}) }); // ?clock=8,5,4,25: shorter times in seconds, for trying the clock (the server ignores them in production)
     if (out.build !== PT3_BUILD) { friendSay('This page is from an older version of the game. Reload it, then open the link again.'); return; }
     ROOM.id = out.room.id; const link = location.origin + '/playtest3?room=' + ROOM.id; $('friendLink').value = link; $('friendLink').hidden = $('friendCopy').hidden = false;
     try { parent.history.replaceState(null, '', '/playtest3?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '')); } catch {}
@@ -9354,7 +9487,9 @@ async function friendReady() {
 async function roomDeal() {
   const { roomServer, frameDriver } = PT3NET, seat = ROOM.seat, mine = new HumanPolicy(); clearInterval(ROOM.timer); ROOM.dealt = true;
   const server = roomServer({ api: pt3Api, room: ROOM.id, sleep, onRoom: friendShow }), driver = frameDriver({ Game, server, seat });
-  const g = await driver.deal(); g.players[seat].policy = mine;
+  const g = await driver.deal(); g.players[seat].policy = mine; ROOM.server = server; ROOM.driver = driver; $('friendBar').classList.add('playing');
+  setInterval(friendClock, 1000); setInterval(friendBeat, 20000);
+  try { if (sessionStorage.getItem('rcana.pt3.timedOut')) { sessionStorage.removeItem('rcana.pt3.timedOut'); setTimeout(() => toast('Your time ran out, and the turn was passed for you.', 8000), 1500); } } catch {}
   return { g, seat, resumed: driver.resumed, run: () => driver.run(mine) };
 }
 if (PT3_QUERY.has('pt3debug')) window.PT3DEBUG = { Game, GreedyBot, PT3NET, pt3Api, build: PT3_BUILD }; // for the two-bots-over-the-wire check
@@ -9486,7 +9621,8 @@ $('deal').onclick = async () => {
   if (lot) { await showTraderRoll(g, S.me); $('board').classList.remove('trader-roll'); }
   await Promise.all([Promise.race([audioReady, sleep(1500)]), net && net.resumed ? null : dealFlights()]); S.dealt = true;
   const r = net ? await net.run() : await g.run(); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
-  if (ROOM.on) { ROOM.over = true; $('deal').textContent = 'Leave the table'; }
+  if (ROOM.on) { ROOM.over = true; $('deal').textContent = 'Leave the table'; $('friendRematch').hidden = false; // and watch for the rival asking for a rematch
+    setInterval(async () => { if (ROOM.going) return; try { friendShow((await pt3Api('look', { room: ROOM.id, brief: true })).room); } catch {} }, 3000); }
 };
 async function dealFlights() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -10126,20 +10262,20 @@ async function showPlay(g, p, a, line, you = '') {
 // Trader, what the desk is worth, and three counts from the game. Over them, how it was won: the play that took the winner past the
 // goal, in the sentence the table gave it at the time (S.crossed), and how far the other finished from it. Under them the two buttons
 // side by side, and what the binder gained, kept to what one screen holds (the rest is in the binder, a tap away).
-function bell(r) { const host = $('overlayHost'), g = S.g, me = S.me, goal = g.winAt, goalSay = goal === 1000 ? '$1 billion' : usd(goal), W = g.winner || null;
+function bell(r) { const host = $('overlayHost'), g = S.g, me = S.me, goal = g.winAt, goalSay = goal === 1000 ? '$1 billion' : usd(goal), W = g.winner || (r.forfeit && g.players[r.winnerIdx]) || null; // a forfeit (a friend game): the engine named no winner, the server did
   const worth = (q) => g.netWorth(q), count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const desk = (q) => { const f = q.trader && FACES[q.trader.key], paper = worth(q) - q.cash, st = q.stats;
     const bits = [count(st.sells || 0, 'Asset sold', 'Assets sold'), st.hail ? `${st.hailWon || 0} of ${count(st.hail, 'Favor', 'Favors')} granted` : 'no Favors asked', count(st.hazPlayed || 0, 'Calamity landed', 'Calamities landed')];
     return `<figure class="end-desk${q === W ? ' won' : ''}">${f && f.face ? `<img src="${esc(f.face)}" alt="">` : '<span></span>'}<figcaption><span class="who"><b>${esc(q.name)}</b>${q.trader ? ' · ' + esc(q.trader.name) : ''}</span><strong class="sum">${usd(worth(q))}</strong><small>${paper > 0 ? usd(paper) + ' of it on paper · ' : ''}${bits.join(' · ')}</small></figcaption></figure>`; };
   const cross = W && (S.crossed || {})[W.idx], L = W && g.players.find((q) => q !== W);
-  const how = !W ? `Nobody reached ${goalSay} in ${r.turns} rounds.` : cross && cross.line ? `${cross.line} That took ${W === me ? 'you' : W.name} past ${goalSay} in round ${cross.round}.` : `${W === me ? 'You' : W.name} passed ${goalSay} in round ${cross ? cross.round : r.turns}.`;
-  const gap = !L ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${worth(W) === worth(L) ? 'and level with ' + (W === me ? 'you' : W.name) + ': a tie goes to the desk that played last in the round.' : usd(worth(W) - worth(L)) + ' behind: the richer desk takes it.'}` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
-  host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">Deal again</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
+  const how = r.forfeit && W ? (W === me ? `${g.players.find((q) => q !== me).name} left the table, and the game is yours.` : `You were away too long, and the game went to ${W.name}.`) : !W ? `Nobody reached ${goalSay} in ${r.turns} rounds.` : cross && cross.line ? `${cross.line} That took ${W === me ? 'you' : W.name} past ${goalSay} in round ${cross.round}.` : `${W === me ? 'You' : W.name} passed ${goalSay} in round ${cross ? cross.round : r.turns}.`;
+  const gap = !L || r.forfeit ? '' : worth(L) >= goal ? `${L === me ? 'You were' : L.name + ' was'} past it too, ${worth(W) === worth(L) ? 'and level with ' + (W === me ? 'you' : W.name) + ': a tie goes to the desk that played last in the round.' : usd(worth(W) - worth(L)) + ' behind: the richer desk takes it.'}` : `${L === me ? 'You' : L.name} finished ${usd(goal - worth(L))} short.`;
+  host.innerHTML = `<div class="overlay"><div class="box endbox ${!W ? 'draw' : W === me ? 'win' : 'loss'}"><div class="kind">the race is run · round ${r.turns}</div><div class="call">${r.winner === 'YOU' ? 'YOU WIN' : r.winner ? esc(r.winner) + ' WINS' : 'NO WINNER'}</div><p class="end-how">${esc(how)}${gap ? ' ' + esc(gap) : ''}</p><div class="end-desks">${[...g.players].sort((x, y) => (y === W) - (x === W)).map(desk).join('')}</div><div class="end-actions"><button class="primary" id="again">${ROOM.on ? 'Rematch' : 'Deal again'}</button><button id="review">Review the table</button></div>${binderBell()}</div></div>`;
   if (W) endSound(W === me); // THE CLOSING BELL
   { const lim = PHONE.matches ? [6, 1] : [14, 3], nb = host.querySelector('.bell-new'), ul = host.querySelector('.bell-awards'); // one screen: the rest is in the binder
     if (nb && nb.children.length > lim[0] + 1) { const more = nb.children.length - lim[0]; [...nb.children].slice(lim[0]).forEach((e) => e.remove()); nb.insertAdjacentHTML('beforeend', `<button type="button" class="bell-more" aria-label="${more} more new cards: open your binder">+${more}</button>`); nb.lastElementChild.onclick = () => binderOpen('cards'); }
     if (ul && ul.children.length > lim[1]) { const more = ul.children.length - lim[1]; [...ul.children].slice(lim[1]).forEach((e) => e.remove()); ul.insertAdjacentHTML('beforeend', `<li class="more">and ${more} more award${more === 1 ? '' : 's'}, in your binder</li>`); } }
-  host.querySelector('#again').onclick = () => { host.innerHTML = ''; $('deal').click(); };
+  host.querySelector('#again').onclick = () => { if (ROOM.on) { friendRematch(); return; } host.innerHTML = ''; $('deal').click(); };
   host.querySelector('#review').onclick = () => { host.innerHTML = ''; const h = $('hist'); h.open = true; render(); h.scrollIntoView({ behavior: 'smooth' }); };
   host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) host.querySelector('#review').click(); };
   // THE BINDER (2026-12-02): what the game added, under the bell's buttons. The binder opens over the bell. The last toast of the game is cleared: it sat on these lines.
@@ -10634,6 +10770,8 @@ function guideStart() { COACH_HELLO = false; GUIDE.openSay = ''; GUIDE.evening =
 }
 $('firstGame').onclick = guideStart;
 $('playFriend').onclick = () => friendOpen(null);
+$('friendRematch').onclick = friendRematch;
+$('friendClaim').onclick = () => { $('friendClaim').disabled = true; pt3Api('claim', { room: ROOM.id }).then((o) => friendShow(o.room)).catch((e) => friendSay(e.message)).finally(() => { $('friendClaim').disabled = false; }); };
 $('friendCopy').onclick = async () => { try { await navigator.clipboard.writeText($('friendLink').value); $('friendCopy').textContent = 'Copied'; setTimeout(() => { $('friendCopy').textContent = 'Copy link'; }, 1600); } catch { $('friendLink').select(); } };
 $('friendName').onchange = () => { friendName(); if (ROOM.id && !ROOM.ready) pt3Api('sit', { room: ROOM.id, name: friendName() }).then((o) => friendShow(o.room)).catch(() => {}); };
 if (PT3_QUERY.get('room')) setTimeout(() => friendOpen(PT3_QUERY.get('room')), 0); // an invite link: straight to the table
@@ -10669,7 +10807,7 @@ function coachTipsSay0() {
   if (!visible || !choosing) {
     markCoachPick(null);
     if (visible) {
-      const prompt = opening ? (rolled() ? 'Welcome to the table. Choose your Trader, or let the die choose, then deal. BOT plays as The Octobot.' /* nothing to choose in the General shuffle (2026-12-08) */ : ($('meDeck').value === 'shuffle' ? `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; deal when you are ready. BOT plays as The Octobot.` : 'Welcome to the table. Pick a mode, choose your Trader, then deal.')) /* SHUFFLE_SAYS.coach was said here until 2026-12-14: with one game, there is nothing to tell it apart from */ /* the deck's tip (candles, Meme Coin) was here until 2026-12-13: it is for the game, not the setup */ :
+      const prompt = opening ? (rolled() ? (ROOM.on ? 'Welcome to the table. Choose your Trader, or let the die choose, then press Ready.' : 'Welcome to the table. Choose your Trader, or let the die choose, then deal. BOT plays as The Octobot.') /* nothing to choose in the General shuffle (2026-12-08) */ : ($('meDeck').value === 'shuffle' ? (ROOM.on ? `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; press Ready when you are.` : `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; deal when you are ready. BOT plays as The Octobot.`) : 'Welcome to the table. Pick a mode, choose your Trader, then deal.')) /* SHUFFLE_SAYS.coach was said here until 2026-12-14: with one game, there is nothing to tell it apart from */ /* the deck's tip (candles, Meme Coin) was here until 2026-12-13: it is for the game, not the setup */ :
         dealing ? 'Dealing your opening hand…' : S.g.topCard(S.me) ? 'Marisol shows you the top card of your deck. Draw it, or bury it first.' : 'Draw a card from your deck.';
       $('coachTxt').innerHTML = `<strong id="coachPickText">${prompt}</strong>`;
     }
@@ -10879,15 +11017,33 @@ function renderLiabilities(tray, owner, game, actions = []) { if (!tray) return;
     el.setAttribute('aria-label', el.title); el.onclick = () => showFace(FACES[c.key], c); els.push(el); }
   tray.querySelector('.liab-cards').replaceChildren(...els); }
 function renderRelics(tray, owner, game) {
+  tray.classList.add('reliquary');
   tray.querySelector('h3').textContent = owner.location ? 'Relics & location' : 'Relics';
-  tray.querySelector('.relic-count').textContent = `${game.relicsHeld(owner).length}/${game.relicSlots(owner)} slots`;
+  const held = game.relicsHeld(owner), capacity = game.relicSlots(owner);
+  tray.querySelector('.relic-count').textContent = `${held.length}/${capacity} slots`;
   const cards = owner.location ? [...owner.artifacts, owner.location] : owner.artifacts;
-  tray.querySelector('.relic-cards').replaceChildren(...cards.map(card => {
+  const els = cards.map(card => {
     const el = cardEl(card, true);
     if (owner !== S.me) el.onclick = () => showFace(FACES[card.key], card);
-    return el;
-  }));
+    const niche = document.createElement('div'); niche.className = 'relic-niche';
+    niche.append(el); return niche;
+  });
+  for (let i = held.length; i < capacity; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'relic-niche relic-slot';
+    slot.setAttribute('aria-label', 'Empty Relic slot');
+    const mark = document.createElement('span'); mark.className = 'relic-slot-mark';
+    mark.setAttribute('aria-hidden', 'true'); mark.textContent = '✧';
+    const label = document.createElement('span'); label.textContent = 'Empty slot';
+    slot.append(mark, label); els.push(slot);
+  }
+  tray.querySelector('.relic-cards').replaceChildren(...els);
+  let note = tray.querySelector('.reliquary-note');
+  if (!note) { note = document.createElement('p'); note.className = 'reliquary-note'; tray.append(note); }
+  note.textContent = 'Equip a Relic for an ongoing effect.';
+  note.hidden = cards.length > 0;
 }
+
 // PLANTED IN THE PORTFOLIO (2026-12-16; Michelle, of a Seed Round on the strip above her portfolio: "It seems like an asset to me"; option 1,
 // the rules unchanged). A Seed Round, or an Inheritance put in trust, is shown among the holdings as a locked stake: it cannot be sold,
 // it is not counted in net worth until it pays, and nothing that reaches a portfolio (The Whale, Tech Wreck, The Wheel) reaches it. The

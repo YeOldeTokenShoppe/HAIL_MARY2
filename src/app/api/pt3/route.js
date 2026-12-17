@@ -3,9 +3,11 @@
 //   sit    { room, name?, starter?, ready? }  sit down, or change your name, Trader or Ready before the deal
 //   look   { room, since?, resume? }          where the room stands, and your frames once it is dealt
 //   move   { room, v, n }                     one answer; `n` is how many answers the table believes have been given
+//   claim  { room }                           the waiting player asks the server to act on a rival who has run out of time, or gone
+//   rematch { room }                          after a game: a new room for the same two players, back at the choosing screen
 // A first call is answered with `guest`: a signed id for the table to keep and send back as the x-pt3-guest header.
 import { NextResponse } from "next/server";
-import { whoIs, createRoom, sit, look, move, BUILD, storeInUse } from "@/lib/pt3Server";
+import { whoIs, createRoom, sit, look, move, claim, rematch, BUILD, storeInUse } from "@/lib/pt3Server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +21,8 @@ export async function POST(req) {
     else if (op === "sit") out = { room: await sit(who.uid, room, body) };
     else if (op === "look") out = await look(who.uid, room, body);
     else if (op === "move") out = await move(who.uid, room, body);
+    else if (op === "claim") out = await claim(who.uid, room);
+    else if (op === "rematch") out = { room: await rematch(who.uid, room) };
     else return NextResponse.json({ error: "unknown op" }, { status: 400 });
     return NextResponse.json({ ...out, build: BUILD, ...(who.token ? { guest: who.token } : {}), ...(process.env.NODE_ENV !== "production" ? { store: storeInUse() } : {}) });
   } catch (e) {

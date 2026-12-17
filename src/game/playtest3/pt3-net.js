@@ -155,6 +155,22 @@ export function answerAllowed(g, p, ask, args, e) {
   no('names something that is not on offer');
 }
 
+// THE ANSWER GIVEN FOR A PLAYER WHO DOES NOT ANSWER (step 6: the turn timer). The least that can be done: end the turn, say no,
+// let go of the newest card. Encoded, as a table would send it; the server logs it like any other answer.
+export function defaultAnswer(g, p, ask, args) {
+  if (ask === 'main') { const L = g.legalActions(p), i = L.findIndex((a) => a.t === 'pass'); return { i: i < 0 ? L.length - 1 : i }; }
+  if (ask === 'discardOne') return { v: { $c: [p.idx, 'hand', p.hand.length - 1] } };
+  if (ask === 'pickDraw') return { l: [0, 0] }; // the top card, as if there had been no choice
+  if (ask === 'auditPick') return Array.isArray(args[0]) && args[0].length ? { l: [0, 0] } : { v: null };
+  return { v: YESNO.has(ask) && ask !== 'beforeDraw' ? false : null };
+}
+// The engine's result for a game that ends without the engine ending it (a forfeit): the same shape Game.run() returns.
+export function resultOf(g, winnerIdx, extra = {}) {
+  const w = g.players[winnerIdx] || null;
+  return { winner: w ? w.name : null, winnerIdx: w ? w.idx : -1, turns: g.turnNo, ...extra,
+    players: g.players.map((q) => ({ name: q.name, recipe: q.recipe, trader: q.trader ? q.trader.key : null, starter: q.starter || null, pros: q.pros, cash: q.cash, paper: q.invest.reduce((s, a) => s + g.paperValue(a), 0), ...q.stats })) };
+}
+
 // ── policies ──
 export class NeedAnswer extends Error { constructor(seat, ask, args = []) { super(`pt3-net: seat ${seat} is asked "${ask}"`); this.seat = seat; this.ask = ask; this.args = args; } }
 export class Desync extends Error {}
@@ -326,13 +342,14 @@ function shownBy(g, ask, args) {
 //           you: the seat being served is named YOU in its own copy, as the table's words expect ("You draw", "YOU WIN"); the
 //           rival keeps their name. A name words log lines and nothing else.
 //   resume  a table coming back to a game in progress: one 'deal' frame of the table as it stands, then the question
+//   forfeit a seat: the game was ended where it stands, and that seat won. The last frame is 'over' in place of a question.
 //   returns { frames, pending: { seat, ask } | null, over, result, count }  (and, for the server's own use: game, pendingArgs, seen)
 // A frame is { n, kind, ...view }. `n`: how many answers had been given. `kind`: 'deal' (the table as dealt, when since is 0); the
 // hook the table would have been called with ('render', 'onAction', ...; its arguments are the frame's `extra`); 'ask', the question
 // now in front of this seat (its arguments are `extra`); 'wait', when the rival is the one being asked; 'over' (the result is `extra`).
 // The seat's own policy is marked human, the rival's is not, so the log lines read as the table's always have: your draws by name,
 // the rival's without. (The flag words lines only; pt3-view-test.mjs checks the game is the same game either way.)
-export async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false, resume = false }) {
+export async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false, resume = false, forfeit = null }) {
   const tape = { log, i: 0, check }, frames = [], seen = new Set(), idn = newIdentity();
   const prune = (g) => { for (const c of seen) if (!g.players.some((q) => q.idx !== seat && q.hand.includes(c))) seen.delete(c); };
   tape.onAsk = (g, p, ask, args) => { stamp(g, args, idn); if (ask === 'auditPick' && p.idx === seat) for (const a of args) if (g.players.includes(a)) a.hand.forEach((c) => seen.add(c)); };
@@ -350,7 +367,8 @@ export async function replayFor({ Game, setup, log, seat, since = 0, check = nul
   try { result = await g.run(); }
   catch (err) { if (!(err instanceof NeedAnswer)) throw err; pending = { seat: err.seat, ask: err.ask }; pendingArgs = err.args; prune(g);
     if (resume) frames.push({ n: tape.i, kind: 'deal', resumed: true, ...capture(g, null, { seat, seen, idn }) });
-    if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, idn, shown: shownBy(g, err.ask, err.args) }) });
+    if (forfeit != null) { result = resultOf(g, forfeit, { forfeit: true }); frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen, idn }) }); } // the game ended here, by a forfeit: no question is put
+    else if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, idn, shown: shownBy(g, err.ask, err.args) }) });
     else frames.push({ n: tape.i, kind: 'wait', ask: err.ask, ...capture(g, null, { seat, seen, idn }) }); }
   if (!pending && resume) frames.push({ n: tape.i, kind: 'deal', resumed: true, ...capture(g, null, { seat, seen, idn }) });
   if (!pending) frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen, idn }) });
@@ -390,17 +408,18 @@ export function standInServer({ Game, setup, bots = {} }) {
 // tests). `hooks()`: the table's hooks, asked for at each frame, as the engine would call them. Returns the result at the end.
 //   const d = frameDriver({ Game, server, seat }); const g = await d.deal(); ...set g.hooks, the seat's policy...; const r = await d.run(policy);
 export function frameDriver({ Game, server, seat }) {
-  const reg = new Map(); let g = null, queue = [], before, resumed = false;
+  const reg = new Map(); let g = null, queue = [], before, resumed = false, asking = false;
   const lay = (f) => { const r = applyView(Game, f, reg); g = r.g; return r.extra; };
   return {
     async deal() { const r = await server.start(seat); queue = r.frames; const f = queue.shift(); if (!f || f.kind !== 'deal') throw new Error('pt3-net: no deal'); resumed = !!f.resumed; lay(f); return g; },
-    get resumed() { return resumed; }, // the table came back to a game under way: there is no deal to show
+    get resumed() { return resumed; },
+    get asking() { return asking; }, // a question is in front of the player now // the table came back to a game under way: there is no deal to show
     async run(policy) {
       for (;;) { const f = queue.shift(); if (!f) throw new Error('pt3-net: the frames ran out before a question');
         const extra = lay(f), me = g.players[seat], hooks = g.hooks || {};
         if (f.kind === 'over') return extra;
         if (f.kind === 'wait') { queue = (await server.wait(seat, f.n)).frames; continue; } // a rival who is a person: step 5
-        if (f.kind === 'ask') { const args = extra || [], res = await policy[f.ask](g, me, ...args); queue = (await server.move(seat, encodeAnswer(g, me, f.ask, args, res))).frames; continue; }
+        if (f.kind === 'ask') { const args = extra || []; asking = true; let res; try { res = await policy[f.ask](g, me, ...args); } finally { asking = false; } queue = (await server.move(seat, encodeAnswer(g, me, f.ask, args, res))).frames; continue; }
         if (f.kind === 'beforeAction') { before = hooks.beforeAction ? hooks.beforeAction(...(extra || [])) : undefined; continue; } // the table's own note of how things stood
         const args = [...(extra || [])]; if (f.kind === 'onAction') args[2] = before;
         if (typeof hooks[f.kind] === 'function') await hooks[f.kind](...args);
@@ -417,6 +436,7 @@ export function frameDriver({ Game, server, seat }) {
 export function roomServer({ api, room, pause = 1500, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRoom = null }) {
   let last = 0; const took = (out) => { if (out.frames && out.frames.length) last = out.frames.at(-1).n; if (onRoom) onRoom(out.room); return out; };
   return {
+    get last() { return last; }, // how many answers this table knows of
     async start() { for (;;) { const seen = await api('look', { room, since: 0, resume: true }); // resume: nothing but where things stand
         if (seen.frames) { if (seen.room.count === 0) return took(await api('look', { room, since: 0 })); return took(seen); } // a fresh game is shown from the deal
         if (onRoom) onRoom(seen.room); await sleep(pause); } },
