@@ -205,17 +205,34 @@ export function hiddenFrom(g, seat, { seen = null, shown = null } = {}) {
 const SKIP = new Set(['policy', 'hooks', 'rng', 'verbose']);
 const same = (a, b) => a === b || (isObj(a) && isObj(b) && JSON.stringify(a) === JSON.stringify(b));
 
+// EVERY OBJECT KEEPS ITS NUMBER. The table holds on to things between redraws (the seat whose turn it was, the Market Report
+// already shown, the cards The Audit laid open) and compares them by identity. So each object of a game has one number (oid) for
+// the whole game, and the table's copy of it is updated in place (applyView) instead of being made again.
+// The numbers are given in the order the objects are first met, walking the whole game (hidden cards too, so the order does not
+// depend on the seat) at the deal, at every hook and at every question: the same in every replay of the same log.
+export const newIdentity = () => ({ map: new WeakMap(), next: 1 });
+function children(g, v) { // what an object holds, as capture() writes it: a card by what differs from its design
+  if (Array.isArray(v)) return v;
+  if (v instanceof Set) return [...v];
+  if (isCard(v)) { const D = byKey[v.key], out = []; for (const k of Object.keys(v)) if (isObj(v[k]) && !(k in D && same(D[k], v[k]))) out.push(v[k]); return out; }
+  const out = []; for (const k of Object.keys(v)) if (!SKIP.has(k) && isObj(v[k])) out.push(v[k]); return out;
+}
+export function stamp(g, extra, idn) {
+  const went = new Set(), walk = (v) => { if (!isObj(v) || went.has(v)) return; went.add(v); if (!idn.map.has(v)) idn.map.set(v, idn.next++); for (const c of children(g, v)) walk(c); };
+  walk(g); walk(extra);
+}
+
 // The game (and anything else that points into it: a hook's arguments, a question's) as one graph of plain JSON.
-// Every object is written once and referred to by number, so what was one object is one object again after rebuild().
+// Every object is written once, under its number, so what was one object is one object again in the table.
 // A card is written as its key and whatever differs from its design; a hidden card as { $h: 1 } wherever it is referred to.
-export function capture(g, extra, { seat, seen = null, shown = null } = {}) {
-  const hidden = hiddenFrom(g, seat, { seen, shown }), ids = new Map(), objs = [];
+export function capture(g, extra, { seat, seen = null, shown = null, idn = newIdentity() } = {}) {
+  stamp(g, extra, idn);
+  const hidden = hiddenFrom(g, seat, { seen, shown }), done = new Set(), objs = {};
   const enc = (v) => {
     if (v === null || v === undefined || typeof v === 'function' || typeof v === 'symbol') return null;
     if (!isObj(v)) return typeof v === 'number' && !Number.isFinite(v) ? null : v;
     if (hidden.has(v)) return { $h: 1 };
-    if (ids.has(v)) return { $r: ids.get(v) };
-    const id = objs.length; ids.set(v, id); objs.push(null);
+    const id = idn.map.get(v); if (done.has(v)) return { $r: id }; done.add(v);
     if (Array.isArray(v)) objs[id] = { a: v.map(enc) };
     else if (v instanceof Set) objs[id] = { a: [...v].map(enc) };
     else if (isCard(v)) { const D = byKey[v.key], d = {}, gone = [];
@@ -231,22 +248,31 @@ export function capture(g, extra, { seat, seen = null, shown = null } = {}) {
   return { seat, root, extra: ex, objs };
 }
 
-// A view as a Game again: the engine's own methods on the seat's own picture of the table. It has no dice and no policies:
-// anything that would roll or ask throws. Returns { g, extra }.
-export function rebuild(Game, view) {
-  const made = view.objs.map((e) => (e.a ? [] : e.c ? { ...byKey[e.c] } : {}));
-  const dec = (v) => { if (!isObj(v)) return v; if ('$r' in v) return made[v.$r]; if ('$h' in v) return HIDDEN(); if ('$pol' in v) return { human: v.$pol }; return v; };
-  view.objs.forEach((e, i) => {
-    if (e.a) { for (const x of e.a) made[i].push(dec(x)); return; }
-    for (const [k, x] of Object.entries(e.c ? e.d : e.o)) made[i][k] = dec(x);
-    if (e.x) for (const k of e.x) delete made[i][k];
-  });
-  const g = dec(view.root); Object.setPrototypeOf(g, Game.prototype);
-  g.rng = () => { throw new Error('pt3-net: a view has no dice'); }; g.hooks = null;
-  // liq and pros are accessors the engine hangs on each seat (Game.oneMoney), so they are not in the JSON: hang them again.
-  if (typeof g.oneMoney === 'function') for (const p of g.players) { const cash = p.cash; g.oneMoney(p); p.cash = cash; }
+// A view laid over the table's copy of the game. `reg` is the table's objects by number (a Map; a new one makes a new game).
+// What is already there is emptied and refilled, never replaced: `g`, each seat and each card stay the same objects from the
+// deal to the end. The game it returns has the engine's own methods, no dice and no policies of its own; a seat's policy, the
+// hooks and the dice are left as the table set them. Returns { g, extra }.
+const KEEP = new Set(['policy', 'hooks', 'rng']);
+export function applyView(Game, view, reg = new Map()) {
+  const fresh = [];
+  for (const [id, e] of Object.entries(view.objs)) if (!reg.has(+id)) { reg.set(+id, e.a ? [] : {}); fresh.push(+id); }
+  const dec = (v) => { if (!isObj(v)) return v; if ('$r' in v) return reg.get(v.$r); if ('$h' in v) return HIDDEN(); if ('$pol' in v) return { human: v.$pol }; return v; };
+  for (const [id, e] of Object.entries(view.objs)) { const o = reg.get(+id);
+    if (e.a) { o.length = 0; for (const x of e.a) o.push(dec(x)); continue; }
+    const next = e.c ? { ...byKey[e.c] } : {}; for (const [k, x] of Object.entries(e.c ? e.d : e.o)) { if (KEEP.has(k) && k in o) continue; next[k] = dec(x); }
+    if (e.x) for (const k of e.x) delete next[k];
+    for (const k of Object.keys(o)) if (!(k in next) && !KEEP.has(k)) delete o[k];
+    Object.assign(o, next);
+  }
+  const g = dec(view.root);
+  if (Object.getPrototypeOf(g) !== Game.prototype) { Object.setPrototypeOf(g, Game.prototype); g.rng = () => { throw new Error('pt3-net: a view has no dice'); }; g.hooks = g.hooks || null; }
+  // liq and pros are accessors the engine hangs on each seat (Game.oneMoney), so they are not in the JSON: hang them once.
+  if (typeof g.oneMoney === 'function') for (const p of g.players) if (!Object.getOwnPropertyDescriptor(p, 'liq')) { const cash = p.cash; g.oneMoney(p); p.cash = cash; }
+  // forget what is no longer on the table, except cards: a card that goes face down comes back as itself
+  const live = new Set(Object.keys(view.objs).map(Number)); for (const [id, o] of reg) if (!live.has(id) && !(o && o.uid != null)) reg.delete(id);
   return { g, extra: dec(view.extra) };
 }
+export const rebuild = (Game, view) => applyView(Game, view, new Map()); // a view as a Game of its own (the tests)
 
 // The cards a question shows the seat it is put to: a card among the arguments, or one level inside a list or a small record.
 // A player among the arguments is not opened: being asked about a rival shows nothing of their hand, except by The Audit.
@@ -259,29 +285,83 @@ function shownBy(g, ask, args) {
   return S;
 }
 
-// WHAT A SERVER REQUEST DOES. Rebuild the game from its setup and log, as `seat` sees it, and return the frames after answer `since`.
+// WHAT A SERVER REQUEST DOES. Rebuild the game from its setup and log, as `seat` sees it, and return the frames from answer `since` on.
 //   setup   { seed, rules?, seats: [{ name, recipe, starter, shape }] }   shape: shapeOf(the policy that seat answers with)
-//   returns { frames, pending: { seat, ask } | null, over, result, count }
-// A frame is { n, kind, ...view }: `kind` is the hook the table would have been called with ('render', 'onAction', ...), or 'ask'
-// for the question now in front of this seat (its arguments are the frame's `extra`), or 'wait' when the rival is being asked.
+//   returns { frames, pending: { seat, ask } | null, over, result, count }  (and, for the server's own use: game, pendingArgs, seen)
+// A frame is { n, kind, ...view }. `n`: how many answers had been given. `kind`: 'deal' (the table as dealt, when since is 0); the
+// hook the table would have been called with ('render', 'onAction', ...; its arguments are the frame's `extra`); 'ask', the question
+// now in front of this seat (its arguments are `extra`); 'wait', when the rival is the one being asked; 'over' (the result is `extra`).
 // The seat's own policy is marked human, the rival's is not, so the log lines read as the table's always have: your draws by name,
 // the rival's without. (The flag words lines only; pt3-view-test.mjs checks the game is the same game either way.)
 export async function replayFor({ Game, setup, log, seat, since = 0, check = null, everyFrame = false }) {
-  const tape = { log, i: 0, check }, frames = [], seen = new Set();
+  const tape = { log, i: 0, check }, frames = [], seen = new Set(), idn = newIdentity();
   const prune = (g) => { for (const c of seen) if (!g.players.some((q) => q.idx !== seat && q.hand.includes(c))) seen.delete(c); };
-  tape.onAsk = (g, p, ask, args) => { if (ask === 'auditPick' && p.idx === seat) for (const a of args) if (g.players.includes(a)) a.hand.forEach((c) => seen.add(c)); };
+  tape.onAsk = (g, p, ask, args) => { stamp(g, args, idn); if (ask === 'auditPick' && p.idx === seat) for (const a of args) if (g.players.includes(a)) a.hand.forEach((c) => seen.add(c)); };
   // The engine keeps its log lines only when `verbose`, and then prints them all when the game ends: keep them, print nothing.
   class Quiet extends Game { log(t) { this.lines.push(`[T${this.turnNo}] ${t}`); } }
   const g = new Quiet({ seed: setup.seed, rules: setup.rules || {}, players: setup.seats.map((s, i) => ({ name: s.name, recipe: s.recipe, starter: s.starter || null,
     policy: replayPolicy({ asks: s.shape.asks, flags: { ...s.shape.flags, human: i === seat } }, tape) })) });
-  tagCards(g);
+  Object.setPrototypeOf(g, Game.prototype); g.log = Quiet.prototype.log; // the table's copy is a plain Game: so is this one, but for its log
+  tagCards(g); stamp(g, null, idn);
   const live = () => everyFrame || tape.i >= since;
-  g.hooks = new Proxy({}, { get: (_, kind) => (typeof kind !== 'string' ? undefined : (...args) => { if (live()) { prune(g); frames.push({ n: tape.i, kind, ...capture(g, args, { seat, seen }) }); } }) });
-  let pending = null, result = null;
+  if (everyFrame || since === 0) frames.push({ n: 0, kind: 'deal', ...capture(g, null, { seat, seen, idn }) });
+  g.hooks = new Proxy({}, { get: (_, kind) => (typeof kind !== 'string' ? undefined : (...args) => { stamp(g, args, idn); if (live()) { prune(g); frames.push({ n: tape.i, kind, ...capture(g, args, { seat, seen, idn }) }); } }) });
+  let pending = null, pendingArgs = null, result = null;
   try { result = await g.run(); }
-  catch (err) { if (!(err instanceof NeedAnswer)) throw err; pending = { seat: err.seat, ask: err.ask }; prune(g);
-    if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, shown: shownBy(g, err.ask, err.args) }) });
-    else frames.push({ n: tape.i, kind: 'wait', ask: err.ask, ...capture(g, null, { seat, seen }) }); }
-  if (!pending) frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen }) });
-  return { frames, pending, over: !pending, result, count: tape.i, game: g, seen };
+  catch (err) { if (!(err instanceof NeedAnswer)) throw err; pending = { seat: err.seat, ask: err.ask }; pendingArgs = err.args; prune(g);
+    if (err.seat === seat) frames.push({ n: tape.i, kind: 'ask', ask: err.ask, ...capture(g, err.args, { seat, seen, idn, shown: shownBy(g, err.ask, err.args) }) });
+    else frames.push({ n: tape.i, kind: 'wait', ask: err.ask, ...capture(g, null, { seat, seen, idn }) }); }
+  if (!pending) frames.push({ n: tape.i, kind: 'over', ...capture(g, result, { seat, seen, idn }) });
+  return { frames, pending, over: !pending, result, count: tape.i, game: g, pendingArgs, seen };
+}
+
+// ══ STEP 4: THE STAND-IN SERVER ══
+// What the routes will do (src/app/api/pt3-*), in one object, so the table can be driven by frames before any server exists, and
+// so a test can play whole games through it. It owns the setup and the log; nobody else sees either.
+//   bots    { [seat]: policy }   seats the server answers for itself (the Bot). A bot is asked on the real game, as in a local game.
+//   start(seat)        the frames from the deal to that seat's first question
+//   move(seat, v)      one encoded answer from that seat; the frames from there to its next question. Refused (an Error) when it is
+//                      not that seat's turn to answer, or the answer is not one the engine is offering.
+export function standInServer({ Game, setup, bots = {} }) {
+  const log = [];
+  async function advance(seat, since) {
+    for (;;) { const r = await replayFor({ Game, setup, log, seat, since });
+      const bot = r.pending && bots[r.pending.seat]; if (!bot) return { frames: r.frames, pending: r.pending, over: r.over, count: log.length };
+      const p = r.game.players[r.pending.seat], ask = r.pending.ask, res = await bot[ask](r.game, p, ...r.pendingArgs);
+      log.push({ seat: p.idx, ask, v: encodeAnswer(r.game, p, ask, r.pendingArgs, res) }); }
+  }
+  return {
+    get count() { return log.length; },
+    start: (seat) => advance(seat, 0),
+    async move(seat, v) {
+      const r = await replayFor({ Game, setup, log, seat: -1, since: Infinity }); // the real game, at the question
+      if (!r.pending || r.pending.seat !== seat) throw new Error('pt3-net: it is not your turn to answer');
+      if (!isObj(v) || 'raw' in v) throw new Error('pt3-net: that is not an answer the table can send');
+      decodeAnswer(r.game, r.game.players[seat], r.pending.ask, r.pendingArgs, v); // throws (Desync) if it names nothing on offer
+      const n = log.length; log.push({ seat, ask: r.pending.ask, v: JSON.parse(JSON.stringify(v)) });
+      return advance(seat, n + 1);
+    },
+  };
+}
+
+// THE TABLE'S SIDE of a game played by frames. `seat`: yours. `policy`: who answers for it (the table's HumanPolicy; a bot in the
+// tests). `hooks()`: the table's hooks, asked for at each frame, as the engine would call them. Returns the result at the end.
+//   const d = frameDriver({ Game, server, seat }); const g = await d.deal(); ...set g.hooks, the seat's policy...; const r = await d.run(policy);
+export function frameDriver({ Game, server, seat }) {
+  const reg = new Map(); let g = null, queue = [], before;
+  const lay = (f) => { const r = applyView(Game, f, reg); g = r.g; return r.extra; };
+  return {
+    async deal() { const r = await server.start(seat); queue = r.frames; const f = queue.shift(); if (!f || f.kind !== 'deal') throw new Error('pt3-net: no deal'); lay(f); return g; },
+    async run(policy) {
+      for (;;) { const f = queue.shift(); if (!f) throw new Error('pt3-net: the frames ran out before a question');
+        const extra = lay(f), me = g.players[seat], hooks = g.hooks || {};
+        if (f.kind === 'over') return extra;
+        if (f.kind === 'wait') { queue = (await server.wait(seat, f.n)).frames; continue; } // a rival who is a person: step 5
+        if (f.kind === 'ask') { const args = extra || [], res = await policy[f.ask](g, me, ...args); queue = (await server.move(seat, encodeAnswer(g, me, f.ask, args, res))).frames; continue; }
+        if (f.kind === 'beforeAction') { before = hooks.beforeAction ? hooks.beforeAction(...(extra || [])) : undefined; continue; } // the table's own note of how things stood
+        const args = [...(extra || [])]; if (f.kind === 'onAction') args[2] = before;
+        if (typeof hooks[f.kind] === 'function') await hooks[f.kind](...args);
+      }
+    },
+  };
 }

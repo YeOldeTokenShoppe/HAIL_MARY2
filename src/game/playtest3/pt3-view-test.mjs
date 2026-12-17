@@ -45,7 +45,7 @@ for (const kind of KINDS) for (const pair of PAIRS) for (let n = 0; n < GAMES; n
         const real = r.game, f = r.frames.at(-1); if (f.kind !== 'ask') throw new Error(`cut at ${cut}: the last frame is "${f.kind}"`);
         const wire = JSON.stringify(f), { g: v, extra } = rebuild(Game, JSON.parse(wire));
         // no leak: nothing this seat cannot see is in the frame by number
-        const shownNow = new Set(JSON.parse(wire).objs.filter((o) => o.c && o.d.uid != null).map((o) => o.d.uid));
+        const shownNow = new Set(Object.values(JSON.parse(wire).objs).filter((o) => o.c && o.d.uid != null).map((o) => o.d.uid));
         for (const q of real.players) if (q.idx !== seat) for (const c of q.hand) if (shownNow.has(c.uid) && !r.seen.has(c)) throw new Error(`cut at ${cut}: the rival's hand card ${c.key} is in the frame, and no Audit showed it`);
         const asked = new Set(), went = new Set(); (function walk(x, d) { if (!x || typeof x !== 'object' || went.has(x) || d > 3) return; went.add(x); if (x.uid != null) asked.add(x.uid); else if (!x.hand) Object.values(x).forEach((y) => walk(y, d + 1)); })(extra, 0);
         for (const q of real.players) for (const c of q.deck) if (shownNow.has(c.uid) && !asked.has(c.uid)) throw new Error(`cut at ${cut}: deck card ${c.key} is in the frame`);

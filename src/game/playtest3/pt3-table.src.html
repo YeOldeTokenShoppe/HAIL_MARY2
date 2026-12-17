@@ -4301,6 +4301,17 @@ $('enterTable').onclick = () => {
   window.scrollTo(0, 0);
   document.querySelector('.deck-choices input:checked').focus({preventScroll:true});
 };
+// ONLINE PLAY, step 4: the game by frames (see the deal, below). `players` are the table's two seats, yours first, as the engine
+// would be given them; the stand-in server keeps the seed and the log, and BOT's policy, which it asks on the real game.
+const NET_FRAMES = new URLSearchParams(location.search).get('net') === '1';
+async function netDeal(players, seed) {
+  const { shapeOf, standInServer, frameDriver } = PT3NET, mine = players[0].policy;
+  const setup = { seed, seats: players.map((s) => ({ name: s.name, recipe: s.recipe, starter: s.starter || null, shape: shapeOf(s.policy) })) };
+  const server = standInServer({ Game, setup, bots: { 1: players[1].policy } }), driver = frameDriver({ Game, server, seat: 0 });
+  const g = await driver.deal(); g.players[0].policy = mine; // your seat answers as it always has: through the table
+  console.info('[pt3 net] this game is played by frames; seed', seed);
+  return { g, server, run: () => driver.run(mine) };
+}
 $('deal').onclick = async () => {
   if (S?.running || $('deal').disabled) return;
   $('deal').disabled = true; toastHide(); stopEndSound(); // a note left from the last game goes, and so does its choir
@@ -4320,9 +4331,15 @@ $('deal').onclick = async () => {
   $('seed').placeholder = 'last: ' + seed;
   $('board').classList.add('duel');
   const players = tableSeats().map((seat, i) => ({...seat, starter:i ? seat.starter || null : seat.recipe === 'shuffle' ? ($('meStarter').value || null) /* chosen, or null: the engine rolls for it (p.traderRoll) */ : $('meStarter').value, policy:i ? new GreedyBot() : new HumanPolicy()}));
-  const g = new Game({ players, seed, verbose: true, stack: GUIDE.on ? GUIDE_GAME.stack : null }); // the guided first game's stacked deal (GUIDE_GAME)
-  S = { g, me: g.players[0], startingLiquidity: g.players[0].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null };
-  binderDeal(g, S.me, seed); // WANTED (2026-12-17): your pinned cards, dealt to your side of the General shuffle
+  // ONLINE PLAY, step 4 (2026-12-17): with ?net=1 in the address this same game is played BY FRAMES. The engine runs behind a
+  // stand-in server inside the page (PT3NET.standInServer: what the routes will do), BOT answers there, and the table is sent only
+  // what your seat may see, laid over one copy of the game (`g` below, the same object from the deal to the end). Everything
+  // after this line is the table as it always was: its hooks are called frame by frame in place of by the engine. Not in the
+  // guided first game (its deal is stacked), and the Binder's wanted cards are not dealt (decided: off online).
+  const net = NET_FRAMES && !GUIDE.on ? await netDeal(players, seed) : null;
+  const g = net ? net.g : new Game({ players, seed, verbose: true, stack: GUIDE.on ? GUIDE_GAME.stack : null }); // the guided first game's stacked deal (GUIDE_GAME)
+  S = { g, me: g.players[0], startingLiquidity: g.players[0].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null, net: !!net };
+  if (!net) binderDeal(g, S.me, seed); // WANTED (2026-12-17): your pinned cards, dealt to your side of the General shuffle
   S.binder = binderWatch(g, S.me); // THE BINDER AND AWARDS (2026-12-02): this game, watched from your seat
   const seats = [g.players[1], S.me];
   // ONE MONEY FIGURE A SEAT (2026-12-02): its Cash. "To $1 billion" was the same figure taken from a billion; the race is now a
@@ -4408,7 +4425,7 @@ $('deal').onclick = async () => {
   }
   if (lot) { await showTraderRoll(g, S.me); $('board').classList.remove('trader-roll'); }
   await Promise.all([Promise.race([audioReady, sleep(1500)]), dealFlights()]); S.dealt = true;
-  const r = await g.run(); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
+  const r = net ? await net.run() : await g.run(); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
 };
 async function dealFlights() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

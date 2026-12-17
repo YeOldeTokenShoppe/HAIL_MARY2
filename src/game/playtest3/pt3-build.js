@@ -4,6 +4,7 @@
 //   src/game/rcana/set/designs.js   the one source of truth for what every card does
 //   src/game/rcana/set/faces.js     + the art registry (via cardFace.js): the printed faces
 //   src/game/rcana/set/trinity.js   the Traders' three numbers (inlined beside the designs)
+//   pt3-net.js                      online play: what the server and the table share (inlined after the engine, as PT3NET)
 // and writes pt3-table.html beside this file plus public/playtest3/table.html.
 //
 //   npm run pt3:build
@@ -75,6 +76,15 @@ for (const c of RCANA_SET) {
 // The printed class per engine type, so the table groups and labels cards the
 // way the cards themselves do; the engine keeps playing by type.
 const facesSrc = `const FACES = ${JSON.stringify(faces, null, 2)};\nconst TYPE_CLASS = ${JSON.stringify(TYPE_CLASS)};\nconst EVENT_SUBTYPES = ${JSON.stringify(eventSubtypes)};`;
+
+// ONLINE PLAY (2026-12-17): pt3-net.js, the part the server and the table share, goes in after the engine as one object, PT3NET,
+// so none of its names can meet the table's. Its one import (byKey, from the engine) is already in scope here.
+let net = readFileSync(join(here, 'pt3-net.js'), 'utf8');
+const netImport = /^import \{ byKey \} from '\.\/pt3-sim\.js';\n/m;
+if (!netImport.test(net)) throw new Error('pt3-net.js no longer imports byKey from the engine; update pt3-build.js');
+const netNames = [...net.matchAll(/^export (?:async )?(?:function|const|class) ([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
+net = 'const PT3NET = (() => {\n' + net.replace(netImport, '').replace(/^export /gm, '') + `\nreturn { ${netNames.join(', ')} };\n})();`;
+engine = engine + '\n' + net;
 
 const confetti = readFileSync(join(root, 'node_modules/canvas-confetti/dist/confetti.browser.js'), 'utf8');
 let page = readFileSync(join(here, 'pt3-table.src.html'), 'utf8');
