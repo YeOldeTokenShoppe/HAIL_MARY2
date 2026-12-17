@@ -66,7 +66,7 @@ export const DESIGNS = [
   D('meme', 'Meme Coin', 'asset', 1 /* $20M until 2026-12-14 */, { cash: 0.5 /* the safe sale, $5M: a loss (it was $40M) */, pros: 250 /* $125M */, gamble: true, gambleOn: 7 /* an 8 only (6 or more until 2026-12-14) */, text: 'Sell for Prosperity: a die decides — 5+ moons for 125, else zero' }),
   // Collectibles — the flip that pays in standing more than in cash.
   // Slow and safe: the one pile The Bear cannot cap.
-  D('realestate', 'Real Estate', 'asset', 6 /* $50M, target $150M until 2026-12-14 */, { cash: 8, pros: 120, bearProof: true, text: 'While held, immune to The Bear' }),
+  D('realestate', 'Real Estate', 'asset', 5 /* $60M until 2026-12-17 (MORE VARIETY: picked 12% of the times it could be); $50M, target $150M until 2026-12-14 */, { cash: 8, pros: 120, bearProof: true, text: 'While held, immune to The Bear' }),
   // The old Moneda's job — a trickle of income — on a coin that holds its value.
   D('stablecoin', 'Money Market' /* Stablecoin until 2026-12-07: GENERAL INVESTING NAMES, below */, 'asset', 2, { set: 'income', cash: 3, pros: 30 /* $50M until 2026-12-14 */, income: 1, text: 'While held: collect 1 Liquidity at the start of your turn' }),
   // RISK AND REWARD (2026-12-14; Michelle: "It doesn't really make sense that 'Blue Chip' costs 60M if its valuation is 250M", then "Let's match
@@ -312,7 +312,7 @@ export const DESIGNS = [
   //   swing        Forex (2026-12-12): its printed valuation, and this many $M on every second round held (the 2nd, 4th, 6th...). It never spoils
   //   bullOnly     it can only be sold in a round when the market adds to sale prices
   D('goldbar', 'Gold Bar', 'asset', 4, { set: 'metals', cash: 4, pros: 80 /* $100M until 2026-12-14 */, haven: true, text: 'Safe haven: a bear market raises its price instead of lowering it' }),
-  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 60 /* $75M until 2026-12-14 */, diversified: true, text: 'Diversified: Rug Pull and Tech Wreck cannot take it' }),
+  D('index', 'Index Fund', 'asset', 3, { cash: 3, pros: 60 /* $75M until 2026-12-14 */, diversified: true, income: 1 /* MORE VARIETY (2026-12-17): it pays a dividend, as a fund does; picked 9% of the times it could be without it, 30% with */, text: 'Diversified: Rug Pull and Tech Wreck cannot take it. While held: collect $10M at the start of your turn' }),
   D('junk', 'Junk Bond', 'asset', 2, { set: 'income', cash: 2, pros: 50 /* $25M until 2026-12-14 */, income: 2, junk: 2 /* a 1 until 2026-12-14 */, text: 'At the start of your turn, roll the die: on a 1 or 2 it defaults and is discarded. Otherwise, collect $20M' }),
   // FOREX (2026-12-12; Michelle: "i'd like to replace Pork Bellies with another asset", then "What about Forex?"). The card that was Pork Bellies:
   // the same key, number (69), cost and place in Degen, with a new name, a new face (faces.js: "forex") and the rot taken out of its rule. A
@@ -472,6 +472,7 @@ export const ASSET_RISK = {
 // A TRADER'S HANDLE (2026-12-17): printed under the name where an Asset prints what it means (DEFINE). Keyed by face id.
 export const HANDLE = { "the-celebrity": "@k80trades" };
 export const DEFINE = {
+  'nativity-scene': 'the Niño is the Christ child, laid in the manger at midnight', // 2026-12-17 (Michelle: "what does that mean?")
   'el-toro': 'a stretch when prices keep rising',
   'el-oso': 'a stretch when prices keep falling',
   'blue-chip': 'stock in a big, long-trusted company',

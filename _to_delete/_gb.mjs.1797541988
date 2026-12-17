@@ -1,0 +1,1 @@
+import { byKey } from './pt3-sim.js'; if (process.env.GB) byKey.goldbar.cost = +process.env.GB; await import('./pt3-trial-assets.mjs');

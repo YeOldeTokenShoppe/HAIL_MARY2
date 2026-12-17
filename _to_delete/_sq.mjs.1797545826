@@ -1,0 +1,1 @@
+import { RULES } from './pt3-sim.js'; if (process.env.SQ) RULES.specQuick = true; await import('./pt3-trial-assets.mjs');

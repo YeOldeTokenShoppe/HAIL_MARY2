@@ -1,0 +1,4 @@
+import { RECIPES } from './pt3-sim.js';
+const set = (r, k, n) => { const L = RECIPES[r]; const i = L.findIndex(([x]) => x === k); if (i >= 0) { if (n) L[i] = [k, n]; else L.splice(i, 1); } else if (n) L.push([k, n]); };
+const V = process.env.V; if (V === 'bono') { set('degen','rideordie',0); set('degen','bono',1); } if (V === 'money') { set('degen','rideordie',0); set('degen','stablecoin',2); } if (V==='devfine') { set('devotion','realestate',0); set('devotion','fineart',1); }
+await import('./pt3-trial-assets.mjs');

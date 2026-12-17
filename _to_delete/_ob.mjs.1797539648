@@ -1,0 +1,1 @@
+import { byKey } from './pt3-sim.js'; const b=byKey.bot; b.first = process.env.FIRST==='1'; b.holds = +process.env.HOLDS || undefined; await import('./pt3-trial-assets.mjs');

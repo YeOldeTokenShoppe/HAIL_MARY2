@@ -618,7 +618,7 @@ export const FACES = [
     number: 2,
     rarity: "Common",
     // Eight Arms (2026-11-20): a second action, a sale; and still no prayers.
-    ability: "After your main action, you may also\nbuy or sell one Asset. It cannot pray.",
+    ability: "Opens with eight cards. Our Lady never appears to it:\nan apparition gives it no Miracle and no extra action.", // the frame prints TRINITY_TEXT.bot; this line kept in step (2026-12-17)
     // A Trader speaks; the quotation follows the rules and flourish.
     flavor: "I do not pray. I execute.",
     printed: {},
@@ -897,7 +897,7 @@ export const FACES = [
     rarity: "Uncommon",
     // The third printed Location: it builds, fills over three turns, then pays and packs away.
     // The design's line is a simulator's; the face keeps the count and the payout.
-    ability: "A figure each turn. At the third, the Niño arrives:\nlight a candle, bank 75, then pack it away.",
+    ability: "Set it out. Three rounds on, the Niño arrives:\nlight a candle and collect $75M.", // the Location's wording until 2026-12-17; now as TRINITY_TEXT.nacimiento
     // A Location narrates; the line follows the rule.
     flavor: "Even the bull and the bear kneel tonight.",
     printed: {},
@@ -1383,7 +1383,7 @@ export const FACES = [
     rarity: "Common",
     // An Asset's line says what it sells for; the boxes print value (75) and cost (3). The text carries
     // the one protection (design: diversified). DRAFT line.
-    ability: "Diversified: Rug Pull and Tech Wreck\ncannot take it.",
+    ability: "Diversified: Rug Pull and Tech Wreck cannot take it.\nWhile held, collect $10M at the start of your turn.", // the dividend since 2026-12-17
     // An Asset narrates, so the flavor follows the rule unquoted. DRAFT.
     flavor: "Slow and steady owns the race.",
     printed: {},
