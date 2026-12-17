@@ -662,7 +662,11 @@ function boltPaths(spec) {
     return { d: `${d} ${fork}`, period, delay: -rnd() * period };
   });
 }
-const parallax = (layer) => +(Math.min(1.1, Math.max(-1.1, -(layer.z ?? 0) / 68)) * 2.6).toFixed(2);
+// A layer may name its own travel instead (layer.drift, in % of the card at full lean, positive for a layer in
+// front of the window): the clamp above tops out at about z 75, so past that depth sets only the stacking order,
+// and a layer meant to float clear of the figure (Connor's fire) needs more reach than the clamp allows. Give it
+// only to a layer with that much slack past the window's edge.
+const parallax = (layer) => layer.drift != null ? +(-layer.drift).toFixed(2) : +(Math.min(1.1, Math.max(-1.1, -(layer.z ?? 0) / 68)) * 2.6).toFixed(2);
 
 // An apparition's lit halo (src/game/rcana/set/apparitions.js): a glow with
 // turning rays behind her layer, and a glint that travels the ring over it.

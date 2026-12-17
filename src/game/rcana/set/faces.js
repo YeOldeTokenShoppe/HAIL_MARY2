@@ -196,7 +196,7 @@ export const FACES = [
     number: 23,
     rarity: "Uncommon",
     // The offer and its two outcomes; the design's line is a simulator's.
-    ability: "Offer it to a rival. If they accept,\nthey keep 50 Prosperity and you light a candle.",
+    ability: "Give it to a rival with $50M of your own.\nIf they accept, you light two candles.", // 2026-12-16: a gift of your own (rules.roseGift); it joined their portfolio before
     // A Grace narrates; the line follows the rule.
     flavor: "Given freely, it is worth more than it costs.",
     printed: {},
@@ -260,7 +260,7 @@ export const FACES = [
     number: 28,
     rarity: "Rare",
     // The trigger and the take; the design's line is a simulator's.
-    ability: "You are initiated.\nEach rival passes you one random card.",
+    ability: "The player furthest behind is initiated.\nEach rival passes them one random card.", // "You are initiated" until 2026-12-16: nobody turns a Market Report
     // An Event narrates; the line follows the rule.
     flavor: "You never see them buy. You only see the price move.",
     printed: {},
@@ -564,7 +564,7 @@ export const FACES = [
     // An on-draw Event; the design's line is a simulator's, so the printed
     // one is written here. This is Playtest 2's line: she is a bull market at the Playtest 3 table, and the
     // code-drawn frame prints TRINITY_TEXT.fuego (set/trinity.js) over it (2026-12-02).
-    ability: "She rides the fire horse through the market:\nevery player banks 75 Prosperity.",
+    ability: "Confidence runs through the market. A bull market:\nthis round, every Asset's price is $75M higher.",
     // An Event narrates; the line follows the rule.
     flavor: "To tame the market, know the nature of the beast.",
     printed: {},
@@ -777,7 +777,7 @@ export const FACES = [
     // An on-draw Opportunity: it resolves as drawn, then leaves its bonus on
     // the table until the drawer's next turn. That is Playtest 2's rule: as a Market Report at the Playtest 3
     // table it burns for the round, and the code-drawn frame prints TRINITY_TEXT.godcandle over this line (2026-12-02).
-    ability: "Until your next turn,\nevery Asset sold pays 100 more.",
+    ability: "A bull market: this round,\nevery Asset’s price is $100M higher.",
     // An Event narrates; the line follows the rule.
     flavor: "The heavens opened. The shorts closed.",
     printed: {},
@@ -1064,7 +1064,7 @@ export const FACES = [
     rarity: "Uncommon",
     // An on-draw Ambiguity. A two-player game, so "every portfolio passes one seat along" (pt3-sim) is a swap;
     // Ride or Die holds its owner's Assets, and then nothing moves.
-    ability: "The two players swap portfolios.",
+    ability: "Every player spins, in turn order:\nroll the die and take the wedge it lands on.",
     flavor: "Round and round. What was theirs is yours.",
     printed: {},
   },

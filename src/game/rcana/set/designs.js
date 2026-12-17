@@ -273,7 +273,7 @@ export const DESIGNS = [
   // Coin-Op Confession (The Confession until 2026-11-21, when its art arrived: a coin-operated booth with a robot confessor).
   D('confession', 'Coin-Op Confession', 'grace', 1, { savingGrace: 3, text: 'To the shrine: light a candle, and your seated Trader returns to good standing, even under a Scandal. The Inferno cannot stop it, and it lifts The Inferno', printName: 'La Confesión' }),
   D('fountain', 'The Fountain', 'grace', 2, { apparition: true, text: 'Toss in 2 Liquidity: your odds of Our Lady’s Favor rise one step, even past the shrine’s three', printName: 'La Fuente' }),
-  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Offer it to a rival: if they accept, they keep it (worth 50 Prosperity) and you light a candle — your odds of her Favor rise', printName: 'La Rosa' }),
+  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Give it to a rival with $50M of your own: if they accept, you light two candles — your odds of her Favor rise', printName: 'La Rosa' }),
   // Locations — places you build. One stands per player, takes no Relic slot, is never sold.
   D('nacimiento', 'The Nativity', 'location', 2, { text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
   D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', printName: 'La Catedral' }),
@@ -344,7 +344,7 @@ export const DESIGNS = [
   // die is a bull round, anything lower a bear round, by `amount` $M a sale), so nobody knows which until it resolves: an Ambiguity.
   // Animal Spirits (Fire Horse until 2026-12-12) is a bull round at +$75M (market), between the ordinary bull Fates (+$50M) and The God Candle (+$100M).
   D('holyroller', 'The Holy Roller', 'event', 0, { apparition: true, subtype: 'Ambiguity', marketRoll: { bull: 5, amount: 50 }, text: 'She rolls through. Roll the die: 5 or higher, a bull market; 4 or lower, a bear market. This round, every Asset\'s price is $50M higher or lower' }),
-  D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'She rides the fire horse through the market: this round, every Asset\'s price is $75M higher' }),
+  D('fuego', 'Nuestra Señora del Fuego', 'event', 0, { apparition: true, market: 75, text: 'Confidence runs through the market: this round, every Asset\'s price is $75M higher' }),
   D('virtual', 'Virtual Mary', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'She flickers on every screen: every player shuffles their hand into their deck and draws that many' }),
   // The feast day of the shrine's own saint: the whole table lights a candle.
   D('feast', 'The Feast of Perpetual Profit', 'event', 0, { text: 'Feast day: every player lights a candle' }),
@@ -353,9 +353,9 @@ export const DESIGNS = [
   D('ballena', 'The Whale', 'event', 0, { subtype: 'Ambiguity', text: 'The whale surfaces: the richest portfolio’s best Asset moves to the poorest player' }),
   // Initiation: the drawer is taken into the society; fires on draw like the
   // other market weather but PRINTS as an Opportunity (the face sets subClass).
-  D('illuminati', 'The Illumin80', 'event', 0, { text: 'Unseen hands: the drawer is initiated — each rival passes them one random card' }),
-  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', wheel: true, text: 'Whoever turns it spins: roll the die and take the wedge it lands on' }), // "The two players swap portfolios" until 2026-12-14: the swap is one wedge of eight now (WHEEL, pt3-sim.js)
-  D('godcandle', 'God Candle', 'event', 0, { text: 'Until the drawer’s next turn, every Prosperity sale pays 100 more' }),
+  D('illuminati', 'The Illumin80', 'event', 0, { text: 'Unseen hands: the player furthest behind is initiated — each rival passes them one random card' }), // "the drawer" until 2026-12-16 (rules.reportsForAll)
+  D('rueda', 'The Wheel', 'event', 0, { subtype: 'Ambiguity', wheel: true, text: 'Every player spins, in turn order: roll the die and take the wedge it lands on' }), // "The two players swap portfolios" until 2026-12-14: the swap is one wedge of eight now (WHEEL, pt3-sim.js)
+  D('godcandle', 'God Candle', 'event', 0, { text: 'A bull market: this round, every Asset’s price is $100M higher' }),
 
   // A reset, not a windfall: the weather clears and every hand grows. Whom it
   // helps depends on the table, so it prints as an Ambiguity, not an Opportunity.

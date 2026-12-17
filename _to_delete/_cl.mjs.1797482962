@@ -1,0 +1,1 @@
+import { RULES } from './pt3-sim.js'; RULES.coffeeLasts = +process.env.CL; await import('./pt3-trial-assets.mjs');

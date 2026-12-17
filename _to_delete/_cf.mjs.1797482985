@@ -1,0 +1,9 @@
+import * as m from './pt3-sim.js';
+const N=+process.env.N||2000;
+for (const cl of [1,2]) for (const drink of ['coffee','energy']) {
+  m.RULES.coffeeLasts = cl; let w=0,n=0,cups=0;
+  class B extends m.GreedyBot { picks(g,p){ return drink; } }
+  for (let i=0;i<N;i++){ const players=[{name:'A',recipe:'shuffle',starter:m.ROSTER.shuffle[i%8],policy:new B()},{name:'B',recipe:'shuffle',starter:m.ROSTER.house,policy:new m.GreedyBot()}];
+    const g=new m.Game({players,seed:1000+i}); const r=await g.run(); if(!r.winner) continue; n++; if(g.winner===g.players[0]) w++; cups += (g.players[0].stats.coffeeDraws||0); }
+  console.log(`coffeeLasts ${cl} · Trader always presses ${drink}: wins ${(100*w/n).toFixed(1)}% · coffees a game ${(cups/N).toFixed(2)}`);
+}

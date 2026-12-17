@@ -1,0 +1,7 @@
+import * as m from './pt3-sim.js';
+class B extends m.GreedyBot { picks(){ return 'coffee'; } }
+const players=[{name:'A',recipe:'shuffle',starter:m.ROSTER.shuffle[2],policy:new B()},{name:'B',recipe:'shuffle',starter:m.ROSTER.house,policy:new m.GreedyBot()}];
+const g=new m.Game({players,seed:7}); const A=g.players[0]; const seen=[];
+const F=g.flipFate.bind(g); g.flipFate=async(d)=>{ seen.push(`before flip R${g.turnNo}: A sees next? ${g.foresees(A)} (tip ${A.tip})`); await F(d); seen.push(`after flip: A sees next? ${g.foresees(A)} (tip ${A.tip})`); };
+const L=g.log.bind(g); g.log=(x)=>{ if(/A puts a coin.*Coffee|coffee drops|Coffee drops/i.test(x)) seen.push('  ** '+x.slice(0,90)); return L(x); };
+g.maxTurns=6; await g.run(); console.log(seen.join('\n'));

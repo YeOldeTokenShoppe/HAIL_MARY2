@@ -554,6 +554,7 @@ export function toRcanaCard(card, overrides = {}) {
       beat: l.beat, // a heartbeat of light: true or { period } (RcanaCard3)
       roll: l.roll, // a glow that tumbles up through the layer: { top, bottom, period, strength, size, color } (RcanaCard3)
       facets: l.facets, // light that rolls round the layer, patch to patch: { at: [{ x, y, r }], cx, cy, period, idle, strength } (RcanaCard3)
+      drift: l.drift, // the layer's own travel at full lean, in % of the card, positive for a layer in front; overrides the z-derived parallax, which clamps at about z 75 (RcanaCard3)
       glows: l.glows, mist: l.mist, // lamplight that gutters: [{ x, y, r }]; low fog across a band: { x0, x1, y0, y1 } (RcanaCard3)
       reels: l.reels, // a video tape's two reels, drawn behind a layer with clear windows: { left, right, hub, min, max, windows, period } (RcanaCard3)
       current: l.current, // light running out along the layer's gold from a point: { x, y, reach, period, pulses, strength } (RcanaCard3)

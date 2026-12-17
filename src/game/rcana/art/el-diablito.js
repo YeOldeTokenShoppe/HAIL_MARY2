@@ -65,9 +65,15 @@ export default {
     // 33.6% of the height higher on a clear canvas, save as flame.webp.
     //
     // The TOPMOST plane, drawn last and ahead of the coin at FX_CEILING's
-    // edge, and screened so it reads as light. (Parallax clamps at about
-    // z 75, so past that a rung only sets the stacking order.) Frame 3
-    // clips it at the window; the die badge is chrome drawn over it.
+    // edge, and screened so it reads as light. Frame 3 clips it at the
+    // window; the die badge is chrome drawn over it.
+    //
+    // `drift`: the fire FLOATS over the figure. The z-derived parallax clamps
+    // at about z 75 (2.9% of the card), a hair more than the figure's 2.0%,
+    // so by depth alone the two moved as one. 5.2% is its own travel at full
+    // lean: 3.2% against the figure, 2.3% against the coin behind it. The
+    // over-scale below leaves 4% past the card on either side and the window
+    // begins 3.1% in, so the sheet's cut edges stay out of sight at 5.2%.
     //
     // `facets`: the light rolls round the sheet, tongue to tongue. The
     // patches are the sheet's own luminance peaks (the ten FLAME3_REFLECTION
@@ -80,6 +86,7 @@ export default {
       // on tilt. At 1.08 those edges sit 4% past the card on either side.
       scale: 1.08,
       z: 126,
+      drift: 5.2,
       blend: "screen",
       facets: { cx: 50, cy: 32.4, period: 4.5, idle: 0.62, strength: 1,
         at: [

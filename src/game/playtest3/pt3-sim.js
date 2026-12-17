@@ -381,7 +381,7 @@ export const LAST_PRAYER = { faces: 1, plus: 50 };
 // (rescueOnly: Traders v Octobot 46.9% against 52.5% with cash; asked 0.9 a game; the one who can ask wins 53.2%).
 // reportWitness 'all' (2026-12-16; Michelle, of a Miracle that went to BOT from a report that turned itself): an apparition on the Market Report gives
 // every player a Miracle. null: only the player the round's report was turned for, as before. Trial: pt3-trial-devout.mjs (Traders 51.9%).
-export const RULES = { favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+export const RULES = { coffeeLasts: 2, reportsForAll: true, roseGift: 50, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -642,16 +642,24 @@ export class Game {
       const poor = byLiq[0], rich = byLiq[byLiq.length - 1];
       if (poor !== rich && rich.liq > poor.liq) { this.collect(poor, 5); rich.liq = Math.max(0, rich.liq - 2); this.log(`TOO BIG TO FAIL: ${poor.name} is bailed out (+${this.m(5)}); ${rich.name} pays for prudence (-${this.m(2)})`); }
     }
-    if (c.key === 'rueda' && c.wheel) { // THE WHEEL, SPUN (WHEEL, above): for the one who turned it
+    // NOBODY TURNS THE MARKET REPORT (rules.reportsForAll, 2026-12-16; Michelle: "the card is no longer turned by anyone?"). A report turns itself at the
+    // round's start, so its cards no longer pick out a 'turning player': THE WHEEL spins for every player, in turn order (an hourglass swaps the
+    // portfolios each time it comes up); THE ILLUMIN80 initiates whoever is furthest behind; GOD CANDLE was already every sale's, for the round.
+    // Drawn from a deck (--nofates) or with the rule off, both are for the one who drew or turned it, as before.
+    const forAll = this.rules.reportsForAll && this.fateNow && this.fateNow.card === c, p0 = p;
+    if (c.key === 'rueda' && c.wheel) { // THE WHEEL, SPUN (WHEEL, above)
+      this.wheelSpins = [];
+      for (const p of (forAll ? [...this.order] : [p0])) {
       const roll = 1 + Math.floor(this.rng() * 8), W = WHEEL[roll - 1], val = (a) => this.paperValue(a); let lost = null, candle = false;
-      this.wheelSpin = { by: p.idx, roll, ...W }; p.stats.wheel = W.w; this.log(`THE WHEEL turns for ${p.name}: the die shows ${roll}, ${W.name.toUpperCase()}`);
+      this.wheelSpin = { by: p.idx, roll, ...W }; this.wheelSpins.push(this.wheelSpin); p.stats.wheel = W.w; this.log(`THE WHEEL turns for ${p.name}: the die shows ${roll}, ${W.name.toUpperCase()}`);
       if (W.collect) p.cash += W.collect;
       if (W.next) p.wheelNext = (p.wheelNext || 0) + W.next;
       if (W.pay) { const n = Math.min(p.cash, W.pay); p.cash -= n; this.wheelSpin.paid = n; }
       if (W.lose) { const H = this.exposed(p).sort((x, y) => val(y) - val(x)); lost = H[0] || null; if (lost) { p.invest.splice(p.invest.indexOf(lost), 1); p.discard.push(lost); this.wheelSpin.lost = lost.name; } }
       if (W.candle) { candle = await this.lightCandle(p, 'the Wheel'); if (!candle) p.cash += W.else; this.wheelSpin.candle = candle; }
+          }
     }
-    if (c.key === 'rueda' && (!c.wheel || (this.wheelSpin && this.wheelSpin.swap))) { // the swap: the card as it was, and the Wheel's hourglass
+    for (let sw = 0, nsw = c.key !== 'rueda' ? 0 : !c.wheel ? 1 : this.wheelSpins.filter((x) => x.swap).length; sw < nsw; sw++) { // the swap: the card as it was, and the Wheel's hourglass
       const seats = this.players.filter((q) => !this.rideOrDie(q)); const held = this.players.filter((q) => this.rideOrDie(q));
       const n = seats.length; const invs = seats.map((q) => this.hot(q)); const kept = seats.map((q) => q.invest.filter((a) => this.isCold(q, a))); // cold storage stays where it is
       for (let i = 0; i < n; i++) { if (n > 1) for (const a of invs[(i + n - 1) % n]) this.fateMoves.push({ card: a, from: seats[(i + n - 1) % n].idx, to: seats[i].idx }); seats[i].invest = [...kept[i], ...invs[(i + n - 1) % n]]; }
@@ -692,6 +700,11 @@ export class Game {
     }
     if (c.key === 'illuminati') {
       const transfers = eventResult.transfers = [];
+      // FOR ALL (above): the player furthest behind in net worth is initiated; level at the bottom, nobody is, and nothing passes.
+      const W = this.players.map((q) => this.netWorth(q)), low = Math.min(...W), last = this.players.filter((q, k) => W[k] === low);
+      const init = !forAll ? p : last.length === 1 ? last[0] : null; eventResult.initiate = init;
+      if (!init) this.log(`THE ILLUMIN80 — the players are level at $${low}M: nobody is behind, and nobody is initiated`);
+      else { const p = init; this.log(`THE ILLUMIN80 initiates ${p.name}${forAll ? ', the furthest behind' : ''}`);
       for (const from of this.rivals(p)) {
         if (!from.hand.length) {
           transfers.push({ from, card: null });
@@ -702,7 +715,7 @@ export class Game {
         transfers.push({ from, card });
         const visible = from.policy.human || p.policy.human;
         this.log(`THE ILLUMIN80 — ${from.name} passed ${visible ? card.name : 'a card'} to ${p.name}`);
-      }
+      } }
     }
     if (this.hooks?.onEvent) await this.hooks.onEvent(p, c, eventResult);
   }
@@ -1064,7 +1077,12 @@ export class Game {
         if (c.key === 'rose') {
           const t = choice.target; if (!t) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
           this.log(`${p.name} offers THE ROSE to ${t.name}`);
-          if (await t.policy.acceptRose(this, t, p)) { c.bornTurn = this.turnNo; t.invest.push(c); this.log(`${t.name} accepts the Rose`); await this.lightCandle(p, 'the Rose, accepted'); }
+          // THE ROSE IS A GIFT OF YOUR OWN (rules.roseGift, 2026-12-16; Michelle: "i had the rose in my portfolio, but that seems an odd item for an asset
+          // to sell"; she chose "Give it to a rival with $50M of your own: if they accept, you light two candles"). Accepted, the giver pays the rival
+          // roseGift ($M) and lights roseCandles; the Rose goes to the giver's discard pile, into nobody's portfolio. null: the Rose of before.
+          if (await t.policy.acceptRose(this, t, p)) { const G = this.rules.roseGift;
+            if (G) { this.spend(p, G / this.rules.rate); this.collect(t, G / this.rules.rate); p.discard.push(c); /* collect: a Liquidity Trap on the taker holds it, as any money they take */ this.log(`${t.name} accepts the Rose: ${p.name} gives $${G}M`); for (let k = 0; k < (this.rules.roseCandles || 1); k++) await this.lightCandle(p, 'the Rose, accepted'); }
+            else { c.bornTurn = this.turnNo; t.invest.push(c); this.log(`${t.name} accepts the Rose`); await this.lightCandle(p, 'the Rose, accepted'); } }
           else { p.hand.push(c); this.log(`${t.name} declines the Rose`); }
           break; }
         if (c.key === 'fountain') { p.fountain = (p.fountain || 0) + 1; this.log(`${p.name} tosses a coin in THE FOUNTAIN — odds of Our Lady’s Favor rise to ${this.odds(p)}/${HAIL_DIE_SIDES}`); break; }
@@ -1189,8 +1207,8 @@ export class Game {
     const who = `${p.name} puts ${stake ? this.m(stake) : 'a coin'} in the vending machine${pick ? ' and presses ' + (DRINK_NAMES[pick] || pick) : ''}`; let net = -stake;
     const dm = s.drinks && s.drinks[out]; let kept = true;
     if (dm && s.once) { const name = DRINK_NAMES[out] || out; st['one_' + out] = (st['one_' + out] || 0) + 1; // DRINKS THAT WORK ONCE (SLOT_ONCE)
-      if (out === 'coffee' && s.once.coffee === 'draw') { await this.draw(p); st.coffeeDraws = (st.coffeeDraws || 0) + 1; p.tip = !!this.fates; this.log(`${who}. ${name} drops: ${p.name} draws a card${p.tip ? ', and reads next round’s Market Report' : ''}.`); } // THE COFFEE PEEK (2026-12-15): it wakes you up; the next report is yours alone to read until it is turned (p.tip, cleared in flipFate) // TWO DRINKS (SLOT_TWO)
-      else if (out === 'energy' && s.once.energy === 'action') { p.extraActions = (p.extraActions || 0) + 1; st.energyActions = (st.energyActions || 0) + 1; this.log(`${who}. ${name} drops: one more action this turn.`); }
+      if (out === 'coffee' && s.once.coffee === 'draw') { await this.draw(p); st.coffeeDraws = (st.coffeeDraws || 0) + 1; p.tip = this.fates ? (this.rules.coffeeLasts || 1) : 0; this.log(`${who}. ${name} drops: ${p.name} draws a card${p.tip ? ', and reads next round’s Market Report' : ''}.`); } // THE COFFEE PEEK (2026-12-15): it wakes you up; the next report is yours alone to read until it is turned (p.tip, cleared in flipFate) // TWO DRINKS (SLOT_TWO)
+      else if (out === 'energy' && s.once.energy === 'action') { p.extraActions = (p.extraActions || 0) + 1; (p.extraWhy ||= []).push('RL80 Energy'); st.energyActions = (st.energyActions || 0) + 1; this.log(`${who}. ${name} drops: one more action this turn.`); }
       else if (out === 'coffee') { p.peek = s.once.coffee; this.log(`${who}. ${name} drops: ${p.name} looks at ${s.once.coffee} cards on the next draw and keeps one.`); }
       else if (out === 'liquid80') { p.tea = true; this.log(`${who}. ${name} drops: the next Calamity played on ${p.name} fails on a roll of ${s.once.liquid80} or higher.`); }
       else { p.drink = { k: out, m: s.once.energy }; this.log(`${who}. ${name} drops: ${p.name}'s next Asset sale pays $${s.once.energy}M more.`); } }
@@ -1201,8 +1219,8 @@ export class Game {
       else { kept = false; this.log(`${who}. ${name} drops, but there is something stronger on the desk: it rolls away.`); } }
     else if (out === 'eat') this.log(`${who}. It rattles, and nothing comes out.`);
     else if (out === 'refund') { p.liq += stake; if (purse) p.purse += 1; net = 0; this.log(`${who}. The coins drop straight back into the tray.`); }
-    else if (out === 'coffee') { p.tip = true; this.log(`${who}. A coffee drops: ${p.name} reads the next Market Report.`); }
-    else if (out === 'energy') { p.extraActions = (p.extraActions || 0) + 1; this.log(`${who}. An RL80 Energy drops: one more action this turn.`); }
+    else if (out === 'coffee') { p.tip = this.rules.coffeeLasts || 1; this.log(`${who}. A coffee drops: ${p.name} reads the next Market Report.`); }
+    else if (out === 'energy') { p.extraActions = (p.extraActions || 0) + 1; (p.extraWhy ||= []).push('RL80 Energy'); this.log(`${who}. An RL80 Energy drops: one more action this turn.`); }
     else if (out === 'beer') { p.can = 'alcohol'; this.log(`${who}. A beer drops: it stops the next Calamity played on ${p.name}.`); }
     else if (out === 'candle') { this.log(`${who}. A votive candle drops.`);
       if (!this.soulless(p)) await this.lightCandle(p, 'from the vending machine'); else { p.deeds += 1; st.candles++; this.restoreStanding(p, 'the candle from the machine'); this.log(`🕯 ${p.name}’s candle burns → ${p.deeds} of 3`); } }
@@ -1268,7 +1286,7 @@ export class Game {
     // saw more apparitions won 67%), 'action' alone, '' (the Miracle alone), and either with '+miracle'.
     const gift = this.rules.apparitionGift || '';
     if (gift.startsWith('turn')) { p.extraTurns = (p.extraTurns || 0) + 1; p.stats.extraTurns = (p.stats.extraTurns || 0) + 1; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): ANOTHER TURN`); }
-    if (gift.startsWith('action')) { p.extraActions = (p.extraActions || 0) + 1; p.stats.extraActions = (p.stats.extraActions || 0) + 1; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): ONE MORE ACTION`); }
+    if (gift.startsWith('action')) { p.extraActions = (p.extraActions || 0) + 1; (p.extraWhy ||= []).push('an apparition'); p.stats.extraActions = (p.stats.extraActions || 0) + 1; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): ONE MORE ACTION`); }
     if (gift && !gift.endsWith('+miracle')) return;
     if (p.miracles >= MIRACLE_MAX) { this.log(`✦ ${p.name} witnesses an apparition (${c.name}) and already holds ${MIRACLE_MAX} Miracles`); return; }
     p.miracles++; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): a MIRACLE, ${p.miracles} held`); this.hooks?.onMiracle?.(p, c);
@@ -1359,7 +1377,7 @@ export class Game {
       else if (c.type === 'hazard') { for (const r of this.rivals(p)) if (this.canHit(r, c)) A.push({ t: 'play', c, choice: { target: r } }); }
       else if (c.type === 'remedy') { if (c.key === 'stimulus' && this.buff('stimulus') && !p.hazards.some((h) => clearsHaz(c, h))) A.push({ t: 'play', c, choice: { target: p, hazard: null } }); for (const q of this.players) for (const h of q.hazards) if (clearsHaz(c, h) && !(c.whistle && q !== p)) A.push({ t: 'play', c, choice: { target: q, hazard: h } }); /* The Whistleblower answers only what was played on her own player */ if (c.key === 'publicista' && p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) A.push({ t: 'play', c, choice: { polish: true } }); if (c.refresh) A.push({ t: 'play', c, choice: { refresh: true } }); if (c.whistle && p.lastFraud) A.push({ t: 'play', c, choice: { whistle: true, target: p } }); if (c.rewind && this.rewindable(p)) A.push({ t: 'play', c, choice: { rewind: this.rewindable(p), target: p } }); }
       else if (c.type === 'grace' && this.soulless(p) && p.trader.graceSale) A.push({ t: 'sellgrace', c }); // no religious observances: it sells them
-      else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
+      else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { if (!this.rules.roseGift || p.cash >= this.rules.roseGift) for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
     }
     for (const a of p.invest) if (a.uncork && !this.isCold(p, a) && p.deeds < 3 && !this.soulless(p)) A.push({ t: 'uncork', a });
     for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !(this.saleBonus() > 0)) || a.waits /* PURGATORY holds it */) continue;
@@ -1515,16 +1533,20 @@ export class Game {
       this.secondAction = S0 ? n >= S0 : n > 0; this.bonusAction = n >= (S0 ? S0 + this.mainActions(p) - 1 : this.mainActions(p)); // bonusAction: this one is an apparition's gift
       this.speedAction = !S0 && n > 0 && !this.bonusAction && this.speedy(p) && n === this.mainActions(p) - 1; // the one Speed adds
       if (n > 0 && !this.legalActions(p).some((a) => a.t !== 'pass')) break;
-      const action = await p.policy.main(this, p) || { t: 'pass' };
+      const action = await p.policy.main(this, p) || { t: 'pass' }; const n0 = n, early0 = early;
       const before = this.hooks?.beforeAction?.();
       const result = await this.act(p, action); if (action.t !== 'pass') p.stats.acts = (p.stats.acts || 0) + 1;
       if (this.slots) { if (action.t === 'pass' && ANY) { n = 1e9; this.slots = null; /* End turn ends the turn: a free action not taken by now is given up */ } else if (action.t === 'pass') { n = S0 - 1; this.slots = null; action.endsThree = n + 1 < S0 + this.mainActions(p) - 1 + (p.extraActions || 0) && this.legalActions(p).some((x) => x.t !== 'pass'); /* for the table: this pass ends the usual three, and an extra action (The Singular80, Speed, an apparition) follows */ } else if (action.t !== 'pull') { if (action.t === 'sell' && !result && action.a && action.a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) n--; /* turned the offer down: the sale is not spent */ else if (this.catOf(action) === 'sell' && result && ++this.soldNow < (this.rules.sells || 1)) n--; /* another sale may follow, and takes none of the three */ else if (ANY && this.slots[this.catOf(action)]) { early++; n--; p.stats.secondActions = (p.stats.secondActions || 0) + 1; /* a kind already used: this is the free action, taken among the three */ } else this.slots[this.catOf(action)] = true; } } // a pass ends the three; free actions may follow
+      // THE EXTRA ACTION, NAMED (2026-12-16; Michelle, of BOT buying twice beside a Calamity: "Bot's First turn shows it buying assets and playing a
+      // calamity on me, all on the same turn"). An action beyond the usual three carries extra: true and where it came from (p.extraWhy, set
+      // where the extra is given), so the table can say so: an RL80 Energy, an apparition, The Singular80.
+      if (action.t !== 'pass' && action.t !== 'pull' && result !== false && (early > early0 || (S0 ? n0 >= S0 : n0 > 0))) { action.extra = true; action.extraWhy = (p.extraWhy || []).shift() || (this.accelerated ? 'The Singular80' : ''); }
       if ((S0 ? n >= S0 : n > 0) && action.t !== 'pass') p.stats.secondActions = (p.stats.secondActions || 0) + 1;
       await this.hooks?.onAction?.(p, action, before, result);
       if (action.t === 'pull' && result) n--; // the slot machine takes no action
       if (result && action.t === 'play' && this.noAction(action.c)) n--; // nor does a card that takes none: THE SHORT (one a turn: p.shortTurn), LOST SOUL (p.freeTurn)
     }
-    this.slots = null; this.freeNow = 0; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
+    this.slots = null; this.freeNow = 0; this.secondAction = false; this.bonusAction = false; this.speedAction = false; p.extraActions = 0; p.extraWhy = []; p.stats.myTurns = (p.stats.myTurns || 0) + 1;
     // EIGHT ARMS (The Octobot, 2026-11-20): after its main action it may also buy or sell one Asset (armsBuy on the design; without it, sell only).
     if (!this.over && this.is(p, 'bot') && p.trader.arms !== false) {
       this.armsOnly = true;
@@ -1545,7 +1567,7 @@ export class Game {
   async flipFate0(d) {
     for (const k of Object.keys(this.fx)) if (this.fx[k].fate) { delete this.fx[k]; this.log(`${byKey[k].name} blows over`); } // last round's God Candle
     if (!this.fates.length) { this.fates = this.shuffle(this.fatesGone.splice(0)); if (!this.fates.length) return; this.log('THE MARKET DECK is shuffled again'); }
-    const c = this.fates.shift(); for (const q of this.players) q.tip = false; this.fatesGone.push(c); this.fateCount = (this.fateCount || 0) + 1; this.fateNow = { card: c, for: d.idx }; this.market = 0; this.sale = 0; this.saleRate = 0; // last round's market, and any sale, is over
+    const c = this.fates.shift(); for (const q of this.players) q.tip = Math.max(0, (+q.tip || 0) - 1); /* THE COFFEE LASTS A ROUND (rules.coffeeLasts 2, 2026-12-16; Michelle, of a peek at The Feast that turned the moment her turn ended: "the insight was not early enough to be actionable"): a Coffee reads one report ahead until two have turned, so through the drinker's next turn. 1: until the next report turns, as before */ this.fatesGone.push(c); this.fateCount = (this.fateCount || 0) + 1; this.fateNow = { card: c, for: d.idx }; this.market = 0; this.sale = 0; this.saleRate = 0; // last round's market, and any sale, is over
     this.log(`MARKET REPORT, round ${this.turnNo}: ${c.name.toUpperCase()}, turned by ${d.name}`);
     if (this.hooks && this.hooks.onFate) await this.hooks.onFate(this.fateNow, d); // the table turns the card over before anything happens
     const machine = d.artifacts.find((a) => a.key === 'enigma'); // Intercept: the Machine can cancel the Fate turned for its owner
@@ -1812,7 +1834,7 @@ export class GreedyBot {
         a.choice = { ...(a.choice || {}), drop: out }; s = (worth - this.relicWorth(g, p, out, left, earns) - 15) * 0.7 - spend; }
       else s = 25 + worth * 0.7 - price * 0.6; }
     if (a.t === 'play' && a.c.type === 'location') s = p.location ? 0 : 58 - spend + (a.c.pawn ? 12 : 0); // never tear a standing place down for another
-    if (a.t === 'play' && a.c.type === 'grace') s = (!p.hailUsed ? 57 - p.deeds * 4 : 2) - spend + (a.c.abduct && a.c.abduct !== 'own' && g.rivals(p).some((r) => r.trader) ? 22 : 0) + (a.c.visit ? 15 : 0) + (a.c.box ? 20 : 0) /* THE OFFERING: the box */ + (a.c.holds && g.holdable(p).length ? this.holdPick(g, p, g.holdable(p)).bonus : 0); /* PURGATORY: the hold */
+    if (a.t === 'play' && a.c.type === 'grace') s = (!p.hailUsed ? 57 - p.deeds * 4 : 2) + (a.c.key === 'rose' && g.rules.roseGift ? 25 - g.rules.roseGift : 0) /* THE ROSE: two candles, for $50M handed to the rival */ - spend + (a.c.abduct && a.c.abduct !== 'own' && g.rivals(p).some((r) => r.trader) ? 22 : 0) + (a.c.visit ? 15 : 0) + (a.c.box ? 20 : 0) /* THE OFFERING: the box */ + (a.c.holds && g.holdable(p).length ? this.holdPick(g, p, g.holdable(p)).bonus : 0); /* PURGATORY: the hold */
     if (a.t === 'play' && a.c.type === 'trader') s = !p.trader ? 72 + earns(a.c) * 3 : (p.trader.credNow < p.trader.cred && (a.c.credNow ?? a.c.cred) > p.trader.credNow ? 46 : earns(a.c) > earns(p.trader) + 0.5 && left >= 3 ? 75 : 0) - spend;
     if (a.t === 'play' && a.c.key === 'escandalo' && a.choice && !a.choice.target.trader) s = 5;
     if (a.t === 'play' && a.choice && a.choice.polish) s = (p.trader && p.trader.credNow < p.trader.cred && !g.hasHaz(p, 'escandalo') ? 42 : 0) - spend;

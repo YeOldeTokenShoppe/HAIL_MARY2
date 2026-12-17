@@ -168,8 +168,8 @@ export const TRINITY_TEXT = {
   // Three more market cards (2026-12-02). Their printed lines were still Playtest 2's handouts ("every player banks 75
   // Prosperity", "draws a card and collects 1 Liquidity", "until your next turn"). At this table each one is the round's market:
   // designs.js fuego.market and holyroller.marketRoll, and pt3-sim.js GOD_CANDLE_BONUS, which burns for the round it is turned in.
-  fuego: "She rides the fire horse through the market. A bull market: this round, every Asset's price is $75M higher.",
-  rueda: "Whoever turns it spins: roll the die and take the wedge it lands on.", // THE WHEEL, spun (2026-12-14): the eight wedges are in the art; the table and the Rules say what each does
+  fuego: "Confidence runs through the market. A bull market: this round, every Asset's price is $75M higher.", // "She rides the fire horse through the market" until 2026-12-16: the card is Animal Spirits (Keynes) since 2026-12-12
+  rueda: "Every player spins, in turn order: roll the die and take the wedge it lands on.", // "Whoever turns it spins" until 2026-12-16: nobody turns a Market Report (rules.reportsForAll) // THE WHEEL, spun (2026-12-14): the eight wedges are in the art; the table and the Rules say what each does
   holyroller: "She rolls the die. 5 or higher: a bull market, every Asset's price $50M higher this round. 4 or lower: a bear market, $50M lower.",
   godcandle: "A bull market: this round, every Asset's price is $100M higher.",
   enigma: "When you turn a Fate, you may discard this: that Fate is cancelled for everyone.",
