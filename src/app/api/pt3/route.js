@@ -1,0 +1,28 @@
+// ONLINE PLAY (2026-12-17): the one door the Playtest 3 table knocks on. POST { op, ... }; see src/lib/pt3Server.js.
+//   create { name, starter? }                 open a room (you are seat 0); the room code is the invite
+//   sit    { room, name?, starter?, ready? }  sit down, or change your name, Trader or Ready before the deal
+//   look   { room, since?, resume? }          where the room stands, and your frames once it is dealt
+//   move   { room, v, n }                     one answer; `n` is how many answers the table believes have been given
+// A first call is answered with `guest`: a signed id for the table to keep and send back as the x-pt3-guest header.
+import { NextResponse } from "next/server";
+import { whoIs, createRoom, sit, look, move, BUILD, storeInUse } from "@/lib/pt3Server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(req) {
+  let who = null;
+  try {
+    const body = await req.json().catch(() => ({})); who = await whoIs(req);
+    const { op, room } = body; let out;
+    if (op === "create") out = { room: await createRoom(who.uid, body) };
+    else if (op === "sit") out = { room: await sit(who.uid, room, body) };
+    else if (op === "look") out = await look(who.uid, room, body);
+    else if (op === "move") out = await move(who.uid, room, body);
+    else return NextResponse.json({ error: "unknown op" }, { status: 400 });
+    return NextResponse.json({ ...out, build: BUILD, ...(who.token ? { guest: who.token } : {}), ...(process.env.NODE_ENV !== "production" ? { store: storeInUse() } : {}) });
+  } catch (e) {
+    if (!e.status) console.error("[pt3]", e);
+    return NextResponse.json({ error: e.status ? e.message : "the table could not be reached", ...(!e.status && process.env.NODE_ENV !== "production" ? { detail: String(e && e.stack || e).slice(0, 1200) } : {}), ...(who && who.token ? { guest: who.token } : {}) }, { status: e.status || 500 });
+  }
+}

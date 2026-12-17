@@ -605,6 +605,17 @@
         allow read, write: if false;
       }
 
+      // Playtest 3 online play (src/lib/pt3Server.js). Rooms are read and written only by the server, through the admin SDK:
+      // the table asks /api/pt3 for what its seat may see. `private/game` holds the dice seed and every answer given.
+      // (When the table listens to a room directly, in place of asking every second and a half, the public document
+      // becomes `allow read: if true`; the private one never does.)
+      match /pt3Rooms/{roomId} {
+        allow read, write: if false;
+        match /private/{doc} {
+          allow read, write: if false;
+        }
+      }
+
       // Default rules — DENY by default. Firestore ORs all matching rules, so a
       // permissive catch-all here would override every explicit `read: if false`
       // above. Anything not explicitly granted read access is private.

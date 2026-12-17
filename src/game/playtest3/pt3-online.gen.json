@@ -1,0 +1,32 @@
+{
+  "build": "f13bf157b9",
+  "human": {
+    "asks": [
+      "acceptCan",
+      "acceptGift",
+      "acceptRose",
+      "acceptTrade",
+      "auditPick",
+      "beforeDraw",
+      "coldMove",
+      "discardOne",
+      "holdPick",
+      "main",
+      "openCan",
+      "pawnCard",
+      "pickDraw",
+      "placeBet",
+      "shortPick",
+      "takeOffer",
+      "useEnigma",
+      "useHeart",
+      "useLimit",
+      "useMiracle",
+      "useSavingGrace",
+      "visit"
+    ],
+    "flags": {
+      "human": true
+    }
+  }
+}

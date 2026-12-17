@@ -84,7 +84,18 @@ const netImport = /^import \{ byKey \} from '\.\/pt3-sim\.js';\n/m;
 if (!netImport.test(net)) throw new Error('pt3-net.js no longer imports byKey from the engine; update pt3-build.js');
 const netNames = [...net.matchAll(/^export (?:async )?(?:function|const|class) ([A-Za-z0-9_]+)/gm)].map((m) => m[1]);
 net = 'const PT3NET = (() => {\n' + net.replace(netImport, '').replace(/^export /gm, '') + `\nreturn { ${netNames.join(', ')} };\n})();`;
-engine = engine + '\n' + net;
+// What the server needs to know of this build (src/lib/pt3Server.js reads it): a fingerprint of the rules, so a table from an older
+// build is told to reload, and the questions a person's seat answers (HumanPolicy's methods, read off the table's source), since
+// the engine asks some questions only of a policy that has the method.
+const { createHash } = await import('node:crypto');
+const buildId = createHash('sha1').update(engine).update(net).digest('hex').slice(0, 10);
+const tableSrc = readFileSync(join(here, 'pt3-table.src.html'), 'utf8');
+const hp = tableSrc.match(/\nclass HumanPolicy \{\n([\s\S]*?)\n\}\n/);
+if (!hp) throw new Error('pt3-table.src.html: class HumanPolicy not found; update pt3-build.js');
+const humanAsks = [...hp[1].matchAll(/^  (?:async )?([A-Za-z]+)\(/gm)].map((m) => m[1]).sort();
+if (!humanAsks.includes('main') || !humanAsks.includes('discardOne')) throw new Error('pt3-build.js could not read HumanPolicy\'s methods');
+writeFileSync(join(here, 'pt3-online.gen.json'), JSON.stringify({ build: buildId, human: { asks: humanAsks, flags: { human: true } } }, null, 2) + '\n');
+engine = engine + '\n' + `const PT3_BUILD = ${JSON.stringify(buildId)};\n` + net;
 
 const confetti = readFileSync(join(root, 'node_modules/canvas-confetti/dist/confetti.browser.js'), 'utf8');
 let page = readFileSync(join(here, 'pt3-table.src.html'), 'utf8');

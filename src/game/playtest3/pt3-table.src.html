@@ -2827,6 +2827,16 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
 .bot-visit .vend-attrs.bot-note{display:grid;gap:4px;background:var(--felt2);border:1px solid var(--gold);border-radius:12px;padding:10px 16px;box-shadow:0 10px 32px #000b;font-size:1rem;line-height:1.35;text-align:left}
 .bot-visit .bot-note .who{font-family:var(--display);font-size:.85rem;color:var(--gold)}
 .bot-visit .bot-note .bot-cap{display:grid;gap:2px}.bot-visit .bot-note .bot-cap b{font-weight:600}.bot-visit .bot-note .bot-cap .after.left{color:var(--muted);font-size:.9em}
+/* ONLINE PLAY (2026-12-17): the friend-game strip, between the scoreboard and the table. Plain on purpose: step 7 dresses it. */
+.friend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:.35rem 0;padding:.5rem .8rem;border:1px solid #d4af3766;border-radius:.6rem;background:#1b1430cc;color:#f4e7c6;font:600 .9rem/1.3 var(--body)}
+.friend-bar[hidden]{display:none}
+.friend-bar b{color:#ffd66e;letter-spacing:.04em}
+.friend-bar input{font:inherit;color:inherit;background:#0d0a1a;border:1px solid #d4af3755;border-radius:.4rem;padding:.25rem .45rem}
+.friend-bar #friendName{width:9rem}
+.friend-bar #friendLink{flex:1 1 14rem;min-width:10rem}
+.friend-bar button{font:inherit;padding:.25rem .7rem}
+.friend-bar #friendStatus{flex:1 1 100%;font-weight:500;color:#e9dcc0}
+#board.friend-game #botTurnMascot{display:none}
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
@@ -2837,6 +2847,7 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
     <div class="welcome-actions">
       <button class="primary" id="enterTable" type="button">Start Game</button>
       <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span class="fg-cap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 12.7V16c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-3.3l-6 3-6-3z"/><path d="M20.3 10.1h1.4V16h-1.4z"/></svg></span> First game</button>
+      <button type="button" id="playFriend" title="Play another person: you are given a link to send them"><span aria-hidden="true">👥</span> Play a friend</button>
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
     </div>
@@ -2867,6 +2878,12 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
   <div class="report-row"><div class="fates-zone" id="fatesZone" aria-label="Market Report" hidden></div><button type="button" class="vend-chip" id="vendChip" hidden><span class="vend-ico"><img src="/TCG/rcana/vending/neonFaces.webp" alt=""><i class="vend-purse" id="vendPurse" aria-hidden="true"></i></span><span><b>Vending Machine</b><small></small></span></button><button type="button" class="phone-menu" id="phoneMenu" aria-label="Menu: table settings, rules, binder, sound" aria-expanded="false" aria-controls="gameBar">☰</button></div>
 </section>
 <div class="ticker" id="ticker" hidden><span class="tlabel">RL80 NEWS</span><span id="tickText"></span></div>
+<div class="friend-bar" id="friendBar" hidden>
+  <b>FRIEND GAME</b>
+  <label>Your name <input id="friendName" maxlength="16" autocomplete="nickname" placeholder="Player"></label>
+  <input id="friendLink" readonly aria-label="The link to send your friend" hidden><button type="button" id="friendCopy" hidden>Copy link</button>
+  <span id="friendStatus" role="status"></span>
+</div>
 <div class="board" id="board" hidden>
   <section class="opening-table" aria-labelledby="openingTitle"><h2 id="openingTitle">Set up your game</h2>
     <fieldset class="deck-choices" hidden> <!-- ONE GAME (2026-12-14, Michelle: "i would love to have a legitimate TCG but initially i think i need to simplify it to establish the game playing mechanics"): the General shuffle only; Devotion and Degen are kept for the decks to come -->
@@ -2990,6 +3007,7 @@ body:has(.bot-visit) #botTurnMascot{visibility:hidden}
 <div id="overlayHost"></div>
 
 <script type="module">
+const ROOM = { on: false, id: null, seat: 0, state: null, ready: false, dealt: false, over: false, timer: 0 }; // ONLINE PLAY: a friend game, from "Play a friend" or an invite link to its end (see friendOpen)
 // THE GUIDED FIRST GAME (2026-12-04, night): see guideStart(). The lines are numbered as in the script Michelle read, and a
 // recording of line NN is /audio/coach/first-NN.mp3. `done` says a step is behind you, read from the game itself.
 const GUIDE = { on: false, shown: 0, said: new Set(), bye: false, hail: '', watch: null, clips: new Map(), mute: false, speaking: null, spot: null, lifted: new Set() };
@@ -4199,7 +4217,7 @@ function showStarters() {
   const chosen = $('meStarter').value, lot = false, shuffle = $('meDeck').value === 'shuffle', list = starterChoices($('meDeck').value); // every Trader a choice now; the roll is its own card
   const shown = byKey[chosen] || list[0]; if (shown) { ANAT_SHOWN = shown; $('anatomy').innerHTML = readCardsHTML(shown); }
   $('starterHeading').textContent = 'Your Trader'; // "Devotion Traders" until 2026-12-13: one heading per step; the deck is named in the line under it
-  document.querySelector('.starter-note').textContent = shuffle ? 'Tap one to play as them, or let the die choose. BOT plays as The Octobot.' : `The ${deckName($('meDeck').value)} deck’s Traders: tap one to play as them.`;
+  document.querySelector('.starter-note').textContent = shuffle ? (ROOM.on ? 'Tap one to play as them, or let the die choose. Your friend chooses theirs; you cannot both play the same Trader.' : 'Tap one to play as them, or let the die choose. BOT plays as The Octobot.') : `The ${deckName($('meDeck').value)} deck’s Traders: tap one to play as them.`;
   $('starterPick').replaceChildren(...list.map((d, i) => {
     const face = FACES[d.key];
     const button = document.createElement('button');
@@ -4232,6 +4250,7 @@ function fillStarters() {
 }
 const rivalPortrait = '/TCG/rcana/octobot/prop.webp';
 function tableSeats() {
+  if (ROOM.on) { const r = ROOM.state && ROOM.state.seats[1 - ROOM.seat]; return [{ name: 'YOU', recipe: 'shuffle' }, { name: r ? r.name : 'Your friend', recipe: 'shuffle', starter: null }]; } // a friend game: the General shuffle, and no Octobot
   const myDeck = $('meDeck').value;
   return [{name:'YOU', recipe:myDeck}, {name:'BOT', recipe:myDeck === 'shuffle' ? 'shuffle' : myDeck === 'devotion' ? 'degen' : 'devotion', starter:myDeck === 'shuffle' ? ROSTER.house : null}]; // THE OCTOBOT IS BOT'S in the General shuffle (2026-12-08); with a starter deck BOT is given one of its deck's four by lot
 }
@@ -4304,6 +4323,58 @@ $('enterTable').onclick = () => {
 // ONLINE PLAY, step 4: the game by frames (see the deal, below). `players` are the table's two seats, yours first, as the engine
 // would be given them; the stand-in server keeps the seed and the log, and BOT's policy, which it asks on the real game.
 const NET_FRAMES = new URLSearchParams(location.search).get('net') === '1';
+// ONLINE PLAY, step 5: the server (src/app/api/pt3). A friend game is played as a guest: the first call is given a signed guest id,
+// kept in this browser and sent back with every call. `?guest=2` keeps a second id, so two tabs of one browser can be two players.
+const PT3_QUERY = (() => { const q = new URLSearchParams(location.search); try { if (parent !== window) for (const [k, v] of new URLSearchParams(parent.location.search)) if (!q.has(k)) q.set(k, v); } catch {} return q; })(); // the page's own address, or the /playtest3 page round it
+const PT3_GUEST_KEY = 'rcana.pt3.guest' + (PT3_QUERY.get('guest') ? '.' + PT3_QUERY.get('guest').replace(/\W/g, '') : '');
+async function pt3Api(op, body = {}) {
+  let token = ''; try { token = localStorage.getItem(PT3_GUEST_KEY) || ''; } catch {}
+  const res = await fetch('/api/pt3', { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { 'x-pt3-guest': token } : {}) }, body: JSON.stringify({ op, ...body }) });
+  const out = await res.json().catch(() => ({ error: 'The table could not be reached.' }));
+  if (out.guest) { try { localStorage.setItem(PT3_GUEST_KEY, out.guest); } catch {} }
+  if (!res.ok) throw Object.assign(new Error(out.error || 'The table could not be reached.'), { status: res.status });
+  return out;
+}
+// A FRIEND GAME. ROOM.on from "Play a friend" (or an invite link, ?room=CODE) to the end of the game. Before the deal the strip
+// above the table says who has joined and who is ready, looked up every second and a half; the Deal button reads Ready, and the
+// game is dealt (by the server) once both have pressed it. From there the table is driven by frames, as with ?net=1, but the
+// frames come over the wire (PT3NET.roomServer) and the other seat is a person.
+const friendName = () => { const v = $('friendName').value.trim(); try { if (v) localStorage.setItem('rcana.pt3.name', v); } catch {} return v || 'Player'; };
+function friendSay(text) { $('friendStatus').textContent = text; }
+function friendShow(room) {
+  const was = ROOM.state; ROOM.state = room; ROOM.seat = room.you; const rival = room.seats[1 - room.you], me = room.seats[room.you];
+  if (room.status === 'lobby') friendSay(!rival ? 'Send the link to your friend. Waiting for them to join…' : (rival.ready ? `${rival.name} is ready.` : `${rival.name} has joined and is choosing a Trader.`) + (me.ready ? ` Waiting for ${rival.name}…` : ' Choose your Trader, then press Ready.'));
+  else if (room.status === 'playing') friendSay(room.turn && room.turn.seat !== room.you ? `Waiting for ${rival.name}…` : 'Your move.');
+  else friendSay(room.result && room.result.winnerSeat === room.you ? 'You won.' : room.result ? `${rival.name} won.` : 'The game is over.');
+  if (!ROOM.dealt && (!was || JSON.stringify(was.seats) !== JSON.stringify(room.seats))) { openingMatchup(); const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = me.ready ? (rival ? `Waiting for ${rival.name}…` : 'Waiting for your friend…') : 'Ready'; }
+}
+async function friendOpen(code) {
+  if (ROOM.on) return; ROOM.on = true; $('enterTable').onclick(); $('board').classList.add('friend-game');
+  try { $('friendName').value = localStorage.getItem('rcana.pt3.name') || ''; } catch {}
+  $('friendBar').hidden = false; friendSay(code ? 'Joining the table…' : 'Opening a table…'); fillStarters();
+  { const lab = $('deal').querySelector('.deal-label'); if (lab) lab.textContent = 'Ready'; }
+  try {
+    const out = code ? await pt3Api('sit', { room: code, name: friendName() }) : await pt3Api('create', { name: friendName() });
+    if (out.build !== PT3_BUILD) { friendSay('This page is from an older version of the game. Reload it, then open the link again.'); return; }
+    ROOM.id = out.room.id; const link = location.origin + '/playtest3?room=' + ROOM.id; $('friendLink').value = link; $('friendLink').hidden = $('friendCopy').hidden = false;
+    try { parent.history.replaceState(null, '', '/playtest3?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '')); } catch {}
+    friendShow(out.room);
+    if (out.room.status !== 'lobby') { ROOM.ready = true; $('deal').onclick(); return; } // coming back to a game already dealt
+    ROOM.timer = setInterval(async () => { if (ROOM.dealt || !ROOM.id) return; try { friendShow((await pt3Api('look', { room: ROOM.id })).room); } catch {} }, 1500);
+  } catch (e) { friendSay(e.status === 404 ? 'That table is not there any more. Ask your friend for a new link.' : e.message || 'The table could not be reached.'); ROOM.id = null; }
+}
+// Ready: your name and Trader go to the server; then wait until it has dealt (both ready).
+async function friendReady() {
+  const out = await pt3Api('sit', { room: ROOM.id, name: friendName(), starter: $('meStarter').value || null, ready: true }); ROOM.ready = true; friendShow(out.room);
+  while (ROOM.state.status === 'lobby') { await sleep(1000); try { friendShow((await pt3Api('look', { room: ROOM.id })).room); } catch {} }
+}
+async function roomDeal() {
+  const { roomServer, frameDriver } = PT3NET, seat = ROOM.seat, mine = new HumanPolicy(); clearInterval(ROOM.timer); ROOM.dealt = true;
+  const server = roomServer({ api: pt3Api, room: ROOM.id, sleep, onRoom: friendShow }), driver = frameDriver({ Game, server, seat });
+  const g = await driver.deal(); g.players[seat].policy = mine;
+  return { g, seat, resumed: driver.resumed, run: () => driver.run(mine) };
+}
+if (PT3_QUERY.has('pt3debug')) window.PT3DEBUG = { Game, GreedyBot, PT3NET, pt3Api, build: PT3_BUILD }; // for the two-bots-over-the-wire check
 async function netDeal(players, seed) {
   const { shapeOf, standInServer, frameDriver } = PT3NET, mine = players[0].policy;
   const setup = { seed, seats: players.map((s) => ({ name: s.name, recipe: s.recipe, starter: s.starter || null, shape: shapeOf(s.policy) })) };
@@ -4314,6 +4385,9 @@ async function netDeal(players, seed) {
 }
 $('deal').onclick = async () => {
   if (S?.running || $('deal').disabled) return;
+  if (ROOM.over) { try { parent.location.href = '/playtest3'; } catch { location.href = location.pathname; } return; } // after a friend game: back to the front page
+  if (ROOM.on && !ROOM.ready) { if (!ROOM.id || ROOM.readying) return; ROOM.readying = true; // a friend game: this button is Ready, and the server deals
+    try { await friendReady(); } catch (e) { ROOM.readying = false; friendSay(e.message || 'The table could not be reached.'); return; } }
   $('deal').disabled = true; toastHide(); stopEndSound(); // a note left from the last game goes, and so does its choir
   const audioReady = prepareSounds();
   $('board').classList.remove('awaiting-deal');
@@ -4336,12 +4410,15 @@ $('deal').onclick = async () => {
   // what your seat may see, laid over one copy of the game (`g` below, the same object from the deal to the end). Everything
   // after this line is the table as it always was: its hooks are called frame by frame in place of by the engine. Not in the
   // guided first game (its deal is stacked), and the Binder's wanted cards are not dealt (decided: off online).
-  const net = NET_FRAMES && !GUIDE.on ? await netDeal(players, seed) : null;
+  let net = null;
+  try { net = ROOM.on ? await roomDeal() : NET_FRAMES && !GUIDE.on ? await netDeal(players, seed) : null; }
+  catch (e) { if (!ROOM.on) throw e; friendSay((e.message || 'The table could not be reached.') + ' Reload the page to try again.'); return; } // e.g. a table begun on an older version of the game
+  const mySeat = net && net.seat != null ? net.seat : 0; // your chair: 0 against BOT; in a friend game, the one the server gave you
   const g = net ? net.g : new Game({ players, seed, verbose: true, stack: GUIDE.on ? GUIDE_GAME.stack : null }); // the guided first game's stacked deal (GUIDE_GAME)
-  S = { g, me: g.players[0], startingLiquidity: g.players[0].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null, net: !!net };
+  S = { g, me: g.players[mySeat], startingLiquidity: g.players[mySeat].liq, drawnCards: new Set(), running: true, mainResolve: null, lastActive: null, net: !!net, room: ROOM.on };
   if (!net) binderDeal(g, S.me, seed); // WANTED (2026-12-17): your pinned cards, dealt to your side of the General shuffle
   S.binder = binderWatch(g, S.me); // THE BINDER AND AWARDS (2026-12-02): this game, watched from your seat
-  const seats = [g.players[1], S.me];
+  const seats = [g.players[1 - mySeat], S.me];
   // ONE MONEY FIGURE A SEAT (2026-12-02): its Cash. "To $1 billion" was the same figure taken from a billion; the race is now a
   // bar along the seat's foot, and what is left to go is the bar's tooltip (render() keeps both).
   $('scoreSeats').innerHTML = seats.map(q => `<section id="score-seat-${q.idx}" class="score-seat${q === S.me ? ' mine' : ''}">
@@ -4416,7 +4493,7 @@ $('deal').onclick = async () => {
   for (const [hook, tell] of [['onAction', S.binder.action], ['onHailResult', S.binder.hail], ['onFate', (now) => S.binder.report(now && now.card)]]) {
     const shown = g.hooks[hook]; g.hooks[hook] = async (...args) => { try { return await shown(...args); } finally { tell(...args); } }; }
   $('board').hidden = false; $('hist').hidden = false; S.dealt = false;
-  const lot = g.general && !!S.me.traderRoll; $('board').classList.toggle('trader-roll', lot); // THE ROLL FOR YOUR TRADER: nothing of yours is on the table until the die has been shown
+  const lot = g.general && !!S.me.traderRoll && !(net && net.resumed); // not when coming back to a friend game under way $('board').classList.toggle('trader-roll', lot); // THE ROLL FOR YOUR TRADER: nothing of yours is on the table until the die has been shown
   render();
   $('scoreboard').hidden = false;
   if (introHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -4424,8 +4501,9 @@ $('deal').onclick = async () => {
     $('scoreboard').animate([{clipPath:'inset(0 0 0 0 round .8rem)', transform:'translateY(3px)'},{transform:'none'}], 350);
   }
   if (lot) { await showTraderRoll(g, S.me); $('board').classList.remove('trader-roll'); }
-  await Promise.all([Promise.race([audioReady, sleep(1500)]), dealFlights()]); S.dealt = true;
+  await Promise.all([Promise.race([audioReady, sleep(1500)]), net && net.resumed ? null : dealFlights()]); S.dealt = true;
   const r = net ? await net.run() : await g.run(); S.running = false; toastHide(); $('deal').hidden = false; $('deal').disabled = false; render(); S.binder.end(r); bell(r);
+  if (ROOM.on) { ROOM.over = true; $('deal').textContent = 'Leave the table'; }
 };
 async function dealFlights() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -5572,6 +5650,10 @@ function guideStart() { COACH_HELLO = false; GUIDE.openSay = ''; GUIDE.evening =
   $('seed').value = ''; // "Deal again" is an ordinary game
 }
 $('firstGame').onclick = guideStart;
+$('playFriend').onclick = () => friendOpen(null);
+$('friendCopy').onclick = async () => { try { await navigator.clipboard.writeText($('friendLink').value); $('friendCopy').textContent = 'Copied'; setTimeout(() => { $('friendCopy').textContent = 'Copy link'; }, 1600); } catch { $('friendLink').select(); } };
+$('friendName').onchange = () => { friendName(); if (ROOM.id && !ROOM.ready) pt3Api('sit', { room: ROOM.id, name: friendName() }).then((o) => friendShow(o.room)).catch(() => {}); };
+if (PT3_QUERY.get('room')) setTimeout(() => friendOpen(PT3_QUERY.get('room')), 0); // an invite link: straight to the table
 // "TAP MY PORTRAIT AND I'LL SAY WHY" (2026-12-13). Michelle: "it doesn't appear that tapping the coach does anything." The tap only
 // opened the calm phone's sentence, and there was no reason anywhere to show. Now a tap on her portrait (or the name under it), in every
 // layout, shows or hides a "Why" line under her advice (#board.coach-why-open; it stays as you left it, turn to turn), and on the calm
@@ -6037,7 +6119,7 @@ function render() {
     if (g.active === q && S.running) d.classList.add('hot');
     d.innerHTML = `<header class="opponent-head">
       <span class="opponent-id">${portraitHTML(q.trader, rivalPortrait)}
-        <span><small>Computer opponent · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? '<span class="seated-as">Seated Trader · </span>' + esc(q.trader.name) : 'No Trader seated'}</small>
+        <span><small>${S.room ? 'Your friend' : 'Computer opponent'} · ${esc(deckName(q.recipe))}</small><span class="who">${esc(q.name)}</span><small>${q.trader ? '<span class="seated-as">Seated Trader · </span>' + esc(q.trader.name) : 'No Trader seated'}</small>
         ${g.active === q && S.running ? '<small class="opponent-turn">Taking a turn</small>' : ''}</span></span>
       <div class="opponent-stats"><section class="rival-effects" aria-label="Events affecting ${esc(q.name)}" hidden></section><span><small>Cards in hand</small><b>${q.hand.length}</b><span class="minihand" aria-hidden="true">${Array.from({length: Math.min(9, q.hand.length)}, (_, i) => {
         const offset = i - (Math.min(9, q.hand.length) - 1) / 2;
@@ -6536,6 +6618,7 @@ function binderCollect(key) {
 }
 function binderEarn(id) {
   const a = AWARD_BY[id]; if (!a || BINDER.awards[id]) return;
+  if (ROOM.on) return; // A FRIEND GAME earns no awards (decided 2026-12-17: sightings are recorded, awards held back)
   BINDER.awards[id] = binderToday(); if (BINDER_RUN) BINDER_RUN.awards.push(id);
   binderSave(); binderMark(false);
   if (!BINDER_RUN || !BINDER_RUN.over) binderNote(a);
