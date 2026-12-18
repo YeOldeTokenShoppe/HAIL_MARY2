@@ -773,7 +773,14 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 .titlecard .tc{background:var(--plum-dark);border-left:5px solid var(--plum-edge);border-radius:.3rem;padding:.4em .75em}
 .coachbar{display:flex;align-items:flex-start;gap:.65rem;margin:.35rem 0 .5rem;min-width:0}
 #hailBtn.last-prayer{border-color:#ffe39b;background:linear-gradient(#5a3b12,#2f1f0a);color:#ffe9a6;box-shadow:0 0 0 1px #ffe39b,0 0 .9rem #ffd36a99} /* THE LAST PRAYER (2026-12-13): the Hail Mary's button, gilded, while it is the Last Prayer's */
-#coach .coach-id{cursor:pointer} /* a tap shows her reason (coachWhyTap) */
+#coach .coach-id{cursor:pointer}
+/* HIDE COACH (2026-12-18; Michelle: "no obvious way to turn it off"): a small button at the end of the Coach's line. Not in the
+   guided First Game (the Coach is the lesson there) and not where the calm phone layout shrinks the Coach to points. */
+#coach .coach-off{flex:none;align-self:center;margin-left:auto;padding:.15rem .55rem;min-height:0;border:1px solid #ffffff2e;border-radius:999px;background:#0b081a66;color:#cbbfa4;font:500 .72rem/1.3 var(--body);white-space:nowrap;cursor:pointer}
+#coach .coach-off:hover,#coach .coach-off:focus-visible{color:#fff4e0;border-color:var(--gold)}
+#board.guided #coach .coach-off{display:none}
+@media (max-width:40rem) and (max-aspect-ratio:149/100){body.calm #board[data-coach="points"]:not(.coach-open) #coach .coach-off{display:none}} /* the calm phone layout only: body.calm is set on every screen */
+.opening-table #coach .coach-off{margin-left:.6rem} /* a tap shows her reason (coachWhyTap) */
 .coach-why{display:none;grid-column:1/-1;flex-basis:100%;margin:.2rem 0 0;padding:.25rem .5rem;border-left:.18rem solid var(--teal);background:#0f2f33;color:#d8f5ec;font-size:.82rem;line-height:1.3}
 .coach-why b{color:var(--teal)}
 #board.coach-why-open .coach-why{display:block}
@@ -1027,6 +1034,8 @@ body:has(.awaiting-deal){min-height:100svh;box-sizing:border-box;background:radi
 body:has(.awaiting-deal) :is(#gameBar,#scoreboard,#board,#galleryD){max-width:68rem}
 body:has(.awaiting-deal) #gameBar{padding-block:.5rem;margin-bottom:1rem}
 body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.6vw,1.3rem)}
+/* THE BAR ON ONE LINE (2026-12-18): the title in the display font was wide enough to push Sound on to a second line */
+@media (min-width:64rem){#gameBar{flex-wrap:nowrap}#gameBar:has(#tableSettings[open]){flex-wrap:wrap}#gameBar>h1{flex:1 1 auto;min-width:0;margin-right:auto;font-size:clamp(.95rem,1.3vw,1.3rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gameBar>:not(h1){flex:none}}
 .scoreboard.matchup{position:relative;top:auto;margin-bottom:0;border:1px solid #886943;border-bottom:0;border-radius:1rem 1rem 0 0;overflow:hidden}
 .matchup header{justify-content:center;padding:.5rem}
 .matchup #roundLabel{display:none}
@@ -1062,12 +1071,16 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 .starter-pick .starter .view{text-decoration:underline;color:#cbf3eb;cursor:zoom-in}
 /* the General shuffle's eight (2026-12-08): not a choice but the die's, so each wears its number and a tap only opens the card */
 .starter-pick .starter.lot{position:relative;cursor:zoom-in}
-.starter-pick .roll-card{align-content:stretch}
+.starter-pick .roll-card{align-self:stretch;min-height:8rem;container-type:inline-size}
 .starter-pick .roll-card[aria-pressed="true"]::after{content:"The die decides"}
-.starter-pick .roll-card .roll-face{display:grid;place-items:center;align-content:center;gap:.5rem;width:100%;aspect-ratio:1027/1424;box-sizing:border-box;padding:.6rem;border:2px dashed #e8b84b88;border-radius:.45rem;background:#1b1430;color:#f5dfad}
-.starter-pick .roll-card .hail-die{width:42%;max-width:5rem}
-.starter-pick .roll-card b{font:400 1.05rem/1.1 var(--display)}
-.starter-pick .roll-card small{font-size:.72rem;line-height:1.25;color:#cbd6cc}
+/* The face is laid over the tile, inside its padding, so it takes the height the Trader tiles beside it give the row and never
+   adds any of its own; the die and words are sized by the tile's width (cqi), so they fit at every size (2026-12-18: it ran past the
+   teal border, then fell short of it, then made its row taller than the cards beside it). */
+.starter-pick .roll-card .roll-face{position:absolute;inset:.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqi;box-sizing:border-box;padding:5cqi;border:2px dashed #e8b84b88;border-radius:.45rem;background:#1b1430;color:#f5dfad;overflow:hidden;text-align:center}
+#board.awaiting-deal .starter-pick .roll-card .roll-face{inset:.3rem}
+.starter-pick .roll-card .hail-die{width:30cqi;max-width:4rem;margin:0 0 1cqi}
+.starter-pick .roll-card b{font:400 clamp(.7rem,9.5cqi,1.2rem)/1.1 var(--display);white-space:nowrap}
+.starter-pick .roll-card small{font-size:clamp(.58rem,7.2cqi,.82rem);line-height:1.25;color:#cbd6cc}
 .starter-pick .starter.lot .lot-no{display:inline-block;margin-right:.55em;color:#ffd84a;font:400 1.12em/1 var(--display);font-style:normal;vertical-align:-.06em} /* the die's number beside "View card" (2026-12-08, later): the card carries it itself, in the d8 at its foot, so nothing is laid over the picture */
 .opening-table:has(.starter-pick .starter) .opening-fan{height:clamp(5.5rem,12vh,8rem);width:clamp(8rem,18vw,11rem)}
 .opening-table:has(.starter-pick .starter) #deal.opening-deck{gap:1.2rem;padding-top:1.2rem}
@@ -1530,16 +1543,18 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  /* The table: the left column's three rows (title, mode, Deal), the right column across all three, the coach's line under both.
     The third row is the flexible one, so when the Traders need more height than the left column, the Deal button takes the slack.
     The coach's row is not in the template: it is there (with the gap above it) only while the coach has a line to say. */
- #board.awaiting-deal .opening-table{grid-template-columns:clamp(15rem,23%,18.5rem) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr); /* row 1: the coach's welcome, across both columns (2026-12-13) */
+ #board.awaiting-deal .opening-table{grid-template-columns:minmax(0,1fr) clamp(15rem,23%,18.5rem);grid-template-rows:auto auto auto minmax(0,1fr); /* row 1: the coach's welcome, across both columns (2026-12-13) */
   gap:.6rem clamp(1rem,2vw,1.8rem);justify-items:stretch;align-items:start;
   padding:clamp(.7rem,calc(4vh - 1rem),2rem) 1.2rem clamp(.6rem,calc(3vh - .7rem),1.3rem)}
- #board.awaiting-deal .opening-table>h2{grid-area:2 / 1;font-size:clamp(1.3rem,1.9vw,1.6rem);text-wrap:balance}
- #board.awaiting-deal .opening-table>.deck-choices{grid-area:3 / 1;width:auto;margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem}
+ /* STEP 1 ON THE LEFT (2026-12-18; Michelle: the two steps "might seem to some to present the second step first at the far left"):
+    the title across the top, then 1 Your Trader on the left and 2 Ready on the right, in reading order. */
+ #board.awaiting-deal .opening-table>h2{grid-area:2 / 1 / 3 / 3;justify-self:center;font-size:clamp(1.3rem,1.9vw,1.6rem);text-wrap:balance}
+ #board.awaiting-deal .opening-table>.deck-choices{grid-area:3 / 2;width:auto;margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem}
  #board.awaiting-deal .deck-choices legend{font-size:.95rem;margin-bottom:.25rem}
  #board.awaiting-deal .deck-choices label{padding:.38rem .6rem}
  #board.awaiting-deal .deck-choices strong{font-size:1.02rem}
  #board.awaiting-deal .deck-choices small{font-size:.8rem}
- #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:4 / 1;place-self:center;gap:.7rem;padding:.3rem .5rem .25rem}
+ #board.awaiting-deal .opening-table>#deal.opening-deck{grid-area:3 / 2 / 5 / 3;place-self:center;gap:.7rem;padding:.3rem .5rem .25rem}
  #board.awaiting-deal .opening-fan{height:clamp(0px,min(var(--fan-room,4.5rem),13vh),8rem);width:min(11rem,100%)}
  #board.awaiting-deal .opening-deck .deal-label{padding:.55rem 1.2rem}
  #board.awaiting-deal .opening-table>#coach{grid-area:1 / 1 / 2 / 3;justify-self:center;max-width:100%;margin:0;padding:0 .5rem .45rem}
@@ -1549,7 +1564,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
     fills the row, --by-h the width of a card as tall as the room allows (its picture is 1027 by 1424; 1.6rem + 4px is the rest of
     its height, .6rem + 4px the rest of its width), and the card takes the smaller. The column is a size container so that the row's
     width can be read (100cqi), and the picker is no wider than its rows, so that eleven stand six and five, not seven and four. */
- #board.awaiting-deal .starter-col{grid-area:2 / 2 / 5 / 3;display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;container-type:inline-size}
+ #board.awaiting-deal .starter-col{grid-area:3 / 1 / 5 / 2;display:flex;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;container-type:inline-size}
  #board.awaiting-deal #starterHeading{margin:0;font-size:1.15rem;line-height:1.3}
  #board.awaiting-deal .starter-note{max-width:none;margin:.15rem 0 0;font-size:.9rem;line-height:1.3}
  #board.awaiting-deal .starter-pick{--n:1;--rows:1;--gap:clamp(.35rem,.8vw,.6rem);--room:var(--pick-room,calc(100svh - 21rem));
@@ -1966,7 +1981,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #board.awaiting-deal #deal .opening-fan{display:none}
  #board.awaiting-deal #deal .deal-label{padding:.75rem 1rem;font-size:1.05rem}
  #board.awaiting-deal .opening-table #coach{margin:0;text-align:left}
- #board.awaiting-deal #coachPickText{font-size:.78rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+ #board.awaiting-deal #coachPickText{font-size:.78rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden} /* three lines: Hide coach shares the row (2026-12-18) */
  #board.awaiting-deal #coach .coach-portrait{width:2.3rem;height:2.3rem}
  /* THE VENDING MACHINE ON A PHONE (2026-12-02, later; Michelle: "the trait diagram dominates the screen, but it should be much
     smaller than the machine", and then, of a first try that set the words in a box across the screen over a flattened
@@ -3276,7 +3291,7 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
     <div class="dealing-area">
       <section class="hand-zone" aria-label="Your hand">
         <section id="myEffects" aria-label="Events affecting you" hidden></section>
-        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id" role="button" tabindex="0" title="Why this play?"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div></aside>
+        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id" role="button" tabindex="0" title="Why this play?"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div><button type="button" class="coach-off" id="coachOff" title="Turn the Coach off. Table settings, Coach, brings it back.">Hide coach</button></aside>
         <div class="mat-zone hand-mat" data-zone="Your hand"><div class="cards" id="meHand"></div></div>
       </section>
 
@@ -4609,7 +4624,10 @@ const CALM_KEY = 'rl80.tcg.calm', CALM_DEFAULT = true;
   const set = (v) => { box.checked = v; document.body.classList.toggle('calm', v); };
   set(on); box.onchange = () => { try { localStorage.setItem(CALM_KEY, box.checked ? 'on' : 'off'); } catch {} set(box.checked); if (S && S.g) render(); else phoneFit(); };
   $('coach').addEventListener('click', (e) => { if (!e.target.closest('.coach-id')) return; coachWhyTap(); }); $('coach').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.coach-id')) { e.preventDefault(); coachWhyTap(); } }); } // the Coach's portrait opens and shuts its sentence // since 2026-12-13 in every layout: coachWhyTap()
-$('coachMode').onchange = coachTips;
+const COACH_KEY = 'rl80.tcg.coach'; // the Coach on or off, kept in this browser (2026-12-18)
+try { if (localStorage.getItem(COACH_KEY) === '0') $('coachMode').checked = false; } catch {}
+$('coachMode').onchange = () => { try { localStorage.setItem(COACH_KEY, $('coachMode').checked ? '1' : '0'); } catch {} coachTips(); };
+$('coachOff').onclick = (e) => { e.stopPropagation(); $('coachMode').checked = false; $('coachMode').onchange(); toast('Coach off. Table settings, Coach, brings it back.', 4200); };
 $('revealHands').onchange = () => { if (S) render(); };
 for (const button of document.querySelectorAll('[data-rules]')) {
   button.onclick = () => $('rules').showModal();
@@ -4701,6 +4719,7 @@ function fitOpening() {
   if (coach.parentElement === table && !coach.hidden) room -= tall(coach) + gap;
   let traders = room - px(pick, 'marginTop', 'marginBottom');
   for (const el of col.children) if (el !== pick) traders -= tall(el); // the heading, the note, and the shut "How to read a Trader card"
+  { const h = table.querySelector('h2'), a = h.getBoundingClientRect(), b = col.getBoundingClientRect(); if (a.bottom <= b.top + 1 && a.right > b.left && a.left < b.right) traders -= tall(h) + gap; } // the title across the top, over the Traders (2026-12-18)
   let forFan = 0;
   if (fan) { const dealGap = px(deal, 'rowGap'), rest = tall(deal) - (fan.hidden ? 0 : fan.offsetHeight + dealGap); // the Deal button without its fan
     forFan = Math.floor(room - tall(table.querySelector('h2')) - tall(table.querySelector('.deck-choices')) - 2 * gap - rest - dealGap); }
@@ -6230,7 +6249,7 @@ function coachTipsSay0() {
   if (!visible || !choosing) {
     markCoachPick(null);
     if (visible) {
-      const prompt = opening ? (rolled() ? (ROOM.on ? 'Welcome to the table. Choose your Trader, or let the die choose, then press Ready.' : 'Welcome to the table. Choose your Trader, or let the die choose, then deal. BOT plays as The Octobot.') /* nothing to choose in the General shuffle (2026-12-08) */ : ($('meDeck').value === 'shuffle' ? (ROOM.on ? `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; press Ready when you are.` : `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; deal when you are ready. BOT plays as The Octobot.`) : 'Welcome to the table. Pick a mode, choose your Trader, then deal.')) /* SHUFFLE_SAYS.coach was said here until 2026-12-14: with one game, there is nothing to tell it apart from */ /* the deck's tip (candles, Meme Coin) was here until 2026-12-13: it is for the game, not the setup */ :
+      const prompt = opening ? (rolled() ? (ROOM.on ? 'Welcome to the table. Once your Trader is chosen, press Ready: the first to $1 billion in cash wins.' : 'Welcome to the table. Once your Trader is chosen, deal: the first to $1 billion in cash wins.') /* not the Trader note again (2026-12-18; Michelle: the coach and the note under Your Trader said the same thing) */ /* nothing to choose in the General shuffle (2026-12-08) */ : ($('meDeck').value === 'shuffle' ? (ROOM.on ? `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; press Ready when you are.` : `Welcome to the table. You play as ${byKey[$('meStarter').value]?.name || 'your Trader'}; deal when you are ready. BOT plays as The Octobot.`) : 'Welcome to the table. Pick a mode, choose your Trader, then deal.')) /* SHUFFLE_SAYS.coach was said here until 2026-12-14: with one game, there is nothing to tell it apart from */ /* the deck's tip (candles, Meme Coin) was here until 2026-12-13: it is for the game, not the setup */ :
         dealing ? 'Dealing your opening hand…' : S.g.topCard(S.me) ? 'Marisol shows you the top card of your deck. Draw it, or bury it first.' : 'Draw a card from your deck.';
       $('coachTxt').innerHTML = `<strong id="coachPickText">${prompt}</strong>`;
     }
