@@ -227,7 +227,7 @@ export function rcana3Model(data) {
     apparition: !!design.apparition, // one of the cards with Our Lady's image: an eight-pointed star by the type line
     // The keyword badge at the head of the text box. An apparition wears Epiphany (Radi8 until 2026-11-26); a card with Saving Face (it may be given up
     // from the hand to keep a Trader from disgrace) wears that. No card has both.
-    keyword: design.apparition ? { ...APPARITION_KEYWORD, star: true } : null, // Saving Face left the game with disgrace (2026-12-03): no card wears it
+    keyword: design.apparition ? { ...APPARITION_KEYWORD, ...(design.type === "event" && !design.played ? { gift: "One more action" } : null), star: true } : null, // a Market Report's Epiphany gives everyone one more action, not a Miracle (2026-12-18) // Saving Face left the game with disgrace (2026-12-03): no card wears it
     topLeft: null, plate: null, corner: null, attrs: null, vul: null,
     pair: null, set: null,
   };
@@ -1480,8 +1480,8 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
                   {layer.motes && interactive && (() => { const m = layer.motes, n = m.n || 16, travel = m.travel || 90, rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
                     const set = (rising) => (
                       <div key={rising ? "up" : "down"} style={{ position: "absolute", inset: 0, transition: "opacity 700ms ease-out", opacity: rising ? "clamp(0, calc(0.55 - var(--ty, 0) * 1.6), 1)" : "clamp(0, calc(0.55 + var(--ty, 0) * 1.6), 1)" }}>
-                        {Array.from({ length: n }, (_, i) => { const k = rising ? 1 : 2, t = 0.2 + rnd(i, k) * 0.75, w = m.top.w + (m.bottom.w - m.top.w) * t, period = 5 + rnd(i, k + 2) * 5, size = 1.6 + rnd(i, k + 4) * 2.2;
-                          return <div key={i} style={{ position: "absolute", left: `${m.top.x + (m.bottom.x - m.top.x) * t + (rnd(i, k + 6) - 0.5) * 1.7 * w}%`, top: `${m.top.y + (m.bottom.y - m.top.y) * t}%`, width: size, height: size, marginLeft: -size / 2, borderRadius: "50%",
+                        {Array.from({ length: n }, (_, i) => { const r2 = (v) => Math.round(v * 100) / 100; /* two decimals: the same on the server and in the browser (2026-12-18) */ const k = rising ? 1 : 2, t = 0.2 + rnd(i, k) * 0.75, w = m.top.w + (m.bottom.w - m.top.w) * t, period = 5 + rnd(i, k + 2) * 5, size = r2(1.6 + rnd(i, k + 4) * 2.2);
+                          return <div key={i} style={{ position: "absolute", left: `${r2(m.top.x + (m.bottom.x - m.top.x) * t + (rnd(i, k + 6) - 0.5) * 1.7 * w)}%`, top: `${r2(m.top.y + (m.bottom.y - m.top.y) * t)}%`, width: size, height: size, marginLeft: r2(-size / 2), borderRadius: "50%",
                             background: "radial-gradient(circle, rgba(255,250,225,1) 0, rgba(255,225,150,.7) 45%, rgba(255,210,120,0) 75%)", boxShadow: "0 0 4px 1px rgba(255,225,150,.55)", opacity: 0,
                             "--mdx": `${((rnd(i, k + 8) - 0.5) * 14).toFixed(1)}px`, "--mdy": `${(travel * (0.6 + rnd(i, k + 10) * 0.6)).toFixed(0)}px`,
                             animation: `rc3-mote ${period.toFixed(2)}s linear ${(-rnd(i, k + 12) * period).toFixed(2)}s infinite ${rising ? "normal" : "reverse"}` }} />; })}
@@ -1605,9 +1605,9 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
                     return (
                       <div key="sky" aria-hidden="true" style={{ ...abs, left: 0, top: 0, width: "100%", height: "100%", pointerEvents: "none", overflow: "hidden", transform: `${slide} scale(${layer.scale ?? 1})`, transition: interactive ? "transform var(--ease, 500ms) ease-out" : undefined,
                         background: `radial-gradient(ellipse 62% 46% at 50% 36%, ${K.glow || "rgba(70,110,220,.5)"} 0, rgba(40,60,160,0) 100%), linear-gradient(180deg, ${K.top || "#070b2c"} 0%, ${K.mid || "#101a52"} 55%, ${K.bottom || "#1c1450"} 100%)` }}>
-                        {Array.from({ length: n }, (_, i) => { const big = rnd(i, 3) > 0.86, size = big ? 2.4 + rnd(i, 4) * 1.4 : 0.9 + rnd(i, 4) * 1.1, gold = rnd(i, 5) < (K.gold ?? 0.3), c = gold ? "255,224,138" : "236,242,255", period = 2.2 + rnd(i, 6) * 3.6;
-                          return <div key={i} style={{ position: "absolute", left: `${(rnd(i, 1) * 100).toFixed(2)}%`, top: `${(rnd(i, 2) * 100).toFixed(2)}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: "50%",
-                            background: `rgba(${c},1)`, boxShadow: big ? `0 0 4px 1px rgba(${c},.7)` : `0 0 2px rgba(${c},.6)`, opacity: 0.45 + rnd(i, 7) * 0.5, "--t0": (0.25 + rnd(i, 7) * 0.3).toFixed(2),
+                        {Array.from({ length: n }, (_, i) => { const r2 = (v) => Math.round(v * 100) / 100; /* TWO DECIMALS (2026-12-18): the server and the browser could differ in a long number's last digit, and the page failed to hydrate */ const big = rnd(i, 3) > 0.86, size = r2(big ? 2.4 + rnd(i, 4) * 1.4 : 0.9 + rnd(i, 4) * 1.1), gold = rnd(i, 5) < (K.gold ?? 0.3), c = gold ? "255,224,138" : "236,242,255", period = 2.2 + rnd(i, 6) * 3.6;
+                          return <div key={i} style={{ position: "absolute", left: `${(rnd(i, 1) * 100).toFixed(2)}%`, top: `${(rnd(i, 2) * 100).toFixed(2)}%`, width: size, height: size, marginLeft: r2(-size / 2), marginTop: r2(-size / 2), borderRadius: "50%",
+                            background: `rgba(${c},1)`, boxShadow: big ? `0 0 4px 1px rgba(${c},.7)` : `0 0 2px rgba(${c},.6)`, opacity: r2(0.45 + rnd(i, 7) * 0.5), "--t0": (0.25 + rnd(i, 7) * 0.3).toFixed(2),
                             ...(interactive ? { animation: `rc3-twinkle ${period.toFixed(2)}s ease-in-out ${(-rnd(i, 8) * period).toFixed(2)}s infinite` } : null) }} />; })}
                       </div>
                     ); })()}

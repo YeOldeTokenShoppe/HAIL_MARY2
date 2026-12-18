@@ -41,7 +41,15 @@ function useFitScale(on) {
     // around the card, so the frame's document goes clear.
     document.documentElement.style.background = "transparent";
     document.body.style.backgroundColor = "transparent";
-    return () => window.removeEventListener("resize", fit);
+    // EVERY LAYER CLEAR (2026-12-18; Michelle: a dark box behind the live card once Our Lady's rays shone behind it). The site's wrappers
+    // between <body> and this page paint backgrounds of their own; each one from the card up to the window goes clear, and the page takes
+    // the plain colour scheme, which the table's frame now asks for too (a scheme that differs makes a browser paint the frame opaque).
+    document.documentElement.style.colorScheme = "normal";
+    const clear = () => { for (let el = document.querySelector("main"); el; el = el.parentElement) { el.style.background = "transparent"; el.style.backgroundColor = "transparent"; } };
+    clear(); const later = [setTimeout(clear, 50), setTimeout(clear, 400), setTimeout(clear, 1500)];
+    // and a rule, for any wrapper that arrives later still: every element that holds the card stays clear
+    const rule = document.createElement("style"); rule.textContent = "html,body,:has(> main),:has(main){background:transparent!important;background-color:transparent!important}"; document.head.appendChild(rule);
+    return () => { window.removeEventListener("resize", fit); later.forEach(clearTimeout); rule.remove(); };
   }, [on]);
   return scale;
 }

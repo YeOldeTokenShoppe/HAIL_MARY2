@@ -275,9 +275,9 @@ export const DESIGNS = [
   // Coin-Op Confession (The Confession until 2026-11-21, when its art arrived: a coin-operated booth with a robot confessor).
   D('confession', 'Coin-Op Confession', 'grace', 1, { savingGrace: 3, text: 'To the shrine: light a candle, and your seated Trader returns to good standing, even under a Scandal. The Inferno cannot stop it, and it lifts The Inferno', printName: 'La Confesión' }),
   D('fountain', 'The Fountain', 'grace', 1 /* $20M until 2026-12-17: the player dealt it won about 46% */, { apparition: true, text: 'Toss in 1 Liquidity: your odds of Our Lady’s Favor rise one step, even past the shrine’s three', printName: 'La Fuente' }),
-  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Give it to a rival and light a candle. While your candles burn, they cannot play a Calamity on you', printName: 'La Rosa' }),
+  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Give it to a rival and light a candle. While your candles burn, they cannot play a Calamity on you. Play one on them, and the truce is broken', printName: 'La Rosa' }),
   // Locations — places you build. One stands per player, takes no Relic slot, is never sold.
-  D('nacimiento', 'The Nativity', 'location', 2, { text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
+  D('nacimiento', 'The Nativity', 'location', 2, { apparition: true /* Our Lady in the stable: an apparition since 2026-12-18 (Michelle: "the Nativity didn't count as an epiphany") */, text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
   D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', printName: 'La Catedral' }),
   // The Prediction Market (2026-11-21): a place where you bet. First built as an Asset sold on a roll; a
   // market is a venue, so the same day it became the first Location of the Degen kind. Once on its
@@ -405,7 +405,7 @@ export const designByKey = Object.fromEntries(DESIGNS.map((d) => [d.key, d]));
 // the player who draws an apparition Event, or who plays any other apparition card from their hand.
 // A Miracle is spent to roll any one die of your own again. (The Dashboard Mary used to be that reroll,
 // once, as a Relic; now it is the tenth apparition.) The art's lit halos are keyed by face id in apparitions.js.
-export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", "fountain", "tortilla", "tattoo", "rideordie", "dashboard", "mine", "visitor", "motherboard", "cherub"];
+export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", "fountain", "tortilla", "tattoo", "rideordie", "dashboard", "mine", "visitor", "motherboard", "cherub", "nacimiento"];
 
 // GENERAL INVESTING NAMES (2026-12-07, Michelle: "replace the crypto-related cards in favor of some more general investing cards"). Five crypto titles gave
 // way to general ones. The rule, the price, the number, the design key and the art folder of each are as they were:

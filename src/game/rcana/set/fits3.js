@@ -160,8 +160,8 @@ export const FIT3 = {
   "sig": "10ldvjf"
  },
  "la-rosa": {
-  "fit": 0.96,
-  "sig": "9i2lbm"
+  "fit": 0.782757789696,
+  "sig": "qf8ls3"
  },
  "limit-order": {
   "fit": 1,
@@ -196,7 +196,7 @@ export const FIT3 = {
   "sig": "1e5jdh9"
  },
  "nativity-scene": {
-  "fit": 1,
+  "fit": 0.9216,
   "sig": "uy6m2k"
  },
  "octobot": {

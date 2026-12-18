@@ -196,7 +196,7 @@ export const FACES = [
     number: 23,
     rarity: "Uncommon",
     // The offer and its two outcomes; the design's line is a simulator's.
-    ability: "Give it to a rival and light a candle.\nWhile your candles burn, they can play\nno Calamity on you.", // since 2026-12-17 (a $50M gift, then a $20M gift with a short truce) // 2026-12-16: a gift of your own (rules.roseGift); it joined their portfolio before
+    ability: "Give it to a rival and light a candle. While your\ncandles burn, they can play no Calamity on you.\nPlay one on them, and the truce is broken.", // 2026-12-18: attacking ends the truce // since 2026-12-17 (a $50M gift, then a $20M gift with a short truce) // 2026-12-16: a gift of your own (rules.roseGift); it joined their portfolio before
     // A Grace narrates; the line follows the rule.
     flavor: "Given freely, it is worth more than it costs.",
     printed: {},

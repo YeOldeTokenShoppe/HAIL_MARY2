@@ -415,7 +415,7 @@ export const LAST_PRAYER = { faces: 1, plus: 50 };
 // (rescueOnly: Traders v Octobot 46.9% against 52.5% with cash; asked 0.9 a game; the one who can ask wins 53.2%).
 // reportWitness 'all' (2026-12-16; Michelle, of a Miracle that went to BOT from a report that turned itself): an apparition on the Market Report gives
 // every player a Miracle. null: only the player the round's report was turned for, as before. Trial: pt3-trial-devout.mjs (Traders 51.9%).
-export const RULES = { roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+export const RULES = { reportMiracle: false /* 2026-12-18: Our Lady on a Market Report gives the extra action, not a Miracle */, offerMiracle: true /* 2026-12-18: a Miracle may ask the market again */, roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -615,7 +615,7 @@ export class Game {
       p.discard.push(c);
       const machine = p.artifacts.find((a) => a.key === 'enigma'); // Intercept: the Machine can cancel weather on its owner's draw
       if (machine && await p.policy.useEnigma(this, p, c)) { p.artifacts.splice(p.artifacts.indexOf(machine), 1); p.discard.push(machine); this.log(`✦ ${c.name} is drawn by ${p.name} — the ENIGMA MACHINE intercepts it: the message never goes out`); return await this.draw(p, silent); }
-      this.witness(p, c); await this.event(p, c); return await this.draw(p, silent); // the market speaks, then you draw a replacement
+      this.witness(p, c, true); await this.event(p, c); return await this.draw(p, silent); // the market speaks, then you draw a replacement
     }
     if (c.type === 'trader') { delete c.credNow; delete c.earned; delete c.disgraced; }
     c.drawn = this.drawSeq = (this.drawSeq || 0) + 1; // THE AUDIT: which draw brought this card to a hand (a seen card that is shuffled away and drawn again is a new sight)
@@ -1014,6 +1014,9 @@ export class Game {
         break; }
       case 'hazard': {
         const t = choice.target; c.landed = false; if (!t || !this.canHit(t, c)) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
+        // THE TRUCE BROKEN (2026-12-18; Michelle chose this): a Calamity played on the rival you gave the Rose ends the truce at once, and they are
+        // free to hit back. The Rose's protection is yours only while you keep the peace.
+        if (t.truce && t.truce.lit && t.truce.with === p.idx) { t.truce = null; p.stats.truceBroken = (p.stats.truceBroken || 0) + 1; this.log(`THE ROSE: ${p.name} plays a Calamity on ${t.name}: the truce is broken`); }
         // FLUID80 TEA, drunk once (rules.slot.once, 2026-12-08): the next Calamity played on its drinker fails on a roll of `liquid80` or higher.
         // It is used up either way, and it comes before the Sacred Heart, which its holder may still spend if the Tea does not hold.
         if (t.tea && this.rules.slot && this.rules.slot.once) { t.tea = false; const need = this.rules.slot.once.liquid80, r = Math.min(this.rules.die, this.roll() + this.lucky(t)); t.stats.teas = (t.stats.teas || 0) + 1; t.teaNow = { turn: this.turnNo, roll: r, need, held: r >= need, card: c.name };
@@ -1183,6 +1186,8 @@ export class Game {
       if (this.rules.nerveOffer && p.trader && !p.trader.disgraced && o.r < (p.trader.eq || 0) + this.sip(p, 'pathos')) { const o2 = one(); p.stats.probRolls = (p.stats.probRolls || 0) + 1; p.stats.probGain = (p.stats.probGain || 0) + o2.dice - o.dice; o = { ...o2, again: o.r }; } // NERVE HOLDS OUT (trial, rules.nerveOffer): an offer die showing less than your Nerve is rolled again
       if (this.rules.trait3 === 'prob' && p.trader && !p.trader.disgraced && o.r < this.third(p)) { const o2 = one(); p.stats.probRolls = (p.stats.probRolls || 0) + 1; p.stats.probGain = (p.stats.probGain || 0) + o2.dice - o.dice; o = { ...o2, again: o.r }; } // PROBABILITY: a low die is rolled again
       if (this.rules.inflOffer && this.rules.traits && p.trader && !p.trader.disgraced) { const t = this.roll(); p.stats.talkRolls = (p.stats.talkRolls || 0) + 1; if (t <= this.third(p)) { o = { ...o, dice: o.dice + this.rules.inflOffer, talk: t }; p.stats.talks = (p.stats.talks || 0) + 1; this.log(`${p.name} talks ${a.name} up (Influence, a ${t}): the offer is $${this.rules.inflOffer}M better`); } } // TALK IT UP (built 2026-12-01 night; rules.inflOffer, $M): on a d8 roll of your Influence or lower the market's offer is that much better
+      // A MIRACLE FOR A POOR OFFER (trial, rules.offerMiracle, 2026-12-18): the market's offer is a die too; a Miracle may roll it again.
+      if (this.rules.offerMiracle && !a._full && o.dice < 0 && await this.miracle(p, { kind: 'offer', name: a.name, roll: o.r, dice: o.dice, price: quote(o).price, par: quote(o).par })) { const o2 = one(); p.stats.offerMiracles = (p.stats.offerMiracles || 0) + 1; o = { ...o2, again: o.r }; }
       const lim = o.dice < 0 && p.hand.find((x) => x.limit); let filled = false; if (lim && p.policy.useLimit && await p.policy.useLimit(this, p, a, quote(o))) { p.hand.splice(p.hand.indexOf(lim), 1); p.discard.push(lim); p.stats.limits = (p.stats.limits || 0) + 1; p.stats.limitGain = (p.stats.limitGain || 0) - o.dice; this.log(`${p.name} plays LIMIT ORDER on ${a.name}: the die showed ${o.r}, and the sale fills at its price all the same`); o = { r: o.r, dice: 0, limit: true }; filled = true; }
       const price = quote(o).price;
       if (!filled && !a._full && p.policy.takeOffer && !(await p.policy.takeOffer(this, p, a, quote(o)))) { p.stats.offersHeld = (p.stats.offersHeld || 0) + 1; a.heldTurn = this.turnNo; this.log(`${p.name} is offered $${price}M for ${a.name} (the die shows ${o.r}) and keeps it${this.sameTurnWhy(p, a)}`); return false; }
@@ -1319,7 +1324,7 @@ export class Game {
   // roll. The policy decides (a human is asked); returns true when she was spent.
   // APPARITIONS AND MIRACLES (2026-11-20). Whoever reveals a card with Our Lady's image witnesses an apparition
   // and takes a Miracle, three at most. A Miracle is spent to roll one of your own dice again.
-  witness(p, c) {
+  witness(p, c, fromReport = false) {
     if (!c.apparition || this.rules.miracles === false) return;
     if (p.trader && p.trader.unseen && this.abilityUp(p)) { this.log(`${p.trader.name} has no soul: Our Lady appears, and it sees nothing`); return; } // NO SOUL (trial, 2026-12-17): no apparition reaches The Octobot (trader.unseen)
     p.stats.witnessed = (p.stats.witnessed || 0) + 1;
@@ -1331,13 +1336,16 @@ export class Game {
     if (gift.startsWith('turn')) { p.extraTurns = (p.extraTurns || 0) + 1; p.stats.extraTurns = (p.stats.extraTurns || 0) + 1; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): ANOTHER TURN`); }
     if (gift.startsWith('action')) { p.extraActions = (p.extraActions || 0) + 1; (p.extraWhy ||= []).push('an apparition'); p.stats.extraActions = (p.stats.extraActions || 0) + 1; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): ONE MORE ACTION`); }
     if (gift && !gift.endsWith('+miracle')) return;
-    if (p.miracles >= MIRACLE_MAX) { this.log(`✦ ${p.name} witnesses an apparition (${c.name}) and already holds ${MIRACLE_MAX} Miracles`); return; }
+    // NO MIRACLE FROM A MARKET REPORT (trial, rules.reportMiracle === false, 2026-12-18): Our Lady on a Market Report still gives everyone the
+    // extra action, but a Miracle comes only from an apparition its witness played from their own hand.
+    if (fromReport && this.rules.reportMiracle === false) { this.log(`✦ ${p.name} witnesses ${c.name} on the Market Report`); this.hooks?.onReportWitness?.(p, c); return; }
+    if (p.miracles >= MIRACLE_MAX) { this.log(`✦ ${p.name} witnesses an apparition (${c.name}) and already holds ${MIRACLE_MAX} Miracles`); p.stats.miracleCapped = (p.stats.miracleCapped || 0) + 1; this.hooks?.onMiracleFull?.(p, c); return; }
     p.miracles++; this.log(`✦ ${p.name} witnesses an apparition (${c.name}): a MIRACLE, ${p.miracles} held`); this.hooks?.onMiracle?.(p, c);
   }
   async miracle(p, w) {
     if (!(p.miracles > 0) || !p.policy.useMiracle || !(await p.policy.useMiracle(this, p, w))) return false;
     p.miracles--; p.stats.miraclesSpent = (p.stats.miraclesSpent || 0) + 1;
-    this.log(`${w.kind === 'hail' ? 'Our Lady’s Favor' : w.name} shows ${w.roll} — ${p.name} spends a MIRACLE: roll again`); return true;
+    this.log(w.kind === 'offer' ? `the market offers $${w.price}M for ${w.name} — ${p.name} spends a MIRACLE: the market is asked again` : `${w.kind === 'hail' ? 'Our Lady’s Favor' : w.name} shows ${w.roll} — ${p.name} spends a MIRACLE: roll again`); return true;
   }
   hailPay(p) { if (this.rules.favor === 'rescue') return 0; const k = this.rules.rekindle; return k && (p.prayers || 0) > 0 ? k.later : 200; } // what the next prayer would pay
   // THE LAST PRAYER (RULES.lastPrayer): who leads, by how much, and whether p may pray it now.
@@ -1618,7 +1626,7 @@ export class Game {
     if (machine && await d.policy.useEnigma(this, d, c)) { d.artifacts.splice(d.artifacts.indexOf(machine), 1); d.discard.push(machine); this.fateNow.cancelled = true; this.log(`✦ the ENIGMA MACHINE intercepts ${c.name}: the message never goes out`); if (this.hooks && this.hooks.render) await this.hooks.render(); return; }
     this.market = c.market || 0; if (this.market) this.log(`THE MARKET turns ${this.market > 0 ? 'BULL' : 'BEAR'}: every Asset's price is $${Math.abs(this.market)}M ${this.market > 0 ? 'higher' : 'lower'} this round`); if (this.market < 0) this.bearHits();
     this.sale = c.sale || 0; this.saleRate = c.saleRate || 0; if (this.sale) this.log(`SPECIAL OFFER: every Asset costs ${this.m(this.sale)} less to buy this round`); if (this.saleRate) this.log(`SPECIAL OFFER: every Asset is ${Math.round(this.saleRate * 100)}% off this round`); // a sale lasts the round, like a market
-    if (this.rules.reportWitness === 'all') { for (const q of this.players) this.witness(q, c); } else this.witness(d, c); await this.event(d, c); // OUR LADY APPEARS TO EVERYONE (2026-12-16): an apparition on the Market Report is witnessed by every player
+    if (this.rules.reportWitness === 'all') { for (const q of this.players) this.witness(q, c, true); } else this.witness(d, c, true); await this.event(d, c); // OUR LADY APPEARS TO EVERYONE (2026-12-16): an apparition on the Market Report is witnessed by every player
     await this.reportTurned(c); // a vulnerability among the Market Reports
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
@@ -1697,7 +1705,7 @@ export class GreedyBot {
   useHeart() { return true; }
   acceptRose(g, p, by) { if (!g.rules.roseTruce) return true; const could = p.hand.some((c) => c.type === 'hazard' && g.canHit(by, c)); return !could || g.netWorth(p) > g.netWorth(by) + 100; } // THE ROSE AS A TRUCE: $20M is not worth holding back a Calamity, unless it is well ahead
   // She is saved for the Hail Mary unless that prayer has already been said.
-  useMiracle(g, p, w) { return true; } // a failed roll is always worth a second look
+  useMiracle(g, p, w) { if (w.kind === 'offer') return w.dice <= -50 || p.miracles >= 2; return true; } // a failed roll is always worth a second look; a poor offer, when it is well under or Miracles are plenty
   // The Prediction Market: take the contract that would win the game if there is one; otherwise the best
   // average, and only with money to spare for the turn's play.
   placeBet(g, p, loc, offers) {
@@ -1853,7 +1861,7 @@ export class GreedyBot {
       s = counts ? 25 + (now - price) + later * 0.7 + (p.trader && p.trader.tellAfter ? 0 /* it does not count this round (2026-12-07): buying it cannot be the winning play */ : wins(now - price)) : 25 + (now - price) * 0.6 + later * 0.7; // cash only: the profit is a second action away
       const cp = g.comp(p, x.key); if (cp) s += cp.kind === 'sale' ? cp.amount * 0.6 : 25; if (x.set && p.invest.some((y) => y.set === x.set)) s += SET_BONUS * 0.6; // a companion, or the second card of a set
     }
-    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? nerveOn(a.choice.target) * 4 : 0) - spend;
+    if (a.t === 'play' && a.c.type === 'hazard') s = (a.choice.target === lead && nw(lead) > nw(p) ? 70 + nw(lead) / 20 : 15) - (a.choice.target.trader ? nerveOn(a.choice.target) * 4 : 0) - spend - (a.choice.target.truce && a.choice.target.truce.lit && a.choice.target.truce.with === p.idx ? 45 : 0); // breaking a Rose's truce gives up its protection (2026-12-18)
     // A fraud is worth what it takes: the Asset it zeroes, the cash it moves (twice over when it comes to you).
     if (a.t === 'play' && a.c.type === 'hazard' && a.c.hit) { const t = a.choice.target; const take = a.c.key === 'rug' ? g.prosOf(g.exposed(t)[g.exposed(t).length - 1]) * 0.7 : a.c.steal ? Math.min(a.c.steal, t.cash) * 2 : Math.min(a.c.loss || 0, t.cash);
       s = take * (1 - (t.trader ? nerveOn(t) / g.rules.die : 0)) * 0.7 - spend; }
