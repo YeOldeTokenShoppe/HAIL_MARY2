@@ -34,7 +34,7 @@ export const DESIGNS = [
   // zero the Trader is discredited) and EQUANIMITY (eq — composure: a
   // Calamity played on you fails on a die roll of eq or lower). Three things
   // a real trader should hold onto; printed as three "-ity" words.
-  D('unicornio', 'El Unicornio', 'trader', 3, { prefers: 'energy', companion: { card: 'semilla', short: 'Seed Round blooms in two', kind: 'special', sooner: 2, text: 'blooms in two rounds instead of four' }, liq: 3, cred: 20, eq: 1, abilityName: 'The Spectacle', narrative: true, /* the ability was The Narrative until 2026-11-23; `narrative` is still the engine's flag */ premium: 50, text: 'In good standing, each unsold Asset counts toward your billion at its sale price plus $50M' }), // 2026-11-20: Compound Interest was arbitrary; a unicorn is worth a billion on paper, for as long as the story is believed
+  D('unicornio', 'El Unicornio', 'trader', 3, { prefers: 'energy', companion: { card: 'semilla', short: 'Seed Round blooms in two', kind: 'special', sooner: 2, text: 'blooms in two rounds instead of four' }, liq: 3, cred: 20, eq: 1, abilityName: 'The Spectacle', /* the ability was The Narrative until 2026-11-23; until 2026-12-18 his unsold Assets counted toward the billion (`narrative`): cash is now the only score */ hype: { mult: 2, bull: true }, text: 'In a bull market, your Growth and Speculative Assets sell for double their target' }), // 2026-11-20: Compound Interest was arbitrary; a unicorn is worth a billion on paper, for as long as the story is believed
   D('gato', 'El Gato', 'trader', 2, { prefers: 'alcohol', companion: { card: 'realestate', short: 'Real Estate pays $10M rent', kind: 'special', rent: 1, text: 'pays him $10M rent each turn' }, liq: 2, cred: 16, eq: 1, abilityName: 'Clean Sweep', text: 'When seated, and at the start of each turn on a roll of 4+, knock one Calamity off your table, free' }),
   // The investigator: she reads the tape before the market does. Before her
   // turn's draw she peeks at the top card and may send it to the bottom —
@@ -366,7 +366,8 @@ export const DESIGNS = [
   // Fat Tuesday, then Ash Wednesday: everyone catches something, and pays for
   // it the morning after — half the roll, in Credibility. An Ambiguity: the
   // bigger the party, the bigger the penance.
-  D('mardigras', 'Mardi Gras', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'Everyone rolls the die and collects 1 Liquidity for each point rolled' }),
+  // AN OPPORTUNITY (2026-12-18; Michelle: "it only brings good news"): the penance went with Credibility points on 2026-11-23, so nobody pays for the party.
+  D('mardigras', 'Mardi Gras', 'event', 0, { apparition: true, subtype: 'Opportunity', text: 'Everyone rolls the die and collects $10M for each point rolled' }),
   // The Singular80 (2026-11-20): the point past which nothing slows down. On the draw it changes the
   // game for good: every player takes two main actions a turn from then on. An Ambiguity: it helps
   // whoever has more to do with a turn. Its art is a live 3D scene (art/the-singular80.js).

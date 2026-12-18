@@ -156,7 +156,7 @@ export const FACES = [
     rarity: "Rare",
     // halo/hydro come from the design (cred 20 / liq 3). Shorter than the
     // simulator's line; the trigger and the payout on their own lines.
-    ability: "In good standing, each unsold Asset counts\ntoward your billion at sale price plus $50M.",
+    ability: "In a bull market, your Growth and Speculative\nAssets sell for double their target.", // 2026-12-18 (was: unsold Assets counted toward the billion)
     // A Trader speaks, so the line prints as a quotation.
     flavor: "In a dance-off, narrative beats numbers every time.",
     printed: {},
@@ -418,7 +418,7 @@ export const FACES = [
     number: 41,
     rarity: "Uncommon",
     // The throws, then Ash Wednesday; the design's line is a simulator's.
-    ability: "Everyone rolls the die and collects\n1 Liquidity for each point rolled.", // Playtest 3 has no Credibility points, so nothing is repented; the line still said so until 2026-11-23
+    ability: "Everyone rolls the die and collects\n$10M for each point rolled.", // "1 Liquidity" until 2026-12-18 (the old unit: $10M) // Playtest 3 has no Credibility points, so nothing is repented; the line still said so until 2026-11-23
     // An Event narrates; the line follows the rule.
     flavor: "Let the good times roll.",
     printed: {},

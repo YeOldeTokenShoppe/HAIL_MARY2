@@ -21,7 +21,7 @@ export function makeRng(seed) { let s = seed >>> 0 || 1; return () => { s |= 0; 
 
 // ── The set's designs live in src/game/rcana/set/designs.js — the one source of truth ──
 // pt2-build.js inlines that file here for the browser table; Node imports it directly.
-import { DESIGNS, titleOf } from '../rcana/set/designs.js';
+import { DESIGNS, titleOf, ASSET_RISK } from '../rcana/set/designs.js';
 import { TRINITY, ATTRS, ETHOS_UNIT, MARKET, GOD_CANDLE, RETYPE, RETIRED, VULNERABILITY, TRADER_DIE } from '../rcana/set/trinity.js';
 // THE VENDING MACHINE (rules.bar). ONE CAN AND A CANDLE since 2026-11-27 (evening): the three cans with their three lists were too
 // much to read and decide (they opened in about one game in three and a user won 50.5%). Now there is one kind of can.
@@ -129,6 +129,10 @@ PT3.short = { ...(PT3.short || {}), text: 'Bonus play: pin it to an Asset your r
 // moment it was bought won him 61% of his seats and the deck 53% to 54%: Fine Art bought for $50M was $325M on the spot. The wait
 // and the premium at $0 bring him level with the deck's other Traders (PLAYTEST3.md, "Eugene in Devotion").
 PT3.unicornio = { ...(PT3.unicornio || {}), premium: 0, tellAfter: 1, text: 'Each unsold Asset counts toward your billion at its valuation, a round after you buy it' };
+// THE SPECTACLE, NEW (2026-12-18; Michelle: cash is the only score, and Eugene's Assets counting on paper kept raising questions; then "how about the
+// speculative and growth assets sell for double?", and of the trial, pt3-trial-spectacle.mjs, "let's go with that"): in a bull market his Growth and
+// Speculative Assets sell for double their target. Always double: 66.0% against The Octobot; in a bull market only: 55.4% (the others 50 to 55%).
+PT3.unicornio = { ...PT3.unicornio, narrative: false, premium: 0, hype: { mult: 2, bull: true }, text: 'In a bull market, your Growth and Speculative Assets sell for double their target' };
 PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle. One of your rival’s Assets waits: it cannot be sold on their next turn', holds: true }; // PURGATORY's second line (2026-12-03, night): `holds`
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 export const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
@@ -838,7 +842,14 @@ export class Game {
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
   // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
   bonusIf(p, a, m, candle) { if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (candle ? GOD_CANDLE_BONUS : 0) + m; }
-  saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle) + (this.rules.candleSale && p ? p.deeds * this.rules.candleSale : 0); } // CANDLES WORTH MORE (trial, rules.candleSale, $M a lit candle on each sale)
+  saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle) + (this.rules.candleSale && p ? p.deeds * this.rules.candleSale : 0) + this.hypeBonus(p, a); }
+  // EUGENE'S NEW SPECTACLE (trial, 2026-12-18; Michelle: cash is the only score, so his unsold Assets can no longer count on paper; "how about the
+  // speculative and growth assets sell for double?"). `hype` on his design: { mult, risks } sells those kinds for mult times their price;
+  // { flat } adds $M to every sale; { per } adds $M for each other Asset still held. In good standing only, as The Spectacle was.
+  hypeBonus(p, a) { const t = p && p.trader, h = t && t.hype; if (!h || !this.abilityOn(p) || (t.credNow != null && t.credNow < t.cred)) return 0;
+    if (h.bull && !(this.saleBonus() > 0)) return 0; const kind = (h.risks || ['growth', 'speculative']).includes(ASSET_RISK[a.key]);
+    if (h.mult) return kind ? Math.round((h.mult - 1) * this.prosOf(a)) : 0; // double the TARGET (the number at the card's top right); the bull market's own $50M is added once, as for everyone (doubling it too: 58% against The Octobot)
+    if (h.kindFlat) return kind ? h.kindFlat : 0; if (h.flat) return h.flat; if (h.per) return h.per * p.invest.filter((x) => x !== a).length; return 0; } // CANDLES WORTH MORE (trial, rules.candleSale, $M a lit candle on each sale)
   // NEXT ROUND, for this seller and Asset (2026-12-03): what the Market Report lying face up would add or take, as far as it can be
   // read. null when there is none to read; The Holy Roller's roll cannot be read, so she counts as no market. `nextKills`: a bear
   // market next round would liquidate this Asset (the Leveraged Fund), for whoever it would (bearHits).
@@ -1199,7 +1210,7 @@ export class Game {
       let roll = this.roll(); p.stats.sellPros++;
       const need = this.gambleNeed(p, a);
       if (roll < need && await this.miracle(p, { kind: 'gamble', name: a.name, roll })) roll = this.roll();
-      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } }
+      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}${this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } }
       else if (a.bust) { p.discard.push(a); this.bank(p, a.bust, `${a.name} — the die shows ${roll}: it runs dry`); }
       else { p.discard.push(a); this.log(`${p.name} sells ${a.name}… the die shows ${roll}: it goes to zero`); }
       this.recycle(p, a); await this.mapDraw(p);
@@ -1208,7 +1219,7 @@ export class Game {
     // THE SALE DIE (trial, rules.sellRoll; off): every ordinary sale rolls the d8. `flat`: $M added for each face; `mult`: the
     // price is multiplied (rounded to $5M). The gamble cards keep their own roll.
     let dice = 0; if (wantPros && this.rules.sellRoll) { const T = this.rules.sellRoll, r = a.offer ? a.offer.r : this.roll(); dice = a.offer ? a.offer.dice : T.flat ? T.flat[r - 1] : Math.round((T.mult[r - 1] - 1) * base / 5) * 5; a.offer = null; dice = Math.max(dice, -(base + this.saleBonusFor(p, a))); p.stats.sellLuck = (p.stats.sellLuck || 0) + dice; p.stats.sellRolls = (p.stats.sellRolls || 0) + 1; p.stats.sellSwing = (p.stats.sellSwing || 0) + Math.abs(dice); this.log(`${p.name} rolls ${r} on the sale of ${a.name}: ${dice >= 0 ? '+' : '-'}$${Math.abs(dice)}M${this.sameTurnWhy(p, a)}`); }
-    if (wantPros) { const bonus = this.saleBonusFor(p, a) + dice; const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel(), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
+    if (wantPros) { const bonus = this.saleBonusFor(p, a) + dice; const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel() + (this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
     else { this.collect(p, a.cash); p.discard.push(a); p.stats.sellCash++; this.log(`${p.name} sells ${a.name} for ${this.m(a.cash)}`); }
     this.recycle(p, a); await this.mapDraw(p);
     return true;
@@ -1483,7 +1494,7 @@ export class Game {
       else this.log(`${U('gato')} rolls ${r} — he only looks at it`); }
     // COMPOUND INTEREST, with its knobs on the design: ciMin (the cash you must hold), ciPay, ciLead (only while you hold more
     // cash than every rival), ciGood (only in good standing).
-    if (this.is(p, 'unicornio') && !p.trader.narrative && p.pros >= (p.trader.ciMin ?? 100) && (!p.trader.ciLead || this.rivals(p).every((r) => p.cash > r.cash)) && (!p.trader.ciGood || p.trader.credNow == null || p.trader.credNow >= p.trader.cred)) {
+    if (this.is(p, 'unicornio') && !p.trader.narrative && !p.trader.hype && p.pros >= (p.trader.ciMin ?? 100) && (!p.trader.ciLead || this.rivals(p).every((r) => p.cash > r.cash)) && (!p.trader.ciGood || p.trader.credNow == null || p.trader.credNow >= p.trader.cred)) {
       this.bank(p, p.trader.ciPay ?? 25, 'Compound Interest');
       if (this.over) {
         if (this.hooks && this.hooks.render) await this.hooks.render();
@@ -1816,7 +1827,7 @@ export class GreedyBot {
     // Tea, a Relic and the Lucky Streak included). Until then the bots read the number printed on the Trader. And since a Calamity
     // that Nerve turns away comes back with its price (rules.nerveBack), that share of the price is not spent: added back at the end.
     const nerveOn = (t) => (!t.trader ? 0 : g.rules.botNerve === false ? t.trader.eq || 0 : Math.min(g.rules.die, g.nerveOf(t)));
-    const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
+    const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.hype ? 2.5 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
     const winningFaces = g.odds(p); const hailEV = (winningFaces / HAIL_DIE_SIDES) * 200;
     let s = 0;
     if (a.t === 'play' && a.c.type === 'event' && a.c.played) {

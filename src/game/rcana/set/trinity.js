@@ -141,7 +141,7 @@ export const TRINITY_TEXT = {
   // EUGENE (2026-12-07, twice). "At its sale price" became "at its valuation": the engine counts the valuation, which the market does not move
   // (paperValue). Then, with his move to Devotion: no premium, and an Asset counts a round after it is bought, when it could first be sold
   // (pt3-sim.js: PT3.unicornio, `tellAfter`). It read "at its valuation plus $25M" and counted on the spot.
-  unicornio: "Each unsold Asset counts toward your billion at its target, a round after you buy it.", // "at its valuation" until 2026-12-14 (TARGET) // "In good standing," went on 2026-12-08: in scandal every special ability is off
+  unicornio: "In a bull market, your Growth and Speculative Assets sell for double their target.", // 2026-12-18: was "Each unsold Asset counts toward your billion at its target, a round after you buy it." (cash is the only score) // "at its valuation" until 2026-12-14 (TARGET) // "In good standing," went on 2026-12-08: in scandal every special ability is off
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset's price is $50M higher.", // "…sells for $50M more" until 2026-12-13, here and on the market cards below: the market moves the price, the die makes the offer

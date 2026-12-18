@@ -81,7 +81,7 @@ export const FIT3 = {
  },
  "el-unicornio": {
   "fit": 0.8153726976,
-  "sig": "1sr90y"
+  "sig": "qswnkb"
  },
  "exit-scam": {
   "fit": 1,

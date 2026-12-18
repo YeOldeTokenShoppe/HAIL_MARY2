@@ -1324,7 +1324,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 .scoreboard:not(.matchup) .score-seat dl{align-items:baseline;flex-wrap:wrap;justify-content:flex-end;gap:0 clamp(.5rem,1.5vw,1.4rem)}
 .scoreboard:not(.matchup) .score-seat dl>div{display:flex;align-items:baseline;gap:.4rem}
 .scoreboard:not(.matchup) .score-seat dd{font-size:clamp(1.3rem,2vw,1.75rem);line-height:1.1}
-.score-seat dd small{font:600 .75rem/1.2 var(--body);color:var(--paper)}
+.score-seat dd small{display:block;font:600 .72rem/1.15 var(--body);color:var(--paper);white-space:nowrap;opacity:.85} /* how a Worth is made up, cash and paper: a line under the figure (2026-12-18) */
 .report-row .fates-zone{padding-block:.2rem}
 .fates-zone :is(.fates-now,.fates-next) button{width:1.6rem}
 .vend-chip{padding-block:.15rem}
@@ -4429,7 +4429,7 @@ const DESIGNS = [
   // zero the Trader is discredited) and EQUANIMITY (eq — composure: a
   // Calamity played on you fails on a die roll of eq or lower). Three things
   // a real trader should hold onto; printed as three "-ity" words.
-  D('unicornio', 'El Unicornio', 'trader', 3, { prefers: 'energy', companion: { card: 'semilla', short: 'Seed Round blooms in two', kind: 'special', sooner: 2, text: 'blooms in two rounds instead of four' }, liq: 3, cred: 20, eq: 1, abilityName: 'The Spectacle', narrative: true, /* the ability was The Narrative until 2026-11-23; `narrative` is still the engine's flag */ premium: 50, text: 'In good standing, each unsold Asset counts toward your billion at its sale price plus $50M' }), // 2026-11-20: Compound Interest was arbitrary; a unicorn is worth a billion on paper, for as long as the story is believed
+  D('unicornio', 'El Unicornio', 'trader', 3, { prefers: 'energy', companion: { card: 'semilla', short: 'Seed Round blooms in two', kind: 'special', sooner: 2, text: 'blooms in two rounds instead of four' }, liq: 3, cred: 20, eq: 1, abilityName: 'The Spectacle', /* the ability was The Narrative until 2026-11-23; until 2026-12-18 his unsold Assets counted toward the billion (`narrative`): cash is now the only score */ hype: { mult: 2, bull: true }, text: 'In a bull market, your Growth and Speculative Assets sell for double their target' }), // 2026-11-20: Compound Interest was arbitrary; a unicorn is worth a billion on paper, for as long as the story is believed
   D('gato', 'El Gato', 'trader', 2, { prefers: 'alcohol', companion: { card: 'realestate', short: 'Real Estate pays $10M rent', kind: 'special', rent: 1, text: 'pays him $10M rent each turn' }, liq: 2, cred: 16, eq: 1, abilityName: 'Clean Sweep', text: 'When seated, and at the start of each turn on a roll of 4+, knock one Calamity off your table, free' }),
   // The investigator: she reads the tape before the market does. Before her
   // turn's draw she peeks at the top card and may send it to the bottom —
@@ -4761,7 +4761,8 @@ const DESIGNS = [
   // Fat Tuesday, then Ash Wednesday: everyone catches something, and pays for
   // it the morning after — half the roll, in Credibility. An Ambiguity: the
   // bigger the party, the bigger the penance.
-  D('mardigras', 'Mardi Gras', 'event', 0, { apparition: true, subtype: 'Ambiguity', text: 'Everyone rolls the die and collects 1 Liquidity for each point rolled' }),
+  // AN OPPORTUNITY (2026-12-18; Michelle: "it only brings good news"): the penance went with Credibility points on 2026-11-23, so nobody pays for the party.
+  D('mardigras', 'Mardi Gras', 'event', 0, { apparition: true, subtype: 'Opportunity', text: 'Everyone rolls the die and collects $10M for each point rolled' }),
   // The Singular80 (2026-11-20): the point past which nothing slows down. On the draw it changes the
   // game for good: every player takes two main actions a turn from then on. An Ambiguity: it helps
   // whoever has more to do with a turn. Its art is a live 3D scene (art/the-singular80.js).
@@ -5078,7 +5079,7 @@ const TRINITY_TEXT = {
   // EUGENE (2026-12-07, twice). "At its sale price" became "at its valuation": the engine counts the valuation, which the market does not move
   // (paperValue). Then, with his move to Devotion: no premium, and an Asset counts a round after it is bought, when it could first be sold
   // (pt3-sim.js: PT3.unicornio, `tellAfter`). It read "at its valuation plus $25M" and counted on the spot.
-  unicornio: "Each unsold Asset counts toward your billion at its target, a round after you buy it.", // "at its valuation" until 2026-12-14 (TARGET) // "In good standing," went on 2026-12-08: in scandal every special ability is off
+  unicornio: "In a bull market, your Growth and Speculative Assets sell for double their target.", // 2026-12-18: was "Each unsold Asset counts toward your billion at its target, a round after you buy it." (cash is the only score) // "at its valuation" until 2026-12-14 (TARGET) // "In good standing," went on 2026-12-08: in scandal every special ability is off
   monje: "When you light a candle, collect $10M.",
   // The Fates and the market (2026-11-24): what these cards print now.
   bull: "A bull market: this round, every Asset's price is $50M higher.", // "…sells for $50M more" until 2026-12-13, here and on the market cards below: the market moves the price, the die makes the offer
@@ -5245,6 +5246,10 @@ PT3.short = { ...(PT3.short || {}), text: 'Bonus play: pin it to an Asset your r
 // moment it was bought won him 61% of his seats and the deck 53% to 54%: Fine Art bought for $50M was $325M on the spot. The wait
 // and the premium at $0 bring him level with the deck's other Traders (PLAYTEST3.md, "Eugene in Devotion").
 PT3.unicornio = { ...(PT3.unicornio || {}), premium: 0, tellAfter: 1, text: 'Each unsold Asset counts toward your billion at its valuation, a round after you buy it' };
+// THE SPECTACLE, NEW (2026-12-18; Michelle: cash is the only score, and Eugene's Assets counting on paper kept raising questions; then "how about the
+// speculative and growth assets sell for double?", and of the trial, pt3-trial-spectacle.mjs, "let's go with that"): in a bull market his Growth and
+// Speculative Assets sell for double their target. Always double: 66.0% against The Octobot; in a bull market only: 55.4% (the others 50 to 55%).
+PT3.unicornio = { ...PT3.unicornio, narrative: false, premium: 0, hype: { mult: 2, bull: true }, text: 'In a bull market, your Growth and Speculative Assets sell for double their target' };
 PT3.anima = { ...(PT3.anima || {}), text: 'To the shrine: light a candle. One of your rival’s Assets waits: it cannot be sold on their next turn', holds: true }; // PURGATORY's second line (2026-12-03, night): `holds`
 for (const k of ['cherub', 'confession']) PT3[k] = { ...(PT3[k] || {}), savingGrace: 0 };
 const byKey = Object.fromEntries(DESIGNS.map((d) => [d.key, { ...d, ...(RETYPE[d.key] || {}), ...(PT3[d.key] || {}) }]));
@@ -5954,7 +5959,14 @@ class Game {
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
   // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
   bonusIf(p, a, m, candle) { if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (candle ? GOD_CANDLE_BONUS : 0) + m; }
-  saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle) + (this.rules.candleSale && p ? p.deeds * this.rules.candleSale : 0); } // CANDLES WORTH MORE (trial, rules.candleSale, $M a lit candle on each sale)
+  saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle) + (this.rules.candleSale && p ? p.deeds * this.rules.candleSale : 0) + this.hypeBonus(p, a); }
+  // EUGENE'S NEW SPECTACLE (trial, 2026-12-18; Michelle: cash is the only score, so his unsold Assets can no longer count on paper; "how about the
+  // speculative and growth assets sell for double?"). `hype` on his design: { mult, risks } sells those kinds for mult times their price;
+  // { flat } adds $M to every sale; { per } adds $M for each other Asset still held. In good standing only, as The Spectacle was.
+  hypeBonus(p, a) { const t = p && p.trader, h = t && t.hype; if (!h || !this.abilityOn(p) || (t.credNow != null && t.credNow < t.cred)) return 0;
+    if (h.bull && !(this.saleBonus() > 0)) return 0; const kind = (h.risks || ['growth', 'speculative']).includes(ASSET_RISK[a.key]);
+    if (h.mult) return kind ? Math.round((h.mult - 1) * this.prosOf(a)) : 0; // double the TARGET (the number at the card's top right); the bull market's own $50M is added once, as for everyone (doubling it too: 58% against The Octobot)
+    if (h.kindFlat) return kind ? h.kindFlat : 0; if (h.flat) return h.flat; if (h.per) return h.per * p.invest.filter((x) => x !== a).length; return 0; } // CANDLES WORTH MORE (trial, rules.candleSale, $M a lit candle on each sale)
   // NEXT ROUND, for this seller and Asset (2026-12-03): what the Market Report lying face up would add or take, as far as it can be
   // read. null when there is none to read; The Holy Roller's roll cannot be read, so she counts as no market. `nextKills`: a bear
   // market next round would liquidate this Asset (the Leveraged Fund), for whoever it would (bearHits).
@@ -6315,7 +6327,7 @@ class Game {
       let roll = this.roll(); p.stats.sellPros++;
       const need = this.gambleNeed(p, a);
       if (roll < need && await this.miracle(p, { kind: 'gamble', name: a.name, roll })) roll = this.roll();
-      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } }
+      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}${this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } }
       else if (a.bust) { p.discard.push(a); this.bank(p, a.bust, `${a.name} — the die shows ${roll}: it runs dry`); }
       else { p.discard.push(a); this.log(`${p.name} sells ${a.name}… the die shows ${roll}: it goes to zero`); }
       this.recycle(p, a); await this.mapDraw(p);
@@ -6324,7 +6336,7 @@ class Game {
     // THE SALE DIE (trial, rules.sellRoll; off): every ordinary sale rolls the d8. `flat`: $M added for each face; `mult`: the
     // price is multiplied (rounded to $5M). The gamble cards keep their own roll.
     let dice = 0; if (wantPros && this.rules.sellRoll) { const T = this.rules.sellRoll, r = a.offer ? a.offer.r : this.roll(); dice = a.offer ? a.offer.dice : T.flat ? T.flat[r - 1] : Math.round((T.mult[r - 1] - 1) * base / 5) * 5; a.offer = null; dice = Math.max(dice, -(base + this.saleBonusFor(p, a))); p.stats.sellLuck = (p.stats.sellLuck || 0) + dice; p.stats.sellRolls = (p.stats.sellRolls || 0) + 1; p.stats.sellSwing = (p.stats.sellSwing || 0) + Math.abs(dice); this.log(`${p.name} rolls ${r} on the sale of ${a.name}: ${dice >= 0 ? '+' : '-'}$${Math.abs(dice)}M${this.sameTurnWhy(p, a)}`); }
-    if (wantPros) { const bonus = this.saleBonusFor(p, a) + dice; const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel(), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
+    if (wantPros) { const bonus = this.saleBonusFor(p, a) + dice; const ok = this.bank(p, Math.max(0, base + bonus), a.name + (a.bloom && base === a.bloom ? ' IN BLOOM' : '') + this.saleLabel() + (this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''), true, !!a.bearProof); if (!ok) { p.invest.push(a); p.stats.sells--; return false; } p.stats.sellPros++; /* banked */ }
     else { this.collect(p, a.cash); p.discard.push(a); p.stats.sellCash++; this.log(`${p.name} sells ${a.name} for ${this.m(a.cash)}`); }
     this.recycle(p, a); await this.mapDraw(p);
     return true;
@@ -6599,7 +6611,7 @@ class Game {
       else this.log(`${U('gato')} rolls ${r} — he only looks at it`); }
     // COMPOUND INTEREST, with its knobs on the design: ciMin (the cash you must hold), ciPay, ciLead (only while you hold more
     // cash than every rival), ciGood (only in good standing).
-    if (this.is(p, 'unicornio') && !p.trader.narrative && p.pros >= (p.trader.ciMin ?? 100) && (!p.trader.ciLead || this.rivals(p).every((r) => p.cash > r.cash)) && (!p.trader.ciGood || p.trader.credNow == null || p.trader.credNow >= p.trader.cred)) {
+    if (this.is(p, 'unicornio') && !p.trader.narrative && !p.trader.hype && p.pros >= (p.trader.ciMin ?? 100) && (!p.trader.ciLead || this.rivals(p).every((r) => p.cash > r.cash)) && (!p.trader.ciGood || p.trader.credNow == null || p.trader.credNow >= p.trader.cred)) {
       this.bank(p, p.trader.ciPay ?? 25, 'Compound Interest');
       if (this.over) {
         if (this.hooks && this.hooks.render) await this.hooks.render();
@@ -6932,7 +6944,7 @@ class GreedyBot {
     // Tea, a Relic and the Lucky Streak included). Until then the bots read the number printed on the Trader. And since a Calamity
     // that Nerve turns away comes back with its price (rules.nerveBack), that share of the price is not spent: added back at the end.
     const nerveOn = (t) => (!t.trader ? 0 : g.rules.botNerve === false ? t.trader.eq || 0 : Math.min(g.rules.die, g.nerveOf(t)));
-    const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
+    const earns = (t) => t.liq + (t.halo ?? 1) * 0.75 + (t.narrative ? (t.premium ?? 50) / 20 : t.hype ? 2.5 : t.key === 'unicornio' ? (t.ciPay ?? 25) / g.rules.rate * 0.8 : 0) + (t.key === 'diablito' ? (t.wager || 0) * 0.5 : 0) + (t.key === 'bot' ? (t.speed || t.draws > 1 ? 2.5 : t.arms !== false ? 1.5 : 0) : 0) + (t.key === 'abuela' ? 1 : 0) + (t.key === 'prospector' ? (t.discount ?? 1) * 0.5 : 0) + (t.bearish ? 1 : 0); // what a Trader brings in a turn, abilities that pay included (so the bot does not trade Eugene away for less)
     const winningFaces = g.odds(p); const hailEV = (winningFaces / HAIL_DIE_SIDES) * 200;
     let s = 0;
     if (a.t === 'play' && a.c.type === 'event' && a.c.played) {
@@ -7068,7 +7080,7 @@ class GreedyBot {
 }
 
 
-const PT3_BUILD = "428a20a949";
+const PT3_BUILD = "738ff8e4cf";
 const PT3NET = (() => {
 // ONLINE PLAY, the shared part (2026-12-17). Step 1 of the build brief ("Playtest 3 online play: build brief"): the replay proof.
 // The server never stores a game. It stores the setup, the seed and the answers the players gave, and rebuilds the game by
@@ -8539,7 +8551,7 @@ const FACES = {
   }
 };
 const TYPE_CLASS = {"trader":"Trader","asset":"Asset","event":"Event","hazard":"Event","remedy":"Artifact","artifact":"Artifact","grace":"Artifact","location":"Artifact"};
-const EVENT_SUBTYPES = {"bull":"Opportunity","moon":"Opportunity","short":"Opportunity","lostsoul":"Opportunity","muertos":"Opportunity","audit":"Opportunity","limit":"Opportunity","inherit":"Opportunity","squeeze":"Opportunity","ponzi":"Opportunity","unlock":"Calamity","bear":"Calamity","hack":"Calamity","infierno":"Calamity","rug":"Calamity","taxman":"Calamity","trap":"Calamity","escandalo":"Calamity","scam":"Calamity","nacimiento":"Opportunity","eighties":"Opportunity","moneda":"Opportunity","semilla":"Opportunity","crash":"Calamity","fall":"Calamity","holyroller":"Ambiguity","fuego":"Opportunity","virtual":"Ambiguity","feast":"Opportunity","techwreck":"Calamity","ballena":"Ambiguity","illuminati":"Opportunity","rueda":"Ambiguity","godcandle":"Opportunity","moralhazard":"Ambiguity","mardigras":"Ambiguity","swan":"Ambiguity","special":"Ambiguity","singular":"Ambiguity"};
+const EVENT_SUBTYPES = {"bull":"Opportunity","moon":"Opportunity","short":"Opportunity","lostsoul":"Opportunity","muertos":"Opportunity","audit":"Opportunity","limit":"Opportunity","inherit":"Opportunity","squeeze":"Opportunity","ponzi":"Opportunity","unlock":"Calamity","bear":"Calamity","hack":"Calamity","infierno":"Calamity","rug":"Calamity","taxman":"Calamity","trap":"Calamity","escandalo":"Calamity","scam":"Calamity","nacimiento":"Opportunity","eighties":"Opportunity","moneda":"Opportunity","semilla":"Opportunity","crash":"Calamity","fall":"Calamity","holyroller":"Ambiguity","fuego":"Opportunity","virtual":"Ambiguity","feast":"Opportunity","techwreck":"Calamity","ballena":"Ambiguity","illuminati":"Opportunity","rueda":"Ambiguity","godcandle":"Opportunity","moralhazard":"Ambiguity","mardigras":"Opportunity","swan":"Ambiguity","special":"Ambiguity","singular":"Ambiguity"};
 
 const $ = (id) => document.getElementById(id);
 new ResizeObserver(() => {
@@ -8931,7 +8943,7 @@ const TRADER_PITCH = {
   prospector: 'Buy Assets cheaply and sell them well.',
   garth: 'Hold through the bad rounds: a bear market pays you more, not less.',
   abuela: 'Lean on the dice: gambles, the vending machine and better odds of her Favor.',
-  unicornio: 'Hold Assets instead of selling them, and have them count anyway.',
+  unicornio: 'Hold Growth and Speculative Assets for a bull market: then they sell for double.', // 2026-12-18 (was: hold Assets and have them count anyway)
   bot: 'Start with eight cards. No soul: Our Lady never appears to it.', // "… and the first turn. No candles, ever." until 2026-12-17
 };
 const attrLines = (d) => { const A = ATTRS[d.key]; return A ? ['logos', 'ethos', 'pathos'].map((k) => `<small title="${esc(attrMeaning(k, A[k]))}">${ATTR_NAME[k]} ${A[k]} · ${ATTR_GLOSS[k]}</small>`).join('') : ''; };
@@ -9258,13 +9270,14 @@ function openSlot(g, me) { return new Promise((res) => { const host = $('overlay
 const BOT_VEND = { ready: 4000, hold: 3200 }; // ms: the most the 3D machine is waited for before the drawn one stands in; the result stays up this long
 function showBotPull(g, p, lp) { return new Promise((res) => { const host = $('overlayHost'); if (!host || !lp) { res(); return; } S.botPullShown = lp; /* showPlay need not tell it again */
   const purse = hasPurse(g), left = purse ? g.coinsLeft(p) : 0, out = lp.out, pick = lp.pick && DRINK_NAMES[lp.pick];
+  const octo = !!(p.trader && p.trader.key === ROSTER.house); // the animated Octobot stands at the machine only for The Octobot (2026-12-18; Michelle: it showed for a friend at the machine)
   const say = g.rules.slot.once && ONCE_DOES[out] ? [DRINK_NAMES[out], onceSay(g, out, false)]
     : ({ eat: ['Nothing.', `It rattles, hums, and keeps ${p.name}’s ${purse ? 'coin' : 'money'}.`], refund: ['Coin return', `${p.name}’s ${purse ? 'coin drops' : 'coins drop'} straight back into the tray.`],
       jackpot: ['JACKPOT', `${coins(g.rules.slot.jackpot)} pours out for ${p.name}.`] })[out] || pullSay(g, lp);
   host.innerHTML = `<div class="overlay vend-ov bot-visit"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="${esc(p.name)} at the vending machine">
     ${VEND_3D ? `<iframe class="vend-3d" src="${VEND_3D_URL}" title="Vending machine"></iframe>` : ''}
     <div class="vend-m"${VEND_3D ? ' hidden' : ''}>${(g.rules.slot.drinks ? VEND_SHELF_ONE.filter((it) => g.rules.slot.drinks[it[0]]) : VEND_SHELF).map((it) => `<span class="vend-can can-${it[0]}" data-art="${it[1]}" style="left:${it[2]}%;bottom:${it[3]}%;width:${it[4]}%"><img src="/TCG/rcana/vending/${it[1]}.webp${VEND_ART_V}" alt="" onerror="this.remove()"></span>`).join('')}<div class="vend-screen">${purse ? '●'.repeat(left + 1) : ''}</div><div class="vend-coins" aria-hidden="true"></div></div>
-    <picture class="bot-vend-mascot" aria-hidden="true">${botMascotSources("(max-width:640px) 45vw, (max-width:1023px) 180px, 380px")}</picture>
+    ${octo ? `<picture class="bot-vend-mascot" aria-hidden="true">${botMascotSources("(max-width:640px) 45vw, (max-width:1023px) 180px, 380px")}</picture>` : ''}
     <div class="vend-attrs spent bot-note"><div class="who">${esc(`${p.name}’s turn · Vending machine`)}</div><div class="line">${esc(`${p.name} puts in ${purse ? 'a coin' : coins(g.rules.slot.stake)}${pick ? ` and presses ${pick}` : ''}.`)}</div><div class="bot-cap" aria-live="polite"><span class="after">${purse ? 'A coin' : coins(g.rules.slot.stake)} in…</span></div></div>
     <button type="button" class="vend-leave primary">Continue</button></div></div>`; // ONE BOX, IN THE TABLE'S STYLE (2026-12-16; Michelle: "let's make it match the style of the other boxes"): the heading, the press and what dropped, as a turn notice has them
   const cap = host.querySelector('.bot-cap'), mach = host.querySelector('.vend-m'), frame = host.querySelector('.vend-3d'), leave = host.querySelector('.vend-leave'); let live3d = false, done = false, started = false, shut = 0, rattle = null;
@@ -9272,7 +9285,7 @@ function showBotPull(g, p, lp) { return new Promise((res) => { const host = $('o
   let characterFrame = 0;
   const placeCharacter = () => {
     characterFrame = 0;
-    if (done || !character.isConnected) return;
+    if (done || !character || !character.isConnected) return;
     const machine = frame?.isConnected && mach.hidden ? frame : mach;
     const box = machine.getBoundingClientRect(), parent = scene.getBoundingClientRect();
     const width = Math.min(380, box.width * .68, box.height * .62 / 1.14), height = width * 1.14;
@@ -9375,6 +9388,7 @@ function priceParts(g, p, a) { const parts = [], printed = (a.perp ? a.pros * 2 
   const m = g.market || 0, mk = g.bonusIf(p, a, m, false);
   if (mk) parts.push([m > 0 ? 'bull market' : mk > 0 ? 'bear market, in its favour' : 'bear market', mk]); else if (m < 0) parts.push(['untouched by the bear market', 0]);
   if (g.fx.godcandle) parts.push(['The God Candle', GOD_CANDLE_BONUS]);
+  { const h = g.hypeBonus ? g.hypeBonus(p, a) : 0; if (h) parts.push(['The Spectacle', h]); } // Eugene's double target in a bull market (2026-12-18)
   const sum = parts.reduce((n, x) => n + x[1], 0); return { parts, par: Math.max(0, sum), sum, market: mk + (g.fx.godcandle ? GOD_CANDLE_BONUS : 0) }; }
 // The pieces in a line, when there is more to say than the printed price: "printed $100M · set +$50M · bull market +$50M".
 function partsLine(pp) { if (pp.parts.length < 2) return ''; return pp.parts.map(([label, v], i) => i === 0 ? `${label} ${usd(v)}` : v ? `${label} ${v > 0 ? '+' : '\u2212'}${usd(Math.abs(v))}` : label).join(' \u00b7 ') + (pp.sum < 0 ? ' (never under nothing)' : ''); }
@@ -9392,6 +9406,7 @@ function holdingNote(g, p, a) { const pp = priceParts(g, p, a), built = partsLin
   if (a.swing && a.bornTurn != null) { const held = g.turnNo - a.bornTurn, n = held < 2 ? 2 - held : held % 2 ? 1 : 0; // FOREX (2026-12-12): rounds to its next peak, 0 at one
     lines.push([n ? `Its rate swings: it peaks in ${n} round${n === 1 ? '' : 's'}, at ${usd(a.swing)}, and on every second round after.` : `At its peak this round. Next round it is back to ${usd(a.pros)}, and at its peak again the round after.`, 'parts']); }
   if (a.grow && a.bornTurn != null) { const per = g.players.length, next = per - ((g.turnNo - a.bornTurn) % per); lines.push([`It grows every ${per === 2 ? 'second' : per === 3 ? 'third' : per + 'th'} round you hold it: next in ${next} round${next === 1 ? '' : 's'}.`, 'parts']); } // GROWTH: the engine's pace (rounds held / players), so the price standing still for a round is explained
+  if (p && p.trader && p.trader.hype && ['growth', 'speculative'].includes(ASSET_RISK[a.key])) lines.push([g.saleBonus() > 0 ? `${p.trader.name}’s Spectacle: a bull market, so it sells for double its target this round.` : `${p.trader.name}’s Spectacle: in a bull market it sells for double its target.`, 'parts']); // 2026-12-18
   if (g.narrative(p)) lines.push([g.told(p, a) ? `Unsold, it counts ${usd(g.paperValue(a) + (p.trader.premium || 0))} toward your billion.` : 'Unsold, it counts toward your billion from next round.', 'parts']); // THE SPECTACLE (2026-12-07): Eugene's Asset counts a round after it is bought (engine: told)
   const sh = shortSay(g, p, a, 'menu'); if (sh) lines.push([sh, 'warn']);
   if (a.waits) lines.push(['It waits in Purgatory: you cannot sell it until your next turn is over.', 'warn']);
@@ -9997,7 +10012,7 @@ $('deal').onclick = async () => {
       if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) { await showTurnCard(g.active); await guideTurn(g); } else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
       if (g.active !== S.me) await sleep(240); },
     onLastPrayer: (p, r) => showLastPrayerResult(p, r), // THE LAST PRAYER (2026-12-13; RULES.lastPrayer)
-    onHailResult: (p, r) => { if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
+    onHailResult: (p, r) => { S.lastHail = { p, r }; if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
     onPull: (p, lp) => p === S.me ? (S.vendHold || null) : S.g && S.g.rules.slot ? showBotPull(S.g, p, lp) : null, // BOT's goes are shown too (2026-12-13) // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
     onPrayer: showPrayer,
     // A VULNERABILITY (2026-12-08). One that a Calamity sets off is said with the play itself (afterSay). One that a Market Report or
@@ -10141,7 +10156,12 @@ function flyCoins(fromEl, toEl, n) {
 }
 const atTraderSeat = card => card.key === 'escandalo' || card.key === 'rug';
 const panelOf = (q) => q === S.me ? document.querySelector('.panel.me') : document.querySelector(`.rivals .panel[data-pidx="${q.idx}"]`);
+// THE NEAREST PLACE THAT CAN BE SEEN (2026-12-18; Michelle: a Calamity "seems to fly by the top corner of their screen and disappear"): a target
+// that is not laid out (an empty Liabilities tray, a hidden seat) measures 0 by 0 at the window's corner, so the card flew there. Its nearest
+// ancestor with a size stands in.
+const laidOut = (el) => { while (el && el !== document.body) { const r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2) return el; el = el.parentElement; } return null; };
 async function flyFace(c, fromEl, toEl) {
+  fromEl = laidOut(fromEl); toEl = laidOut(toEl);
   if (!fromEl || !toEl) return;
   const f = fromEl.getBoundingClientRect(), t = toEl.getBoundingClientRect();
   const d = document.createElement('div'); d.className = 'flyface'; d.appendChild(cardEl(c));
@@ -10615,7 +10635,15 @@ function actionOutcome(p, a, before, result, lines) {
     const effect = lines.filter(line => !line.startsWith('***')).at(-1);
     return effect && !effect.includes(a.c.name) ? `${played}. ${effect}.` : effect || played;
   }
-  if (a.t === 'hail') return `${actor} asked for Our Lady’s Favor${result ? ' and collected ' + usd(banked) : ', and it went unanswered'}.`;
+  if (a.t === 'hail') { // WHAT HER FAVOR DID (2026-12-18; Michelle: "succeeded but i gained nothing: ...collected $0M"): her Favor pays no cash of its own
+    // (rules.favor 'rescue'); it clears Calamities, voids the Shorts on you and pays your long shots in full. Say those, and money only when some came.
+    if (!result) return `${actor} asked for Our Lady’s Favor, and it went unanswered.`;
+    const r = S.lastHail && S.lastHail.p === p ? S.lastHail.r : null, did = [], list = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1);
+    if (r && r.cleared && r.cleared.length) did.push(`cleared ${list(r.cleared)}`);
+    if (r && r.voided && r.voided.length) did.push(`voided ${list(r.voided.map((v) => `${v.by === S.me.name ? 'your' : v.by + '’s'} Short${v.on ? ' on ' + v.on : ''}`))}`);
+    if (r && r.paid && r.paid.length) did.push(`paid ${list(r.paid.map((x) => x.name))} in full, for ${usd(r.paid.reduce((t, x) => t + (x.m || 0), 0))}`);
+    else if (banked > 0) did.push(`paid ${usd(banked)}`);
+    return `${actor} asked for Our Lady’s Favor and she answered${did.length ? ': she ' + (did.length < 2 ? did[0] : did.slice(0, -1).join(', ') + ', and ' + did.at(-1)) : ''}.`; }
   if (a.t === 'lastprayer') return `${actor} threw the Hail Mary${result ? ', and it landed' : ', and it fell short'}.`;
   return lines.filter(line => !line.startsWith('***')).at(-1) || `${actor} finished the action.`;
 }
@@ -11734,14 +11762,17 @@ function render() {
     { // ONE MONEY FIGURE A SEAT (2026-12-02): the cash, and the race to the goal as the bar along the seat's foot
       const el = $(`score-pros-${q.idx}`), race = $(`score-liq-${q.idx}`), worth = g.netWorth(q);
       const paper = worth - q.cash; // The Spectacle: Eugene's unsold Assets count
-      const onPaper = paper > 0 ? ` + ${usd(paper)} on paper` : '', value = usd(q.cash) + onPaper;
+      // THE COUNT TOWARD THE GOAL, BIG (2026-12-18; Michelle: a player passed $1 billion and it did not show at the top): while Assets count on paper
+      // the big figure is the whole of it, cash and paper, under "Worth", and the line under it says how it is made up.
+      const onPaper = paper > 0 ? `${usd(q.cash)} cash + ${usd(paper)} on paper` : '', value = usd(worth) + onPaper;
+      { const dt = el.previousElementSibling; const word = paper > 0 ? 'Worth' : 'Cash'; if (dt && dt.textContent !== word) dt.textContent = word; }
       if (el.textContent !== value) {
         if (el.textContent) {
           el.classList.remove('balance-change');
           void el.offsetWidth;
           el.classList.add('balance-change');
         }
-        el.textContent = usd(q.cash);
+        el.textContent = usd(worth);
         if (onPaper) el.appendChild(Object.assign(document.createElement('small'), { textContent: onPaper }));
       }
       const left = Math.max(0, g.winAt - worth), goal = g.winAt === 1000 ? '$1 billion' : usd(g.winAt);

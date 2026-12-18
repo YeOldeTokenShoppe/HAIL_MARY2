@@ -1317,7 +1317,7 @@ body:has(.awaiting-deal) #gameBar h1{margin-right:auto;font-size:clamp(.95rem,1.
 .scoreboard:not(.matchup) .score-seat dl{align-items:baseline;flex-wrap:wrap;justify-content:flex-end;gap:0 clamp(.5rem,1.5vw,1.4rem)}
 .scoreboard:not(.matchup) .score-seat dl>div{display:flex;align-items:baseline;gap:.4rem}
 .scoreboard:not(.matchup) .score-seat dd{font-size:clamp(1.3rem,2vw,1.75rem);line-height:1.1}
-.score-seat dd small{font:600 .75rem/1.2 var(--body);color:var(--paper)}
+.score-seat dd small{display:block;font:600 .72rem/1.15 var(--body);color:var(--paper);white-space:nowrap;opacity:.85} /* how a Worth is made up, cash and paper: a line under the figure (2026-12-18) */
 .report-row .fates-zone{padding-block:.2rem}
 .fates-zone :is(.fates-now,.fates-next) button{width:1.6rem}
 .vend-chip{padding-block:.15rem}
@@ -3873,7 +3873,7 @@ const TRADER_PITCH = {
   prospector: 'Buy Assets cheaply and sell them well.',
   garth: 'Hold through the bad rounds: a bear market pays you more, not less.',
   abuela: 'Lean on the dice: gambles, the vending machine and better odds of her Favor.',
-  unicornio: 'Hold Assets instead of selling them, and have them count anyway.',
+  unicornio: 'Hold Growth and Speculative Assets for a bull market: then they sell for double.', // 2026-12-18 (was: hold Assets and have them count anyway)
   bot: 'Start with eight cards. No soul: Our Lady never appears to it.', // "… and the first turn. No candles, ever." until 2026-12-17
 };
 const attrLines = (d) => { const A = ATTRS[d.key]; return A ? ['logos', 'ethos', 'pathos'].map((k) => `<small title="${esc(attrMeaning(k, A[k]))}">${ATTR_NAME[k]} ${A[k]} · ${ATTR_GLOSS[k]}</small>`).join('') : ''; };
@@ -4200,13 +4200,14 @@ function openSlot(g, me) { return new Promise((res) => { const host = $('overlay
 const BOT_VEND = { ready: 4000, hold: 3200 }; // ms: the most the 3D machine is waited for before the drawn one stands in; the result stays up this long
 function showBotPull(g, p, lp) { return new Promise((res) => { const host = $('overlayHost'); if (!host || !lp) { res(); return; } S.botPullShown = lp; /* showPlay need not tell it again */
   const purse = hasPurse(g), left = purse ? g.coinsLeft(p) : 0, out = lp.out, pick = lp.pick && DRINK_NAMES[lp.pick];
+  const octo = !!(p.trader && p.trader.key === ROSTER.house); // the animated Octobot stands at the machine only for The Octobot (2026-12-18; Michelle: it showed for a friend at the machine)
   const say = g.rules.slot.once && ONCE_DOES[out] ? [DRINK_NAMES[out], onceSay(g, out, false)]
     : ({ eat: ['Nothing.', `It rattles, hums, and keeps ${p.name}’s ${purse ? 'coin' : 'money'}.`], refund: ['Coin return', `${p.name}’s ${purse ? 'coin drops' : 'coins drop'} straight back into the tray.`],
       jackpot: ['JACKPOT', `${coins(g.rules.slot.jackpot)} pours out for ${p.name}.`] })[out] || pullSay(g, lp);
   host.innerHTML = `<div class="overlay vend-ov bot-visit"><div class="vend${VEND_3D ? ' is3d' : ''}" role="dialog" aria-label="${esc(p.name)} at the vending machine">
     ${VEND_3D ? `<iframe class="vend-3d" src="${VEND_3D_URL}" title="Vending machine"></iframe>` : ''}
     <div class="vend-m"${VEND_3D ? ' hidden' : ''}>${(g.rules.slot.drinks ? VEND_SHELF_ONE.filter((it) => g.rules.slot.drinks[it[0]]) : VEND_SHELF).map((it) => `<span class="vend-can can-${it[0]}" data-art="${it[1]}" style="left:${it[2]}%;bottom:${it[3]}%;width:${it[4]}%"><img src="/TCG/rcana/vending/${it[1]}.webp${VEND_ART_V}" alt="" onerror="this.remove()"></span>`).join('')}<div class="vend-screen">${purse ? '●'.repeat(left + 1) : ''}</div><div class="vend-coins" aria-hidden="true"></div></div>
-    <picture class="bot-vend-mascot" aria-hidden="true">${botMascotSources("(max-width:640px) 45vw, (max-width:1023px) 180px, 380px")}</picture>
+    ${octo ? `<picture class="bot-vend-mascot" aria-hidden="true">${botMascotSources("(max-width:640px) 45vw, (max-width:1023px) 180px, 380px")}</picture>` : ''}
     <div class="vend-attrs spent bot-note"><div class="who">${esc(`${p.name}’s turn · Vending machine`)}</div><div class="line">${esc(`${p.name} puts in ${purse ? 'a coin' : coins(g.rules.slot.stake)}${pick ? ` and presses ${pick}` : ''}.`)}</div><div class="bot-cap" aria-live="polite"><span class="after">${purse ? 'A coin' : coins(g.rules.slot.stake)} in…</span></div></div>
     <button type="button" class="vend-leave primary">Continue</button></div></div>`; // ONE BOX, IN THE TABLE'S STYLE (2026-12-16; Michelle: "let's make it match the style of the other boxes"): the heading, the press and what dropped, as a turn notice has them
   const cap = host.querySelector('.bot-cap'), mach = host.querySelector('.vend-m'), frame = host.querySelector('.vend-3d'), leave = host.querySelector('.vend-leave'); let live3d = false, done = false, started = false, shut = 0, rattle = null;
@@ -4214,7 +4215,7 @@ function showBotPull(g, p, lp) { return new Promise((res) => { const host = $('o
   let characterFrame = 0;
   const placeCharacter = () => {
     characterFrame = 0;
-    if (done || !character.isConnected) return;
+    if (done || !character || !character.isConnected) return;
     const machine = frame?.isConnected && mach.hidden ? frame : mach;
     const box = machine.getBoundingClientRect(), parent = scene.getBoundingClientRect();
     const width = Math.min(380, box.width * .68, box.height * .62 / 1.14), height = width * 1.14;
@@ -4317,6 +4318,7 @@ function priceParts(g, p, a) { const parts = [], printed = (a.perp ? a.pros * 2 
   const m = g.market || 0, mk = g.bonusIf(p, a, m, false);
   if (mk) parts.push([m > 0 ? 'bull market' : mk > 0 ? 'bear market, in its favour' : 'bear market', mk]); else if (m < 0) parts.push(['untouched by the bear market', 0]);
   if (g.fx.godcandle) parts.push(['The God Candle', GOD_CANDLE_BONUS]);
+  { const h = g.hypeBonus ? g.hypeBonus(p, a) : 0; if (h) parts.push(['The Spectacle', h]); } // Eugene's double target in a bull market (2026-12-18)
   const sum = parts.reduce((n, x) => n + x[1], 0); return { parts, par: Math.max(0, sum), sum, market: mk + (g.fx.godcandle ? GOD_CANDLE_BONUS : 0) }; }
 // The pieces in a line, when there is more to say than the printed price: "printed $100M · set +$50M · bull market +$50M".
 function partsLine(pp) { if (pp.parts.length < 2) return ''; return pp.parts.map(([label, v], i) => i === 0 ? `${label} ${usd(v)}` : v ? `${label} ${v > 0 ? '+' : '\u2212'}${usd(Math.abs(v))}` : label).join(' \u00b7 ') + (pp.sum < 0 ? ' (never under nothing)' : ''); }
@@ -4334,6 +4336,7 @@ function holdingNote(g, p, a) { const pp = priceParts(g, p, a), built = partsLin
   if (a.swing && a.bornTurn != null) { const held = g.turnNo - a.bornTurn, n = held < 2 ? 2 - held : held % 2 ? 1 : 0; // FOREX (2026-12-12): rounds to its next peak, 0 at one
     lines.push([n ? `Its rate swings: it peaks in ${n} round${n === 1 ? '' : 's'}, at ${usd(a.swing)}, and on every second round after.` : `At its peak this round. Next round it is back to ${usd(a.pros)}, and at its peak again the round after.`, 'parts']); }
   if (a.grow && a.bornTurn != null) { const per = g.players.length, next = per - ((g.turnNo - a.bornTurn) % per); lines.push([`It grows every ${per === 2 ? 'second' : per === 3 ? 'third' : per + 'th'} round you hold it: next in ${next} round${next === 1 ? '' : 's'}.`, 'parts']); } // GROWTH: the engine's pace (rounds held / players), so the price standing still for a round is explained
+  if (p && p.trader && p.trader.hype && ['growth', 'speculative'].includes(ASSET_RISK[a.key])) lines.push([g.saleBonus() > 0 ? `${p.trader.name}’s Spectacle: a bull market, so it sells for double its target this round.` : `${p.trader.name}’s Spectacle: in a bull market it sells for double its target.`, 'parts']); // 2026-12-18
   if (g.narrative(p)) lines.push([g.told(p, a) ? `Unsold, it counts ${usd(g.paperValue(a) + (p.trader.premium || 0))} toward your billion.` : 'Unsold, it counts toward your billion from next round.', 'parts']); // THE SPECTACLE (2026-12-07): Eugene's Asset counts a round after it is bought (engine: told)
   const sh = shortSay(g, p, a, 'menu'); if (sh) lines.push([sh, 'warn']);
   if (a.waits) lines.push(['It waits in Purgatory: you cannot sell it until your next turn is over.', 'warn']);
@@ -4939,7 +4942,7 @@ $('deal').onclick = async () => {
       if (S.running && S.dealt && g.active && g.active !== S.lastActive) { const was = S.lastActive; S.lastActive = g.active; if (g.active !== S.me) { await showTurnCard(g.active); await guideTurn(g); } else if (was && was !== S.me) feedTurn(g, was); } // your turn begins: the news line is the rival's turn, in brief
       if (g.active !== S.me) await sleep(240); },
     onLastPrayer: (p, r) => showLastPrayerResult(p, r), // THE LAST PRAYER (2026-12-13; RULES.lastPrayer)
-    onHailResult: (p, r) => { if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
+    onHailResult: (p, r) => { S.lastHail = { p, r }; if (GUIDE.on && p === S.me) GUIDE.hail = r.ok ? 'ok' : 'miss'; return showHailResult(p, r); },
     onPull: (p, lp) => p === S.me ? (S.vendHold || null) : S.g && S.g.rules.slot ? showBotPull(S.g, p, lp) : null, // BOT's goes are shown too (2026-12-13) // the game waits at the machine until its window is closed (2026-11-30: a pull as the last thing in a turn let the next Fate turn over the top of it)
     onPrayer: showPrayer,
     // A VULNERABILITY (2026-12-08). One that a Calamity sets off is said with the play itself (afterSay). One that a Market Report or
@@ -5083,7 +5086,12 @@ function flyCoins(fromEl, toEl, n) {
 }
 const atTraderSeat = card => card.key === 'escandalo' || card.key === 'rug';
 const panelOf = (q) => q === S.me ? document.querySelector('.panel.me') : document.querySelector(`.rivals .panel[data-pidx="${q.idx}"]`);
+// THE NEAREST PLACE THAT CAN BE SEEN (2026-12-18; Michelle: a Calamity "seems to fly by the top corner of their screen and disappear"): a target
+// that is not laid out (an empty Liabilities tray, a hidden seat) measures 0 by 0 at the window's corner, so the card flew there. Its nearest
+// ancestor with a size stands in.
+const laidOut = (el) => { while (el && el !== document.body) { const r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2) return el; el = el.parentElement; } return null; };
 async function flyFace(c, fromEl, toEl) {
+  fromEl = laidOut(fromEl); toEl = laidOut(toEl);
   if (!fromEl || !toEl) return;
   const f = fromEl.getBoundingClientRect(), t = toEl.getBoundingClientRect();
   const d = document.createElement('div'); d.className = 'flyface'; d.appendChild(cardEl(c));
@@ -5557,7 +5565,15 @@ function actionOutcome(p, a, before, result, lines) {
     const effect = lines.filter(line => !line.startsWith('***')).at(-1);
     return effect && !effect.includes(a.c.name) ? `${played}. ${effect}.` : effect || played;
   }
-  if (a.t === 'hail') return `${actor} asked for Our Lady’s Favor${result ? ' and collected ' + usd(banked) : ', and it went unanswered'}.`;
+  if (a.t === 'hail') { // WHAT HER FAVOR DID (2026-12-18; Michelle: "succeeded but i gained nothing: ...collected $0M"): her Favor pays no cash of its own
+    // (rules.favor 'rescue'); it clears Calamities, voids the Shorts on you and pays your long shots in full. Say those, and money only when some came.
+    if (!result) return `${actor} asked for Our Lady’s Favor, and it went unanswered.`;
+    const r = S.lastHail && S.lastHail.p === p ? S.lastHail.r : null, did = [], list = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1);
+    if (r && r.cleared && r.cleared.length) did.push(`cleared ${list(r.cleared)}`);
+    if (r && r.voided && r.voided.length) did.push(`voided ${list(r.voided.map((v) => `${v.by === S.me.name ? 'your' : v.by + '’s'} Short${v.on ? ' on ' + v.on : ''}`))}`);
+    if (r && r.paid && r.paid.length) did.push(`paid ${list(r.paid.map((x) => x.name))} in full, for ${usd(r.paid.reduce((t, x) => t + (x.m || 0), 0))}`);
+    else if (banked > 0) did.push(`paid ${usd(banked)}`);
+    return `${actor} asked for Our Lady’s Favor and she answered${did.length ? ': she ' + (did.length < 2 ? did[0] : did.slice(0, -1).join(', ') + ', and ' + did.at(-1)) : ''}.`; }
   if (a.t === 'lastprayer') return `${actor} threw the Hail Mary${result ? ', and it landed' : ', and it fell short'}.`;
   return lines.filter(line => !line.startsWith('***')).at(-1) || `${actor} finished the action.`;
 }
@@ -6676,14 +6692,17 @@ function render() {
     { // ONE MONEY FIGURE A SEAT (2026-12-02): the cash, and the race to the goal as the bar along the seat's foot
       const el = $(`score-pros-${q.idx}`), race = $(`score-liq-${q.idx}`), worth = g.netWorth(q);
       const paper = worth - q.cash; // The Spectacle: Eugene's unsold Assets count
-      const onPaper = paper > 0 ? ` + ${usd(paper)} on paper` : '', value = usd(q.cash) + onPaper;
+      // THE COUNT TOWARD THE GOAL, BIG (2026-12-18; Michelle: a player passed $1 billion and it did not show at the top): while Assets count on paper
+      // the big figure is the whole of it, cash and paper, under "Worth", and the line under it says how it is made up.
+      const onPaper = paper > 0 ? `${usd(q.cash)} cash + ${usd(paper)} on paper` : '', value = usd(worth) + onPaper;
+      { const dt = el.previousElementSibling; const word = paper > 0 ? 'Worth' : 'Cash'; if (dt && dt.textContent !== word) dt.textContent = word; }
       if (el.textContent !== value) {
         if (el.textContent) {
           el.classList.remove('balance-change');
           void el.offsetWidth;
           el.classList.add('balance-change');
         }
-        el.textContent = usd(q.cash);
+        el.textContent = usd(worth);
         if (onPaper) el.appendChild(Object.assign(document.createElement('small'), { textContent: onPaper }));
       }
       const left = Math.max(0, g.winAt - worth), goal = g.winAt === 1000 ? '$1 billion' : usd(g.winAt);
