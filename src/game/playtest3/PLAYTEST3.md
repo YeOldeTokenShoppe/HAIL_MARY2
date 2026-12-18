@@ -3279,3 +3279,35 @@ Michelle, of the trial above: "please build the gentle deeds version plus the pi
 **Wanted** (`binderPin`, `binderDeal`). Up to three cards the binder lacks can be pinned from the card's "how to collect" panel (not a Trader, not a Market Report). In the General shuffle each is dealt to your side: it changes places with a card of your deck, by the game's seed. A note at the deal names them. Not in the guided first game, nor with a starter deck. A collected card is unpinned. The binder has a Wanted filter.
 **The record.** `seen` and `pins` are new keys in the same record (v 1). A binder filled under the first rule keeps every card. The award "Diversified" now reads "Collect every Asset."
 **Checked.** The binder's own code run headless against the engine, a bot in the player's seat, 60 careers of 40 games: 22.2 cards after game 1, 49.5 after 3, 64.8 after 5, 81.3 after 10, full at game 24 (median); with three pins kept up, full at game 22, every pinned card on the player's side at every deal, the decks 29 and 28 cards as dealt. In the browser (127.0.0.1, a binder of its own, removed after): an old record loads, the hints read by kind, a pin shows on the pocket and in the filter, and the deal's note names the pinned card. Not played through by hand to a bell.
+
+## Built: the opening roll's window, tidied (2026-12-17)
+
+Michelle, of the guided first game's opening roll: "can we make this coaching modal look more polished and professional?" Table only (`showPrayer()` and the CSS block headed THE OPENING ROLL, TIDIED at the end of the style sheet in `pt3-table.src.html`); no rule, card or Coach line changed. The window has a class of its own (`.opening-roll`), so the Favor's, the Hail Mary's and the Trader's windows are as they were, but for the die's drawing.
+- **Said once.** In the guided game the Coach gives the instruction, so "Roll the die. Highest number goes first." is not printed under the title as well. Without the Coach it is still there.
+- **No empty place.** The result's two lines used to keep their height before the dice were thrown, which left a gap above the button. They take no room until the first throw (`.pre-roll`), then fade in.
+- **The dice.** Each sits in a panel with its player's name; a "?" until thrown. The winner's panel and die are lit and the other dimmed (`figure.won` / `.lost`); it used to light both dice when you led and neither when BOT did. `d8Art` (every die window) has four shaded faces and a lit edge.
+- **The rest.** A small-capitals line above the title, a hairline under it, an inner frame, a wider gold button, and the Coach's bubble without the heavy left bar.
+- **A phone on its side** keeps the dice on the left; its own sizes are in the block.
+
+**Checked** as still pictures of the window's markup with the table's style sheet (guided and not; before the roll, a win, a loss, a tie) at 1500x800, 390x844, 844x390 and 667x300. Not played through in the browser.
+
+## Built: the Coach's lesson panel (2026-12-17)
+
+Michelle, after the opening roll's window, of the panels that follow it: "all 6 - maximum improvement!" Table only (`guideNotice()`, `GUIDE_INTRO`, `GUIDE_RICH`, `guideLine24()` and the CSS block headed THE COACH'S LESSON PANEL in `pt3-table.src.html`); no rule, card, line or recording changed. Every notice that waits for Continue has the class `.coach-lesson`.
+- **One family.** The opening roll's frame, gradient and gold button; "Coach Virgil" and his face in a head row; Continue at the foot, on the right. The panel is one width (38rem) whatever the line's length, so it does not jump between steps.
+- **Counted.** The opening four (lines 23, 24, 25, 5) show four pips and "2 of 4". A notice on its own (26, 19, 22) shows none.
+- **Line 24, two-up.** Blue Chip on the left, larger (13.5rem; it was 11.5rem under the words), the words on the right: the first sentence as a heading, then three rows (a gold coin for the cost, a green pennant for the target, the two arrows for the market), then "Tap any card to read it large." as a footnote. The words and their order are the line's and the recording's: `guideLine24()` repeats `GUIDE_LINES[24]`, so change them together.
+- **Lit together.** As a ring lights on the card (`guideCues`, unchanged) its row lights and the others dim; when he has finished the rings stay at .9 (they went to .55 and were hard to see).
+- **Calmer type.** 1.02rem at 1.5 in the panel (the table's body size before).
+- **Phones.** Upright: the card and the heading side by side, the rows the panel's width. On its side: the card's width follows the window's height.
+
+**Checked** as still pictures of the panel's markup with the table's style sheet: lines 23, 24 (before he speaks, and mid-line with a row lit), 26 and 22 with its note at 1500x800; 24 and 23 at 390x844; 24 at 844x390. Line 25 (the three kinds) was not pictured: it keeps its own layout inside the new panel. Not played through in the browser, and the lighting was not checked against the recording.
+
+## Built: one look for the Coach on the table (2026-12-17)
+
+Michelle: "There is style change to a light green box, about midway through the tutorial. The change seems a bit disjointed." The light box was the spotlight's (2026-12-04) and every new line's (2026-12-13): the bubble turned pale green with dark words. It is dark now, of the lesson panel's family, and a new line or the spotlight turns its frame teal with a glow instead. CSS only (the block headed ONE LOOK FOR THE COACH at the end of the style sheet in `pt3-table.src.html`; the three pale-green rules under THE SPOTLIGHT are gone); `guideSay()`, the darkened table and its holes are untouched.
+- "Coach Virgil" stands above his words (`#coachTxt::before`); the "Coach" under his face is not shown in the guided game.
+- "Skip the guide" is small, at the top right of the bubble; Continue, where a line has one, is the gold button.
+
+**Checked** as still pictures of the bubble's markup with the table's style sheet, at 1100 and 390 wide: at rest, with a new line, and in the spotlight's state. **Not checked: the real table**, on a phone above all, where the bright box was first asked for: whether the dark bubble is plain enough against the darkened table, and the calm phone's layout.
+

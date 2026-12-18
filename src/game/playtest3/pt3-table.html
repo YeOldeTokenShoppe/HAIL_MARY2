@@ -2622,9 +2622,7 @@ body[data-guide-line="29"] div:has(> #score-mir-0){position:relative;z-index:5;b
 #guideDim>i{position:absolute;box-sizing:border-box;pointer-events:none;box-shadow:0 0 0 2px var(--teal),0 0 1.1rem .3rem #4fc3a1a6}
 #guideDim>i.tap{animation:guide-beacon 1.4s ease-out infinite}
 @keyframes guide-beacon{0%{box-shadow:0 0 0 2px var(--teal),0 0 0 0 #4fc3a1d9,0 0 1rem .25rem #4fc3a1a6}100%{box-shadow:0 0 0 2px var(--teal),0 0 0 1.1rem #4fc3a100,0 0 1rem .25rem #4fc3a1a6}}
-body #board.guided:is(.spot,.coach-new).duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){background:#eafff6;border-color:#8ff0d4}
-body #board.guided:is(.spot,.coach-new).duel:not(.awaiting-deal) .panel.me #coachTxt strong{color:#06231f}
-#board.guided:is(.spot,.coach-new) .guide-skip,body #board.guided:is(.spot,.coach-new).duel:not(.awaiting-deal) .panel.me #coach .coach-id{color:#0d6b58}
+/* the pale green bubble went 2026-12-17: see ONE LOOK FOR THE COACH, at the end of the sheet */
 /* EVERY NEW LINE IN THE LIGHT (2026-12-13). Michelle: "on the player's second turn, after the market card has been revealed, the coach
    and coach's dialog box is not highlighted as it was in the first round. Let's keep it highlighted when coach has something new to
    say, throughout the tutorial." The table still darkens only at the first of each kind of tap (GUIDE_SPOT); but every new line of
@@ -2998,6 +2996,112 @@ body.calm #board.duel:not(.awaiting-deal) .panel.me .holdings-row :is(.folio,.re
 }
 
 
+/* THE OPENING ROLL, TIDIED (2026-12-17, Michelle: "more polished and professional"). Its own class (.opening-roll) so the Favor's,
+   the Hail Mary's and the Trader's windows are as they were. Before the dice are thrown (.pre-roll) the result's place is not kept
+   empty; in the guided game the Coach gives the instruction, so the window does not say it a second time. */
+.hail-reveal.opening-roll{width:min(27rem,94vw);padding:1.5rem 1.6rem 1.6rem;box-shadow:inset 0 0 0 .28rem #241a35,inset 0 0 0 calc(.28rem + 1px) #ac874b47,0 24px 80px #0a0714e6}
+.opening-roll>small{display:block;font-size:.7rem;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;color:#c9b48a}
+.opening-roll h2{margin:.3rem 0 0;font:600 1.9rem/1.1 var(--body);letter-spacing:.005em}
+.opening-roll h2::after{content:"";display:block;width:7rem;height:1px;margin:.7rem auto 0;background:linear-gradient(90deg,#f2c76000,#f2c760b3,#f2c76000)}
+.opening-roll .hail-target{margin:.7rem 0 0;font-size:1rem;line-height:1.35}
+.opening-roll:has(>.guide-say) .hail-target{display:none}
+.opening-roll .roll-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1.1rem 0 0}
+.opening-roll .roll-duo figure{margin:0;padding:.9rem .5rem .7rem;border:1px solid #f7eacd1f;border-radius:.8rem;background:linear-gradient(180deg,#ffffff0d,#ffffff05);transition:opacity .35s,border-color .35s,box-shadow .35s}
+.opening-roll .roll-duo .hail-die{width:min(6.2rem,100%);margin:0 auto;filter:drop-shadow(0 .35rem .45rem #0b0714a6)}
+.opening-roll .roll-duo figcaption{margin-top:.6rem;font-size:.74rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d9c9a6}
+.opening-roll .hail-die span:empty::before{content:"?";opacity:.3}
+.opening-roll.answered .hail-die{filter:drop-shadow(0 .35rem .45rem #0b0714a6)} /* the glow is the winner's alone now (.won), not both dice when you lead */
+.opening-roll .roll-duo figure.won{border-color:#f2c760b3;box-shadow:0 0 0 1px #f2c76040,0 0 1.4rem #f2b74238}
+.opening-roll .roll-duo figure.won .hail-die{filter:drop-shadow(0 0 .7rem #f2b742a6)}
+.opening-roll .roll-duo figure.won figcaption{color:#f2c760}
+.opening-roll .roll-duo figure.lost{opacity:.55}
+.opening-roll>div[aria-live]{margin-top:1rem}
+.opening-roll.pre-roll>div[aria-live]{display:none}
+.opening-roll strong{display:block;font-size:1.35rem;line-height:1.2;color:#fff0c8}
+.opening-roll .hail-detail{margin:.3rem 0 0;font-size:.95rem;line-height:1.4;color:#d9c9a6;text-wrap:balance}
+.opening-roll>button.primary{min-width:11rem;margin-top:1.2rem;padding:.65rem 1.6rem;font-size:1.05rem;border-radius:.6rem;background:linear-gradient(180deg,#f4d072,#e0ae3f);border-color:#f6d98a;box-shadow:inset 0 1px 0 #fff6,0 .35rem .9rem #0a071480}
+.opening-roll>button.primary:hover{filter:brightness(1.06)}
+.opening-roll>button.primary:focus-visible{outline:2px solid #fff0c8;outline-offset:3px}
+.opening-roll>.guide-say{margin:0 0 1.1rem;padding:.55rem .85rem .55rem .55rem;gap:.8rem;border:1px solid #4fc3a166;border-radius:.8rem;background:linear-gradient(180deg,#143b3d,#0e2a2f);font-size:1rem;line-height:1.35;box-shadow:inset 0 1px 0 #ffffff12}
+@media (prefers-reduced-motion:no-preference){.opening-roll:not(.pre-roll)>div[aria-live]{animation:roll-told .35s ease-out both}}
+@keyframes roll-told{from{opacity:0;transform:translateY(.3rem)}}
+.opening-roll>small{text-wrap:balance}
+@media (min-width:40.001rem) and (max-width:63.999rem) and (max-height:43.74rem), (max-width:40rem) and (min-aspect-ratio:3/2){ /* a phone on its side: the dice on the left, as the other dice windows have them */
+ .hail-reveal.opening-roll[open]{padding:.7rem 1.1rem;gap:0 1.1rem}
+ .opening-roll .roll-duo{grid-template-columns:repeat(2,5.2rem);gap:.5rem;margin:0}
+ .opening-roll .roll-duo figure{padding:.6rem .3rem .5rem}
+ .opening-roll .roll-duo .hail-die{width:4.2rem;font-size:1.8rem}
+ .opening-roll>.guide-say{margin-bottom:.5rem;padding:.35rem .7rem .35rem .4rem}
+ .opening-roll>.guide-say .coach-portrait{width:2.8rem;height:2.8rem}
+ .opening-roll h2{font-size:1.5rem}.opening-roll h2::after{margin-top:.4rem}
+ .opening-roll>div[aria-live]{margin-top:.5rem}
+ .opening-roll>button.primary{justify-self:center;margin-top:.7rem;padding:.5rem 1.6rem}
+}
+/* THE COACH'S LESSON PANEL (2026-12-17, Michelle: "all 6 - maximum improvement"). A notice that waits for Continue (guideNotice) is a panel
+   of the opening roll's family: the same frame and gold button, his name and face in a head row with the count of the opening four
+   (23, 24, 25, 5) beside them, calmer type. Line 24 stands two-up: the card on the left, larger, and its words on the right as three
+   rows, each with the mark it speaks of, lit with the card's rings as he says them (.cl-legend; the words and their order are the
+   recording's). */
+.playbanner.coach-lesson{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;align-items:stretch;width:min(38rem,calc(100vw - 32px));max-width:none;padding:1.15rem 1.35rem 1.25rem;color:#f7eacd;background:radial-gradient(ellipse at 50% 30%,#3d2b47,#231934 75%);border:1px solid #ac874b;border-radius:16px;box-shadow:inset 0 0 0 .28rem #241a35,inset 0 0 0 calc(.28rem + 1px) #ac874b47,0 24px 80px #0a0714e6}
+.coach-lesson .cl-head{display:flex;align-items:center;gap:.7rem;padding-bottom:.75rem;border-bottom:1px solid #f7eacd1f}
+.playbanner.coach-lesson .cl-head .coach-portrait{width:3rem;height:3rem}
+.playbanner.coach-lesson .cl-head .who{font:400 1rem/1.1 var(--display);letter-spacing:.02em;color:var(--teal)}
+.coach-lesson .cl-pips{display:flex;align-items:center;gap:.35rem;margin-left:auto;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#c9b48a}
+.coach-lesson .cl-pips i{width:.45rem;height:.45rem;border-radius:50%;border:1px solid #c9b48a99}
+.coach-lesson .cl-pips i.on{background:#f2c760;border-color:#f2c760}
+.coach-lesson .cl-pips i.now{box-shadow:0 0 0 .15rem #f2c76040}
+.coach-lesson .cl-pips span{margin-left:.35rem}
+.playbanner.coach-lesson .what{display:block;font-size:1.02rem;line-height:1.5;text-wrap:pretty}
+.coach-lesson .what p{margin:0}
+.coach-lesson .cl-foot{display:flex;justify-content:flex-end}
+.playbanner.coach-lesson .cl-foot button.primary{min-width:9.5rem;margin:0;padding:.6rem 1.5rem;font-size:1.02rem;border-radius:.6rem;background:linear-gradient(180deg,#f4d072,#e0ae3f);border-color:#f6d98a;box-shadow:inset 0 1px 0 #fff6,0 .35rem .9rem #0a071480}
+.playbanner.coach-lesson .cl-foot button.primary:hover{filter:brightness(1.06)}
+.playbanner.coach-lesson .cl-foot button.primary:focus-visible{outline:2px solid #fff0c8;outline-offset:3px}
+.playbanner.coach-lesson.two-up .what{display:grid;grid-template-columns:min(13.5rem,36%,max(6rem,calc((100dvh - 15rem) * .72))) minmax(0,1fr);gap:1.3rem;align-items:center}
+.coach-lesson .cl-fig .guide-card{width:100%;max-width:none;margin:0}
+.coach-lesson .guide-card .cue.done{opacity:.9} /* his rings and labels stay readable once he has finished (they faded to .55) */
+.coach-lesson .cl-lead{font-size:1.2rem;font-weight:600;line-height:1.25;color:#fff0c8}
+.coach-lesson .cl-legend{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.5rem}
+.coach-lesson .cl-legend li{display:grid;grid-template-columns:1.9rem minmax(0,1fr);gap:.7rem;align-items:start;padding:.5rem .65rem;border:1px solid #f7eacd1f;border-radius:.6rem;background:#ffffff08;line-height:1.35;transition:opacity .25s,border-color .25s,background-color .25s}
+.coach-lesson .cl-legend b{font-weight:600;color:#fff0c8}
+.coach-lesson .cl-legend b.cost{color:#f2c760}.coach-lesson .cl-legend b.target{color:#8fd6a0}
+.coach-lesson .cl-key{width:1.9rem;height:1.9rem;margin-top:.05rem}
+.coach-lesson:has(.guide-card .cue.on) .cl-legend li{opacity:.5}
+.coach-lesson:has([data-cue="cost"].on) .cl-legend li[data-k="cost"],.coach-lesson:has([data-cue="target"].on) .cl-legend li[data-k="target"],.coach-lesson:has([data-cue="market"].on) .cl-legend li[data-k="market"]{opacity:1;border-color:#f2c76099;background:#f2c76014}
+.coach-lesson .cl-tip{display:flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.88rem;font-style:italic;color:#c9b48a}
+.coach-lesson .cl-tip svg{flex:none;width:1rem;height:1rem}
+@media (max-width:40rem){
+ .playbanner.coach-lesson{gap:.65rem;padding:.9rem 1rem 1rem}
+ .coach-lesson .cl-head{padding-bottom:.6rem}
+ .playbanner.coach-lesson .what{font-size:.95rem;line-height:1.45}
+ .playbanner.coach-lesson.two-up .what{grid-template-columns:min(8.5rem,38%) minmax(0,1fr);gap:0 .9rem} /* an upright phone: the card and the first sentence side by side, the three rows the panel's width below */
+ .coach-lesson.two-up .cl-copy{display:contents}.coach-lesson.two-up .cl-legend,.coach-lesson.two-up .cl-tip{grid-column:1/-1}
+ .coach-lesson .cl-lead{font-size:1.08rem}
+ .coach-lesson .cl-legend{margin-top:.55rem;gap:.4rem}.coach-lesson .cl-legend li{padding:.4rem .55rem;gap:.55rem;grid-template-columns:1.6rem minmax(0,1fr)}
+ .coach-lesson .cl-key{width:1.6rem;height:1.6rem}
+ .coach-lesson .cl-tip{margin-top:.55rem}
+}
+@media (min-width:40.001rem) and (max-height:26rem){ /* a phone on its side */
+ .playbanner.coach-lesson{gap:.5rem;padding:.7rem 1rem .8rem}.coach-lesson .cl-head{padding-bottom:.45rem}.playbanner.coach-lesson .cl-head .coach-portrait{width:2.2rem;height:2.2rem}
+ .playbanner.coach-lesson .what{font-size:.92rem;line-height:1.4}.coach-lesson .cl-lead{font-size:1.02rem}
+ .coach-lesson .cl-legend{margin-top:.4rem;gap:.3rem}.coach-lesson .cl-legend li{padding:.28rem .5rem}.coach-lesson .cl-tip{margin-top:.4rem}
+ .playbanner.coach-lesson .cl-foot button.primary{padding:.4rem 1.4rem}
+}
+/* ONE LOOK FOR THE COACH (2026-12-17; Michelle: "There is style change to a light green box, about midway through the tutorial. The change
+   seems a bit disjointed."). His bubble on the table is of the lesson panel's family now: dark, the gold hairline frame, "Coach Virgil"
+   above his words (the name under his face is not shown), Skip the guide small at the top right. A new line and the spotlight no longer
+   turn it pale green with dark words: the frame turns teal and glows, and the darkened table still leaves it the bright thing. */
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){align-items:center;gap:.7rem;padding:.55rem .8rem .6rem .6rem;border:1px solid #ac874b;border-radius:.8rem;background:radial-gradient(ellipse at 30% 0%,#3d2b47,#231934 80%);box-shadow:inset 0 0 0 .2rem #241a35,inset 0 0 0 calc(.2rem + 1px) #ac874b47,0 .3rem .9rem #0a071499;transition:border-color .4s ease,box-shadow .4s ease}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coach .coach-id{gap:0;font-size:0}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .8rem;align-items:baseline;min-width:0}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt::before{content:"Coach Virgil";grid-area:1/1;font:400 .8rem/1.1 var(--display);letter-spacing:.02em;color:var(--teal)}
+body #board.guided.duel:not(.awaiting-deal) .panel.me #coachTxt strong{grid-column:1/-1;grid-row:2;display:block;font:500 .95rem/1.35 var(--body);color:#f7eacd;transition:color .4s ease}
+#board.guided #coachTxt .guide-skip{grid-area:1/2;margin:0;color:#c9b48a;font-size:.72rem;text-underline-offset:.15em}
+#board.guided #coachTxt .guide-skip:hover{color:#f7eacd}
+#board.guided #coachTxt .guide-go{grid-column:1/-1;grid-row:3;justify-self:start;margin:.3rem 0 0;padding:.3rem 1.3rem;border-radius:.5rem;background:linear-gradient(180deg,#f4d072,#e0ae3f);border-color:#f6d98a;box-shadow:inset 0 1px 0 #fff6,0 .2rem .5rem #0a071480}
+body #board.guided:is(.spot,.coach-new).duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){border-color:#8ff0d4}
+body #board.guided:is(.spot,.coach-new).duel:not(.awaiting-deal) .panel.me #coachTxt strong{color:#fffaf0}
+body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coach:not([hidden]){box-shadow:inset 0 0 0 .2rem #241a35,inset 0 0 0 calc(.2rem + 1px) #4fc3a166,0 0 0 2px var(--teal),0 0 1.3rem .35rem #4fc3a1a6}
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
@@ -9961,10 +10065,10 @@ function favorSays(g, p) { const spec = p.invest.filter((a) => g.isSpec(a) && !g
 function hailTarget(winningFaces) {
   return winningFaces === 1 ? 'Roll a 1' : 'Roll 1–' + winningFaces;
 }
-const d8Art = `<svg viewBox="0 0 100 100" fill="#52314d" stroke="#efc778" stroke-width="1.8" stroke-linejoin="round">
-      <path d="M50 2 90 28 93 76 50 98 7 76 10 28Z"/>
-      <path fill="#794959" d="M50 2 93 76H7Z"/>
-      <path fill="#35223d" d="M7 76h86L50 98Z"/></svg>`;
+const d8Art = `<svg viewBox="0 0 100 100" stroke="#efc778" stroke-width="1.6" stroke-linejoin="round"><defs><linearGradient id="d8f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f596c"/><stop offset="1" stop-color="#63384f"/></linearGradient></defs>
+      <path fill="#57334f" d="M50 2 10 28 7 76Z"/><path fill="#452842" d="M50 2 90 28 93 76Z"/>
+      <path fill="#2f1d38" d="M7 76h86L50 98Z"/>
+      <path fill="url(#d8f)" d="M50 2 93 76H7Z"/><path fill="none" stroke="#fff0c8" stroke-opacity=".35" stroke-width=".9" d="M50 7.5 16 72"/></svg>`; // four faces shaded and a lit edge (2026-12-17); it was a flat outline
 // THE FATES, at the start of a round: the deck is shown, its top card is turned over, and only then does it happen.
 // THE FATE TURNS ITSELF (2026-12-01, simplifying): no button to turn it and no talk of whose turn it is to turn. The round starts,
 // the card flips, you read it and press Continue. A Market Report that rolls a die (The Black Swan, The Holy Roller) rolls it in this same
@@ -10071,11 +10175,11 @@ async function showTraderRoll(g, me) {
 // THE OPENING PRAYER: both players roll for a windfall before the first turn. The engine has already rolled; this shows it.
 async function showPrayer(pr) {
   const g = S.g, me = S.me, rival = g.players.find((q) => q !== me), blessed = g.players[pr.blessed];
-  const dialog = document.createElement('dialog'); dialog.className = 'hail-reveal'; dialog.setAttribute('aria-labelledby', 'prayer-title');
-  const dieHTML = (who) => `<figure style="margin:0;text-align:center"><div class="hail-die" aria-hidden="true">${d8Art}<span></span></div><figcaption>${esc(who)}</figcaption></figure>`;
+  const dialog = document.createElement('dialog'); dialog.className = 'hail-reveal opening-roll pre-roll'; dialog.setAttribute('aria-labelledby', 'prayer-title'); // .opening-roll: this window's own look; .pre-roll until the dice are thrown (2026-12-17)
+  const dieHTML = (who) => `<figure><div class="hail-die" aria-hidden="true">${d8Art}<span></span></div><figcaption>${esc(who)}</figcaption></figure>`;
   dialog.innerHTML = `<small>Before the first turn · Eight-sided die</small><h2 id="prayer-title">${pr.first != null ? 'The opening roll' : 'The opening prayer'}</h2>
     <p class="hail-target">${pr.first != null ? 'Roll the die. Highest number goes first.' : 'You both begin with nothing. Each of you prays for a windfall.'}</p>
-    <div style="display:flex;justify-content:center;gap:2rem">${dieHTML('You')}${dieHTML(rival.name)}</div>
+    <div class="roll-duo">${dieHTML('You')}${dieHTML(rival.name)}</div>
     <div aria-live="polite" aria-atomic="true"><strong>${pr.first != null ? '&nbsp;' : 'The higher roll is answered.'}</strong><p class="hail-detail"></p></div>
     <button class="primary">Roll the die</button>`;
   document.body.appendChild(dialog); dialog.showModal(); stayOpen(dialog);
@@ -10083,7 +10187,7 @@ async function showPrayer(pr) {
   const strong = dialog.querySelector('strong'), detail = dialog.querySelector('.hail-detail'), button = dialog.querySelector('button');
   const press = () => new Promise((res) => { button.hidden = false; button.focus({preventScroll:true}); button.onclick = () => { button.hidden = true; res(); }; });
   for (let n = 0; n < pr.rounds.length; n++) {
-    await press(); dialog.querySelector('.hail-target').hidden = true; // the instruction goes once the dice are rolled (2026-11-28)
+    await press(); dialog.classList.remove('pre-roll'); dialog.querySelector('.hail-target').hidden = true; // the instruction goes once the dice are rolled (2026-11-28)
     const rolls = [me, rival].map((q) => pr.rounds[n].find((x) => x.idx === q.idx)?.roll);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { mine.classList.add('rolling'); theirs.classList.add('rolling'); playSound('dieRoll');
       for (const number of [8, 3, 1, 6, 2, 4, 7]) { faces[0].textContent = number; faces[1].textContent = 9 - number; await sleep(110); }
@@ -10099,13 +10203,14 @@ async function showPrayer(pr) {
       const lead = g.players[pr.first], iLead = lead === me, cash = (q) => usd(pr.cash[q.idx]), liq = (q) => (q.trader && ATTRS[q.trader.key] ? ATTRS[q.trader.key].ethos : 0);
       const two = pr.candles === 2 ? 'two' : pr.candles, lit = (q) => g.soulless(q) ? '' : pr.candles ? ` and ${two} candles lit` : '';
       dialog.classList.toggle('answered', iLead); if (iLead) playSound('opening');
+      mine.closest('figure').classList.add(iLead ? 'won' : 'lost'); theirs.closest('figure').classList.add(iLead ? 'lost' : 'won'); // the winner's die is lit, the other dimmed (2026-12-17)
       strong.textContent = iLead ? 'You go first' : `${rival.name} goes first`; // "The Octobot is quicker than the dice: " before it until 2026-12-16 (Michelle: leave it off)
       // NO CANDLES FOR GOING SECOND (2026-12-12): rules.prayer.candles is 0, so the window says who goes first and what you each start
       // with, and no more. It read "To make up for going second, you start with two candles lit." (Michelle: "I don't like this
       // concession.") Were candles ever lit here again, the sentence left for them is a plain one.
       detail.textContent = pr.cash[me.idx] === pr.cash[rival.idx] ? `You each start with ${cash(me)}.` + ((iLead ? lit(rival) : lit(me)) ? ` ${iLead ? rival.name + ' starts' : 'You start'}${(iLead ? lit(rival) : lit(me)).replace(' and ', ' with ')}.` : '') : `You start with ${cash(me)}${iLead ? '' : lit(me)}. ${rival.name} starts with ${cash(rival)}${iLead ? lit(rival) : ''}.`; }
     else {
-      const won = blessed === me; dialog.classList.toggle('answered', won); if (won) playSound('opening');
+      const won = blessed === me; dialog.classList.toggle('answered', won); if (won) playSound('opening'); mine.closest('figure').classList.add(won ? 'won' : 'lost'); theirs.closest('figure').classList.add(won ? 'lost' : 'won');
       strong.textContent = won ? 'Your prayer is answered' : `${rival.name}’s prayer is answered`; // the dice show the rolls; the headline is the outcome
       const grace = `${usd(pr.rest)} and ${pr.candles === 2 ? 'two' : pr.candles} candles already lit`;
       detail.textContent = won ? `You start with ${usd(pr.windfall)}. ${rival.name} starts with ${grace}.`
@@ -10921,8 +11026,23 @@ const guideKindsHTML = () => `<div class="guide-kinds"><div class="kind-stack">$
   <ul class="risk-kinds kind-list">${GUIDE_KINDS.map(([k]) => `<li data-k="${k}">${riskChip(RISK[k])} ${esc(RISK[k].say[0].toUpperCase() + RISK[k].say.slice(1))}.</li>`).join('')}</ul></div>
   <div class="guide-kinds-say">Build on Safe ones, add Growth when you can, and treat Speculative like a lottery ticket.</div>`;
 const GUIDE_HTML = { 24: guideCardSVG, 25: guideKindsHTML };
-function guideNotice(n, more = '') { return new Promise((resolve) => { GUIDE.shown = n; guideGlow(n); const b = document.createElement('section'); b.className = 'playbanner coach-says wait'; b.setAttribute('aria-label', 'Coach');
-  b.innerHTML = `<span class="coach-portrait" aria-hidden="true"></span><div class="what"><div class="who">Coach</div><div>${esc(GUIDE_LINES[n])}</div>${more ? `<div class="say-note">${esc(more.trim())}</div>` : ''}${GUIDE_HTML[n] ? GUIDE_HTML[n]() : ''}<button class="primary" type="button">Continue</button></div>`;
+// THE LESSON PANEL (2026-12-17; Michelle: "all 6 - maximum improvement"). The opening four are counted (GUIDE_INTRO); line 24 is laid out
+// beside its card (GUIDE_RICH): the same words in the same order as GUIDE_LINES[24] and first-24.mp3, as a heading, three rows and a
+// footnote. CHANGE THE LINE AND THIS TOGETHER. Each row lights with its ring on the card (CSS: .cl-legend, by the cue that is .on).
+const GUIDE_INTRO = [23, 24, 25, 5];
+const CL_KEY = { cost: '<svg class="cl-key" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#e8b84b" stroke="#fff0c8" stroke-width="1.5"/><circle cx="16" cy="16" r="9" fill="none" stroke="#2a204066" stroke-width="1.5"/></svg>',
+  target: '<svg class="cl-key" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 3h20v19l-10 7-10-7Z" fill="#2f7d4f" stroke="#f2c760" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  market: '<svg class="cl-key" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14 16 3l8 11Z" fill="#4caf6a" stroke="#1b1430" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 18l8 11 8-11Z" fill="#d9534f" stroke="#1b1430" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  tap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg>' };
+const guideLine24 = () => `<div class="cl-fig">${guideCardSVG()}</div><div class="cl-copy"><p class="cl-lead">Every Asset card has two numbers.</p>
+  <ul class="cl-legend"><li data-k="cost">${CL_KEY.cost}<span><b>Top left</b> is its <b class="cost">cost</b>: what you pay.</span></li>
+  <li data-k="target">${CL_KEY.target}<span><b>Top right</b> is its <b class="target">target</b>: about what it may fetch when you sell.</span></li>
+  <li data-k="market">${CL_KEY.market}<span>Each round the market pushes that price up or down.</span></li></ul>
+  <p class="cl-tip">${CL_KEY.tap}Tap any card to read it large.</p></div>`;
+const GUIDE_RICH = { 24: guideLine24 };
+function guideNotice(n, more = '') { return new Promise((resolve) => { GUIDE.shown = n; guideGlow(n); const b = document.createElement('section'); b.className = 'playbanner coach-says wait coach-lesson' + (GUIDE_RICH[n] ? ' two-up' : ''); b.setAttribute('aria-label', 'Coach Virgil');
+  const at = GUIDE_INTRO.indexOf(n), pips = at < 0 ? '' : `<div class="cl-pips" role="img" aria-label="Step ${at + 1} of ${GUIDE_INTRO.length}">${GUIDE_INTRO.map((_, k) => `<i class="${k === at ? 'on now' : k < at ? 'on' : ''}"></i>`).join('')}<span>${at + 1} of ${GUIDE_INTRO.length}</span></div>`;
+  b.innerHTML = `<header class="cl-head"><span class="coach-portrait" aria-hidden="true"></span><div class="who">Coach Virgil</div>${pips}</header><div class="what">${GUIDE_RICH[n] ? GUIDE_RICH[n]() : `<div>${esc(GUIDE_LINES[n])}</div>${more ? `<div class="say-note">${esc(more.trim())}</div>` : ''}${GUIDE_HTML[n] ? GUIDE_HTML[n]() : ''}`}</div><footer class="cl-foot"><button class="primary" type="button">Continue</button></footer>`;
   document.body.appendChild(b); requestAnimationFrame(() => { b.classList.add('show'); coachHello(b); }); guideVoice(n); guideCues(b, n);
   const go = b.querySelector('button'); go.focus({ preventScroll: true }); go.addEventListener('click', () => { b.remove(); resolve(); }, { once: true }); }); }
 async function guideTurn(g) { if (GUIDE.on && S.me && S.me.deeds > 0 && !GUIDE.said.has(26)) { /* the first BOT turn after your first candle */ GUIDE.said.add(26); await guideNotice(26); }
