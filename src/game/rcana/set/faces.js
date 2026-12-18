@@ -143,7 +143,7 @@ export const FACES = [
     // PROVISIONAL number and rarity.
     number: 19,
     rarity: "Uncommon",
-    ability: "Whenever any player sells an Asset,\ncollect +3 coins.",
+    ability: "Whenever any player sells an Asset,\ncollect $20M.", // $30M until 2026-12-17
     flavor: "A good head for business.",
     printed: {},
   },
@@ -196,7 +196,7 @@ export const FACES = [
     number: 23,
     rarity: "Uncommon",
     // The offer and its two outcomes; the design's line is a simulator's.
-    ability: "Give it to a rival with $50M of your own.\nIf they accept, you light two candles.", // 2026-12-16: a gift of your own (rules.roseGift); it joined their portfolio before
+    ability: "Give it to a rival and light a candle.\nWhile your candles burn, they can play\nno Calamity on you.", // since 2026-12-17 (a $50M gift, then a $20M gift with a short truce) // 2026-12-16: a gift of your own (rules.roseGift); it joined their portfolio before
     // A Grace narrates; the line follows the rule.
     flavor: "Given freely, it is worth more than it costs.",
     printed: {},
@@ -222,7 +222,7 @@ export const FACES = [
     number: 25,
     rarity: "Uncommon",
     // The toss and what it buys; the design's line is a simulator's.
-    ability: "Toss in 2 Liquidity: your odds of\nOur Lady’s Favor rise one step, past the shrine's three.",
+    ability: "Toss in $10M: your odds of\nOur Lady’s Favor rise one step, past the shrine's three.", // $20M until 2026-12-17
     // A Grace narrates; the line follows the rule.
     flavor: "The original liquidity pool.",
     printed: {},

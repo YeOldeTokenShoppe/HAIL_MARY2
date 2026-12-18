@@ -32,7 +32,7 @@
 // It keeps RcanaCard's outer class names (.rc-stage, .rc-card[data-ready]) so
 // scripts/rcana-render-faces.mjs can screenshot it unchanged.
 import React, { useEffect, useId, useRef, useState } from "react";
-import { designByKey, titleOf, SYNERGY_GLYPHS, MEDAL_INITIALS, FACE_FOCUS, FACE_TALL } from "@/game/rcana/set/designs.js";
+import { designByKey, titleOf, SYNERGY_GLYPHS, MEDAL_INITIALS, FACE_FOCUS, FACE_TALL, SET } from "@/game/rcana/set/designs.js";
 import { TRINITY, TRINITY_TEXT, MONEY_UNIT, ATTRS, TRAITS, VULNERABILITY, TRADER_DIE, ETHOS_UNIT, TRADER_INCOME, MARKET, GOD_CANDLE, RETYPE, RETIRED } from "@/game/rcana/set/trinity.js";
 import { oneMoney } from "@/game/rcana/set/oneMoney.js";
 import { APPARITIONS } from "@/game/rcana/set/apparitions.js";
@@ -40,6 +40,7 @@ import { RCANA_SET } from "@/game/rcana/cardFace";
 import RcanaLive3D from "./RcanaLive3D";
 import HoloFoilFrame from "./HoloFoilFrame";
 import { defaultCardMetal } from "@/game/rcana/cardMetal.js";
+import { FIT3 } from "@/game/rcana/set/fits3.js";
 
 // "engraved" (2026-12-02) is the mirror with a mask over it: a fine cross-hatch cut into the gold, like the milled
 // edge of a coin. It is the finish an award gives a card in the Playtest 3 binder (BINDER_FOIL there). Rainbow is
@@ -479,11 +480,19 @@ function MirrorValue({ uid, stageRef, x, y, value, textStyle }) {
 
 // Shared integrated parchment panel. Rules remain live text, with the same keyword
 // and partner data for traders and assets; the original art and seal stay separate.
+const sigOf = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }; // the words a fit was made for
 function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, width = 444 }) {
   const panelRef = useRef(null);
-  const [fit, setFit] = useState(1);
-  useEffect(() => { setFit(1); }, [m.id, m.text, m.flavor, m.vul]);
+  // THE RENDERED FIT, PINNED (2026-12-17; Michelle: "still getting some shifting of elements", Brent Crude). The live card fitted its words
+  // in the viewer's browser, the picture in the renderer's, and a step apart (4%) the vulnerability ran to one line instead of two. Where
+  // the renderer recorded this face's fit (fits3.js) for these same words, it is used as it is; the renderer itself always fits afresh.
+  const fitSig = sigOf(`${m.text}|${m.flavor || ""}|${m.vul || ""}|${m.keyword?.effect || ""}`);
+  const autofit = typeof window !== "undefined" && window.__RCANA_AUTOFIT;
+  const pinned = !autofit && FIT3[m.id] && FIT3[m.id].sig === fitSig ? FIT3[m.id].fit : null;
+  const [fit, setFit] = useState(pinned ?? 1);
+  useEffect(() => { setFit(pinned ?? 1); }, [m.id, m.text, m.flavor, m.vul, pinned]);
   useEffect(() => {
+    if (pinned != null) return;
     let live = true;
     document.fonts.ready.then(() => {
       const panel = panelRef.current;
@@ -492,7 +501,7 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
       }
     });
     return () => { live = false; };
-  }, [fit, m.id, m.text, m.flavor, m.vul]);
+  }, [fit, m.id, m.text, m.flavor, m.vul, pinned]);
   const total = m.text.length + (m.vul?.length || 0);
   const dense = !!m.vul && (total > 95 || m.text.length > 60);
   // A SYNERGY'S OWN LINE (2026-12-17; Michelle: "i have a flavor line that is going below its div", the Racehorse): the partner's sentence under the
@@ -505,7 +514,7 @@ function IntegratedRules({ model: m, pearl = false, fullArt = false, left = 34, 
   const emphasizedLead = keywordEnd > 0 && keywordEnd < 24;
   const rule = { margin: 0, flexShrink: 0, textAlign: "center", fontFamily: BODY, letterSpacing: 0, lineHeight: 1.25, textWrap: "balance" };
   const pill = { display: "inline-flex", alignItems: "center", gap: 5, padding: "2px 9px", border: `1px solid ${GOLD}`, borderRadius: 20, background: INK, color: "#ffe9a6", fontFamily: CAPS, fontSize: 12, letterSpacing: ".1em", lineHeight: 1, whiteSpace: "nowrap" };
-  return <div ref={panelRef} data-card-rules data-text-fit={fit} style={{ position: "absolute", left, top: 460, width, height: 124, display: "flex", flexDirection: "column", justifyContent: "center", gap: spacing, color: fullArt ? "#fff2d4" : "#24160a", ...(fullArt ? { textShadow: "0 2px 4px rgba(0,0,0,.85)" } : {}) }}>
+  return <div ref={panelRef} data-card-rules data-text-fit={fit} data-fit-sig={fitSig} data-fit-id={m.id} style={{ position: "absolute", left, top: 460, width, height: 124, display: "flex", flexDirection: "column", justifyContent: "center", gap: spacing, color: fullArt ? "#fff2d4" : "#24160a", ...(fullArt ? { textShadow: "0 2px 4px rgba(0,0,0,.85)" } : {}) }}>
     {m.keyword && <div data-card-keyword style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, flexShrink: 0 }}>
       <span style={{ ...pill, ...(m.keyword.star && pearl ? { borderColor: "transparent", background: `linear-gradient(${INK}, ${INK}) padding-box, ${PEARL_GRADIENT} border-box`, backgroundSize: "100% 100%, 220% 160%", backgroundPosition: `0 0, ${PEARL_POSITION}`, transition: "background-position var(--ease, 500ms) ease-out" } : m.keyword.star ? { borderColor: "transparent", background: `linear-gradient(${INK}, ${INK}) padding-box, linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #5ee7a0, #4facfe, #b98cff, #ff5f6d) border-box` } : {}) }}>
         {m.keyword.syn ? <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 14, height: 12, flex: "none" }}><circle cx="-3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="3.4" cy="0" r="5" fill="none" stroke="currentColor" strokeWidth="2"/></svg> : <svg aria-hidden="true" viewBox="-10 -10 20 20" style={{ width: 12, height: 12, flex: "none", ...(pearl ? { color: "#fff8df", filter: "drop-shadow(0 0 2px #d9eaff) drop-shadow(0 0 4px rgba(249,229,255,.55))", opacity: "calc(.82 + var(--lit, 0) * .18)" } : {}) }}>{m.keyword.star ? <polygon fill="currentColor" points={Array.from({ length: 16 }, (_, k) => { const r = k % 2 ? 4 : 9.6; const a = k * Math.PI / 8 - Math.PI / 2; return `${r * Math.cos(a)},${r * Math.sin(a)}`; }).join(" ")} /> : <ellipse cx="0" cy="-1" rx="8" ry="3.4" fill="none" stroke="currentColor" strokeWidth="2.4" />}</svg>}
@@ -1896,14 +1905,18 @@ export default function RcanaCard3({ data, scale = 1, metal: metalProp = null, i
         {/* A TRADER'S HANDLE (2026-12-17): where an Asset's definition goes, upright and spaced (Katy: @k80trades). */}
         {!m.define && m.handle && <p data-card-handle style={{ ...abs, left: nameLeft, top: 676, width: nameWidth, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: BODY, fontSize: 13, lineHeight: 1, letterSpacing: "0.06em", color: "#e8cd8c", ...(fullArt ? ON_ART : null) }}>{m.handle}</p>}
 
-        {/* Bottom right: the seal over the collector number. */}
-        <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 426, top: 608, width: 60, height: "auto", display: "block" }} />
-        {pearl && !goldApparition && <div aria-hidden="true" data-holo-seal-rim style={{ ...abs, left: 426, top: 608, width: 60, height: 65, isolation: "isolate", pointerEvents: "none", WebkitMaskImage: SEAL_RIM_MASK, maskImage: SEAL_RIM_MASK, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
+        {/* Bottom right: THE SET'S MARK (2026-12-17; Michelle: one circular emblem, not two). The set's medallion (the Madonna and child in a
+            gear, Mater ex Machina) where the RL80 seal was, then the set code and collector number ("MXM: 45/92"), then the copyright line
+            ("© 2027 RL80"), which keeps the brand on the face and dates the set. Without a SET symbol the card keeps the seal of before. */}
+        {SET?.symbol ? <img src={SET.symbol} alt={`${SET.name}, set ${SET.number}`} draggable={false} style={{ ...abs, left: 429, top: 606, width: 54, height: 54, display: "block", filter: "drop-shadow(0 1px 2px #0009)" }} />
+          : <img src={SEAL} alt="The RL80 seal" draggable={false} style={{ ...abs, left: 426, top: 608, width: 60, height: "auto", display: "block" }} />}
+        {pearl && !goldApparition && !SET?.symbol && <div aria-hidden="true" data-holo-seal-rim style={{ ...abs, left: 426, top: 608, width: 60, height: 65, isolation: "isolate", pointerEvents: "none", WebkitMaskImage: SEAL_RIM_MASK, maskImage: SEAL_RIM_MASK, WebkitMaskSize: "100% 100%", maskSize: "100% 100%" }}>
           <img src={SEAL} alt="" style={{ width: "100%", height: "100%", filter: "grayscale(1) brightness(1.18)", display: "block" }} />
           <div style={{ ...abs, inset: 0, ...PEARL_SURFACE, mixBlendMode: "color", opacity: .85 }} />
           <div style={{ ...abs, inset: 0, ...PEARL_SURFACE, mixBlendMode: "soft-light", opacity: .5 }} />
         </div>}
-        {m.collector && <p style={{ ...abs, left: 426, top: 678, width: 60, textAlign: "center", fontFamily: CAPS, fontSize: 13, letterSpacing: "0.12em", lineHeight: 1, color: "#e6d3a0", ...(fullArt ? { ...ON_ART, WebkitTextStroke: "2px #0a0613" } : null) }}>{m.collector}</p>}
+        {m.collector && <p data-card-number style={{ ...abs, left: SET?.symbol ? 416 : 426, top: SET?.symbol ? 664 : 678, width: SET?.symbol ? 80 : 60, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: CAPS, fontSize: 13, letterSpacing: SET?.symbol ? "0.08em" : "0.12em", lineHeight: 1, color: "#e6d3a0", ...(fullArt ? { ...ON_ART, WebkitTextStroke: "2px #0a0613" } : null) }}>{SET?.code ? `${SET.code}: ${m.collector.replace(/\s/g, "")}` : m.collector}</p>}
+        {SET?.year && <p data-card-copyright style={{ ...abs, left: 406, top: 680, width: 100, margin: 0, textAlign: "center", whiteSpace: "nowrap", fontFamily: CAPS, fontSize: 9, letterSpacing: "0.07em", lineHeight: 1, color: "#c4b080", ...(fullArt ? { ...ON_ART, WebkitTextStroke: "1.5px #0a0613" } : null) }}>© {SET.year} {SET.owner}</p>}
       </div>
       </div>
     </div>

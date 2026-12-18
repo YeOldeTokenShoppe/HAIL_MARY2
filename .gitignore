@@ -91,3 +91,6 @@ sermons-out/
 # Local-only: editor settings and ad-hoc image exports
 /.vscode/
 /Claude outputs/
+
+# files set aside for deleting (Claude moves files here instead of deleting them)
+_to_delete/

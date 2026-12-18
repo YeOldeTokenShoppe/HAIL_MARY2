@@ -329,6 +329,21 @@ async function endVoid(id) {
 }
 
 // THE LEADERBOARD: the best-rated players who have played RANK.minGames ranked games, and where the caller stands.
+// ── BETA FEEDBACK (2026-12-17; Michelle: "a link to report problems") ──
+// feedback { text, contact?, context? }: one report, kept in Firestore under pt3Feedback (read it in the Firebase console). The table
+// sends the game's state with it unless the tester unticks that. Anyone may send, signed in or not; one report every 20 seconds each.
+export async function feedback(who, { text, contact, context } = {}) {
+  const words = String(text || "").trim().slice(0, 4000); if (!words) throw Object.assign(new Error("Write a few words first."), { status: 400 });
+  const ctx = context && typeof context === "object" ? JSON.stringify(context).slice(0, 60000) : null; // kept as text: Firestore takes no nested lists, and a long game is still under a document's 1 MB
+  const at = Date.now(), id = `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, who_ = who.clerk || who.uid || "anon";
+  return dtx(async ({ get, set }) => {
+    const last = await get(`pt3FeedbackLimits/${String(who_).replace(/\//g, "_")}`);
+    if (last && at - (last.at || 0) < 20000) throw Object.assign(new Error("Thank you — one report every 20 seconds, please."), { status: 429 });
+    set(`pt3FeedbackLimits/${String(who_).replace(/\//g, "_")}`, { at });
+    set(`pt3Feedback/${id}`, { at, text: words, contact: String(contact || "").trim().slice(0, 200) || null, clerk: who.clerk || null, guest: who.uid || null, build: BUILD, context: ctx, summary: context && context.summary ? String(context.summary).slice(0, 300) : null });
+    return { sent: true, id };
+  });
+}
 export async function board(who) {
   const all = (await list("pt3Ratings", { orderBy: "rating", desc: true, limit: 300 })).filter((p) => p.name && (p.games || 0) >= RANK.minGames);
   const rows = all.slice(0, RANK.board).map((p, i) => ({ rank: i + 1, name: p.name, rating: p.rating, games: p.games || 0, wins: p.wins || 0, you: !!who.clerk && p.id === who.clerk }));

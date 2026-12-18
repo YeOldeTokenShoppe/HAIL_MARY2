@@ -26,6 +26,8 @@
 // Players inhabit one active Trader at a time. Traders are cards in the deck;
 // playing one is a main action, discarding the current Trader and taking the seat.
 const D = (key, name, type, cost, o = {}) => ({ key, name, type, cost, ...o });
+// THE SET (2026-12-17): the first set's name, chosen by Michelle. A second set gets its own entry when it is begun (roadmap, Phase 2).
+export const SET = { code: 'MXM', name: 'Mater ex Machina', number: 1, year: 2027, owner: 'RL80', symbol: '/TCG/badges/materExMachinaMedallion-256.webp' }; // year: the copyright on every face (Michelle: 2027, the set is in private circulation until 2027-01-01)
 export const DESIGNS = [
   // The trinity: every Trader carries LIQUIDITY (liq — income a turn),
   // CREDIBILITY (cred — reputation; Scandal erodes it, candles restore it, at
@@ -198,7 +200,7 @@ export const DESIGNS = [
   // seller pays.
   // Saint's Skull since 2026-11-23 (The Skull before): the relic the art already was.
   // Its rule since 2026-11-23: a cut of EVERY sale, the holder's own included (cut: coins a sale; cutAll). A rival's sales alone, at any price, did not pay (PLAYTEST3.md).
-  D('skull', 'Saint’s Skull', 'artifact', 2, { cut: 3, cutAll: true, text: 'Whenever any player sells an Asset, collect 3 Liquidity', printName: 'La Calavera' }),
+  D('skull', 'Saint’s Skull', 'artifact', 2, { cut: 2 /* 3 ($30M) until 2026-12-17: the player dealt it won 56.9%, $146M a game; at $20M, 52.1% (pt3-trial-card.mjs and a dealt-card test) */, cutAll: true, text: 'Whenever any player sells an Asset, collect 2 Liquidity', printName: 'La Calavera' }),
   // The relic that raises the dead: one disgrace, undone.
   // Cult of Personal80 (2026-11-21): the faithful do not read the news. While it is equipped, the seated
   // Trader collects $10M more each turn (flock, in coins) and is paid for good standing even in scandal;
@@ -272,8 +274,8 @@ export const DESIGNS = [
   D('visitor', 'The Visitor', 'grace', 1, { apparition: true, visit: true, text: 'To the shrine: light a candle. Then choose: she arrives (draw two cards) or she departs (take a card back from your discard pile)' }),
   // Coin-Op Confession (The Confession until 2026-11-21, when its art arrived: a coin-operated booth with a robot confessor).
   D('confession', 'Coin-Op Confession', 'grace', 1, { savingGrace: 3, text: 'To the shrine: light a candle, and your seated Trader returns to good standing, even under a Scandal. The Inferno cannot stop it, and it lifts The Inferno', printName: 'La Confesión' }),
-  D('fountain', 'The Fountain', 'grace', 2, { apparition: true, text: 'Toss in 2 Liquidity: your odds of Our Lady’s Favor rise one step, even past the shrine’s three', printName: 'La Fuente' }),
-  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Give it to a rival with $50M of your own: if they accept, you light two candles — your odds of her Favor rise', printName: 'La Rosa' }),
+  D('fountain', 'The Fountain', 'grace', 1 /* $20M until 2026-12-17: the player dealt it won about 46% */, { apparition: true, text: 'Toss in 1 Liquidity: your odds of Our Lady’s Favor rise one step, even past the shrine’s three', printName: 'La Fuente' }),
+  D('rose', 'The Rose', 'grace', 0, { apparition: true, pros: 50, cash: 2, text: 'Give it to a rival and light a candle. While your candles burn, they cannot play a Calamity on you', printName: 'La Rosa' }),
   // Locations — places you build. One stands per player, takes no Relic slot, is never sold.
   D('nacimiento', 'The Nativity', 'location', 2, { text: 'Build it: place a figure at the start of each turn. At the third, the Niño arrives at midnight — light a candle and bank 75, then pack it away', printName: 'El Nacimiento' }),
   D('catedral', 'The Chart Cathedral', 'location', 2, { text: 'The market makes you two offers: take the better. Green candles: whenever any player lights a candle, collect $25M', printName: 'La Catedral' }),

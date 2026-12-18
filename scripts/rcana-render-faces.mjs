@@ -52,6 +52,9 @@ if (!targets.length) { console.error("no matching faces:", ids.join(", ")); proc
 const dpr = WIDTH / 744;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 800, height: 1200 }, deviceScaleFactor: dpr });
+await page.addInitScript(() => { window.__RCANA_AUTOFIT = true; }); // the renderer always fits afresh, and records what it settled on (fits3.js)
+const FITS_FILE = path.join(root, "src/game/rcana/set/fits3.js");
+const fits = (() => { try { const t = fs.readFileSync(FITS_FILE, "utf8"); const m = t.match(/export const FIT3 = (\{[\s\S]*\});/); return m ? JSON.parse(m[1]) : {}; } catch { return {}; } })();
 
 // On failure, say what the page actually was rather than just "timed out".
 const explain = async (url) => {
@@ -92,6 +95,12 @@ try {
     // Fonts settle after networkidle; give them a beat.
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(400);
+    // THE FIT SETTLED (2026-12-17): the rules box fits its words step by step, and again when a late font changes their size. Wait until
+    // its fit has read the same for a moment, so the face is never shot mid-fit (The Octobot's synergy line under its banner).
+    await page.evaluate(async () => { const read = () => [...document.querySelectorAll("[data-text-fit]")].map((e) => e.dataset.textFit).join();
+      let last = read(), same = 0; for (let i = 0; i < 40 && same < 4; i++) { await new Promise((r) => setTimeout(r, 60)); const now = read(); same = now === last ? same + 1 : 0; last = now; } });
+    if (FRAME === "3") { const f = await page.evaluate(() => { const e = document.querySelector("[data-card-rules][data-fit-id]"); return e ? { id: e.dataset.fitId, fit: +e.dataset.textFit, sig: e.dataset.fitSig } : null; });
+      if (f && f.id) fits[f.id] = { fit: f.fit, sig: f.sig }; }
     const dir = path.join(root, "public/TCG/rcana", c.id);
     fs.mkdirSync(dir, { recursive: true });
     const png = await stage.screenshot({ omitBackground: true, type: "png" });
@@ -105,5 +114,11 @@ try {
   }
 } finally {
   await browser.close();
+  if (FRAME === "3" && Object.keys(fits).length) { // what each rules box settled on, for the live cards (RcanaCard3, fits3.js)
+    const head = fs.readFileSync(FITS_FILE, "utf8").split("export const FIT3")[0];
+    const sorted = Object.fromEntries(Object.keys(fits).sort().map((k) => [k, fits[k]]));
+    fs.writeFileSync(FITS_FILE, head + "export const FIT3 = " + JSON.stringify(sorted, null, 1) + ";\n");
+    console.log(`fits recorded for ${Object.keys(fits).length} faces → src/game/rcana/set/fits3.js`);
+  }
 }
 console.log(`\n${targets.length} face(s) rendered. Now: npm run pt2:build`);
