@@ -13,7 +13,7 @@ export const metadata = {
   openGraph: {
     title,
     description,
-    url: "/playtest3",
+    url: "/tcg",
     siteName: "Our Lady of Perpetual Profit",
     type: "website",
     images: [{ url: "/TCG/rcana/cardBack.webp", width: 1064, height: 1478, alt: "RL80 Trading Card Game — card back" }],
@@ -62,7 +62,7 @@ const frameCss = `
 @media (min-width:960px) and (max-width:1023.98px) and (min-height:700px){.pt3-frame{--s:.935}}
 `;
 
-export default function Playtest3Page() {
+export default function TcgPage() {
   return (
     <main className="pt3-main">
       <style>{frameCss}</style>

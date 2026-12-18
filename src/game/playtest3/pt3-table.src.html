@@ -4801,8 +4801,8 @@ async function friendBeat() {
 }
 // A REMATCH (step 7; decided: both players go back to the choosing screen). The server opens a new room for the same two people
 // and this page goes to it. Whoever asks second is taken to the same room.
-function friendGo(id) { const q = '?room=' + id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : ''); try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
-function rankedAgain() { const q = '?ranked=1' + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : ''); try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
+function friendGo(id) { const q = '?room=' + id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : ''); try { if (parent !== window) { parent.location.href = '/tcg' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
+function rankedAgain() { const q = '?ranked=1' + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : ''); try { if (parent !== window) { parent.location.href = '/tcg' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; }
 async function friendRematch() { if (ROOM.going) return; if (ROOM.ranked) { ROOM.going = true; rankedAgain(); return; } ROOM.going = true;
   try { friendGo((await pt3Api('rematch', { room: ROOM.id })).room.id); } catch (e) { ROOM.going = false; friendSay(e.message || 'The table could not be reached.'); } }
 // RANKED PLAY (step 8). "Play ranked" asks two things first, each once: that you are signed in (a rating has to be someone's), and
@@ -4812,7 +4812,7 @@ async function rankedOpen() {
   if (ROOM.on) return; const gate = $('rankGate'), err = (t) => { $('rankGateErr').textContent = t || ''; }; err('');
   let m; try { m = await pt3Api('me'); } catch (e) { toast(e.message || 'The table could not be reached.'); return; }
   if (!m.signedIn) { $('rankGateSay').textContent = 'A ranked game moves your rating, so it needs an account. Sign in, and you come straight back here.'; $('rankNameRow').hidden = true; $('rankGateGo').textContent = 'Sign in';
-    $('rankGateGo').onclick = () => { const back = encodeURIComponent('/playtest3?ranked=1'); try { top.location.href = '/sign-in?redirect_url=' + back; } catch { location.href = '/sign-in?redirect_url=' + back; } }; gate.showModal(); return; }
+    $('rankGateGo').onclick = () => { const back = encodeURIComponent('/tcg?ranked=1'); try { top.location.href = '/sign-in?redirect_url=' + back; } catch { location.href = '/sign-in?redirect_url=' + back; } }; gate.showModal(); return; }
   if (!m.profile || !m.profile.name) { $('rankGateSay').textContent = 'Pick the name you play under. It is shown to your rivals and on the leaderboard, and it is yours alone.'; $('rankNameRow').hidden = false; $('rankGateGo').textContent = 'Use this name';
     $('rankGateGo').onclick = async () => { err(''); try { await pt3Api('name', { name: $('rankName').value }); gate.close(); rankedOpen(); } catch (e) { err(e.message); } }; gate.showModal(); $('rankName').focus(); return; }
   ROOM.on = true; ROOM.ranked = true; $('enterTable').onclick(); $('board').classList.add('friend-game'); $('friendBar').classList.add('ranked'); $('friendKind').textContent = 'RANKED GAME';
@@ -4834,9 +4834,9 @@ async function friendJoin(code) {
   try {
     const out = code ? await pt3Api('sit', { room: code, name: friendName() }) : await pt3Api('create', { name: friendName(), ...(PT3_QUERY.get('clock') ? { limits: Object.fromEntries(PT3_QUERY.get('clock').split(',').map((x, i) => [['turn', 'reply', 'slow', 'gone'][i], +x * 1000])) } : {}) }); // ?clock=8,5,4,25: shorter times in seconds, for trying the clock (the server ignores them in production)
     if (out.build !== PT3_BUILD) { friendSay('This page is from an older version of the game. Reload it, then open the link again.'); return; }
-    ROOM.id = out.room.id; const link = location.origin + '/playtest3?room=' + ROOM.id; $('friendLink').value = link; $('friendLink').hidden = $('friendCopy').hidden = false;
+    ROOM.id = out.room.id; const link = location.origin + '/tcg?room=' + ROOM.id; $('friendLink').value = link; $('friendLink').hidden = $('friendCopy').hidden = false;
     if (out.room.mode === 'ranked' && !ROOM.ranked) { ROOM.ranked = true; $('friendBar').classList.add('ranked'); $('friendKind').textContent = 'RANKED GAME'; } // coming back to a ranked table by its address
-    try { parent.history.replaceState(null, '', '/playtest3?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '') + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : '')); } catch {}
+    try { parent.history.replaceState(null, '', '/tcg?room=' + ROOM.id + (PT3_QUERY.get('guest') ? '&guest=' + PT3_QUERY.get('guest') : '') + (PT3_QUERY.get('devuser') ? '&devuser=' + PT3_QUERY.get('devuser') : '')); } catch {}
     friendShow(out.room);
     if (out.room.status === 'void') return; // a table that was closed: the strip says so, and offers the queue again
     if (out.room.status !== 'lobby') { ROOM.ready = true; $('deal').onclick(); return; } // coming back to a game already dealt
@@ -4870,7 +4870,7 @@ async function netDeal(players, seed) {
 }
 $('deal').onclick = async () => {
   if (S?.running || $('deal').disabled) return;
-  if (ROOM.over) { try { parent.location.href = '/playtest3'; } catch { location.href = location.pathname; } return; } // after a friend game: back to the front page
+  if (ROOM.over) { try { parent.location.href = '/tcg'; } catch { location.href = location.pathname; } return; } // after a friend game: back to the front page
   if (ROOM.on && !ROOM.ready) { if (!ROOM.id || ROOM.readying) return; ROOM.readying = true; // a friend game: this button is Ready, and the server deals
     try { await friendReady(); } catch (e) { ROOM.readying = false; friendSay(e.message || 'The table could not be reached.'); return; } }
   $('deal').disabled = true; toastHide(); stopEndSound(); // a note left from the last game goes, and so does its choir
@@ -6167,7 +6167,7 @@ $('playRanked').onclick = rankedOpen;
 // while you wait alone. On a phone it opens the share sheet (Messages, WhatsApp, mail...); where there is none, the link is copied.
 // A friend game's invite is its table; a ranked one is the queue itself: whoever follows it and joins is paired with you.
 $('friendShare').onclick = async () => {
-  const url = ROOM.ranked ? location.origin + '/playtest3?ranked=1' : $('friendLink').value; if (!url) return;
+  const url = ROOM.ranked ? location.origin + '/tcg?ranked=1' : $('friendLink').value; if (!url) return;
   const text = ROOM.ranked ? 'I am in the ranked queue at the RL80 Trading Card Game. Join it and we are paired:' : 'Play me at the RL80 Trading Card Game. This link takes you to my table:';
   const done = (t) => { const b = $('friendShare'), was = b.innerHTML; b.textContent = t; setTimeout(() => { b.innerHTML = was; }, 1800); };
   try { if (navigator.share) { await navigator.share({ title: 'RL80 Trading Card Game', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } // the sheet was closed: nothing to say
@@ -6176,9 +6176,9 @@ $('friendShare').onclick = async () => {
 // OR PLAY BOT: stop waiting (leave the queue; a friend table nobody joined is simply left) and go to the ordinary game.
 $('friendBot').onclick = async () => { $('friendBot').disabled = true; clearInterval(ROOM.queue); clearInterval(ROOM.timer);
   if (ROOM.ranked && !ROOM.id) { try { await pt3Api('queue', { action: 'leave' }); } catch {} }
-  const q = '?bot=1'; try { if (parent !== window) { parent.location.href = '/playtest3' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; };
-if (PT3_QUERY.get('bot') === '1') setTimeout(() => { $('enterTable').onclick(); try { parent.history.replaceState(null, '', '/playtest3'); } catch {} }, 0); // from "Play BOT instead": straight to the table against BOT
-$('rankLeave').onclick = async () => { clearInterval(ROOM.queue); try { await pt3Api('queue', { action: 'leave' }); } catch {} try { parent.location.href = '/playtest3'; } catch { location.href = location.pathname; } };
+  const q = '?bot=1'; try { if (parent !== window) { parent.location.href = '/tcg' + q; return; } } catch {} location.href = location.pathname.replace(/\/playtest3$/, '/playtest3/table.html') + q; };
+if (PT3_QUERY.get('bot') === '1') setTimeout(() => { $('enterTable').onclick(); try { parent.history.replaceState(null, '', '/tcg'); } catch {} }, 0); // from "Play BOT instead": straight to the table against BOT
+$('rankLeave').onclick = async () => { clearInterval(ROOM.queue); try { await pt3Api('queue', { action: 'leave' }); } catch {} try { parent.location.href = '/tcg'; } catch { location.href = location.pathname; } };
 // THE LEADERBOARD (decided 2026-12-17: a panel in the table, beside Rules and Binder; ranked games only; the name a player picked).
 async function boardOpen() {
   const d = $('ranks'); $('boardYou').textContent = ''; $('boardNote').textContent = ''; $('boardRows').textContent = 'Reading the board…'; if (!d.open) d.showModal();

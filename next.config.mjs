@@ -87,6 +87,14 @@ const nextConfig = {
         destination: '/fountain',
         permanent: false,
       },
+      {
+        // The card game moved /playtest3 -> /tcg (2026-12-18). Query strings (?room=, ?ranked=1, ?bot=1)
+        // are kept, so friend-game links already sent still open. Only the page: the table's files
+        // (/playtest3/table.html, its sounds, the vending machine) stay where they are.
+        source: '/playtest3',
+        destination: '/tcg',
+        permanent: true,
+      },
     ];
   },
   async headers() {

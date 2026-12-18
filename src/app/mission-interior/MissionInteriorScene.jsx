@@ -11,7 +11,7 @@ import { Billboard, Html, useGLTF, useCursor } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import MissionScreenContent from './MissionScreenContent';
-import Playtest3Chrome from '../playtest3/Chrome';
+import Playtest3Chrome from '../tcg/Chrome';
 import DJAnimation from './DJAnimation';
 import DJBackdrops from './DJBackdrops';
 import useDJMusicPlaying from './useDJMusicPlaying';
