@@ -645,6 +645,13 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 /* THE SHRINE: three votives. The picture has a painted flame: an unlit candle is clipped below it and dimmed; a lit one wears a live flame over it. */
 .shrine{display:inline-flex;gap:.3rem;align-items:flex-end;vertical-align:middle}
 .votive{position:relative;width:2.1rem;aspect-ratio:1;flex:none}
+.fount-coin{flex:none;align-self:center;display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;margin-left:.15rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#e8b84b 55%,#9a6a14);box-shadow:0 0 .4rem #ffd27a99,inset 0 0 0 1px #7a520f;color:#3b2606;font:700 .6rem/1 system-ui,sans-serif;cursor:help}
+.shrine.small .fount-coin{width:.95rem;height:.95rem;font-size:.5rem}
+.fount-coin.drop{animation:fountDrop 1.1s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--el,0ms)}
+@keyframes fountDrop{0%{transform:translateY(-1.6rem) scale(.6);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+#meHail.odds-up{animation:oddsUp 1.8s ease-out}
+@keyframes oddsUp{0%,30%{color:#ffe39b;text-shadow:0 0 .5em #ffd27a}100%{}}
+@media (prefers-reduced-motion:reduce){.fount-coin.drop,#meHail.odds-up{animation:none}}
 .shrine.small .votive{width:1.45rem}
 .votive img{display:block;width:100%;height:100%;object-fit:contain;clip-path:inset(18% 0 0 0);filter:grayscale(.85) brightness(.4);opacity:.7}
 .votive.lit img{clip-path:none;filter:drop-shadow(0 0 .32rem #ffd27acc) brightness(1.06);opacity:1}
@@ -5548,6 +5555,7 @@ function actionOutcome(p, a, before, result, lines) {
     const target = a.choice?.target;
     const played = `${actor} played ${a.c.name}${target && target !== p ? ' on ' + (target === S.me ? 'you' : target.name) : ''}`;
     if (result === false) return `${actor} tried to play ${a.c.name}, but the play was blocked.`;
+    if (a.c.key === 'fountain') return `${actor} tossed ${coins(S.g.costOf ? S.g.costOf(p, a.c) || 1 : 1)} into The Fountain: ${p === S.me ? 'your' : 'their'} odds of Our Lady’s Favor rise to ${S.g.odds(p)} in ${HAIL_DIE_SIDES}.`; // no candle: the odds (2026-12-18; Michelle played it and saw a Miracle, "but not candle lit")
     const blocked = lines.find(line => line.includes(' cancels ') || line.includes('no CONSENSUS'));
     if (blocked) return `${played}. ${blocked}.`;
     if (a.c.audit && a.c.auditOn) { const t = a.c.auditOn, f = a.c.found; // THE AUDIT
@@ -5902,7 +5910,11 @@ function finalTurn(g) { if (!S || !S.running || !g || g.over || !g.rules.finishR
 function shrineHTML(q, cls) { const all = (S.shrine ||= {}), now = Date.now(), behind = !!document.querySelector('dialog[open]'), st = (all[q.idx] ||= { n: q.deeds, fx: null });
   if (q.deeds !== st.n && !behind) { st.fx = { type: q.deeds > st.n ? 'catch' : 'out', lo: Math.min(q.deeds, st.n), hi: Math.max(q.deeds, st.n), at: now }; st.n = q.deeds; }
   const fx = st.fx && now - st.fx.at < 2000 ? st.fx : null, shown = st.n;
-  return `<span class="shrine${cls ? ' ' + cls : ''}" role="img" aria-label="${shown} of 3 candles lit">${[0, 1, 2].map((i) => `<span class="votive${i < shown ? ' lit' : ''}${fx && i >= fx.lo && i < fx.hi ? ' ' + fx.type : ''}"${fx ? ` style="--el:-${now - fx.at}ms"` : ''}><img src="/TCG/rcana/vending/candle.webp" alt=""><i class="flame"></i><i class="smoke"></i></span>`).join('')}</span>`; }
+  // THE FOUNTAIN'S COIN (2026-12-18; Michelle played The Fountain and saw no candle lit): it raises the odds of her Favor instead, so a coin
+  // sits in the shrine beside the candles until the next Favor; it drops in when tossed.
+  const f = q.fountain || 0; if (f > (st.f || 0) && !behind) st.fAt = now; if (!behind) st.f = f; const drop = st.fAt && now - st.fAt < 1500;
+  const coin = f ? `<span class="fount-coin${drop ? ' drop' : ''}"${drop ? ` style="--el:-${now - st.fAt}ms"` : ''} title="The Fountain: the odds of Our Lady’s Favor are ${f === 1 ? 'one step' : f + ' steps'} higher, until ${q === S.me ? 'you ask' : 'they ask'} for it">+${f}</span>` : '';
+  return `<span class="shrine${cls ? ' ' + cls : ''}" role="img" aria-label="${shown} of 3 candles lit${f ? ', and The Fountain’s coin' : ''}">${[0, 1, 2].map((i) => `<span class="votive${i < shown ? ' lit' : ''}${fx && i >= fx.lo && i < fx.hi ? ' ' + fx.type : ''}"${fx ? ` style="--el:-${now - fx.at}ms"` : ''}><img src="/TCG/rcana/vending/candle.webp" alt=""><i class="flame"></i><i class="smoke"></i></span>`).join('')}${coin}</span>`; }
 function coachTips() { if (guideTips()) return; coachTipsSay(); coachPoint(); }
 // THE GUIDED FIRST GAME (2026-12-04, night). The step you are on is the first of the round's plan that the game does not show as done.
 function guideStepNow() { if (!GUIDE.on || !S || !S.g) return null; const plan = GUIDE_PLAN[S.g.turnNo]; return plan ? plan.acts.find((s) => !s.done || !s.done(S.g, S.me)) || null : null; }
@@ -6798,7 +6810,8 @@ function render() {
   $('meWho').textContent = 'YOU · ' + deckName(me.recipe, me); $('meWho').classList.toggle('active', mine && S.running);
   $('meDeeds').innerHTML = shrineHTML(me); $('meDeeds').title = `${me.deeds} of 3 candles lit` + (g.canDeed(me) ? ' · give your rival a card, or clear their Calamity, to light a candle' : ''); // how to light one is the candles' tooltip too (2026-12-02), for when the line under the Trader's chips has something else to say
   const winningFaces = g.odds(me); const kindle = g.rules.rekindle, candlesOut = (q) => !!kindle && (q.prayers || 0) > 0 && q.deeds < kindle.need; // THE PRAYER BURNS THE CANDLES (2026-11-28)
-  $('meHail').textContent = me.hailUsed ? 'Attempt spent' : candlesOut(me) ? 'Light a candle to try again' : g.rules.favor === 'rescue' ? (g.favorNeed(me) ? `${winningFaces}/${HAIL_DIE_SIDES} for her help` : 'For Calamities and long shots') : `${winningFaces}/${HAIL_DIE_SIDES} to collect ${usd(g.hailPay(me))}`;
+  $('meHail').textContent = me.hailUsed ? 'Attempt spent' : candlesOut(me) ? 'Light a candle to try again' : g.rules.favor === 'rescue' ? (g.favorNeed(me) ? `${winningFaces}/${HAIL_DIE_SIDES} for her help` : me.fountain ? `Favor ${winningFaces}/${HAIL_DIE_SIDES}, for Calamities and long shots` : 'For Calamities and long shots') : `${winningFaces}/${HAIL_DIE_SIDES} to collect ${usd(g.hailPay(me))}`;
+  { const was = S.oddsSeen; S.oddsSeen = winningFaces; if (was != null && winningFaces > was && S.running && !me.hailUsed) { const el = $('meHail'); el.classList.remove('odds-up'); void el.offsetWidth; el.classList.add('odds-up'); } } // the odds rise: a moment's glow (2026-12-18)
   $('meHaz').textContent = me.trader && !g.abilityUp(me) /* a Quantum Hack, not a scandal (abilityOn is false in both since 2026-12-08) */ ? 'TRADER HACKED' : '';
   renderTraderSeat(document.querySelector('.me .trader-seat'), me, g, A);
   const piles = $('mePiles'); piles.innerHTML = '';
