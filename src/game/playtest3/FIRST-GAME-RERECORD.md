@@ -2,6 +2,14 @@
 
 Save each take as MP3 in `public/audio/coach/` with the file name shown, replacing the old one. The on-screen words are updated to match once the takes are in. If a take changes the wording, say so, so the bubble matches.
 
+## Still to record (2026-12-19)
+
+### Line 5 — `first-05.mp3`
+
+BOT’s turn. It plays as The Octobot: eight arms, so it opens with eight cards, and Our Lady never appears to it. Otherwise it plays by your rules, with three coins for the vending machine too.
+
+(“and no soul” is gone from the words on screen; “No Soul” stays only in the card’s ability name.)
+
 ## Line 4 — `first-04.mp3`
 
 It’s in your portfolio. The bar above it shows your mix of Safe, Growth and Speculative. You can’t sell an Asset the turn you buy it.

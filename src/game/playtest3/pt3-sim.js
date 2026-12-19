@@ -605,7 +605,7 @@ export class Game {
   }
   // A strike from a Calamity. The Halo (noStrikes) turns it aside.
   async strike(t, why) {
-    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} has no soul for it to grip: no strike (${why})`); return; } // a knob for The Octobot: no strike touches it
+    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} takes no strike (${why})`); return; } // a knob for The Octobot: no strike touches it
     if (t.trader && t.artifacts.some((a) => a.noStrikes)) { this.log(`THE HALO holds: ${t.trader.name} takes no strike (${why})`); return; }
     if (await this.canHolds(t, why)) return; // A CAN ON THE DESK: RL80 Energy
     await this.credDamage(t, 1, why);
@@ -1337,7 +1337,7 @@ export class Game {
   // and takes a Miracle, three at most. A Miracle is spent to roll one of your own dice again.
   witness(p, c, fromReport = false) {
     if (!c.apparition || this.rules.miracles === false) return;
-    if (p.trader && p.trader.unseen && this.abilityUp(p)) { this.log(`${p.trader.name} has no soul: Our Lady appears, and it sees nothing`); return; } // NO SOUL (trial, 2026-12-17): no apparition reaches The Octobot (trader.unseen)
+    if (p.trader && p.trader.unseen && this.abilityUp(p)) { this.log(`Our Lady appears, and ${p.trader.name} sees nothing`); /* "has no soul:" until 2026-12-19: the card's ability name says it */ return; } // NO SOUL (trial, 2026-12-17): no apparition reaches The Octobot (trader.unseen)
     p.stats.witnessed = (p.stats.witnessed || 0) + 1;
     // THE APPARITION'S GIFT (rules.apparitionGift; 'action+miracle' since 2026-11-22): one more main action, taken on the
     // witness's own turn (this one, or their next if the card was revealed on a rival's), and a Miracle as before.

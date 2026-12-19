@@ -2737,7 +2737,7 @@ body #board.guided.spot.duel:not(.awaiting-deal) .panel.me .hand-mat:has(.card.c
 /* THE WELCOME'S ROW HAS A FIFTH BUTTON. On an upright phone the five stood in three rows and the page was a point taller than a
    375 by 631 window. The four that are not Start Game are a little narrower, so Rules, Binder and Fountain share the second row
    (315 points of 322), and the rows are a point and a half closer in case a wider font sends one down again. */
-@media (max-width:40rem){.welcome .welcome-actions{row-gap:.4rem}.welcome .welcome-actions>:not(.primary){padding-inline:.55rem}}
+@media (max-width:40rem){.welcome .welcome-actions{row-gap:.4rem}.welcome .welcome-actions button:not(.primary){padding-inline:.55rem}}
 /* A FIRST VISIT (2026-12-12; welcomeLead()). On a device with no game and no card to its name, First game is the gold button that
    glows and Start Game is the plain one beside it. A first-timer went by the glow to "Choose your mode & Trader", with nothing
    yet to choose by. The buttons keep their order, so the rows fall as they did. */
@@ -2750,6 +2750,10 @@ body #board.guided.spot.duel:not(.awaiting-deal) .panel.me .hand-mat:has(.card.c
 #firstGame .fg-cap{color:var(--gold)}
 #firstGame.primary .fg-cap{color:inherit}
 #firstGame .fg-cap svg{width:1.25em;height:1.25em;vertical-align:-.26em;fill:currentColor}
+/* THE SWORDS ON PLAY RANKED (2026-12-19; Michelle: "ok, yes"): it and Leaderboard both wore the trophy emoji. The trophy stays on
+   Leaderboard; Play ranked has crossed swords, drawn in gold as the cap is, the same on every device. */
+#playRanked .rk-swords{color:var(--gold)}
+#playRanked .rk-swords svg{width:1.35em;height:1.35em;vertical-align:-.3em;fill:currentColor}
 @media (max-width:21.85rem){.welcome .welcome-actions a.linkbtn .lbl{display:none}} /* under 350 points wide the five were three rows and the page 33 points taller than a 320 by 568 window: the fountain's link is its mark alone there */
 /* WHILE phoneFit() MEASURES THE DESK (.fitting, 2026-12-04; the calm phone only) the hand's mat clips its cards: they are still the size the last layout gave them. */
 #board.fitting .panel.me .hand-mat{overflow:hidden!important}
@@ -3216,24 +3220,53 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
  body .welcome>div:first-child>details[open]{text-align:start}
  body .welcome .beta-note{text-align:center}
 }
+/* THE WELCOME'S LEFT COLUMN, TIDIED (2026-12-19; Michelle: "how does the left column look to you? Can we improve it?"). The nine
+   buttons stood in three ragged rows at one weight. They are two groups now: the four ways to play, a two-by-two of even buttons,
+   and under a hairline the five things to look at, quiet and small. The groups are boxes only on a wide window (64rem and up); on
+   a phone and a short window they are display:contents, so the rows there fall exactly as they did. The intro runs to the same right edge as the buttons
+   (fewer lines) and leaves no last word alone on a line. */
+.welcome-actions .wa-play,.welcome-actions .wa-more{display:contents}
+@media (min-width:64rem){
+ .welcome>div:first-child>p{max-width:29rem;text-wrap:pretty;margin:1.1rem 0 0;color:#efe4d6}
+ .welcome .welcome-actions{display:block;max-width:29rem;margin:1.5rem 0 1rem}
+ .welcome-actions .wa-play{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ .welcome-actions .wa-play button{min-height:3.1rem;font-size:1.05rem;white-space:nowrap}
+ .welcome-actions .wa-more{display:flex;flex-wrap:wrap;gap:.1rem 0;margin:1rem 0 0 -.45rem;padding-top:.75rem;position:relative}
+ .welcome-actions .wa-more::before{content:"";position:absolute;left:.45rem;right:0;top:0;border-top:1px solid #84645580}
+ .welcome-actions .wa-more button{min-height:2.4rem;padding:.3rem .45rem;font-size:.875rem;white-space:nowrap;background:none;border-color:transparent;color:#d9cbe4}
+ .welcome-actions .wa-more button:hover,.welcome-actions .wa-more button:focus-visible{border-color:#84645580;background:#ffffff0d;color:var(--ink)}
+ .welcome>div:first-child>details>summary{font-size:.9rem}
+ /* THE COLUMN CENTRED (2026-12-19; Michelle: "the left aligned heading and subheading look a bit odd to me"). Flush left was tried and
+    read oddly. The title is centred again, now over the whole column and not only over itself, and the intro, the quiet row and
+    Table settings are centred under it, as the logo is over the cards on the right and as the phone's page is. */
+ .welcome .welcome-title{display:grid;justify-items:center;max-width:29rem}
+ .welcome>div:first-child>p{text-align:center}
+ .welcome-actions .wa-more{justify-content:center;margin-left:0}
+ .welcome-actions .wa-more::before{left:0}
+ .welcome>div:first-child>details{max-width:29rem;text-align:center}
+ .welcome>div:first-child>details[open]{text-align:start}
+}
 </style>
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
   <div>
     <div class="welcome-title"><span class="title-medal" aria-hidden="true"><img src="/TCG/badges/materExMachinaMedallion-256.webp" srcset="/TCG/badges/materExMachinaMedallion-256.webp 256w, /TCG/badges/materExMachinaMedallion-512.webp 512w" sizes="4.5rem" width="256" height="256" alt="" decoding="async"><span class="set-word">Mater ex Machina</span><span class="beta-tag">Beta</span></span><p class="olpp" aria-hidden="true"><span class="olpp-prefix">Our Lady of</span><span class="olpp-main">Perpetual<br><span class="olpp-last">Profit<img class="olpp-icon" src="/favicon.svg" width="72" height="60" alt="" decoding="async"></span></span></p>
     <h1 id="welcomeTitle"><span class="sr-only">Our Lady of Perpetual Profit: </span>The Trading Card Game</h1></div>
-    <p>Take a seat at the trading desk against BOT, a friend or a ranked rival. Build your deck, grow your portfolio, sell at the right moment, and be the first to hold $1 billion in cash.</p>
+    <p>Build your deck, grow your portfolio and sell at the right moment. First to hold $1 billion in cash wins. Will you need a miracle?</p>
     <div class="beta-note" id="betaNote" hidden role="note"><strong>Welcome to the beta version of the RL80 TCG.</strong> Cards and rules may still change. Your decks, your binder and your settings are kept <em>in this browser</em>: clearing it, or playing on another device, starts them afresh. Ranked games, ratings and the leaderboard are kept with your account. Found a problem? Press <strong>Feedback</strong>. <button type="button" id="betaOk">Got it</button></div>
     <div class="welcome-actions">
+      <div class="wa-play">
       <button class="primary" id="enterTable" type="button">Start Game</button>
       <button type="button" id="firstGame" title="A guided first game: the Coach walks you through the first three rounds"><span class="fg-cap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 12.7V16c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-3.3l-6 3-6-3z"/><path d="M20.3 10.1h1.4V16h-1.4z"/></svg></span> First game</button>
       <button type="button" id="playFriend" title="Play another person: you are given a link to send them"><span aria-hidden="true">👥</span> Play a friend</button>
-      <button type="button" id="playRanked" title="Play whoever is waiting, for a rating. Needs an account."><span aria-hidden="true">🏆</span> Play ranked</button>
+      <button type="button" id="playRanked" title="Play whoever is waiting, for a rating. Needs an account."><span class="rk-swords" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path d="M12 .5 13.8 3.6v10.2h-3.6V3.6z"/><rect x="6.6" y="13.8" width="10.8" height="2.4" rx=".8"/><rect x="10.8" y="16.2" width="2.4" height="3.6"/><circle cx="12" cy="21.3" r="1.9"/></g><g transform="rotate(-45 12 12)"><path d="M12 .5 13.8 3.6v10.2h-3.6V3.6z"/><rect x="6.6" y="13.8" width="10.8" height="2.4" rx=".8"/><rect x="10.8" y="16.2" width="2.4" height="3.6"/><circle cx="12" cy="21.3" r="1.9"/></g></svg></span> Play ranked</button>
+      </div><div class="wa-more">
       <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
       <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
       <button type="button" data-decks aria-haspopup="dialog" aria-controls="deckBuilder" title="Build your own deck from the set"><span aria-hidden="true">🃏</span> Decks</button>
       <button type="button" data-board aria-haspopup="dialog" aria-controls="ranks" title="The leaderboard: ranked players by rating"><span aria-hidden="true">🏆</span><span class="lb-word"> Leaderboard</span></button>
       <button type="button" data-feedback aria-haspopup="dialog" aria-controls="feedbackDlg" title="Report a problem or suggest a change"><span aria-hidden="true">💬</span> Feedback</button>
+      </div>
     </div>
     <details><summary>Table settings</summary><div class="welcome-options" id="welcomeOptions"></div></details>
   </div>
@@ -3365,7 +3398,7 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
     <p>There are two ways to play. In the <strong>General shuffle</strong>, <span data-shuffle="rules">where every card in the set is shuffled together and dealt between the two of you, a deck each</span>; it is how you learn, and how you play a friend or a ranked game. Or bring a <strong>deck you built</strong> (see Build your own deck, below) and play it against BOT. Press <strong>Start Game</strong>, then select <strong>Deal opening hand</strong>. Before the deal you get your <strong>Trader</strong>: tap one of the eight to play as them, or let the d8 choose (<span data-shuffle="roll"></span>); each has its number in the die at the foot of its card. In the General shuffle BOT plays as The Octobot; against a deck you built it brings one of its own decks and another of the eight. Your Trader is who you play as, from the first turn to the last: a Trader is not a card in the deck, and you do not change Traders during a game. Each player is then dealt five cards (eight for The Octobot).</p>
     <p><strong>The opening roll.</strong> Before the first turn each player rolls the die: the highest number goes first. A tie is rolled again. Each player starts with $150M and three coins for the vending machine.</p>
     <h3>The Market Report</h3>
-    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. Its top card stays face down: nobody knows what next round’s market will do until it is turned, unless they’ve had a <strong>Coffee</strong> from the vending machine, which lets the drinker alone read it, and keep reading one report ahead until the end of their next turn. <strong>The market opens in round 2</strong>: round 1 has no Market Report, because nobody holds anything yet for one to act on. From round 2, at the start of every round, the face-up card becomes that round’s <strong>Market Report</strong> and happens to both of you: a windfall, a shake-up, or Our Lady herself. The next card then waits face down in its place. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset’s price is $50M higher that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) $50M lower. Animal Spirits is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. A card that moves the market prints by how much at its top right, where an Asset prints its target: +50 on green, −50 on red. Nobody turns a Market Report either: it turns itself at the start of the round, and it is everyone’s. When Our Lady appears on it, every player witnesses her (but The Octobot, which has no soul). The Illumin80 initiates whoever is furthest behind, and The Wheel spins for every player, in turn order. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
+    <p>The Events that happen to the whole table are not in anyone’s deck. They are the <strong>Market deck</strong>, one shared deck. Its top card stays face down: nobody knows what next round’s market will do until it is turned, unless they’ve had a <strong>Coffee</strong> from the vending machine, which lets the drinker alone read it, and keep reading one report ahead until the end of their next turn. <strong>The market opens in round 2</strong>: round 1 has no Market Report, because nobody holds anything yet for one to act on. From round 2, at the start of every round, the face-up card becomes that round’s <strong>Market Report</strong> and happens to both of you: a windfall, a shake-up, or Our Lady herself. The next card then waits face down in its place. Some Market Reports are the market itself: in a <strong>bull market</strong> (Bull Run, Full Moon, Short Squeeze) every Asset’s price is $50M higher that round, and in a <strong>bear market</strong> (Bear Market, The Sell-Off, Flash Crash) $50M lower. Animal Spirits is a bull market at $75M and God Candle one at $100M, and The Holy Roller rolls the die for it: 5 or higher a bull market, 4 or lower a bear market, so when you sell matters. A card that moves the market prints by how much at its top right, where an Asset prints its target: +50 on green, −50 on red. Nobody turns a Market Report either: it turns itself at the start of the round, and it is everyone’s. When Our Lady appears on it, every player witnesses her (except The Octobot). The Illumin80 initiates whoever is furthest behind, and The Wheel spins for every player, in turn order. A Market Report that rolls a die, or moves Assets between you, shows what happened in its own window. The round and its Market Report are shown at the top of the table.</p>
     <h3>Your turn</h3>
     <ol>
       <li><strong>Draw two cards.</strong> Tap your deck. Just before you draw, anything standing on your desk acts by itself: a Money Market pays, a Seed Round planted in your portfolio blooms, the Niño arrives at The Nativity.</li>
@@ -3475,7 +3508,7 @@ const GUIDE_LINES = {
   2: "First to hold $1 billion in cash wins. Every turn starts here: tap your deck to draw two cards.",
   3: "You have $150M. Buy an Asset: tap Blue Chip, then Invest. It’s a Safe one. It costs $80M and its target is $150M, but a target is no promise: the market decides what it fetches.", // "It costs $60M and is valued at $250M" until 2026-12-14 (RISK AND REWARD; TARGET)
   4: "It’s in your portfolio. The bar above it shows your mix of Safe, Growth and Speculative. You can’t sell an Asset the turn you buy it.", // re-recorded 2026-12-17 (the mix bar)
-  5: "BOT’s turn. It plays as The Octobot: eight arms, so it opens with eight cards, and no soul, so Our Lady never appears to it. Otherwise it plays by your rules, with three coins for the vending machine too.", // re-recorded 2026-12-17 (it said “the same rules you do”)
+  5: "BOT’s turn. It plays as The Octobot: eight arms, so it opens with eight cards, and Our Lady never appears to it. Otherwise it plays by your rules, with three coins for the vending machine too.", // re-recorded 2026-12-17 (it said “the same rules you do”)
   6: "From round 2 on, every round opens with a Market Report. Bull Run is a bull market: every Asset's price is $50M higher this round.", // "…every Asset sells for $50M more…" until 2026-12-12
   7: "Draw. Nobody sees next round’s report until it turns: nobody knows what the market will do. A Coffee from the vending machine lets you peek, and only you.", // "Next round’s report is always showing beside this one, up above my head…" until 2026-12-15, when the next report went face down (Coffee peek) // "up above my head" added 2026-12-13 (Michelle): the report row is above her bubble
   8: "Sell into the bull market: tap Blue Chip in your portfolio, then Get an offer.",
@@ -5748,7 +5781,7 @@ class Game {
   }
   // A strike from a Calamity. The Halo (noStrikes) turns it aside.
   async strike(t, why) {
-    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} has no soul for it to grip: no strike (${why})`); return; } // a knob for The Octobot: no strike touches it
+    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} takes no strike (${why})`); return; } // a knob for The Octobot: no strike touches it
     if (t.trader && t.artifacts.some((a) => a.noStrikes)) { this.log(`THE HALO holds: ${t.trader.name} takes no strike (${why})`); return; }
     if (await this.canHolds(t, why)) return; // A CAN ON THE DESK: RL80 Energy
     await this.credDamage(t, 1, why);
@@ -6480,7 +6513,7 @@ class Game {
   // and takes a Miracle, three at most. A Miracle is spent to roll one of your own dice again.
   witness(p, c, fromReport = false) {
     if (!c.apparition || this.rules.miracles === false) return;
-    if (p.trader && p.trader.unseen && this.abilityUp(p)) { this.log(`${p.trader.name} has no soul: Our Lady appears, and it sees nothing`); return; } // NO SOUL (trial, 2026-12-17): no apparition reaches The Octobot (trader.unseen)
+    if (p.trader && p.trader.unseen && this.abilityUp(p)) { this.log(`Our Lady appears, and ${p.trader.name} sees nothing`); /* "has no soul:" until 2026-12-19: the card's ability name says it */ return; } // NO SOUL (trial, 2026-12-17): no apparition reaches The Octobot (trader.unseen)
     p.stats.witnessed = (p.stats.witnessed || 0) + 1;
     // THE APPARITION'S GIFT (rules.apparitionGift; 'action+miracle' since 2026-11-22): one more main action, taken on the
     // witness's own turn (this one, or their next if the card was revealed on a rival's), and a Miracle as before.
@@ -7106,7 +7139,7 @@ class GreedyBot {
 }
 
 
-const PT3_BUILD = "0519fa2a0d";
+const PT3_BUILD = "d8e364b146";
 const PT3NET = (() => {
 // ONLINE PLAY, the shared part (2026-12-17). Step 1 of the build brief ("Playtest 3 online play: build brief"): the replay proof.
 // The server never stores a game. It stores the setup, the seed and the answers the players gave, and rebuilds the game by
@@ -8970,7 +9003,7 @@ const TRADER_PITCH = {
   garth: 'Hold through the bad rounds: a bear market pays you more, not less.',
   abuela: 'Lean on the dice: gambles, the vending machine and better odds of her Favor.',
   unicornio: 'Hold Growth and Speculative Assets for a bull market: then they sell for double.', // 2026-12-18 (was: hold Assets and have them count anyway)
-  bot: 'Start with eight cards. No soul: Our Lady never appears to it.', // "… and the first turn. No candles, ever." until 2026-12-17
+  bot: 'Start with eight cards. Our Lady never appears to it.', // "No soul:" until 2026-12-19 (Michelle: leave it to the card's ability name) // "… and the first turn. No candles, ever." until 2026-12-17
 };
 const attrLines = (d) => { const A = ATTRS[d.key]; return A ? ['logos', 'ethos', 'pathos'].map((k) => `<small title="${esc(attrMeaning(k, A[k]))}">${ATTR_NAME[k]} ${A[k]} · ${ATTR_GLOSS[k]}</small>`).join('') : ''; };
 // HOW TO READ A TRADER CARD: a small labelled diagram of the chosen Trader, on the opening table.
@@ -10268,7 +10301,7 @@ async function showFate(now, forPlayer) {
   // THE CARD SAYS IT (2026-12-17; Michelle: "when the Market Report is shown, it is duplicating what the card says - we can omit the redundant
   // instructions"): the window shows the card itself, so its rule is not written out again under it; only what the card does not print (an
   // apparition's Miracle, a die's result) is. A card with no picture still has its words.
-  dialog.querySelector('.hail-detail').textContent = (face ? '' : fxText(c)) + (c.apparition ? (S.g.rules.reportWitness === 'all' ? (face ? '' : ' · ') + (S.g.rules.reportMiracle === false ? 'Our Lady appears on it: everyone witnesses her and takes one more action this round' : 'Our Lady appears on it: everyone witnesses the apparition, and each of you takes a Miracle') + (S.g.players.some((q) => q.trader && q.trader.unseen) ? ' (but The Octobot, which has no soul).' : '.') : ` · Our Lady appears on it. ${mine ? 'You turned this round’s report, so you witness' : forPlayer.name + ' turned this round’s report, so ' + forPlayer.name + ' witnesses'} the apparition: a Miracle.`) : '');
+  dialog.querySelector('.hail-detail').textContent = (face ? '' : fxText(c)) + (c.apparition ? (S.g.rules.reportWitness === 'all' ? (face ? '' : ' · ') + (S.g.rules.reportMiracle === false ? 'Our Lady appears on it: everyone witnesses her and takes one more action this round' : 'Our Lady appears on it: everyone witnesses the apparition, and each of you takes a Miracle') + (S.g.players.some((q) => q.trader && q.trader.unseen) ? ' (except The Octobot).' : '.') : ` · Our Lady appears on it. ${mine ? 'You turned this round’s report, so you witness' : forPlayer.name + ' turned this round’s report, so ' + forPlayer.name + ' witnesses'} the apparition: a Miracle.`) : '');
   const rolls = (c.key === 'swan' && c.tails) || (c.key === 'holyroller' && c.marketRoll) || c.key === 'rueda' || c.key === 'ballena'; // or moves Assets between you: the window stays to say which
   if (rolls && !forPlayer.artifacts.some((x) => x.key === 'enigma')) { S.fateOpen = { now, dialog, forPlayer }; setTimeout(() => { if (S.fateOpen && S.fateOpen.dialog === dialog) closeFate(); }, 9000); /* the roll never came: do not strand the window */ return; }
   await fateContinue(dialog, now);
