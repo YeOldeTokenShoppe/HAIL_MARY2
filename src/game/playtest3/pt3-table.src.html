@@ -42,6 +42,23 @@ h1{font-family:var(--display);font-weight:400;color:var(--gold);font-size:1.45re
 @media (max-width:40rem){.welcome .welcome-title{display:grid}.welcome .welcome-title h1{font-size:clamp(1.1rem,5.6vw,1.6rem)}}
 @media (max-width:40rem){.welcome .olpp{font-size:clamp(1.7rem,8.6vw,2.6rem);-webkit-text-stroke-width:2.5px;text-shadow:2px 3px 0 #171019;margin-inline:auto}}
 .welcome .title-medal{display:none}
+/* THE ROOT PAGE'S ARRANGEMENT, SMALLER (2026-12-18; Michelle: "match the layout of the same heading on the root page, except keep the
+   gold color and make the font much smaller so that the page isn't too tall"): three lines as DriveTitles.jsx sets them, "Our Lady of"
+   small on its own line, then "Perpetual", then "Profit", stacked and centred. Three lines at about 60% of the old two-line size come out
+   shorter than before; the stroke and shadow are thinned to suit the smaller letters. */
+.welcome .olpp-main{white-space:normal}
+.welcome .olpp{font-size:clamp(1.5rem,2.4vw,2.5rem);-webkit-text-stroke-width:2px;text-shadow:2px 3px 0 #171019}
+@media (max-width:40rem){.welcome .olpp{font-size:clamp(1.4rem,6.2vw,2rem);-webkit-text-stroke-width:1.6px;text-shadow:1.5px 2px 0 #171019}}
+/* REBALANCED (2026-12-18; Michelle: "make 'Our Lady of Perpetual Profit' a little bigger, and 'The Trading Card Game' a little smaller"):
+   the blackletter leads and the teal line reads as its tagline, as on the root page (there the tagline is ~30% of the lettering; here
+   ~43%, since the teal line is a title too). Tried live at a 1278px table: 40px over 17px. */
+.welcome .olpp{font-size:clamp(1.9rem,3.1vw,3.2rem)}
+.welcome .welcome-title h1{font-size:clamp(.95rem,1.33vw,1.4rem);-webkit-text-stroke-width:1.2px;text-shadow:1.5px 2px 0 #171019}
+/* THE FAVICON AFTER "PROFIT" (2026-12-18; Michelle: "try putting the favicon.svg at the end of 'Profit'"): about cap height, with the
+   lettering's hard shadow. Out of the flow (absolute, off the word's right edge), so "Profit" stays centred under "Perpetual". */
+.welcome .olpp-last{position:relative;display:inline-block}
+.welcome .olpp-icon{position:absolute;left:100%;bottom:.22em;height:.62em;width:auto;margin-left:.14em;filter:drop-shadow(.05em .07em 0 #171019)}
+@media (max-width:40rem){.welcome .olpp{font-size:clamp(1.7rem,7.4vw,2.4rem)}.welcome .welcome-title h1{font-size:clamp(.95rem,4.2vw,1.2rem);-webkit-text-stroke-width:1px}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .welcome .brand.set-logo{grid-column:2;grid-row:1;justify-self:center;align-self:end;position:relative;display:inline-block;margin:0}
 .welcome .sample-hand{grid-column:2;grid-row:2;align-self:start}
@@ -3197,7 +3214,7 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
 
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
   <div>
-    <div class="welcome-title"><span class="title-medal" aria-hidden="true"><img src="/TCG/badges/materExMachinaMedallion-256.webp" srcset="/TCG/badges/materExMachinaMedallion-256.webp 256w, /TCG/badges/materExMachinaMedallion-512.webp 512w" sizes="4.5rem" width="256" height="256" alt="" decoding="async"><span class="set-word">Mater ex Machina</span><span class="beta-tag">Beta</span></span><p class="olpp" aria-hidden="true"><span class="olpp-prefix">Our Lady of</span><span class="olpp-main">Perpetual Profit</span></p>
+    <div class="welcome-title"><span class="title-medal" aria-hidden="true"><img src="/TCG/badges/materExMachinaMedallion-256.webp" srcset="/TCG/badges/materExMachinaMedallion-256.webp 256w, /TCG/badges/materExMachinaMedallion-512.webp 512w" sizes="4.5rem" width="256" height="256" alt="" decoding="async"><span class="set-word">Mater ex Machina</span><span class="beta-tag">Beta</span></span><p class="olpp" aria-hidden="true"><span class="olpp-prefix">Our Lady of</span><span class="olpp-main">Perpetual<br><span class="olpp-last">Profit<img class="olpp-icon" src="/favicon.svg" width="72" height="60" alt="" decoding="async"></span></span></p>
     <h1 id="welcomeTitle"><span class="sr-only">Our Lady of Perpetual Profit: </span>The Trading Card Game</h1></div>
     <p>Take a seat at the trading desk against BOT, a friend or a ranked rival. Build your deck, grow your portfolio, sell at the right moment, and be the first to hold $1 billion in cash.</p>
     <div class="beta-note" id="betaNote" hidden role="note"><strong>Welcome to the beta version of the RL80 TCG.</strong> Cards and rules may still change. Your decks, your binder and your settings are kept <em>in this browser</em>: clearing it, or playing on another device, starts them afresh. Ranked games, ratings and the leaderboard are kept with your account. Found a problem? Press <strong>Feedback</strong>. <button type="button" id="betaOk">Got it</button></div>

@@ -3770,11 +3770,11 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			let partyModeChangedAt = 0; // performance.now() of the last partyMode flip (drives the staggered on/off ripple)
 			const _partyColor = new THREE.Color(); // scratch colour for the per-frame window tint
 			const _idleColor = new THREE.Color();  // scratch colour for the candle-lit idle glow
-			let votiveFlames = []; // tinyVotiveOnly2 FLAME meshes baked into mission.glb (the 4 XCandle01 instances) — procedural noise flicker, ported from the landing page (HeroAltarObject)
-			let votiveLights = []; // the 4 Point lights baked alongside them — normalized to a warm candle glow + flicker (Blender exported them white @ ~543 candela)
 			let saintLight = null; // subtle warm downlight on patronSaint1 in her facade niche (see aimSaintLight)
 			let saintFocusEntry = null; // her close-up { node, center, radius, viewDir } (see tryTapSaint)
 			let saintHitMeshes = [];    // patronSaint1's meshes — raycast targets for the double-tap
+			let statueFocusEntries = []; // per-statue / plaque { key:'statue01' / 'plaque01'.., node, center, radius, meshes, viewDir? } (world space)
+			let statueHitMeshes = [];    // raycast targets (each mesh.userData.closeup -> its entry)
 			let saintTapTimer = 0;      // pending single-tap toss while waiting for a second tap (0 = none)
 			const _saintTapCoords = new THREE.Vector2(); // that toss's aim (the next press overwrites aimedCoords)
 
@@ -3785,7 +3785,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			// out from her front (the facade faces +Z) and aims down/back at her centre: the crown
 			// falls outside the cone and light fades head → feet like a niche downlight. Keep it
 			// faint — the sunset sun already gives her a warm upper-left highlight; at 2 cd she blooms out.
-			// No shadows (same cost call as the votive lights). Placement reads the statue's FINAL
+			// No shadows (skipped for cost). Placement reads the statue's FINAL
 			// world bounds, so call it after the model is shifted/scaled/added to the scene.
 			// Console: window.saintLight (intensity / angle / penumbra / color) and
 			// window.aimSaintLight(node) to re-aim it at another statue.
@@ -3808,46 +3808,21 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			}
 			window.aimSaintLight = aimSaintLight;
 
-			// --- Click-a-candle to zoom in close ---
-			// Tap any votive candle to dolly the camera in and frame it; tap elsewhere (or the
-			// Back pill / Escape) to ease back out. Self-contained tween that borrows the
-			// OrbitControls target but stays out of the coin-cam phase machine.
-			let candleFocusEntries = []; // per-candle { node, center:Vector3, radius } (world space)
-			let candleHitMeshes = [];    // raycast targets (each mesh.userData.candle -> its entry)
-			let candleFocusActive = false;
-			let candleFocusPhase = 'idle'; // 'idle' | 'in' | 'hold' | 'out'
-			let candleFocusStartMs = 0;
-			const CANDLE_FOCUS_DUR = 900; // ms ease in/out
-			const _candleFromPos = new THREE.Vector3();
-			const _candleFromTarget = new THREE.Vector3();
-			const _candleToPos = new THREE.Vector3();
-			const _candleToTarget = new THREE.Vector3();
-			const _candleSavedPos = new THREE.Vector3();
-			const _candleSavedTarget = new THREE.Vector3();
-			const _candleTmp = new THREE.Vector3();
-
-			// --- Votive flame flicker noise (ported verbatim from src/app/page.js) ---
-			// Hash-based 1D value noise. Sines give rhythmically repeating motion that reads
-			// as "dancing"; interpolated random samples give genuine aperiodic variation.
-			// Offset the input per channel (scale / stretch / the two sway axes) so the streams
-			// decorrelate — no rhythmic pulsing the way pure sines produce.
-			function flameHash1D(n) {
-				n = (n * 2654435761) | 0;
-				n = ((n >>> 16) ^ n) * 0x45d9f3b;
-				n = ((n >>> 16) ^ n) * 0x45d9f3b;
-				n = (n >>> 16) ^ n;
-				return ((n >>> 0) / 4294967295) * 2 - 1;
-			}
-			function flameNoise1D(t) {
-				const i = Math.floor(t);
-				const f = t - i;
-				const sf = f * f * (3 - 2 * f); // smoothstep between integer samples
-				return flameHash1D(i) * (1 - sf) + flameHash1D(i + 1) * sf;
-			}
-			// Two-octave fBm — base variation plus fast jitter, feels like a real flame.
-			function flameFbm1D(t) {
-				return flameNoise1D(t) * 0.65 + flameNoise1D(t * 2.3 + 17.1) * 0.35;
-			}
+			// --- Tap-to-close-up (statues, plaques, the patron saint) ---
+			// Dolly the camera in to frame a target; tap elsewhere (or the Back pill / Escape)
+			// to ease back out. Self-contained tween that borrows the OrbitControls target but
+			// stays out of the coin-cam phase machine.
+			let closeupActive = false;
+			let closeupPhase = 'idle'; // 'idle' | 'in' | 'hold' | 'out'
+			let closeupStartMs = 0;
+			const CLOSEUP_DUR = 900; // ms ease in/out
+			const _closeupFromPos = new THREE.Vector3();
+			const _closeupFromTarget = new THREE.Vector3();
+			const _closeupToPos = new THREE.Vector3();
+			const _closeupToTarget = new THREE.Vector3();
+			const _closeupSavedPos = new THREE.Vector3();
+			const _closeupSavedTarget = new THREE.Vector3();
+			const _closeupTmp = new THREE.Vector3();
 
 			// Asset loading tracker
 			const assetsToLoad = {
@@ -4024,7 +3999,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				introOrbitIdleTimer = setTimeout(function tick() {
 					introOrbitIdleTimer = null;
 					if (introOrbitPointers > 0) return;                          // still touching — pointerup re-arms
-					if (cameraPhase !== 'none' || candleFocusActive || (controls && !controls.enabled)) {
+					if (cameraPhase !== 'none' || closeupActive || (controls && !controls.enabled)) {
 						introOrbitIdleTimer = setTimeout(tick, window.introOrbitIdleMs ?? 10000); // coin-cam busy — retry later
 						return;
 					}
@@ -5086,7 +5061,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				(function setupChurchBellSfx() {
 					const BELL_VOLUME = 0.7;              // 0..1 base level (tune here)
 					const MUTE_KEY = 'fountain_water_muted';
-					const SRC = 'public/audio/churchBell.mp3';
+					const SRC = '/audio/churchBell.mp3';
 
 					const AC = window.AudioContext || window.webkitAudioContext;
 					let ctx = null, buffer = null, decoding = false, failed = false;
@@ -5563,19 +5538,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 								meshCount++;
 								child.castShadow = true;
 								child.receiveShadow = true;
-								// Preserve the votive candle's authored materials. Everything under an
-								// XCandle01* node — the alpha-blended glass, the alpha-cutout `senora`
-								// saint decal, the green wax, and the flame — relies on transparency /
-								// tint. Forcing transparent=false + opacity=1 here turns the glass into
-								// an opaque grey wall (which hides the senora decal and washes the green
-								// wax to pale grey) and the flame into an opaque rectangle. Skip the
-								// override for those; the flame is revealed/animated separately below.
-								let votive = false;
-								for (let p = child; p; p = p.parent) {
-									if (p.name && p.name.toUpperCase().startsWith('XCANDLE')) { votive = true; break; }
-								}
 								// Make sure materials are visible
-								if (child.material && !votive) {
+								if (child.material) {
 									child.material.opacity = 1.0;
 									child.material.transparent = false;
 									// Log material info
@@ -5598,19 +5562,43 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         vPortal = (position.xy - uMin.xy) / max(uSize.xy, vec2(0.001));
                                         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
                                     }`,
+                                // Soft drifting mist: two layers of domain-warped value noise (a slow
+                                // big swell + a finer, faster wisp layer) for depth without any
+                                // rings or spokes. Gentle gaussian core glow; uApproach brightens it
+                                // as the camera walks in. Drift speed: the uTime * .08 factor.
                                 fragmentShader: `varying vec2 vPortal;
                                     uniform float uTime; uniform float uApproach;
+                                    float hash(vec2 p) {
+                                        p = fract(p * vec2(123.34, 456.21));
+                                        p += dot(p, p + 45.32);
+                                        return fract(p.x * p.y);
+                                    }
+                                    float noise(vec2 p) {
+                                        vec2 i = floor(p), f = fract(p);
+                                        vec2 u = f * f * (3.0 - 2.0 * f);
+                                        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                                                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+                                    }
+                                    float fbm(vec2 p) {
+                                        float v = 0.0, a = 0.5;
+                                        mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+                                        for (int i = 0; i < 5; i++) { v += a * noise(p); p = m * p; a *= 0.5; }
+                                        return v;
+                                    }
                                     void main() {
                                         vec2 p = (vPortal - .5) * vec2(1.0, 1.55);
-                                        float r = length(p); float a = atan(p.y, p.x);
-                                        float spiral = pow(.5 + .5*sin(26.0*r - 3.0*a - uTime*1.4), 5.0);
-                                        float mist = .5 + .5*sin(a*4.0 + r*19.0 + uTime*.6);
-                                        vec3 c = mix(vec3(.08,.012,.23), vec3(.12,.035,.55), mist);
-                                        c += vec3(.06,.65,.8)*spiral*exp(-r*2.8)*.65;
-                                        c += vec3(.48,.30,.85)*exp(-r*8.0)*(1.0+.15*sin(uTime*1.8));
-                                        c *= .55 + .45*(1.0-smoothstep(.2,.8,r));
-                                        c += uApproach * vec3(.2,.55,.7) * exp(-r*2.0);
-                                        gl_FragColor = vec4(c,1.0);
+                                        float t = uTime * .08;
+                                        vec2 q = vec2(fbm(p * 2.2 + vec2(0.0, t)),
+                                                      fbm(p * 2.2 + vec2(5.2, 1.3) - vec2(t * .7, 0.0)));
+                                        float n  = fbm(p * 2.0 + 1.8 * q + vec2(t * .5, -t));        // big slow swell
+                                        float n2 = fbm(p * 4.5 - q + vec2(-t * 1.3, t * .4));         // finer far wisps
+                                        vec3 c = mix(vec3(.05,.01,.16), vec3(.16,.05,.50), smoothstep(.25, .75, n));
+                                        c = mix(c, vec3(.10,.55,.70), smoothstep(.30, .55, n * n2 * 1.6) * .45);
+                                        float r = length(p);
+                                        c += vec3(.35,.25,.75) * exp(-r * r * 5.0) * .35 * (.9 + .1 * sin(uTime * .9));
+                                        c *= .6 + .4 * (1.0 - smoothstep(.25, .85, r));
+                                        c += uApproach * vec3(.2,.55,.7) * exp(-r * 2.0);
+                                        gl_FragColor = vec4(c, 1.0);
                                     }`
                             });
                             portalDoor.traverse((mesh) => {
@@ -5627,104 +5615,6 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                             });
                         }
 
-						// --- Votive candle flames ---
-						// The 4 tinyVotiveOnly2 instances baked into mission.glb each carry a FLAME
-						// mesh (FLAME, FLAME.001/.002/.003). They ship static; here we reveal each
-						// flame and cache its authored scale + rotation so the animate loop can layer
-						// the landing page's noise-driven flicker/sway on top (see flameFbm1D + the
-						// votiveFlames block in animate). The alpha-blended Candle_flame material is
-						// preserved (the shadow loop above skips the whole votive subtree); toneMapped=false +
-						// depthWrite=false keep the warm emissive popping through ACES exposure +
-						// bloom without z-fighting the glass. Each flame gets a phase offset so the
-						// 4 candles don't flicker in lockstep (the landing page only has one flame).
-						votiveFlames = [];
-						fountainModel.traverse(function (node) {
-							if (!node.isMesh || !node.name) return;
-							const u = node.name.toUpperCase();
-							if (!u.startsWith('FLAME') || u.includes('WICK')) return;
-							node.visible = true;
-							node.castShadow = false;
-							node.receiveShadow = false;
-							// Flames now animate (scale/rotation), so drop them as physics/raycast
-							// targets: a static trimesh from their load pose would be a phantom
-							// collider catching coins on an invisible flame (see maybeBuildFountainColliders).
-							node.userData.isFountainPart = false;
-							if (node.material) {
-								node.material.transparent = true;  // restore the authored alpha blend
-								node.material.depthWrite = false;  // don't occlude the glass / each other
-								node.material.opacity = 1.0;
-								node.material.toneMapped = false;  // stay bright under exposure 0.5 + catch bloom
-								node.material.needsUpdate = true;
-							}
-							votiveFlames.push({
-								node: node,
-								baseScale: node.scale.clone(),
-								baseRot: node.rotation.clone(),
-								phase: votiveFlames.length * 37.13, // decorrelate the flames
-							});
-						});
-						console.log('[Fountain] votive flames found (flicker):', votiveFlames.length);
-
-						// --- Votive candle point lights ---
-						// The 4 Point lights baked into mission.glb (Point, Point.001/.002/.003) sit at
-						// the candle positions. GLTFLoader imports them as THREE.PointLights, but the
-						// Blender watt→candela conversion lands on a wild intensity (~543) with a white
-						// colour, so normalize them to a warm, tunable candle glow here. No shadows: 4
-						// point-light cube shadow maps would be too costly on top of the water shaders
-						// + bloom + physics, and the directional sun already grounds the candles.
-						// intensity / colour / distance / flicker are live-tunable from the console via
-						// the window.votiveLight* knobs. Each light flickers off the same fBm noise as
-						// the flames, with a per-light phase so they don't pulse in lockstep.
-						votiveLights = [];
-						fountainModel.traverse(function (node) {
-							if (!node.isPointLight) return;
-							node.color.set(window.votiveLightColor ?? 0xff9a40); // warm candle hue
-							node.decay = 2;                                       // physically-correct falloff
-							node.distance = window.votiveLightDistance ?? 1.0;    // bound the glow to the alcove
-							node.castShadow = false;
-							node.intensity = window.votiveLightIntensity ?? 0.05;
-							votiveLights.push({
-								light: node,
-								phase: votiveLights.length * 29.7, // decorrelate from the other lights
-							});
-						});
-						console.log('[Fountain] votive point lights found:', votiveLights.length);
-
-						// --- Candle click-to-zoom targets ---
-						// Collect each XCandle01* instance: its descendant meshes become tap targets
-						// (tagged with their candle entry), and a world-space bounding sphere drives
-						// the framing distance so the dolly-in fits the candle regardless of its size.
-						candleFocusEntries = [];
-						candleHitMeshes = [];
-						const _candleBox = new THREE.Box3();
-						const _candleMeshBox = new THREE.Box3();
-						const _candleMeshScale = new THREE.Vector3();
-						fountainModel.traverse(function (node) {
-							if (!node.name || !node.name.toUpperCase().startsWith('XCANDLE')) return;
-							node.updateWorldMatrix(true, true);
-							_candleBox.makeEmpty();
-							const meshes = [];
-							node.traverse(function (m) {
-								if (!m.isMesh || !m.geometry) return;
-								// Skip degenerate stray meshes — mission.glb's base XCandle01 carries a
-								// scale-0 orphan (glass.004) parked far away that would otherwise blow up
-								// the bounding sphere (setFromObject counts its origin) and send the dolly
-								// outward instead of in.
-								m.getWorldScale(_candleMeshScale);
-								if (_candleMeshScale.x === 0 || _candleMeshScale.y === 0 || _candleMeshScale.z === 0) return;
-								if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-								_candleMeshBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
-								_candleBox.union(_candleMeshBox);
-								meshes.push(m);
-							});
-							if (_candleBox.isEmpty()) return;
-							const sphere = _candleBox.getBoundingSphere(new THREE.Sphere());
-							const entry = { node: node, center: sphere.center.clone(), radius: sphere.radius };
-							candleFocusEntries.push(entry);
-							meshes.forEach(function (m) { m.userData.candle = entry; candleHitMeshes.push(m); });
-						});
-						console.log('[Fountain] candle zoom targets:', candleFocusEntries.length);
-
 						// ?rapier=1: the model is now scaled (0.8) + positioned (y=-0.5) and in the
 						// scene, so its world matrices are final — safe to build colliders from it now.
 						fountainModelReady = true;
@@ -5738,16 +5628,72 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						buildInfoHubBeam();
 						buildInfoHubHalo();
 
+						// --- Statue + plaque click-to-zoom targets (Statue01..10, Plaque01..10) ---
+						// Tap a statue or its plaque to dolly in on it (shared close-up tween / Back pill /
+						// Escape). Plaque numbers don't all match the statue above them (Plaque03 sits
+						// under statue04), so each plaque is its own close-up, framed front-on to read.
+						// A statue can be split across several nodes: GLTFLoader strips the '.' from
+						// Blender's ".001" suffix, so "Statue08.001" arrives as "Statue08001" — group on the
+						// first two digits. statue04 is the patron saint (her "patronSaint1.002" piece joins
+						// it); from the plaza she keeps her double-tap (tryTapSaint runs first in the tap
+						// chain), but once in a close-up a single tap hops to her like any other statue.
+						statueFocusEntries = [];
+						statueHitMeshes = [];
+						const statueGroups = new Map(); // 'statue01'..'statue10', 'plaque01'..'plaque10' -> [nodes]
+						fountainModel.traverse(function (node) {
+							if (!node.name) return;
+							const nm = node.name.toLowerCase();
+							let m = /^(statue|plaque)(\d\d)/.exec(nm);
+							let key = m ? m[1] + m[2] : (/^patronsaint1/.test(nm) ? 'statue04' : null);
+							if (!key) return;
+							if (!statueGroups.has(key)) statueGroups.set(key, []);
+							statueGroups.get(key).push(node);
+						});
+						const _statueMeshBox = new THREE.Box3();
+						[...statueGroups.keys()].sort().forEach(function (key) {
+							const box = new THREE.Box3();
+							const meshes = [];
+							statueGroups.get(key).forEach(function (node) {
+								node.updateWorldMatrix(true, true);
+								node.traverse(function (mm) {
+									if (!mm.isMesh || !mm.geometry) return;
+									if (!mm.geometry.boundingBox) mm.geometry.computeBoundingBox();
+									_statueMeshBox.copy(mm.geometry.boundingBox).applyMatrix4(mm.matrixWorld);
+									box.union(_statueMeshBox);
+									meshes.push(mm);
+								});
+							});
+							if (box.isEmpty()) return;
+							const sphere = box.getBoundingSphere(new THREE.Sphere());
+							const node0 = statueGroups.get(key)[0];
+							const entry = { key: key, node: node0, center: sphere.center.clone(),
+								radius: sphere.radius, meshes: meshes, statueView: true };
+							// Plaques are flat slabs in their local XZ plane: approach along the face
+							// normal (local +Y in world, flipped toward the viewer at tap time) so the
+							// lettering reads square-on instead of at the tapping angle.
+							if (key.startsWith('plaque')) {
+								entry.faceNormal = new THREE.Vector3(0, 1, 0)
+									.applyQuaternion(node0.getWorldQuaternion(new THREE.Quaternion())).normalize();
+							}
+							statueFocusEntries.push(entry);
+							meshes.forEach(function (mm) { mm.userData.closeup = entry; statueHitMeshes.push(mm); });
+						});
+						window.statueFocusEntries = statueFocusEntries; // console: inspect / set .viewDir per statue / plaque
+						console.log('[Fountain] statue + plaque zoom targets:', statueFocusEntries.map(function (e) { return e.key; }).join(','));
+
 						// Patron saint: niche downlight + double-tap focus — both need the model's final world
-						// bounds. Tolerant of GLTFLoader's `_N` collision suffix + case.
+						// bounds. Tolerant of GLTFLoader's `_N` collision suffix + case. The mission3 re-export
+						// renamed her body to "statue04", so fall back to that statue group.
 						let patronSaint = null;
 						fountainModel.traverse(function (node) {
 							if (!patronSaint && node.name &&
 								node.name.toLowerCase().replace(/_\d+$/, '') === 'patronsaint1') patronSaint = node;
 						});
+						const saintStatue = statueFocusEntries.find(function (e) { return e.key === 'statue04'; });
+						if (saintStatue) patronSaint = statueGroups.get('statue04').find(function (n) { return /^statue/i.test(n.name); }) || patronSaint;
 						if (patronSaint) {
 							aimSaintLight(patronSaint);
-							// Double-tap focus (see tryTapSaint) rides the candle close-up tween, Back pill
+							// Double-tap focus (see tryTapSaint) rides the shared close-up tween, Back pill
 							// and Escape. viewDir pins a front-on approach: a bearing dolly from the fountain
 							// comes in low and at an angle, clipping the niche jambs and then snapping up to
 							// OrbitControls' maxPolarAngle on arrival.
@@ -5759,7 +5705,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 								viewDir: new THREE.Vector3(0, 0.15, 1).normalize(),
 							};
 							saintHitMeshes = [];
-							patronSaint.traverse(function (m) { if (m.isMesh) saintHitMeshes.push(m); });
+							if (saintStatue) saintHitMeshes = saintStatue.meshes.slice(); // body + patronSaint1.002 piece
+							else patronSaint.traverse(function (m) { if (m.isMesh) saintHitMeshes.push(m); });
+							if (saintStatue) saintStatue.viewDir = saintFocusEntry.viewDir; // hop-to-her uses the same front-on approach
 							console.log('[Fountain] patron saint downlight + double-tap focus:', patronSaint.name);
 						} else {
 							console.warn('[Fountain] no "patronSaint1" found — saint downlight + double-tap focus skipped');
@@ -6128,7 +6076,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						// strength 1, which under exposure 0.5 + ACES never clears the bloom
 						// threshold, and its red is weak in luminance, so it needs a real push.
 						// Boosted pieces also get toneMapped=false so values above 1.0 survive
-						// into the bloom pass (same trick as the votive flames).
+						// into the bloom pass.
 						glow: {},
 						// The sacred heart atop the post. The export's material is fully METALLIC
 						// (glTF's default when the factor is missing): a red metal has almost no
@@ -6144,7 +6092,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							},
 						},
 						// The flame crown, once it is its own mesh (Sign_Ornate_Flame): lit by its own
-						// texture and left un-tone-mapped so it blooms like the votive candles.
+						// texture and left un-tone-mapped so it blooms.
 						flame: { Sign_Ornate_Flame: { intensity: 2.5 } },
 						// Lettering decals are lit by their OWN texture (emissive = map), replacing
 						// whatever emission the GLB exports, so all three boards shine alike no
@@ -6613,6 +6561,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				// Back-horizon easter egg (see updateShootingStar)
 				createShootingStar();
 				createBackSun();
+				createOilRigs();
 
 				// Setup post-processing after shaders are defined
 				setupPostProcessing();
@@ -7119,7 +7068,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				// --- End Modified Logic ---
 			}
             function onKeyDown( event ) {
-                if ( event.key === 'Escape' && candleFocusActive ) { startCandleZoomOut(); return; }
+                if ( event.key === 'Escape' && closeupActive ) { startCloseupZoomOut(); return; }
                 if ( event.key === 'Escape' && coinArmed ) { putCoinBack(); return; }
                 if ( event.key.toLowerCase() === 'c' ) {
                     // 'c' picks a coin up when the hand is empty, throws it when armed
@@ -8669,60 +8618,74 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
             }
         
             // Camera follow system functions
-            // ---- Candle click-to-zoom ----------------------------------------------
+            // ---- Tap-to-close-up --------------------------------------------------
             function easeInOutCubic(t) {
                 return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
             }
 
-            // Frame `entry` (a candle, or the patron saint) and start easing the camera toward
+            // Frame `entry` (a statue, plaque, or the patron saint) and start easing the camera toward
             // it. Keeps the current viewing bearing (a straight dolly-in) so the move never
             // swings around or clips the niche wall, unless the entry pins its own `viewDir`.
             // Re-callable while focused to hop between targets.
-            function startCandleZoomIn(entry) {
+            function startCloseupZoomIn(entry) {
                 if (!entry || cameraFollowActive) return;
-                if (candleFocusPhase === 'in' || candleFocusPhase === 'out') return; // mid-tween
+                if (closeupPhase === 'in' || closeupPhase === 'out') return; // mid-tween
                 // Remember the free-look view only when entering from un-focused, so zoom-out
-                // always returns to the fountain, not a previously-viewed candle.
-                if (!candleFocusActive) {
-                    _candleSavedPos.copy(camera.position);
-                    _candleSavedTarget.copy(controls.target);
+                // always returns to the fountain, not a previously-viewed close-up.
+                if (!closeupActive) {
+                    _closeupSavedPos.copy(camera.position);
+                    _closeupSavedTarget.copy(controls.target);
                 }
-                _candleFromPos.copy(camera.position);
-                _candleFromTarget.copy(controls.target);
-                _candleToTarget.copy(entry.center);
+                _closeupFromPos.copy(camera.position);
+                _closeupFromTarget.copy(controls.target);
+                _closeupToTarget.copy(entry.center);
                 // Distance that fits the bounding sphere in BOTH view dimensions (portrait
-                // screens are horizontally tighter), with a margin so the candle doesn't fill
+                // screens are horizontally tighter), with a margin so the target doesn't fill
                 // the frame edge-to-edge.
-                const margin = window.candleFocusMargin ?? 1.5;
+                const margin = window.closeupMargin ?? 1.5;
                 const fovV = camera.fov * Math.PI / 180;
                 const fovH = 2 * Math.atan(Math.tan(fovV / 2) * camera.aspect);
                 const fit = entry.radius / Math.sin(Math.min(fovV, fovH) / 2);
                 let dist = fit * margin;
                 dist = Math.max(controls.minDistance + 0.05, Math.min(dist, controls.maxDistance));
                 if (entry.viewDir) {
-                    _candleTmp.copy(entry.viewDir);
+                    _closeupTmp.copy(entry.viewDir);
                 } else {
-                    _candleTmp.subVectors(camera.position, entry.center);
-                    if (_candleTmp.lengthSq() < 1e-6) _candleTmp.set(0, 0.2, 1); // degenerate guard
+                    _closeupTmp.subVectors(camera.position, entry.center);
+                    if (entry.faceNormal) {
+                        // Plaque: square-on to its face, on the side the user is looking from.
+                        const flip = _closeupTmp.dot(entry.faceNormal) < 0 ? -1 : 1;
+                        _closeupTmp.copy(entry.faceNormal).multiplyScalar(flip);
+                        _closeupTmp.y += window.plaqueFocusLift ?? 0.1;
+                    } else if (entry.statueView) {
+                        // Statues: come in level from the side the user is looking from, with a
+                        // slight downward look. A raw bearing from the plaza is steep for the
+                        // facade's high statues and would snap to maxPolarAngle on arrival.
+                        _closeupTmp.y = 0;
+                        if (_closeupTmp.lengthSq() < 1e-6) _closeupTmp.set(0, 0, 1);
+                        _closeupTmp.normalize();
+                        _closeupTmp.y = window.statueFocusLift ?? 0.15;
+                    }
+                    if (_closeupTmp.lengthSq() < 1e-6) _closeupTmp.set(0, 0.2, 1); // degenerate guard
                 }
-                _candleTmp.normalize();
-                _candleToPos.copy(entry.center).addScaledVector(_candleTmp, dist);
-                candleFocusActive = true;
-                candleFocusPhase = 'in';
-                candleFocusStartMs = performance.now();
+                _closeupTmp.normalize();
+                _closeupToPos.copy(entry.center).addScaledVector(_closeupTmp, dist);
+                closeupActive = true;
+                closeupPhase = 'in';
+                closeupStartMs = performance.now();
                 controls.enabled = false;
                 stopIntroOrbit();
-                showCandleBackBtn();
+                showCloseupBackBtn();
             }
 
-            function startCandleZoomOut() {
-                if (!candleFocusActive || candleFocusPhase === 'out') return;
-                _candleFromPos.copy(camera.position);
-                _candleFromTarget.copy(controls.target);
-                _candleToPos.copy(_candleSavedPos);
-                _candleToTarget.copy(_candleSavedTarget);
-                candleFocusPhase = 'out';
-                candleFocusStartMs = performance.now();
+            function startCloseupZoomOut() {
+                if (!closeupActive || closeupPhase === 'out') return;
+                _closeupFromPos.copy(camera.position);
+                _closeupFromTarget.copy(controls.target);
+                _closeupToPos.copy(_closeupSavedPos);
+                _closeupToTarget.copy(_closeupSavedTarget);
+                closeupPhase = 'out';
+                closeupStartMs = performance.now();
                 controls.enabled = false;
             }
 
@@ -8738,78 +8701,89 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 if (saintTapTimer) {
                     clearTimeout(saintTapTimer);
                     saintTapTimer = 0;
-                    startCandleZoomIn(saintFocusEntry);
+                    startCloseupZoomIn(saintFocusEntry);
                     return true;
                 }
                 _saintTapCoords.copy(ndc);
                 saintTapTimer = setTimeout(function () {
                     saintTapTimer = 0;
-                    if (candleFocusActive || cameraFollowActive) return; // taps don't toss while focused
+                    if (closeupActive || cameraFollowActive) return; // taps don't toss while focused
                     aimedCoords.copy(_saintTapCoords); // a later press may have re-aimed
                     if (!tryInspectCoin(aimedCoords) && coinArmed) tossHeldCoin();
                 }, window.saintDoubleTapMs ?? 350);
                 return true;
             }
 
-            // Tap test against the candle cups. Returns true on a hit (so the caller skips the
-            // toss) and starts / hops the zoom.
-            function tryClickCandle(ndc) {
-                if (!candleHitMeshes.length || cameraFollowActive) return false;
-                if (candleFocusPhase === 'in' || candleFocusPhase === 'out') return true; // swallow taps mid-tween
+            // Tap test against the statues + plaques (Statue01..10, Plaque01..10). They sit around
+            // the whole mission (some deep in the cloister), so a statue only counts when it's
+            // the first visible thing under the tap — no zooming to one hidden behind a wall.
+            // Returns true on a hit and starts / hops the zoom.
+            function tryClickStatue(ndc) {
+                if (!statueHitMeshes.length || cameraFollowActive || !window.fountainModel) return false;
+                if (closeupPhase === 'in' || closeupPhase === 'out') return true; // swallow taps mid-tween
                 raycaster.setFromCamera(ndc, camera);
-                const hits = raycaster.intersectObjects(candleHitMeshes, false);
-                if (!hits.length) return false;
-                startCandleZoomIn(hits[0].object.userData.candle);
+                const hits = raycaster.intersectObject(window.fountainModel, true);
+                for (let i = 0; i < hits.length; i++) {
+                    const obj = hits[i].object;
+                    if (!obj.isMesh || !isVisibleInTree(obj)) continue; // skip hidden helpers / colliders
+                    if (!obj.userData.closeup) return false;             // something else is in front
+                    startCloseupZoomIn(obj.userData.closeup);
+                    return true;
+                }
+                return false;
+            }
+            function isVisibleInTree(obj) {
+                for (let o = obj; o; o = o.parent) if (!o.visible) return false;
                 return true;
             }
 
-            function updateCandleFocus() {
-                if (candleFocusPhase !== 'in' && candleFocusPhase !== 'out') return;
-                const t = Math.min((performance.now() - candleFocusStartMs) / CANDLE_FOCUS_DUR, 1);
+            function updateCloseup() {
+                if (closeupPhase !== 'in' && closeupPhase !== 'out') return;
+                const t = Math.min((performance.now() - closeupStartMs) / CLOSEUP_DUR, 1);
                 const e = easeInOutCubic(t);
-                camera.position.lerpVectors(_candleFromPos, _candleToPos, e);
-                _candleTmp.lerpVectors(_candleFromTarget, _candleToTarget, e);
-                controls.target.copy(_candleTmp);
-                camera.lookAt(_candleTmp);
+                camera.position.lerpVectors(_closeupFromPos, _closeupToPos, e);
+                _closeupTmp.lerpVectors(_closeupFromTarget, _closeupToTarget, e);
+                controls.target.copy(_closeupTmp);
+                camera.lookAt(_closeupTmp);
                 if (t >= 1) {
-                    if (candleFocusPhase === 'in') {
-                        candleFocusPhase = 'hold';
-                        controls.enabled = true;   // free orbit / zoom AROUND the candle
+                    if (closeupPhase === 'in') {
+                        closeupPhase = 'hold';
+                        controls.enabled = true;   // free orbit / zoom AROUND the target
                         controls.update();
                     } else { // 'out' finished
-                        candleFocusPhase = 'idle';
-                        candleFocusActive = false;
+                        closeupPhase = 'idle';
+                        closeupActive = false;
                         controls.enabled = true;
                         controls.update();
-                        hideCandleBackBtn();
+                        hideCloseupBackBtn();
                         armIntroOrbitResume();
                     }
                 }
             }
 
             // Small floating "exit close-up" pill, created on first use.
-            let candleBackBtn = null;
-            function showCandleBackBtn() {
-                if (!candleBackBtn) {
-                    candleBackBtn = document.createElement('button');
-                    candleBackBtn.type = 'button';
-                    candleBackBtn.textContent = '✕ Close-up';
-                    candleBackBtn.style.cssText = 'position:fixed; top:18px; left:18px; z-index:10001;' +
+            let closeupBackBtn = null;
+            function showCloseupBackBtn() {
+                if (!closeupBackBtn) {
+                    closeupBackBtn = document.createElement('button');
+                    closeupBackBtn.type = 'button';
+                    closeupBackBtn.textContent = '✕ Close-up';
+                    closeupBackBtn.style.cssText = 'position:fixed; top:18px; left:18px; z-index:10001;' +
                         'padding:8px 14px; border:1px solid rgba(255,210,150,0.5); border-radius:999px;' +
                         'background:rgba(20,12,6,0.62); color:#ffe2c2; font:600 13px/1 ui-sans-serif,system-ui,sans-serif;' +
                         'cursor:pointer; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);' +
                         'box-shadow:0 2px 10px rgba(0,0,0,0.4); transition:opacity .25s ease; opacity:0;';
-                    candleBackBtn.addEventListener('click', function (e) { e.stopPropagation(); startCandleZoomOut(); });
-                    candleBackBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-                    document.body.appendChild(candleBackBtn);
+                    closeupBackBtn.addEventListener('click', function (e) { e.stopPropagation(); startCloseupZoomOut(); });
+                    closeupBackBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+                    document.body.appendChild(closeupBackBtn);
                 }
-                candleBackBtn.style.display = 'block';
-                requestAnimationFrame(function () { if (candleBackBtn) candleBackBtn.style.opacity = '1'; });
+                closeupBackBtn.style.display = 'block';
+                requestAnimationFrame(function () { if (closeupBackBtn) closeupBackBtn.style.opacity = '1'; });
             }
-            function hideCandleBackBtn() {
-                if (!candleBackBtn) return;
-                candleBackBtn.style.opacity = '0';
-                setTimeout(function () { if (candleBackBtn && !candleFocusActive) candleBackBtn.style.display = 'none'; }, 250);
+            function hideCloseupBackBtn() {
+                if (!closeupBackBtn) return;
+                closeupBackBtn.style.opacity = '0';
+                setTimeout(function () { if (closeupBackBtn && !closeupActive) closeupBackBtn.style.display = 'none'; }, 250);
             }
 
             function startCameraFollow(coin) {
@@ -9491,10 +9465,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						// A tap on a landed donation coin opens its info card
 						// instead of tossing; a tap on open water still tosses.
 						hideCoinInfoCard();
-						if (candleFocusActive) {
-								// In candle close-up: tapping another candle hops to it; tapping
+						if (closeupActive) {
+								// In a close-up: tapping another statue / plaque hops to it; tapping
 								// anywhere else eases back out (taps don't toss while focused).
-								if (!tryClickCandle(aimedCoords)) startCandleZoomOut();
+								if (!tryClickStatue(aimedCoords)) startCloseupZoomOut();
 							} else if (tryClickEntranceDoor(aimedCoords)) {
                                 /* entered the mission interior */
                             } else if (window.__missionSign?.click(aimedCoords)) {
@@ -9507,8 +9481,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							/* goldCoin2 fired the coin-stream shower */
 						} else if (tryTapSaint(aimedCoords)) {
 								/* patron saint: double-tap -> close-up (a lone tap tosses after a beat) */
-							} else if (tryClickCandle(aimedCoords)) {
-								/* tapped a votive candle -> zoom in close */
+							} else if (tryClickStatue(aimedCoords)) {
+								/* tapped a statue or plaque -> zoom in close */
 							} else if (!tryInspectCoin(aimedCoords) && coinArmed) {
 							tossHeldCoin(); // empty-handed taps are just exploration
 						}
@@ -9603,6 +9577,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			// orbits BEHIND the statue. Streaks by every ~12-30s, in normal AND 80s modes.
 			let shootingStar = null;
 			let backSun = null;
+			let oilRigBeams = []; // walking-beam sprites of the distant oil field, rocked in animate (see updateOilRigs)
 			let shootingStarNextAt = null;
 			const shootingStarFX = { active: false, t: 0, dur: 1.4, from: null, to: null, dir: null };
 
@@ -9711,6 +9686,116 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				window.backSun = backSun;
 			}
 
+			// Distant oil field: a square grid of /oilRigSilhouette.webp pumpjacks on the horizon
+			// to the right of the mission (north-east, past the palms and the I-80 road), laid
+			// out like the uniform rig grid on the oil-field page: same size, same facing, even
+			// spacing, squared to the world axes. Camera-facing sprites anchored at their base,
+			// hazier row by row with distance (atmospheric perspective against the peach sky).
+			// Console (select the fountain.html frame first — /fountain embeds it in an iframe):
+			// oilRigs.position.set(x, y, z) moves the field; oilRigs.scale.setScalar(k) resizes it.
+			const OIL_RIG_GRID = { rows: 5, cols: 5, spacing: 7, height: 2.6 };
+			// Pumping motion. The silhouette is split in code into a still frame and a walking
+			// beam (beam + horsehead + counterweight end), and the beam sprite rocks about the
+			// saddle bearing on top of the A-frame. Pixel coords are in the 100x101 source image.
+			// Console (fountain.html frame): oilRigPump.amp / .period are read every frame.
+			const OIL_RIG_PIVOT_PX = { x: 50, y: 42 }; // saddle bearing — on the centre column, so
+			                                           // the beam sprite can share the frame's x anchor
+			function isOilRigBeamPixel(x, y) {
+				return y <= 32               // the main beam diagonal
+					|| (x < 40 && y <= 46)     // its low back end + counterweight, left of the A-frame
+					|| (x >= 62 && y <= 36);   // the horsehead, right of the A-frame
+			}
+			window.oilRigPump = { amp: 0.07, period: 3.4 }; // radians of rock either way, seconds per stroke
+			function createOilRigs() {
+				const group = new THREE.Group();
+				group.position.set(70, 0.158, 65); // ground level (see groundMesh), ~95 units out, between the palms and the signpost from the resting view
+				scene.add(group);
+				window.oilRigs = group;
+
+				const img = new Image();
+				img.onload = function () {
+					// The silhouette is black-on-transparent; a sprite's colour multiplies its map,
+					// so recolour it white (alpha kept) and tint per rig through material.color.
+					const c = document.createElement('canvas');
+					c.width = img.naturalWidth; c.height = img.naturalHeight;
+					const g = c.getContext('2d');
+					g.drawImage(img, 0, 0);
+					g.globalCompositeOperation = 'source-in';
+					g.fillStyle = '#fff';
+					g.fillRect(0, 0, c.width, c.height);
+					// Split into two same-size layers: frame (still) and beam (rocks). Pixel-exact
+					// masks so the two line up perfectly at rest.
+					const W = c.width, H = c.height;
+					const full = g.getImageData(0, 0, W, H);
+					const frameData = new ImageData(new Uint8ClampedArray(full.data), W, H);
+					const beamData = new ImageData(new Uint8ClampedArray(full.data), W, H);
+					for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+						const a = (y * W + x) * 4 + 3;
+						if (isOilRigBeamPixel(x, y)) frameData.data[a] = 0; else beamData.data[a] = 0;
+					}
+					function layerTexture(data) {
+						const lc = document.createElement('canvas');
+						lc.width = W; lc.height = H;
+						lc.getContext('2d').putImageData(data, 0, 0);
+						const t = new THREE.CanvasTexture(lc);
+						t.colorSpace = THREE.SRGBColorSpace;
+						return t;
+					}
+					const tex = layerTexture(frameData);
+					const beamTex = layerTexture(beamData);
+					const pivotV = 1 - (OIL_RIG_PIVOT_PX.y + 0.5) / H; // pivot height as a fraction (sprite UV v)
+					oilRigBeams = [];
+					const aspect = c.width / c.height;
+
+					const near = new THREE.Color(0x3e2c40);  // dusky plum silhouette
+					const haze = new THREE.Color(0xb48e92);  // fades toward the horizon haze
+					const _wp = new THREE.Vector3();
+					const { rows, cols, spacing, height: h } = OIL_RIG_GRID;
+					for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+						const dx = (col - (cols - 1) / 2) * spacing;
+						const dz = (row - (rows - 1) / 2) * spacing;
+						const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false,
+							toneMapped: false, fog: false });
+						const sprite = new THREE.Sprite(mat);
+						sprite.center.set(0.5, 0);          // anchor at the base so it stands on the ground
+						sprite.position.set(dx, 0, dz);
+						sprite.scale.set(h * aspect, h, 1);
+						sprite.renderOrder = -1;           // like the back sun: drawn before the water curtain
+						group.add(sprite);
+						// Haze by distance from the plaza: ~80 units → crisp, ~120+ → mostly haze.
+						sprite.getWorldPosition(_wp);
+						const k = THREE.MathUtils.clamp((Math.hypot(_wp.x, _wp.z) - 80) / 50, 0, 0.75);
+						mat.color.copy(near).lerp(haze, k);
+
+						// Walking beam: same size and tint, anchored AT the pivot (a sprite rotates
+						// about its center), so it sits pivotV*h above the frame's base.
+						const beamMat = mat.clone();
+						beamMat.map = beamTex;
+						const beam = new THREE.Sprite(beamMat);
+						beam.center.set(OIL_RIG_PIVOT_PX.x / W, pivotV); // x = 0.5: the frame's own anchor column
+						beam.position.set(dx, pivotV * h, dz);
+						beam.scale.copy(sprite.scale);
+						beam.renderOrder = -1;
+						group.add(beam);
+						// Deterministic per-rig phase so the field pumps out of step, like real wells.
+						oilRigBeams.push({ mat: beamMat, phase: ((row * 7 + col * 3) % 11) / 11 * Math.PI * 2 });
+					}
+				};
+				img.onerror = function () { console.warn('[Fountain] oil rig silhouette failed to load'); };
+				img.src = '/oilRigSilhouette.webp';
+			}
+
+			function updateOilRigs(now) {
+				if (!oilRigBeams.length) return;
+				const p = window.oilRigPump;
+				const w = (Math.PI * 2) / Math.max(0.1, p.period);
+				const t = now * 0.001;
+				for (let i = 0; i < oilRigBeams.length; i++) {
+					const b = oilRigBeams[i];
+					b.mat.rotation = p.amp * Math.sin(t * w + b.phase);
+				}
+			}
+
 			function triggerShootingStar() {
 				const sign = Math.random() < 0.5 ? -1 : 1;            // streak left or right
 				const z = 110 + Math.random() * 30;                   // far out on the empty +Z horizon
@@ -9813,41 +9898,6 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					} else if (b.isBlinking && nowMs - b.lastBlinkTime > 130) {
 						b.isBlinking = false;
 						for (let i = 0; i < monkEyes.length; i++) monkEyes[i].visible = true; // eyes open again
-					}
-				}
-
-				// Votive candle flames: layer the landing page's noise-driven flicker on top of
-				// each flame's authored transform. Different noise offsets per channel (overall
-				// scale / vertical stretch / two sway axes) decorrelate the streams so the flame
-				// dances rather than pulses; a per-flame `phase` offsets all four so the candles
-				// flicker independently. baseScale/baseRot were cached at load.
-				if (votiveFlames.length) {
-					const ft = currentTime * 0.001; // rAF clock → seconds
-					for (let i = 0; i < votiveFlames.length; i++) {
-						const f = votiveFlames[i];
-						const ph = f.phase;
-						const flicker = 1 + flameFbm1D(ft * 3.5 + ph) * 0.09;
-						const stretch = 1 + flameFbm1D(ft * 3.0 + 100 + ph) * 0.06;
-						const bs = f.baseScale, br = f.baseRot;
-						f.node.scale.set(bs.x * flicker, bs.y * flicker * stretch, bs.z * flicker);
-						f.node.rotation.x = br.x + flameFbm1D(ft * 1.9 + 200 + ph) * 0.03;
-						f.node.rotation.z = br.z + flameFbm1D(ft * 2.2 + 300 + ph) * 0.045;
-					}
-				}
-
-				// Votive point lights: warm candle glow on the alcove walls, flickering in sync
-				// with the flames (own per-light phase). Re-reads the window.votiveLight* knobs each
-				// frame so intensity / colour / distance / amplitude can be tuned live in the console.
-				if (votiveLights.length) {
-					const lt = currentTime * 0.001;
-					const baseI = window.votiveLightIntensity ?? 0.05;
-					const dist = window.votiveLightDistance ?? 1.0;
-					const amp = window.votiveLightFlicker ?? 0.18;
-					for (let i = 0; i < votiveLights.length; i++) {
-						const vl = votiveLights[i];
-						if (window.votiveLightColor != null) vl.light.color.set(window.votiveLightColor);
-						vl.light.distance = dist;
-						vl.light.intensity = baseI * (1 + flameFbm1D(lt * 3.5 + vl.phase) * amp);
 					}
 				}
 
@@ -10082,6 +10132,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				// --- END NEW ---
 
 				updateShootingStar(currentTime, deltaTime);
+				updateOilRigs(currentTime);
 				render();
 				// PERF monitor update — re-enabled 2026-06-19.
 				if (stats) stats.update();
@@ -10113,7 +10164,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                  
                  // Update camera follow system
                  updateCameraFollow(dt);
-                 updateCandleFocus(); // candle click-to-zoom dolly tween
+                 updateCloseup(); // tap-to-close-up dolly tween
                  updateInfoHubCoin(dt);
                  if (!RAPIER_MODE) updateCoinStream(dt); // old instanced stream; Rapier mode uses stepRapierCoins' drain
                  else updateCoinStreamMarkers();        // keep the ?coins hand markers glued under ?rapier=1
