@@ -86,7 +86,8 @@ export const DESIGNS = [
   // D('vaca', 'La Vaca', 'asset', 3, { cash: 6, pros: 75, income: 1, text: 'Milk: collect 1 at the start of your turn — or sell her for meat, 6 Liquidity' }),
   // The Avocado left this set on 2026-11-21 (kept for the Lotería edition). The Prediction Market took its number and its place in the Degen deck.
   // D('aguacate', 'El Aguacate', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Green gold: ripe on the second round, worth 150. Green before, 50 — then it rots, 50 less each round' }),
-  D('cava', 'La Cava', 'asset', 3, { cash: 3, pros: 75 /* $50M until 2026-12-14 */, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
+  // AN APPARITION (2026-12-18; Michelle: "and also 'The Cellar'"): Our Lady is on the bottle's label, so buying it is an Epiphany.
+  D('cava', 'La Cava', 'asset', 3, { apparition: true, cash: 3, pros: 75 /* $50M until 2026-12-14 */, grow: 25, uncork: true, text: 'Vintage: worth 25 more each round held — or uncork it: discard to light a candle' }),
   D('bono', 'Savings Bond', 'asset', 2, { cash: 2, pros: 25, grow: 25, bearProof: true, text: 'Grandmother’s gift: worth 25 more each round held, and immune to The Bear' }),
   D('plata', 'La Plata', 'asset', 3, { set: 'metals', cash: 3, pros: 125, silver: true, text: 'Flight to safety: in a Flash Crash you lose nothing, and bank 25' }),
   D('perp', 'Leveraged Fund' /* Perpetuals until 2026-12-07 */, 'asset', 4, { cash: 4, pros: 100 /* $75M until 2026-12-14 (the card prints double) */, perp: true, text: 'Leverage: valued at double — but a Bear Market played on you while it is held liquidates it' }),
@@ -406,7 +407,7 @@ export const designByKey = Object.fromEntries(DESIGNS.map((d) => [d.key, d]));
 // the player who draws an apparition Event, or who plays any other apparition card from their hand.
 // A Miracle is spent to roll any one die of your own again. (The Dashboard Mary used to be that reroll,
 // once, as a Relic; now it is the tenth apparition.) The art's lit halos are keyed by face id in apparitions.js.
-export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", "fountain", "tortilla", "tattoo", "rideordie", "dashboard", "mine", "visitor", "motherboard", "cherub", "nacimiento"];
+export const APPARITION_KEYS = ["holyroller", "fuego", "virtual", "mardigras", "rose", "fountain", "tortilla", "tattoo", "rideordie", "dashboard", "mine", "visitor", "motherboard", "cherub", "nacimiento", "cava"];
 
 // GENERAL INVESTING NAMES (2026-12-07, Michelle: "replace the crypto-related cards in favor of some more general investing cards"). Five crypto titles gave
 // way to general ones. The rule, the price, the number, the design key and the art folder of each are as they were:

@@ -144,7 +144,7 @@ export const FIT3 = {
   "sig": "12jd6c4"
  },
  "la-cava": {
-  "fit": 1,
+  "fit": 0.9216,
   "sig": "1gfg80e"
  },
  "la-fuente": {
