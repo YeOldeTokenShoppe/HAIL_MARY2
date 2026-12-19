@@ -3814,6 +3814,13 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			// stays out of the coin-cam phase machine.
 			let closeupActive = false;
 			let closeupPhase = 'idle'; // 'idle' | 'in' | 'hold' | 'out'
+			// 2026-12-19: Home / double-tap re-centre glide state (see startCameraGlide)
+			const camGlide = {
+				active: false, startMs: 0, dur: 1000,
+				fromPos: new THREE.Vector3(), toPos: new THREE.Vector3(),
+				fromTarget: new THREE.Vector3(), toTarget: new THREE.Vector3(),
+			};
+			const _glideTmp = new THREE.Vector3();
 			let closeupStartMs = 0;
 			const CLOSEUP_DUR = 900; // ms ease in/out
 			const _closeupFromPos = new THREE.Vector3();
@@ -4435,8 +4442,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				initializeFirebase();
 
 				// Create Venice sunset directional light
-				sun = new THREE.DirectionalLight( 0xff8c42, 4.4 ); // Warm sunset orange color
-				sun.position.set( -8, 7.5, -1 ); // Low on horizon for sunset effect
+				// 2026-12-19: re-aimed from the back (+Z) horizon, in line with the backSun sprite
+				// (was intensity 4.4, position (-8, 7.5, -1)). Tuned via ?lights.
+				sun = new THREE.DirectionalLight( 0xff8c42, 2.3 ); // Warm sunset orange color
+				sun.position.set( -1, 2.5, 20 ); // Low on horizon for sunset effect
 				sun.castShadow = true;
 				scene.add( sun );
 
@@ -4490,7 +4499,10 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				controls.zoomToCursor = true;
 				controls.minPolarAngle = 0;
 				controls.maxPolarAngle = Math.PI / 2;
-				controls.dampingFactor = 0.05;
+				// 2026-12-19: damping ON so drags/zooms ease to a stop. Needs controls.update() every
+				// frame (see the animate loop); scripted camera moves call stopControlsMomentum() first.
+				controls.enableDamping = true;
+				controls.dampingFactor = window.camDamping ?? 0.1;
 
 				// Auto-hide the control panel while the user orbits/zooms (restores when idle)
 				wireAutoHideOnOrbit(controls, camera);
@@ -7019,6 +7031,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				// up-handler's decrement always balances this increment.
 				activePointers++;
 				tapStart = null;
+				// 2026-12-19: grabbing the scene mid-glide hands control straight back.
+				if (camGlide.active) cancelCameraGlide();
 
 				// Touch has no hover: the held coin appears above the finger
 				// on press (desktop already placed it via pointermove)
@@ -8189,9 +8203,61 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 const veil = document.createElement('div');
                 veil.style.cssText = 'position:fixed;inset:0;z-index:20000;background:#08051b;opacity:0;pointer-events:auto;cursor:progress';
                 document.body.appendChild(veil);
+                stopControlsMomentum();
                 entranceTrip = { start: performance.now(), from: camera.position.clone(), rotation: camera.quaternion.clone(), destination, target, veil, sent: false };
                 return true;
             }
+
+            // Keep the camera out of the mission. /fountain shows the mission from outside;
+            // its interior is /mission-interior's (reached through the entrance door). Zoom-to-
+            // cursor and panning could otherwise carry the camera through a wall or roof. The
+            // building is a few solid blocks in world space (measured by ray-casting the roof
+            // of mission3.glb after its 0.8 scale); while the user is in control, a camera that
+            // ends up inside one (padded by MISSION_KEEP_OUT_PAD so the near plane can't clip
+            // through) is pushed out through the nearest wall or roof, never down through the
+            // floor. Scripted moves (intro, coin-cam, the door walk-in) are left alone.
+            // Console: showMissionKeepOut() toggles wireframes of the blocks for tuning.
+            const MISSION_KEEP_OUT = [
+                { x: [-6.2, 6.2], y: [-2, 2.4],  z: [-15.6, -5.8] }, // body + side aisles (aisle roof ~2.2)
+                { x: [-4.3, 4.3], y: [-2, 2.4],  z: [-17.7, -15.6] }, // back apse
+                { x: [-3.7, 3.7], y: [-2, 5.5],  z: [-15.6, -5.8] }, // nave (roof ~5.2)
+                { x: [-3.0, 3.0], y: [-2, 6.6],  z: [-8.3, -5.8] },  // front gable (~6)
+                { x: [-5.6, -3.4], y: [-2, 11.6], z: [-8.4, -6.2] }, // west tower (~11)
+                { x: [3.4, 5.6],  y: [-2, 11.6], z: [-8.4, -6.2] },  // east tower
+            ];
+            const MISSION_KEEP_OUT_PAD = 0.25; // > the near plane (0.1) + its half-width; 0.35 nudged the upper plaque close-ups
+            function keepCameraOutsideMission(p = camera.position) { // also used on glide end points
+                const pad = MISSION_KEEP_OUT_PAD;
+                // A push out of one block can land in a neighbour (out of the nave's side into
+                // the aisles), so settle over a few passes.
+                for (let pass = 0; pass < 3; pass++) {
+                    let moved = false;
+                    for (const b of MISSION_KEEP_OUT) {
+                        const x0 = b.x[0] - pad, x1 = b.x[1] + pad, z0 = b.z[0] - pad, z1 = b.z[1] + pad;
+                        const y0 = b.y[0], y1 = b.y[1] + pad;
+                        if (p.x <= x0 || p.x >= x1 || p.z <= z0 || p.z >= z1 || p.y <= y0 || p.y >= y1) continue;
+                        // Nearest way out: either side, front, back, or up (never down).
+                        const exits = [[x0 - p.x, 'x', x0], [x1 - p.x, 'x', x1], [z0 - p.z, 'z', z0],
+                                       [z1 - p.z, 'z', z1], [y1 - p.y, 'y', y1]];
+                        let best = exits[0];
+                        for (const e of exits) if (Math.abs(e[0]) < Math.abs(best[0])) best = e;
+                        p[best[1]] = best[2];
+                        moved = true;
+                    }
+                    if (!moved) break;
+                }
+            }
+            let missionKeepOutHelpers = null;
+            window.showMissionKeepOut = function () {
+                if (missionKeepOutHelpers) { missionKeepOutHelpers.forEach(h => scene.remove(h)); missionKeepOutHelpers = null; return 'hidden'; }
+                missionKeepOutHelpers = MISSION_KEEP_OUT.map(b => {
+                    const box = new THREE.Box3(new THREE.Vector3(b.x[0], b.y[0], b.z[0]), new THREE.Vector3(b.x[1], b.y[1], b.z[1]));
+                    const h = new THREE.Box3Helper(box, 0xff3df0);
+                    scene.add(h);
+                    return h;
+                });
+                return 'shown';
+            };
 
             function updateEntrancePortal() {
                 if (portalMaterial) portalMaterial.uniforms.uTime.value = performance.now() * .001;
@@ -8497,6 +8563,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 // Coin-cam toggle on the pocket. It drives the info panel's existing
                 // #coinCamToggle (single source of truth for coinCamEnabled + label), so
                 // the two controls can never disagree.
+                // 2026-12-19: Home button — glide back to the fly-in's resting view.
+                const homeBtn = document.getElementById('coinPocketHome');
+                if (homeBtn) {
+                    homeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+                    homeBtn.addEventListener('click', (e) => { e.stopPropagation(); goHomeView(); });
+                }
                 const camBtn = document.getElementById('coinPocketCam');
                 if (camBtn) {
                     camBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -8673,6 +8745,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 closeupActive = true;
                 closeupPhase = 'in';
                 closeupStartMs = performance.now();
+                stopControlsMomentum();
                 controls.enabled = false;
                 stopIntroOrbit();
                 showCloseupBackBtn();
@@ -8686,6 +8759,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 _closeupToTarget.copy(_closeupSavedTarget);
                 closeupPhase = 'out';
                 closeupStartMs = performance.now();
+                stopControlsMomentum();
                 controls.enabled = false;
             }
 
@@ -8786,6 +8860,163 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 setTimeout(function () { if (closeupBackBtn && !closeupActive) closeupBackBtn.style.display = 'none'; }, 250);
             }
 
+            // ---- 2026-12-19: easier navigation -------------------------------------
+            // Home button (bottom toolbar) glides back to the fly-in's resting view;
+            // double-tap anywhere away from the fountain glides toward that spot and makes it
+            // the new orbit pivot (zoom-to-cursor otherwise drifts the pivot off-screen).
+            // Tunables: window.homeGlideMs, window.refocusGlideMs, window.doubleTapMs,
+            // window.refocusFountainRadius, window.refocusZoom.
+            // (camGlide / _glideTmp state is declared up by closeupActive: animate reads it from frame 1)
+
+            // Drop any leftover damping momentum so it can't kick in after a scripted move.
+            // OrbitControls keeps it privately, so: flush it with damping off, then put the pose back.
+            function stopControlsMomentum() {
+                if (!controls || !controls.enableDamping) return;
+                const pos = camera.position.clone(), quat = camera.quaternion.clone(), tgt = controls.target.clone();
+                controls.enableDamping = false;
+                controls.update();
+                controls.enableDamping = true;
+                camera.position.copy(pos); camera.quaternion.copy(quat); controls.target.copy(tgt);
+            }
+
+            function startCameraGlide(toPos, toTarget, durMs) {
+                if (!controls || cameraFollowActive || entranceTrip || cameraPhase !== 'none') return false;
+                if (closeupPhase === 'in' || closeupPhase === 'out') return false;
+                if (closeupActive) { // leave a close-up without its zoom-out tween
+                    closeupActive = false;
+                    closeupPhase = 'idle';
+                    hideCloseupBackBtn();
+                }
+                stopIntroOrbit();
+                stopControlsMomentum();
+                camGlide.fromPos.copy(camera.position);
+                camGlide.fromTarget.copy(controls.target);
+                camGlide.toPos.copy(toPos);
+                camGlide.toTarget.copy(toTarget);
+                camGlide.dur = durMs;
+                camGlide.startMs = performance.now();
+                camGlide.active = true;
+                controls.enabled = false;
+                return true;
+            }
+            function cancelCameraGlide() {
+                camGlide.active = false;
+                controls.enabled = true;
+                controls.update();
+            }
+            function updateCameraGlide() {
+                if (!camGlide.active) return;
+                const t = Math.min((performance.now() - camGlide.startMs) / camGlide.dur, 1);
+                const e = easeInOutCubic(t);
+                camera.position.lerpVectors(camGlide.fromPos, camGlide.toPos, e);
+                _glideTmp.lerpVectors(camGlide.fromTarget, camGlide.toTarget, e);
+                controls.target.copy(_glideTmp);
+                camera.lookAt(_glideTmp);
+                if (t >= 1) {
+                    camGlide.active = false;
+                    controls.enabled = true;
+                    controls.update();
+                    armIntroOrbitResume();
+                }
+            }
+
+            function goHomeView() {
+                const p = window.introCamEnd, l = window.introCamLookAt;
+                return startCameraGlide(new THREE.Vector3(p.x, p.y, p.z), new THREE.Vector3(l.x, l.y, l.z),
+                    window.homeGlideMs ?? 1400);
+            }
+            window.goHomeView = goHomeView;
+
+            // Where a tap lands for re-centring: the first visible surface of the scene model
+            // (mission, statues, rocks, trees...) or else the open ground plane.
+            const _refocusGround = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.958); // y = -0.958
+            const _refocusPoint = new THREE.Vector3();
+            const _refocusTapNdc = new THREE.Vector2();
+            const _refocusHeldPoint = new THREE.Vector3();
+            let refocusTapTimer = 0;
+            function refocusHitPoint(ndc, out) {
+                raycaster.setFromCamera(ndc, camera);
+                let best = Infinity;
+                if (window.fountainModel) {
+                    const hits = raycaster.intersectObject(window.fountainModel, true);
+                    for (let i = 0; i < hits.length; i++) {
+                        if (!hits[i].object.isMesh || !isVisibleInTree(hits[i].object)) continue;
+                        out.copy(hits[i].point);
+                        best = hits[i].distance;
+                        break;
+                    }
+                }
+                if (raycaster.ray.intersectPlane(_refocusGround, _glideTmp)) {
+                    const d = _glideTmp.distanceTo(raycaster.ray.origin);
+                    if (d < best) { out.copy(_glideTmp); best = d; }
+                }
+                return best <= controls.maxDistance; // not the far horizon
+            }
+            // A lone tap away from the fountain does what it always did (inspect a coin / toss
+            // a held coin), just after a short beat; a second tap on the same spot re-centres.
+            // Taps on the fountain + its water never wait, so tossing stays instant.
+            function runHeldTap(ndc) {
+                if (closeupActive || cameraFollowActive || camGlide.active) return;
+                aimedCoords.copy(ndc);
+                if (!tryInspectCoin(aimedCoords) && coinArmed) tossHeldCoin();
+            }
+            function tryDoubleTapRefocus(ndc) {
+                if (cameraFollowActive || closeupActive || camGlide.active || !controls) return false;
+                if (!refocusHitPoint(ndc, _refocusPoint)) return false;
+                if (Math.hypot(_refocusPoint.x, _refocusPoint.z) < (window.refocusFountainRadius ?? 2.1)) return false;
+                if (refocusTapTimer) {
+                    clearTimeout(refocusTapTimer);
+                    refocusTapTimer = 0;
+                    if (ndc.distanceTo(_refocusTapNdc) < 0.08) {
+                        refocusOn(_refocusHeldPoint);
+                        return true;
+                    }
+                    runHeldTap(_refocusTapNdc.clone()); // a different spot: let the first tap through
+                }
+                _refocusTapNdc.copy(ndc);
+                _refocusHeldPoint.copy(_refocusPoint);
+                refocusTapTimer = setTimeout(function () {
+                    refocusTapTimer = 0;
+                    runHeldTap(_refocusTapNdc);
+                }, window.doubleTapMs ?? 300);
+                return true;
+            }
+            // Glide straight along the line of sight: the spot becomes the pivot and the camera
+            // closes some of the distance, so the move never swings round or through a wall.
+            function refocusOn(point) {
+                const target = point.clone();
+                const zoom = window.refocusZoom ?? 0.6;
+                const eyeY = window.refocusEyeY ?? 0.5; // ~ the fly-in's eye height (introCamEnd.y 0.53)
+                let pos;
+                if (target.y < eyeY) {
+                    // 2026-12-19: ground / low hits (plaza, rocks, grass) walk the camera over to
+                    // the spot instead of diving at it: the pivot is lifted to eye height above the
+                    // spot and the camera keeps its own height, closing only the level distance.
+                    target.y = eyeY;
+                    const flat = camera.position.clone().sub(target);
+                    flat.y = 0;
+                    let hd = flat.length();
+                    if (hd < 1e-4) { flat.set(0, 0, 1); hd = 1; }
+                    flat.divideScalar(hd);
+                    const newHd = hd <= 1.6 ? hd : Math.min(Math.max(hd * zoom, 1.6), 12);
+                    pos = target.clone().addScaledVector(flat, newHd);
+                    pos.y = camera.position.y;
+                } else {
+                    const dir = camera.position.clone().sub(target);
+                    const dist = dir.length();
+                    if (dist < 1e-4) return false;
+                    dir.divideScalar(dist);
+                    const newDist = dist <= 1.6 ? dist : Math.min(Math.max(dist * zoom, 1.6), 12);
+                    pos = target.clone().addScaledVector(dir, newDist);
+                }
+                // OrbitControls clamps the camera to at/above the pivot (maxPolarAngle = 90deg),
+                // and the free-look floor is just above the plaza: respect both up front.
+                pos.y = Math.max(pos.y, target.y + 0.05, -0.958 + 0.12);
+                keepCameraOutsideMission(pos);
+                return startCameraGlide(pos, target, window.refocusGlideMs ?? 900);
+            }
+            window.refocusOn = (x, y, z) => refocusOn(new THREE.Vector3(x, y, z));
+
             function startCameraFollow(coin) {
                 // Check if coin cam is enabled by user preference
                 if (!coinCamEnabled) return;
@@ -8795,6 +9026,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 followedCoin = coin;
                 cameraPhase = 'following';
                 cameraFollowStartedAt = performance.now();
+                stopControlsMomentum();
                 cameraGoalPos = camera.position.clone();
                 cameraGoalTarget = controls.target.clone();
                 
@@ -9483,6 +9715,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 								/* patron saint: double-tap -> close-up (a lone tap tosses after a beat) */
 							} else if (tryClickStatue(aimedCoords)) {
 								/* tapped a statue or plaque -> zoom in close */
+							} else if (tryDoubleTapRefocus(aimedCoords)) {
+								/* away from the fountain: double-tap re-centres (a lone tap runs after a beat) */
 							} else if (!tryInspectCoin(aimedCoords) && coinArmed) {
 							tossHeldCoin(); // empty-handed taps are just exploration
 						}
@@ -10165,6 +10399,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                  // Update camera follow system
                  updateCameraFollow(dt);
                  updateCloseup(); // tap-to-close-up dolly tween
+                 updateCameraGlide(); // Home button / double-tap re-centre glide
                  updateInfoHubCoin(dt);
                  if (!RAPIER_MODE) updateCoinStream(dt); // old instanced stream; Rapier mode uses stepRapierCoins' drain
                  else updateCoinStreamMarkers();        // keep the ?coins hand markers glued under ?rapier=1
@@ -10177,6 +10412,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                      const tau = window.introOrbitRampTau ?? 1.6;
                      controls.autoRotateSpeed += (target - controls.autoRotateSpeed) * (1 - Math.exp(-dt / tau));
                      controls.update();
+                 } else if (controls && controls.enabled && controls.enableDamping && cameraPhase === 'none' &&
+                            !camGlide.active && !entranceTrip && closeupPhase !== 'in' && closeupPhase !== 'out') {
+                     // 2026-12-19: damping only eases if update() runs every frame. Only while the
+                     // user has free control, so scripted moves (coin cam, close-up/glide tweens,
+                     // door walk-in, intro) are never nudged.
+                     controls.update();
                  }
 
                  updateEntrancePortal();
@@ -10188,6 +10429,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                  if (cameraPhase === 'none' && controls && controls.enabled) {
                      const CAM_MIN_Y = -0.958 + 0.12; // small lift keeps the near plane off the ground
                      if (camera.position.y < CAM_MIN_Y) camera.position.y = CAM_MIN_Y;
+                     if (!entranceTrip && !camGlide.active) keepCameraOutsideMission();
                  }
                 // Lower bowl water levels
                 const lowerWaterLevel = -0.5; // Adjusted to match water mesh position
@@ -11457,6 +11699,14 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 		     a coin up (then tap the scene to toss), tap again or press Esc to put it
 		     back, long-press to keep a coin in hand after every toss. -->
 		<div id="coinPocket" class="coin-pocket">
+			<!-- 2026-12-19: Home — glides the camera back to the fly-in's resting view -->
+			<button type="button" id="coinPocketHome" class="coin-pocket-cam coin-pocket-home"
+				aria-label="Back to the fountain" title="Back to the fountain view">
+				<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor"
+					stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>
+				</svg>
+			</button>
 			<button type="button" id="coinPocketBtn" class="coin-pocket-btn" aria-pressed="false" aria-label="Pick up a coin">
 				<span class="coin-pocket-slot" aria-hidden="true">
 					<span class="coin-pocket-coin"><span class="hand-coin-face"><span class="hand-coin-text">80</span></span></span>
@@ -11517,6 +11767,17 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				border-color: rgba(255, 215, 0, 0.6);
 				box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25), 0 0 14px rgba(255, 215, 0, 0.35);
 			}
+			/* 2026-12-19: Home shares the cam button's round shell but is never "off" */
+			.coin-pocket-home {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				opacity: 0.85;
+				filter: none;
+				color: #ffe2c2;
+				font-size: 19px;
+			}
+			.coin-pocket-home:hover { opacity: 1; }
 			.coin-pocket-btn {
 				display: flex;
 				align-items: center;

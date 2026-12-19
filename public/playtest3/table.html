@@ -807,8 +807,13 @@ details.history{margin-top:14px}summary{color:var(--muted);cursor:pointer}
 #coach .coach-id{cursor:pointer}
 /* HIDE COACH (2026-12-18; Michelle: "no obvious way to turn it off"): a small button at the end of the Coach's line. Not in the
    guided First Game (the Coach is the lesson there) and not where the calm phone layout shrinks the Coach to points. */
+.coach-opt{display:inline-flex;align-items:center;gap:.4rem;justify-self:center;align-self:center;margin:.35rem auto 0;color:#d9cfe8;font-size:.92rem;cursor:pointer}
+.coach-opt input{width:1.05rem;height:1.05rem;accent-color:var(--teal)}
+.starter-col>.coach-opt{display:flex;width:fit-content}
+#coachToggle[aria-pressed="true"]{border-color:var(--teal);color:#8ff0d4;box-shadow:0 0 0 1px var(--teal) inset}
+.pick-coach-off{flex:none;align-self:center;margin-left:auto;padding:.15rem .55rem;min-height:0;border:1px solid #ffffff2e;border-radius:999px;background:#0b081a66;color:#cbbfa4;font:500 .72rem/1.3 var(--body);white-space:nowrap;cursor:pointer}
 #coach .coach-off{flex:none;align-self:center;margin-left:auto;padding:.15rem .55rem;min-height:0;border:1px solid #ffffff2e;border-radius:999px;background:#0b081a66;color:#cbbfa4;font:500 .72rem/1.3 var(--body);white-space:nowrap;cursor:pointer}
-#coach .coach-off:hover,#coach .coach-off:focus-visible{color:#fff4e0;border-color:var(--gold)}
+#coach .coach-off:hover,#coach .coach-off:focus-visible,.pick-coach-off:hover,.pick-coach-off:focus-visible{color:#fff4e0;border-color:var(--gold)}
 #board.guided #coach .coach-off{display:none}
 @media (max-width:40rem) and (max-aspect-ratio:149/100){body.calm #board[data-coach="points"]:not(.coach-open) #coach .coach-off{display:none}} /* the calm phone layout only: body.calm is set on every screen */
 .opening-table #coach .coach-off{margin-left:.6rem} /* a tap shows her reason (coachWhyTap) */
@@ -1692,6 +1697,7 @@ body:has(.awaiting-deal) #decksD{max-width:68rem} /* "Deck lists" lines up with 
  #gameBar [data-binder]{font-size:0;gap:.15rem}
  #gameBar [data-binder]>span{font-size:.88rem}
  #gameBar>#tableSound{font-size:0}
+ #gameBar>#coachToggle{display:none} /* the phone's bar is full: there the Coach is "Coach me through my turns" on the set-up page, Hide coach on its line, and Table settings */
  #tableSound::before{content:"\1F507";font-size:1.15rem}
  #tableSound[aria-pressed="true"]::before{content:"\1F50A"}
  body:has(#board.duel:not(.awaiting-deal)) #gameBar{display:none}
@@ -3248,11 +3254,12 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
   <select id="meStarter" aria-label="Your Trader"></select>
   <label class="note">Seed <input id="seed" type="number" placeholder="random" min="1" style="width:76px"></label>
   <label class="note pace-pick" title="Read along: each thing BOT does stays up long enough to read. Hold it to keep it up; tap it to move on. Step by step: press Continue after each one. Quick: about half the time."><select id="pace" aria-label="How BOT’s turn is shown"><option value="read" selected>BOT’s turn: read along</option><option value="step">BOT’s turn: step by step</option><option value="quick">BOT’s turn: quick</option></select></label>
-  <label class="note"><input type="checkbox" id="coachMode" checked> Coach</label>
+  <label class="note"><input type="checkbox" id="coachMode"> Coach</label>
   <label class="note"><input type="checkbox" id="revealHands"> Show rival hands</label>
   <label class="note calm-opt" title="The phone's table with less on it: a slim scoreboard, no boxes, the Coach as a ring, and the room given to your hand"><input type="checkbox" id="calmMode"> Calm phone layout</label>
   </div></details>
   <button class="primary" id="deal">Deal</button>
+  <button type="button" id="coachToggle" aria-pressed="false" title="The Coach: a suggested play each turn, and why"><span aria-hidden="true">🎓</span> Coach</button>
   <button type="button" data-rules aria-haspopup="dialog" aria-controls="rules"><span aria-hidden="true">📖</span> Rules</button>
   <button type="button" data-binder aria-haspopup="dialog" aria-controls="binder"><span aria-hidden="true">📒</span> Binder<span class="n"></span></button>
   <button type="button" data-decks aria-haspopup="dialog" aria-controls="deckBuilder" title="Build your own deck from the set"><span aria-hidden="true">🃏</span> Decks</button>
@@ -3292,7 +3299,8 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
     <div class="starter-col"><p class="deck-line" id="deckLine"></p><h3 id="starterHeading">Your Trader</h3>
     <p class="starter-note">Choose your champion.</p>
     <div class="starter-pick" id="starterPick" role="group" aria-labelledby="starterHeading"></div>
-    <details class="note anatomy"><summary>How to read the cards</summary><div id="anatomy"></div></details></div>
+    <details class="note anatomy"><summary>How to read the cards</summary><div id="anatomy"></div></details>
+    <label class="coach-opt" title="The Coach suggests a play each turn and says why. You can turn it off at any time."><input type="checkbox" id="coachEasy"> <span aria-hidden="true">🎓</span> Coach me through my turns</label></div>
   </section>
   <section id="sharedEffects" aria-label="Events affecting everyone" hidden></section>
   <section class="rivals" id="rivals"><picture id="botTurnMascot" aria-hidden="true" hidden></picture></section>
@@ -3322,7 +3330,7 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
     <div class="dealing-area">
       <section class="hand-zone" aria-label="Your hand">
         <section id="myEffects" aria-label="Events affecting you" hidden></section>
-        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id" role="button" tabindex="0" title="Why this play?"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div><button type="button" class="coach-off" id="coachOff" title="Turn the Coach off. Table settings, Coach, brings it back.">Hide coach</button></aside>
+        <aside id="coach" hidden class="coachbar" aria-label="Coach suggestion"><span class="coach-id" role="button" tabindex="0" title="Why this play?"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div id="coachTxt"></div><button type="button" class="coach-off" id="coachOff" title="Turn the Coach off. The 🎓 Coach button brings it back.">Hide coach</button></aside>
         <div class="mat-zone hand-mat" data-zone="Your hand"><div class="cards" id="meHand"></div></div>
       </section>
 
@@ -9140,7 +9148,7 @@ class HumanPolicy {
   discardOne(g, p) { return new Promise((res) => pickCard(`Discard down to ${g.handLimit(p) === 8 ? 'eight' : 'seven'} — tap a card to let go`, p.hand, res)); }
   // A CHOICE OF DRAWS. With the traits it was Insight; without them (2026-12-08) it is Marisol's special ability, a Coffee, or Back to the 80s (drawSay).
   // LOGOS: you see that many cards from the top of the deck and draw one of them.
-  pickDraw(g, p, seen, why) { return new Promise((res) => pickCard(drawSay(g, p, seen, why), seen, res, (() => { const pick = COACH.pickDraw(g, p, seen); return pick ? { card: pick, why: drawReason(g, p, pick) } : null; })())); }
+  pickDraw(g, p, seen, why) { return new Promise((res) => pickCard(drawSay(g, p, seen, why), seen, res, (() => { const pick = coachOn() ? COACH.pickDraw(g, p, seen) : null; return pick ? { card: pick, why: drawReason(g, p, pick) } : null; })())); }
   useHeart(g, p, c, by) { return ask(`${by.name} plays ${c.name} on you`, `Discard your SACRED HEART to cancel it?`, 'Cancel it', 'Take the Calamity'); }
   // LIMIT ORDER in hand: the offer window has a third button. Its answer is kept so the window is not shown twice for one offer.
   async useLimit(g, p, a, o) { const v = await showOffer(g, p, a, o, { limit: true }); if (v === 'limit') { toast(`Limit Order: ${a.name} sells at its price, ${usd(o.par)}.`); return true; } S.offerAns = { a, v }; return false; }
@@ -9154,12 +9162,12 @@ class HumanPolicy {
   shortPick(g, p, list) { return askMany('The Short', `Which Asset are you betting against? When it leaves their portfolio you collect ${coins((byKey.short.short || 10) + ((g.comp(p, 'short') || {}).more || 0))}, unless they sell it in a bull market.`, list.map(({ q, a }) => `${q.name}’s ${a.name}`), 'Not now').then((k) => k == null ? null : list[k].a); }
   // THE AUDIT: your rival's hand is laid open. You choose the Calamity that goes, if there is more than one; what you saw stays on show
   // (face up in the fan of their hand; tap it, or the note in their desk, to look again) for as long as they hold it.
-  async auditPick(g, p, cals, t) { const tip = cals.length > 1 ? COACH.auditPick(g, p, cals) : null;
+  async auditPick(g, p, cals, t) { const tip = cals.length > 1 && coachOn() ? COACH.auditPick(g, p, cals) : null;
     const pick = await showAudit(g, p, t, cals, tip ? { card: tip, why: 'It is the one you would least like played on you.' } : null);
     S.known = (S.known || []).filter((k) => !t.hand.includes(k.c)); for (const c of t.hand) if (c !== pick) S.known.push({ idx: t.idx, c, drawn: c.drawn }); // `drawn`: the engine's stamp, so a card that goes back into the deck and is drawn again is not known
     return pick; }
   // PURGATORY: which of your rival's Assets waits. With one there is nothing to choose.
-  holdPick(g, p, list) { if (list.length === 1) return { a: list[0].a }; const tip = COACH.holdPick(g, p, list).a;
+  holdPick(g, p, list) { if (list.length === 1) return { a: list[0].a }; const tip = coachOn() ? COACH.holdPick(g, p, list).a : null;
     return askMany('Purgatory', 'Which of your rival’s Assets waits? They cannot sell it on their next turn.', list.map(({ q, a }) => `${q.name}’s ${a.name}, about ${usd(g.saleValue(a))}${a === tip ? ' (the Coach’s pick)' : ''}`), 'Hold nothing').then((k) => (k == null ? {} : { a: list[k].a })); }
   coldMove(g, p) { const list = [...p.invest]; return askMany('The Catacombs · cold storage', 'Move one Asset? Down there nothing can touch it, and it cannot be sold until you bring it back up.', list.map((a) => g.isCold(p, a) ? `Bring ${a.name} up` : `Send ${a.name} down`), 'Leave them').then((k) => k == null ? null : list[k]); }
   useMiracle(g, p, w) { if (w.kind === 'offer') return ask('✦ A Miracle', `The market offers ${usd(w.price)} for ${w.name}: ${usd(w.par - w.price)} under its price. Spend a Miracle to ask the market again? You hold ${p.miracles}.`, 'Ask again', 'Keep this offer'); // A MIRACLE FOR A POOR OFFER (2026-12-18)
@@ -9502,9 +9510,10 @@ function showSeen(g, q) { const cards = seenOf(q), host = $('overlayHost'); if (
   const shut = () => { host.innerHTML = ''; }; host.querySelector('#auditDone').onclick = shut; host.querySelector('.overlay').onclick = (e) => { if (e.target === e.currentTarget) shut(); }; }
 // `advice` (optional): { card, why } — the Coach's pick among the cards, shown in the box (the table behind it is dimmed) and ringed.
 function pickCard(title, cards, done, advice = null) { const host = $('overlayHost');
-  const coach = advice && advice.card ? `<aside class="coachbar" aria-label="Coach suggestion" style="margin:.7rem 0 0"><span class="coach-id"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div><strong>Take ${esc(advice.card.name)}.</strong> ${esc(advice.why || '')}</div></aside>` : '';
+  const coach = advice && advice.card ? `<aside class="coachbar" aria-label="Coach suggestion" style="margin:.7rem 0 0"><span class="coach-id"><span class="coach-portrait" aria-hidden="true"></span>Coach</span><div><strong>Take ${esc(advice.card.name)}.</strong> ${esc(advice.why || '')}</div><button type="button" class="coach-off pick-coach-off" title="Turn the Coach off. The 🎓 Coach button brings it back.">Hide coach</button></aside>` : '';
   host.innerHTML = `<div class="overlay"><div class="box"><div class="kind">${esc(title)}</div>${coach}<div class="cards" id="pickRow"></div></div></div>`;
   const row = host.querySelector('#pickRow');
+  const off = host.querySelector('.pick-coach-off'); if (off) off.onclick = () => { $('coachMode').checked = false; $('coachMode').onchange(); host.querySelector('.coachbar')?.remove(); for (const e of row.children) { e.style.outline = e.style.boxShadow = ''; e.title = ''; } toast('Coach off. The 🎓 Coach button brings it back.', 4200); }; // Hide coach here too (2026-12-18)
   cards.forEach((c) => { const el = cardEl(c); el.classList.add('playable'); if (advice && advice.card === c) { el.style.outline = '3px solid var(--teal)'; el.style.boxShadow = '0 0 .55rem #4fc3a180'; el.title = 'The Coach’s pick'; }
     el.onclick = () => { host.innerHTML = ''; done(c); setTimeout(render, 30); }; row.appendChild(el); });
 }
@@ -9722,10 +9731,18 @@ const CALM_KEY = 'rl80.tcg.calm', CALM_DEFAULT = true;
   const set = (v) => { box.checked = v; document.body.classList.toggle('calm', v); };
   set(on); box.onchange = () => { try { localStorage.setItem(CALM_KEY, box.checked ? 'on' : 'off'); } catch {} set(box.checked); if (S && S.g) render(); else phoneFit(); };
   $('coach').addEventListener('click', (e) => { if (!e.target.closest('.coach-id')) return; coachWhyTap(); }); $('coach').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.coach-id')) { e.preventDefault(); coachWhyTap(); } }); } // the Coach's portrait opens and shuts its sentence // since 2026-12-13 in every layout: coachWhyTap()
+const coachOn = () => !!$('coachMode')?.checked; // THE COACH OFF MEANS OFF (2026-12-18; Michelle, as Marisol: the Coach still picked among the cards she drew): her picks in the choosers too
 const COACH_KEY = 'rl80.tcg.coach'; // the Coach on or off, kept in this browser (2026-12-18)
-try { if (localStorage.getItem(COACH_KEY) === '0') $('coachMode').checked = false; } catch {}
-$('coachMode').onchange = () => { try { localStorage.setItem(COACH_KEY, $('coachMode').checked ? '1' : '0'); } catch {} coachTips(); };
-$('coachOff').onclick = (e) => { e.stopPropagation(); $('coachMode').checked = false; $('coachMode').onchange(); toast('Coach off. Table settings, Coach, brings it back.', 4200); };
+// OFF UNLESS ASKED FOR (2026-12-18; Michelle: "coaching off by default but easy to find for new users that want the training wheels"): the Coach
+// is off until a player turns it on, and stays as they left it. Three ways to it: "Coach me through my turns" under the Traders on the set-up
+// page, the 🎓 Coach button in the bar, and Table settings. The guided First Game turns it on for itself.
+try { $('coachMode').checked = localStorage.getItem(COACH_KEY) === '1'; } catch {}
+const coachSync = () => { const on = $('coachMode').checked; $('coachEasy').checked = on; $('coachToggle').setAttribute('aria-pressed', String(on)); $('coachToggle').title = on ? 'The Coach is on: tap to turn it off' : 'The Coach is off: tap for a suggested play each turn, and why'; };
+$('coachMode').onchange = () => { try { localStorage.setItem(COACH_KEY, $('coachMode').checked ? '1' : '0'); } catch {} coachSync(); coachTips(); };
+$('coachEasy').onchange = () => { $('coachMode').checked = $('coachEasy').checked; $('coachMode').onchange(); };
+$('coachToggle').onclick = () => { $('coachMode').checked = !$('coachMode').checked; $('coachMode').onchange(); toast($('coachMode').checked ? 'Coach on: a suggested play each turn, and why.' : 'Coach off. The 🎓 Coach button brings it back.', 3600); };
+coachSync();
+$('coachOff').onclick = (e) => { e.stopPropagation(); $('coachMode').checked = false; $('coachMode').onchange(); toast('Coach off. The 🎓 Coach button brings it back.', 4200); };
 $('revealHands').onchange = () => { if (S) render(); };
 for (const button of document.querySelectorAll('[data-rules]')) {
   button.onclick = () => $('rules').showModal();
@@ -11288,7 +11305,7 @@ function guideStart() { COACH_HELLO = false; GUIDE.openSay = ''; GUIDE.evening =
   deck.value = GUIDE_GAME.deck; deck.dispatchEvent(new Event('change', { bubbles: true }));
   st.value = GUIDE_GAME.trader; st.dispatchEvent(new Event('change', { bubbles: true }));
   if (deck.value !== GUIDE_GAME.deck || st.value !== GUIDE_GAME.trader) return; // the decks or the roster have changed: an ordinary table is set out instead
-  $('coachMode').checked = true; $('seed').value = GUIDE_GAME.seed;
+  $('coachMode').checked = true; coachSync(); $('seed').value = GUIDE_GAME.seed;
   Object.assign(GUIDE, { on: true, shown: 0, said: new Set(), bye: false, hail: '', spot: null, lifted: new Set(), dice: 0 });
   $('board').classList.add('guided');
   GUIDE.watch = new MutationObserver(guideWindows); GUIDE.watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'class'] });
