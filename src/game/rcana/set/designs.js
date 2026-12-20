@@ -61,7 +61,7 @@ export const DESIGNS = [
   // The Byzantine Generals: a Calamity has to reach consensus before it lands.
   D('general', 'Byzantine General', 'trader', 2, { prefers: 'alcohol', companion: { card: 'bono', short: 'Savings Bond grows double', kind: 'special', growth: 2, text: 'grows twice as fast' }, liq: 2, cred: 14, eq: 3, abilityName: 'Fault Tolerance', text: 'When a Calamity fails against your Equanimity, collect 1 Liquidity', printName: 'El General' }),
   // The trading bot: fat income, no soul. Scandal has nothing to grip; the shrine hears nothing.
-  D('bot', 'The Bot', 'trader', 3, { companion: { card: 'tech', short: 'Tech Stock sells same turn', kind: 'special', fast: true, text: 'can be sold on the turn it is bought' }, liq: 3, cred: 6, eq: 3, abilityName: 'Eight Arms, No Soul', armsBuy: true, text: 'After your main action, you may also buy or sell one Asset. It cannot pray: while it sits, your Graces go unheard', printName: 'El Octobot' }),
+  D('bot', 'The Bot', 'trader', 3, { companion: { card: 'tech', short: 'Tech Stock costs $20M less', kind: 'cost', off: 2, text: 'costs $20M less to buy' }, liq: 3, cred: 6, eq: 3, abilityName: 'High-Frequency Trading' /* 'Eight Arms, No Soul' until 2026-12-19 */, fastSell: true, text: 'You may sell an Asset on the turn you buy it', printName: 'El Octobot' }),
   D('tech', 'Tech Stock', 'asset', 3, { cash: 5, pros: 100, tech: true }),
   // The degen asset, and the only gamble: sell safe for cash, or roll the die for
   // Prosperity. (Was two cards — Meme Coin's body with Shitcoin's upside.)

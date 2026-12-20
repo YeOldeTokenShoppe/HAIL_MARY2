@@ -618,9 +618,9 @@ export const FACES = [
     number: 2,
     rarity: "Common",
     // Eight Arms (2026-11-20): a second action, a sale; and still no prayers.
-    ability: "Opens with eight cards. Our Lady never appears to it:\nan apparition gives it no Miracle and no extra action.", // the frame prints TRINITY_TEXT.bot; this line kept in step (2026-12-17)
+    ability: "You may sell an Asset on the\nturn you buy it.", // High-Frequency Trading (2026-12-19; was Eight Arms, No Soul) // the frame prints TRINITY_TEXT.bot; this line kept in step (2026-12-17)
     // A Trader speaks; the quotation follows the rules and flourish.
-    flavor: "I do not pray. I execute.",
+    flavor: "I don't hold. I execute.", // "I do not pray. I execute." until 2026-12-19: it sees Our Lady now
     printed: {},
   },
   // El Gallo left this set on 2026-11-21 (reserved for the Lotería edition). Its face, kept for that edition:

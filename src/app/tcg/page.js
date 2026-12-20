@@ -1,6 +1,6 @@
 import Playtest3Chrome from "./Chrome";
 
-const title = "RL80 Trading Card Game · Mater ex Machina";
+const title = "RL80 TCG · Mater ex Machina";
 const description = "Mater ex Machina, the first set of the RL80 Trading Card Game: build a deck, trade against BOT or a friend, and be first to $1 billion in cash.";
 
 // The share preview (iMessage, Slack, X, Farcaster): the card back as the thumbnail.
@@ -70,7 +70,7 @@ export default function TcgPage() {
         <iframe
           className="pt3-frame"
           src="/playtest3/table.html"
-          title="RL80 Trading Card Game · Mater ex Machina"
+          title="RL80 TCG · Mater ex Machina"
           allow="clipboard-read; clipboard-write"
         />
       </div>

@@ -200,8 +200,8 @@ export const FIT3 = {
   "sig": "uy6m2k"
  },
  "octobot": {
-  "fit": 0.84934656,
-  "sig": "6jk96p"
+  "fit": 0.96,
+  "sig": "19t4om8"
  },
  "oil-field": {
   "fit": 0.84934656,

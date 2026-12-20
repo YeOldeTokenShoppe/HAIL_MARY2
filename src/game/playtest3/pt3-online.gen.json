@@ -1,5 +1,5 @@
 {
-  "build": "d8e364b146",
+  "build": "4814168dbc",
   "human": {
     "asks": [
       "acceptCan",
@@ -8,6 +8,7 @@
       "acceptTrade",
       "auditPick",
       "beforeDraw",
+      "buryFate",
       "coldMove",
       "discardOne",
       "holdPick",

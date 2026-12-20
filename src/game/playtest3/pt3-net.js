@@ -123,7 +123,7 @@ export function decodeAnswer(g, p, ask, args, e) {
 // decodeAnswer already refuses an index off the end of a list. This refuses the rest: an action that is not on the list at all,
 // additions the table never makes, and a card named by its place that is not the asked seat's to name. (The engine trusts its
 // policies: discardOne's answer is spliced out of the hand unchecked, so a rival's card named there would be moved.)
-const YESNO = new Set(['useEnigma', 'useHeart', 'acceptRose', 'useLimit', 'takeOffer', 'acceptCan', 'openCan', 'acceptTrade', 'useMiracle', 'acceptGift', 'dueDiligence', 'beforeDraw']);
+const YESNO = new Set(['useEnigma', 'useHeart', 'acceptRose', 'useLimit', 'takeOffer', 'acceptCan', 'openCan', 'acceptTrade', 'useMiracle', 'acceptGift', 'dueDiligence', 'beforeDraw', 'buryFate']); // buryFate: the Coffee's choice (2026-12-19)
 const OWN_ZONE = { discardOne: ['hand'], pawnCard: ['hand'], coldMove: ['invest'] }; // a card of the asked seat's own, by its place
 export function answerAllowed(g, p, ask, args, e) {
   const no = (why) => { throw new Desync(`${ask}: ${why}`); };

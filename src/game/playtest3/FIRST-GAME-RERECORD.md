@@ -4,11 +4,17 @@ Save each take as MP3 in `public/audio/coach/` with the file name shown, replaci
 
 ## Still to record (2026-12-19)
 
+### Line 1 — `first-01.mp3`
+
+I’m your Coach, Virgil. Roll the die: the higher roll goes first.
+
+(No “Buongiorno” or “Buonasera” in front: the one take is played at any hour, and `first-01-evening.mp3` is no longer used.)
+
 ### Line 5 — `first-05.mp3`
 
-BOT’s turn. It plays as The Octobot: eight arms, so it opens with eight cards, and Our Lady never appears to it. Otherwise it plays by your rules, with three coins for the vending machine too.
+BOT’s turn. It plays as The Octobot, which may sell an Asset on the turn it buys it. Otherwise it plays by your rules, with three coins for the vending machine too.
 
-(“and no soul” is gone from the words on screen; “No Soul” stays only in the card’s ability name.)
+(2026-12-19: The Octobot is an ordinary Trader now: dealt five, sees Our Lady, ability High-Frequency Trading.)
 
 ## Line 4 — `first-04.mp3`
 
