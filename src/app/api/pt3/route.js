@@ -11,9 +11,11 @@
 //   queue  { action: "join" | "leave" }       wait for a ranked game; called every couple of seconds, it answers with `room` once paired
 //   board                                     the leaderboard
 //   feedback { text, contact?, context? }     a beta tester's report, kept in pt3Feedback (2026-12-17)
+//   owned                                     what the caller's account owns (2026-12-19): ids from the catalog in pt3-owned.js; a guest owns the free items
+//   devgrant { item, undo? }                  off production only: give your own account an item, or take it back
 // A first call is answered with `guest`: a signed id for the table to keep and send back as the x-pt3-guest header.
 import { NextResponse } from "next/server";
-import { whoIs, createRoom, sit, look, move, claim, rematch, me, setName, queue, board, feedback, devClean, devVoid, BUILD, storeInUse } from "@/lib/pt3Server";
+import { whoIs, createRoom, sit, look, move, claim, rematch, me, setName, queue, board, feedback, devClean, devVoid, owned, devGrant, BUILD, storeInUse } from "@/lib/pt3Server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +38,8 @@ export async function POST(req) {
     else if (op === "devvoid") out = await devVoid(room);
     else if (op === "board") out = await board(who);
     else if (op === "feedback") out = await feedback(who, body);
+    else if (op === "owned") out = await owned(who);
+    else if (op === "devgrant") out = await devGrant(who, body);
     else return NextResponse.json({ error: "unknown op" }, { status: 400 });
     return NextResponse.json({ ...out, build: BUILD, ...(who.token ? { guest: who.token } : {}), ...(process.env.NODE_ENV !== "production" ? { store: storeInUse() } : {}) });
   } catch (e) {

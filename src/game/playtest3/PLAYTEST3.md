@@ -3311,3 +3311,140 @@ Michelle: "There is style change to a light green box, about midway through the 
 
 **Checked** as still pictures of the bubble's markup with the table's style sheet, at 1100 and 390 wide: at rest, with a new line, and in the spotlight's state. **Not checked: the real table**, on a phone above all, where the bright box was first asked for: whether the dark bubble is plain enough against the darkened table, and the calm phone's layout.
 
+
+## Trial: does attacking pay? (2026-12-19)
+
+Michelle, of the first of six ideas for the game as it stands ("attacking your rival doesn't pay"): "Let's start with the first one." Sim only (`pt3-trial-calamity.mjs`); nothing in the engine, the set or the table changed.
+
+**The first reading was wrong.** The card report shows players who *play* The Inferno or Liquidity Trap winning 39%, Scandal and Tax Collector 43%. But the engine's bot plays a condition mostly on a rival who is ahead, so the players who play one are the players who were losing. The trial sets a bot against one that differs only in never playing a condition (the pacifist), 10,000 General shuffle games a row (±0.5):
+
+| The conditions are... | stock bot v pacifist | keen bot v pacifist | conditions a player a game | most in one turn | rounds |
+|---|---:|---:|---:|---:|---:|
+| as today | 51.0% | 51.6% | 0.96 | 3 | 7.9 |
+| a Bonus play | 52.5% | 53.4% | 1.32 | 4 | 8.1 |
+| $10M cheaper | 52.0% | 52.3% | 1.03 | 3 | 7.9 |
+| a Bonus play, $10M cheaper | 54.2% | 54.4% | 1.50 | 4 | 8.1 |
+| a Bonus play, one Calamity a turn | 52.6% | 53.3% | 1.27 | 1 | 8.0 |
+| a Bonus play, one Calamity a turn, $10M cheaper | 54.3% | 54.0% | 1.46 | 1 | 8.0 |
+
+- Attacking already pays, a little: a point to a point and a half over never doing it.
+- As a Bonus play it is worth about three points, and with $10M off as well about four. Neither the game's length nor the first player's share moves.
+- One Calamity a turn costs the attacker nothing and stops three or four landing in a single turn.
+- The ceiling is the card count, not the rule: the shuffle holds four conditions, one copy each, so a player plays one and a half a game at most.
+
+Not built. `keen` plays a condition whenever it may; `stock` is the engine's bot.
+
+## Built: a condition is a Bonus play; one Calamity a turn (2026-12-19)
+
+Michelle, of the trial above: "yes, sounds good, and please update the player's rules guide."
+- **The set** (`designs.js`): The Inferno, Tax Collector, Liquidity Trap and Scandal carry `free`, and their lines begin "Bonus play:". Scandal's table line (`trinity.js`) says the same. Costs are unchanged. **The four faces need rendering again** (`npm run rcana:faces -- --frame 3 the-inferno tax-collector liquidity-trap scandal`, by the folder names under public/TCG/rcana), then `npm run pt3:build`.
+- **The engine** (`pt3-sim.js`): `rules.oneCalamity`. A Calamity played sets `p.calTurn`; no other may be played that turn, whether the first landed, was stopped, or came back to the hand. A fraud counts, and is still the turn's main action.
+- **The table**: the hand's button and the Coach say "bonus play"; a second Calamity in a turn says "One Calamity a turn. This one can be played next turn." The Rules (the turn's third step, and "Events, Calamities, Remedies and Relics") say which cards are bonus plays and give the limit.
+- **Online** (`pt3-net.js`): the server now takes "which of my Relics makes room" with a Relic played onto a full tray. The table never sends it; the bot in the frames test does, and seed 6 reached it once the rule changed the game. The build id has changed, so a table left open on the old build is asked to reload.
+
+**Checked.** The built engine against the trial's bots, 6,000 games: an attacker wins 53.0% against a bot that never plays a condition (51.0% before), never more than one Calamity in a turn, 7.9 rounds, the first player 49.7%, every Trader between 47% and 53%. pt3-frames-test (54 games), pt3-view-test (96 seats), pt3-net-test and pt3-timeout-test pass. **Not played in a browser**, and the guided first game was not played through.
+
+## Trial and built: at most 20 Assets in a deck (2026-12-19)
+
+Michelle: "let's cap the number of asset cards." This followed the second of the six ideas ("Assets outclass everything else": in deckbuilding players will fill decks with Assets). **The trial says they would not get far** (`pt3-trial-assetcap.mjs`): a deck of each Asset count, built from the cards that do best in the General shuffle, against BOT's six decks, 3,000 games each (±0.9).
+
+| Assets in 35 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 35 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| wins | 50.0% | 54.4% | 57.3% | 60.0% | 61.0% | 58.0% | 61.8% | 56.8% | 56.9% | 52.9% | 49.0% | 41.8% | 26.2% |
+| Assets left in hand at the end | 0.4 | 0.7 | 1.2 | 2.0 | 2.5 | 3.5 | 4.4 | 5.4 | 6.1 | 6.2 | 6.8 | 7.0 | 7.4 |
+
+One Asset is bought a turn, so past about 22 they pile up in the hand. The best decks hold 16 to 22, which is where the optimiser's own decks ended (14 to 17). The minimum of 10 is the weaker end: a deck at the minimum gives up ten points.
+
+**Built:** `DECK_RULES.maxAssets = 20` (`pt3-sim.js`; `checkDeck` says "N Assets too many: 20 at most"). The deck builder shows "10 to 20", and the + on an Asset says "A deck holds 20 Assets at most." once 20 are in. The Rules ("Build your own deck") say 10 to 20 and why. BOT's six decks hold 11 to 17 and are unchanged. **Not changed:** the Coach's recorded deck lesson still says "at least 10 Assets", which is true but does not give the limit (`DECK-LESSON-SCRIPT.md`, line 1 of the lesson). Not tried in a browser.
+
+## Trial: why Fine Art is an outlier (2026-12-19)
+
+Michelle: "Let's look into the 'Fine Arts' card and why it is an outlier causing 58% win rates for holders." Sim only (`pt3-trial-fineart.mjs`, 12,000 General shuffle games a row); nothing changed. Fine Art costs $50M, target $300M, and can only be sold in a bull market.
+
+| Asset | cost | fetched when sold | of which the market | sold | profit a purchase | holder wins |
+|---|---:|---:|---:|---:|---:|---:|
+| Fine Art | $48M | $417M | $63M | 58% | $196M | 58.9% |
+| Leveraged Fund | $38M | $249M | $16M | 74% | $147M | 55.2% |
+| Grail Card | $28M | $201M | $12M | 84% | $141M | 55.4% |
+| Forex | $28M | $186M | $10M | 82% | $124M | 54.1% |
+| Blue Chip | $74M | $195M | $9M | 81% | $85M | 51.6% |
+
+("Profit a purchase" counts an Asset never sold as its cost lost.)
+- **The target is far above the rest.** One sale fetches $417M, four tenths of the game's goal; the next best fetches $249M.
+- **The drawback pays.** A sale that must wait for a bull market is always a sale with the bull's bonus on it: $63M a sale, where the others average $8M to $19M.
+- **Not selling costs little.** It goes unsold 42% of the time, and what is lost is $50M.
+
+| Fine Art, changed | holder wins | fetched | profit a purchase |
+|---|---:|---:|---:|
+| today | 58.9% | $417M | $196M |
+| target $250M | 56.7% | $364M | $163M |
+| target $200M | 53.9% | $311M | $120M |
+| target $150M | 51.7% | $258M | $95M |
+| costs $80M | 56.4% | $418M | $166M |
+| costs $100M | 54.4% | $418M | $134M |
+| costs $80M, target $250M | 54.1% | $366M | $122M |
+| sold in any market, target $300M | 63.4% | $344M | $246M |
+| sold in any market, target $150M | 53.8% | $193M | $122M |
+
+The best of the other Assets stand at 54% to 55%. Three changes bring Fine Art there: target $200M; costs $100M; costs $80M with target $250M. Not built.
+
+**Built (2026-12-19):** Michelle: "let's build the cost $80M with a $250M target". `designs.js`: Fine Art costs 8 and its `pros` is 250; nothing else of the card changed (a bull market only, the collector's set). **Its face needs rendering again** (`npm run rcana:faces -- --frame 3 fine-art`, then `npm run pt3:build`). Not tried in a browser.
+
+## Built: scandal in one stage, in the words too (2026-12-19)
+
+Michelle: "let's simplify the Scandal card, eliminating the second stage that rarely occurs anyway". The engine already had one stage (`rules.oneState`, 2026-12-03: a Trader already in scandal loses nothing more; no discredit, no Saving Face), which is why the sim counts none. What was left was the two-stage vocabulary. No rule changed.
+- **Scandal** (`designs.js`, `trinity.js`): "Bonus play: their Trader is in scandal. No candle restores them while this stays." It read "a strike when it lands. While it stays, the Trader cannot return to good standing".
+- **Fall From Grace**: "The fall: every Trader in good standing is in scandal." It read "every seated Trader takes a strike".
+- **The Rules** (Trader rules; "Credibility has two states"): a Calamity that lands puts your Trader in scandal, and a Trader already there has nothing more to lose; the Scandal card is the one that keeps them there. No "strike", no "second strike".
+- **A line that should have gone with the second stage**: The Votive's and Coin-Op Confession's small print still ended "SAVING FACE: discard from your hand when your seated Trader would be disgraced". Not shown now.
+- The log and the can's question say "keeps their standing", not "takes no strike".
+- The engine's code for the second stage is kept, switched off, for the trials that use it.
+**Faces to render again:** `scandal` and `fall-from-grace`. Not tried in a browser.
+
+## Trial: does BOT use Limit Order? (2026-12-19)
+
+Michelle: "let's look at why Bot never uses a limit order". **It does.** The card report showed "played 0%" because it counts `playCard`, and a Limit Order is spent on an offer inside the sale (`useLimit`). `pt3-trial-limit.mjs`, 12,000 General shuffle games a row:
+
+| The bot plays it... | used by its holder | gained a fill | holder wins |
+|---|---:|---:|---:|
+| on any offer under the price (today) | 44% | $47M | 48.1% |
+| only at $50M under or worse | 23% | $75M | 47.8% |
+| only at $100M under | 13% | $100M | 47.4% |
+
+- The bot's rule is the right one: holding the card back for a worse offer wins no more.
+- The card is modest, not misplayed: $47M in under half the games it is held, for a place in the hand.
+- **Fixed:** `pt3-card-report.mjs` counts a fill as the card played. Nothing in the game changed.
+
+**Limit Order filling over the price (2026-12-19).** Michelle: "yes, let's test it at 25M over". A knob, `rules.limitBonus` ($M; 0 is the card as printed, and the default), and three more rows of `pt3-trial-limit.mjs`, on the same 12,000 games:
+
+| A fill pays | gained a fill | holder wins |
+|---|---:|---:|
+| the price (today) | $47M | 48.1% |
+| $25M over | $73M | 49.0% |
+| $50M over | $97M | 49.8% |
+| $75M over | $123M | 50.5% |
+
+It is used as often either way (44% of holders). Not built: the knob is at 0.
+
+**Built (2026-12-19):** Michelle: "yes". `rules.limitBonus` is 25. Limit Order reads "When the market offers less than an Asset's price, play this: sell at $25M over the price instead"; the offer window's button and the notice give the amount, and the Rules say "$25M over the price". **Its face needs rendering again** (`limit-order`). Not tried in a browser.
+
+## Built: the Daily Challenge (2026-12-19)
+
+Michelle, of the last of the six ideas: "I thought all games were randomized." They are, from a seed: the same seed is the same shuffle, Trader roll and Market deck. Then: "probably as a daily challenge since the leaderboard is only against other live players", and "yes, that sounds great. And i definitely want to follow up with something sharable to social media."
+- **One deal a day** (`pt3-table.src.html`, THE DAILY CHALLENGE): a General shuffle against BOT from the day's seed. The day's number is from the player's own calendar (#1 is 19 December 2026; a new one at their midnight), the seed from the number. The Trader is rolled, so it is the day's too. The Binder's wanted cards are not dealt.
+- **The day's dice** (`pt3-sim.js`, `rules.dailyDice`; off for every other game): each round, and each player's turn in it, has dice of its own worked out from the seed, so what was done in earlier turns does not change them. `pt3-trial-dailydice.mjs`: two players of one seed who choose differently meet the same dice at the start of all 20 turns (4 of 16 without it); 40,000 rolls are even.
+- **The result**: the round you won in, then cash; a loss is a result. **The first finished game counts**; after it the deal can be played again for practice, unrecorded. (A game left unfinished is not counted, so a player can abandon one: there is no board, so nothing is gained but a nicer line to share.)
+- **Kept in the browser** (`rl80.tcg.daily`), like the binder: days played, and from them the streak and the best.
+- **On the welcome page**: a Daily Challenge button across both columns, with the day's number and a tick once played; its window has the streak, days played, best, Play, and after the game the result, Share, and "Play it again, for practice".
+- **Under the closing bell**: the day's line and a Share button. **Share** opens the phone's share sheet where there is one (the /tcg frame now allows it), else copies: the day, the result, cash, Trader, a mark a round (cash up, down or level), the streak and the address. Nothing of the deal.
+- **Two awards**: Opening Bell (finish a Daily Challenge), Trading Week (five days running). The Rules have a section, "The Daily Challenge".
+**Checked in a browser** (headless Chrome on the built table, the art not loaded): day 1 and, with the calendar moved on and four days already kept, day 6. Each was played to the bell (every turn passed, so BOT won): the result was kept, the line and Share were under the bell, the text reached the clipboard, the awards were rung with the bell's others, the button showed the tick after a reload, and a second deal that day was announced as practice. No script errors. The engine's tests pass and ordinary games are as they were. **Not checked:** a win at the table, a phone, the share sheet itself, and the look with the art in place.
+
+## Built: the result card (2026-12-19)
+
+Michelle, of a picture to post: "yes!" Table only (`pt3-table.src.html`, THE RESULT CARD: `dailyCardDraw`, `dailyCardOpen`, the window `#dailyCardDlg`).
+- **Share** (in the Daily Challenge's window and under the bell) now opens "Share your result": the picture, and Share… (a phone's share sheet, with the picture and the text, where the browser can share a file), Save image (`rl80-daily-N.png`), Copy image, Copy as text.
+- **The picture** is 1080 by 1080, drawn on a canvas in the browser: the wordmark in Plain Black, "The Trading Card Game", the Daily Challenge's number and date, the Trader's printed card at a slight angle, the result, the cash, and the cash round by round as candles (teal up, rose down, a dashed line at $1 billion), the streak, the set's medallion and rl80.com/tcg. Nothing of the day's deal but the Trader.
+- **The record** keeps two more things for it: the Trader's key (`tk`) and the cash at the deal and at the end of each round (`line`). A result kept before this has neither: its card shows the card back, and candles of one height from its marks.
+- **A JPEG** (Michelle: "we should go to jpeg"): the picture shown, saved and shared is `rl80-daily-N.jpg` at quality 0.9; Copy image still puts a PNG on the clipboard, which takes nothing else.
+**Checked** in headless Chrome with the table's own type and the real art for two Traders: a win (day 6, a five-day streak), a loss, and an older record; the window at 1500 and at 390 wide; Save's file name; no errors. **Not checked:** the share sheet on a phone, Safari, and Copy image outside Chrome.

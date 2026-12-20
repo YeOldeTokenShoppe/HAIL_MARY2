@@ -71,7 +71,7 @@ export default function TcgPage() {
           className="pt3-frame"
           src="/playtest3/table.html"
           title="RL80 TCG · Mater ex Machina"
-          allow="clipboard-read; clipboard-write"
+          allow="clipboard-read; clipboard-write; web-share"
         />
       </div>
       <Playtest3Chrome />

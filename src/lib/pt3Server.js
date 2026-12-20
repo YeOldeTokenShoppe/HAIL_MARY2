@@ -18,6 +18,7 @@ import { auth } from "@clerk/nextjs/server";
 import { getAdminDb } from "@/lib/firebaseAdmin";
 import { Game, ROSTER, byKey } from "@/game/playtest3/pt3-sim.js";
 import { replayFor, answerAllowed, decodeAnswer, defaultAnswer } from "@/game/playtest3/pt3-net.js";
+import { CATALOG, ITEM, ownedOf, serialsOf, grantIn, revokeIn, dropPick, mintIn } from "@/game/playtest3/pt3-owned.js";
 import gen from "@/game/playtest3/pt3-online.gen.json";
 
 export const BUILD = gen.build;
@@ -120,7 +121,7 @@ const limitsOf = (room) => ({ ...LIMITS, ...(room.limits || {}) }); // room.limi
 const turnOf = (room, r) => { const L = limitsOf(room); return r.pending ? { seat: r.pending.seat, ask: r.pending.ask, since: Date.now(),
   limit: room.slow && room.slow[r.pending.seat] ? L.slow : r.game.active && r.game.active.idx === r.pending.seat ? L.turn : L.reply } : null; };
 const shown = (id, pub, seat) => ({ id, you: seat, mode: pub.mode, status: pub.status, build: pub.build, count: pub.count, turn: pub.turn || null, result: pub.result || null,
-  next: pub.next || null, rated: pub.rated || null, ratings: pub.ratings || null, lobbyEnds: pub.mode === "ranked" && pub.status === "lobby" ? pub.createdAt + RANK.lobby : null, now: Date.now(), seen: [0, 1].map((i) => (pub.seen && pub.seen[i]) || pub.startedAt || null), gone: limitsOf(pub).gone,
+  next: pub.next || null, drop: pub.drop && (pub.drop.done || pub.drop.seat === seat) ? pub.drop : null, rated: pub.rated || null, ratings: pub.ratings || null, lobbyEnds: pub.mode === "ranked" && pub.status === "lobby" ? pub.createdAt + RANK.lobby : null, now: Date.now(), seen: [0, 1].map((i) => (pub.seen && pub.seen[i]) || pub.startedAt || null), gone: limitsOf(pub).gone,
   seats: pub.seats.map((s) => ({ name: s.name, starter: s.starter || null, ready: !!s.ready, lastSeen: s.lastSeen || null })) });
 
 export async function createRoom(who, { name, starter, limits }) { const uid = who.uid;
@@ -139,6 +140,21 @@ export async function createRoom(who, { name, starter, limits }) { const uid = w
 async function dealNow(room, game) {
   game.seed = 1 + randomInt(2 ** 31 - 2); room.status = "playing"; room.startedAt = Date.now(); room.seen = { 0: Date.now(), 1: Date.now() }; room.slow = {};
   const r = await replayFor({ Game, setup: setupOf(room, game), log: [], seat: -1, since: Infinity }); room.turn = turnOf(room, r); if (room.turn) room.turn.limit += LIMITS.intro;
+  if (room.mode === "ranked") room.drop = await dropFor(game, r.game).catch((e) => { console.error("[pt3] drop", e); return null; }); // a drop that cannot be worked out is no drop: the game is dealt all the same
+}
+// A SPECIAL EDITION TURNS UP (2026-12-19; src/game/playtest3/pt3-owned.js, "AN EDITION"). Ranked games only, decided here at the
+// deal with the server's own dice (room.drop: which edition, and whose it is to keep). It is kept by finishing the game: the
+// number is given out in settle(). WHO IS TOLD (Michelle, 2026-12-19: "only tell the rival at the end"): during the game only the
+// player it turned up for; their rival learns of it once the game is settled (shown()), so nobody can play to spoil it. Until an edition in the catalog is `live`, this reads nothing and
+// answers null. Off production, PT3_DROP=always makes one turn up in every ranked game, live or not, to try it.
+async function dropFor(priv, g) {
+  const force = process.env.NODE_ENV !== "production" && process.env.PT3_DROP === "always";
+  const eds = CATALOG.filter((e) => e.kind === "edition" && (e.live || force)); if (!eds.length) return null;
+  const owned = await Promise.all(priv.players.map((u) => doc(`pt3Owned/${u}`)));
+  const minted = Object.fromEntries(await Promise.all(eds.map(async (e) => [e.id, ((await doc(`pt3Editions/${e.id}`)) || {}).minted || 0])));
+  const holds = (seat, card) => { const p = g.players[seat]; return !!p && [...(p.hand || []), ...(p.deck || [])].some((c) => c && c.key === card); };
+  const pick = dropPick({ owned, minted, holds, rnd: () => randomInt(2 ** 30) / 2 ** 30, force });
+  return pick ? { ...pick, name: ITEM[pick.edition].name, run: ITEM[pick.edition].run } : null;
 }
 
 // One call for everything that changes a room before the deal: sitting down, the name, the Trader, Ready.
@@ -270,7 +286,19 @@ const nameKey = (n) => n.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const newRoomId = () => Array.from({ length: 6 }, () => ROOM_LETTERS[randomInt(ROOM_LETTERS.length)]).join("");
 const profileOut = (p) => (p ? { name: p.name || null, rating: p.rating ?? RANK.start, games: p.games || 0, wins: p.wins || 0, losses: p.losses || 0 } : null);
 
-export async function me(who) { return { signedIn: !!who.clerk, profile: who.clerk ? profileOut(await doc(`pt3Ratings/${who.clerk}`)) : null, minGames: RANK.minGames }; }
+export async function me(who) { return { signedIn: !!who.clerk, profile: who.clerk ? profileOut(await doc(`pt3Ratings/${who.clerk}`)) : null, minGames: RANK.minGames, owned: (await owned(who)).owned }; }
+
+// OWNERSHIP (2026-12-19; src/game/playtest3/pt3-owned.js): what an account has been given or has bought. A guest owns the free items.
+// `owned` is the only one a table may ask for, and only ever about its own caller. grant() and revoke() are for the server's own
+// routes to call (a payment that has been verified, a gift, a pass, a refund): no op of /api/pt3 reaches them in production.
+export async function owned(who) { const mine = who.clerk ? await doc(`pt3Owned/${who.clerk}`) : null; return { signedIn: !!who.clerk, owned: ownedOf(mine), serials: serialsOf(mine) }; } // serials: the number of each edition they hold
+export const grant = (userId, item, opts) => dtx((t) => grantIn(t, userId, item, opts));
+export const revoke = (userId, item, opts) => dtx((t) => revokeIn(t, userId, item, opts));
+// OFF PRODUCTION ONLY: give the caller's own account an item, or take it back, to try what owning it does.
+export async function devGrant(who, { item, undo } = {}) {
+  if (process.env.NODE_ENV === "production") throw fail(404, "unknown op");
+  const uid = needAccount(who); return undo ? revoke(uid, item, { reason: "dev" }) : grant(uid, item, { source: "dev" });
+}
 
 // The name a player shows: three to sixteen letters, digits and spaces, chosen once, and nobody else's.
 export async function setName(who, raw) {
@@ -314,10 +342,16 @@ async function settle(id) {
     if (!room || !game || room.mode !== "ranked" || room.status !== "over" || room.rated) return null;
     const P = await Promise.all(game.players.map((u) => get(`pt3Ratings/${u}`))), before = P.map((p) => (p && p.rating) ?? RANK.start), w = room.result ? room.result.winnerSeat : -1;
     const score = [0, 1].map((i) => (w < 0 ? 0.5 : w === i ? 1 : 0)), after = [elo(before[0], before[1], score[0]), elo(before[1], before[0], score[1])], now = Date.now();
+    // The special edition, if one turned up: kept by whoever it turned up for, unless they are the one who left the table. The
+    // next number of the run is theirs (mintIn reads before anything here is written, as a transaction must).
+    let drop = room.drop || null;
+    if (drop && !drop.done) { const left = !!room.result && room.result.reason === "forfeit" && room.result.winnerSeat !== drop.seat;
+      const m = left ? { minted: false, why: "left" } : await mintIn({ get, set }, game.players[drop.seat], drop.edition, { room: id, now });
+      drop = { ...drop, done: true, kept: !!m.minted, ...(m.minted ? { serial: m.serial } : { why: m.why }) }; }
     game.players.forEach((u, i) => set(`pt3Ratings/${u}`, { ...(P[i] || { name: room.seats[i].name, nameKey: nameKey(room.seats[i].name) }), rating: after[i], games: ((P[i] && P[i].games) || 0) + 1,
       wins: ((P[i] && P[i].wins) || 0) + (score[i] === 1 ? 1 : 0), losses: ((P[i] && P[i].losses) || 0) + (score[i] === 0 ? 1 : 0), room: null, updatedAt: now }));
-    set(`pt3Results/${id}`, { players: game.players, names: room.seats.map((s) => s.name), winnerSeat: w, reason: room.result ? room.result.reason : "draw", turns: room.result ? room.result.turns : null, build: room.build, before, after, at: now });
-    set(`pt3Rooms/${id}`, { ...room, rated: { before, after } }); return { before, after };
+    set(`pt3Results/${id}`, { players: game.players, names: room.seats.map((s) => s.name), winnerSeat: w, reason: room.result ? room.result.reason : "draw", turns: room.result ? room.result.turns : null, build: room.build, before, after, drop, at: now });
+    set(`pt3Rooms/${id}`, { ...room, drop, rated: { before, after } }); return { before, after };
   });
 }
 // A ranked game cut short by a deploy (its log was played under older rules): void, and no rating moves.

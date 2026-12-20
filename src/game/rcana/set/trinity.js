@@ -177,7 +177,7 @@ export const TRINITY_TEXT = {
   singular: "From now on, every player takes one more action of any kind each turn.",
   geometry: "The Events you play from your hand pay $25M more.",
   // Not Traders, but their printed rule changed too: Credibility is two states now, and every roll is a d8.
-  escandalo: "A strike when it lands. While it stays, the Trader cannot return to good standing.",
+  escandalo: "Bonus play: their Trader is in scandal. No candle restores them while this stays.", // a Bonus play, and one stage, since 2026-12-19 (designs.js); "A strike when it lands. While it stays, the Trader cannot return to good standing." before
   publicista: "Clear a Scandal — or polish: your seated Trader returns to good standing.",
   shroud: "When your seated Trader would be discredited, discard the Shroud instead: they stay, in scandal.",
   tattoo: "Inked devotion: at the start of your turn, your seated Trader returns to good standing.",

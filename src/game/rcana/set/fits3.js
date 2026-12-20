@@ -253,7 +253,7 @@ export const FIT3 = {
  },
  "scandal": {
   "fit": 1,
-  "sig": "13768gn"
+  "sig": "1dlcdbj"
  },
  "seed-round": {
   "fit": 0.96,

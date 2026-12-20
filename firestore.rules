@@ -622,6 +622,14 @@
       match /pt3Queue/{userId} { allow read, write: if false; }
       match /pt3Results/{roomId} { allow read, write: if false; }
 
+      // Ownership (src/game/playtest3/pt3-owned.js): what an account has been given or has bought, and the record of every grant
+      // and revoke. The server's alone: a table asks /api/pt3 (op "owned") and is told only about its own caller.
+      match /pt3Owned/{userId} { allow read, write: if false; }
+      match /pt3Grants/{grantId} { allow read, write: if false; }
+      // Editions: how many numbers of each run are gone, and each numbered copy and its owner.
+      match /pt3Editions/{editionId} { allow read, write: if false; }
+      match /pt3Copies/{copyId} { allow read, write: if false; }
+
       // Default rules — DENY by default. Firestore ORs all matching rules, so a
       // permissive catch-all here would override every explicit `read: if false`
       // above. Anything not explicitly granted read access is private.

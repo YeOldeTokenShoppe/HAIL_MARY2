@@ -222,7 +222,10 @@ export const STARTER = RECIPES.devotion;
 // starting point to test: 35 cards, two of a card at most, at least 10 Assets, at most 8 Calamities. The pool is every card of the set a deck
 // can hold: not a Trader (chosen apart, as now) and not a Market Report (the Market deck stays shared). One check (checkDeck) serves the deck
 // builder, the table and, online, the server. A built deck's Trader is any of the eight (ROSTER.custom).
-export const DECK_RULES = { size: 35, copies: 2, minAssets: 10, maxCalamities: 8 };
+// AT MOST 20 ASSETS (maxAssets, 2026-12-19; Michelle: "let's cap the number of asset cards"). The trial (pt3-trial-assetcap.mjs) found the game
+// limits them itself, since one Asset is bought a turn: decks of 16 to 22 Assets do best, and from 28 up they lose. So 20 costs the best decks
+// nothing; it keeps a new builder out of a deck that cannot work, and keeps 15 cards of every deck for everything else.
+export const DECK_RULES = { size: 35, copies: 2, minAssets: 10, maxAssets: 20, maxCalamities: 8 };
 const isReport = (d) => d.type === 'event' && !d.played;
 export const DECK_POOL = RECIPES.shuffle.map(([k]) => byKey[k]).filter((d) => d && !isReport(d) && d.type !== 'trader').map((d) => d.key);
 ROSTER.custom = [...TRADER_DIE];
@@ -248,6 +251,7 @@ export function checkDeck(keys, R = DECK_RULES) { const errors = [], count = {};
   if (n !== R.size) errors.push(n < R.size ? `${R.size - n} more card${R.size - n === 1 ? '' : 's'} needed: a deck is ${R.size} cards` : `${n - R.size} card${n - R.size === 1 ? '' : 's'} too many: a deck is ${R.size} cards`);
   for (const [k, c] of Object.entries(count)) { if (!DECK_POOL.includes(k)) errors.push(`${byKey[k] ? byKey[k].name : k} cannot go in a deck`); else if (c > R.copies) errors.push(`${byKey[k].name}: ${c} copies, ${R.copies} at most`); }
   if (assets < R.minAssets) errors.push(`${R.minAssets - assets} more Asset${R.minAssets - assets === 1 ? '' : 's'} needed: ${R.minAssets} at least`);
+  if (R.maxAssets != null && assets > R.maxAssets) errors.push(`${assets - R.maxAssets} Asset${assets - R.maxAssets === 1 ? '' : 's'} too many: ${R.maxAssets} at most`);
   if (cal > R.maxCalamities) errors.push(`${cal - R.maxCalamities} Calamit${cal - R.maxCalamities === 1 ? 'y' : 'ies'} too many: ${R.maxCalamities} at most`);
   return { ok: !errors.length, errors, n, assets, calamities: cal, count }; }
 export const HAIL_DIE_SIDES = 8;
@@ -426,7 +430,7 @@ export const LAST_PRAYER = { faces: 1, plus: 50 };
 // (rescueOnly: Traders v Octobot 46.9% against 52.5% with cash; asked 0.9 a game; the one who can ask wins 53.2%).
 // reportWitness 'all' (2026-12-16; Michelle, of a Miracle that went to BOT from a report that turned itself): an apparition on the Market Report gives
 // every player a Miracle. null: only the player the round's report was turned for, as before. Trial: pt3-trial-devout.mjs (Traders 51.9%).
-export const RULES = { coffeeBury: true /* 2026-12-19: a Coffee may put the next Market Report at the bottom (pt3-trial-coffee.mjs) */, reportMiracle: false /* 2026-12-18: Our Lady on a Market Report gives the extra action, not a Miracle */, offerMiracle: true /* 2026-12-18: a Miracle may ask the market again */, roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+export const RULES = { coffeeBury: true /* 2026-12-19: a Coffee may put the next Market Report at the bottom (pt3-trial-coffee.mjs) */, reportMiracle: false /* 2026-12-18: Our Lady on a Market Report gives the extra action, not a Miracle */, offerMiracle: true /* 2026-12-18: a Miracle may ask the market again */, roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, dailyDice: false /* THE DAY'S DICE (2026-12-19, the Daily Challenge): true gives every turn dice of its own, worked out from the seed and the turn's number, so what a player did in earlier turns does not change what the dice show in this one. Everyone who plays a seed meets the same dice turn by turn. Off, every die comes from the game's one stream, as always. The deal, the Trader and the opening roll are the seed's either way */, limitBonus: 25 /* A LIMIT ORDER FILLS AT $25M OVER THE PRICE (2026-12-19; Michelle: "yes"). At the price itself (0, the card until then) its holder won 48.1%: the fill only undid a poor die, and a poor die can be declined for nothing. At $25M over, 49.0% (pt3-trial-limit.mjs) */, oneCalamity: true /* ONE CALAMITY A TURN (2026-12-19): the four conditions are Bonus plays now (`free` in designs.js), so without this three or four could land on a player in one turn. A fraud counts, and so does one that is turned away. Trial: pt3-trial-calamity.mjs (the attacker's share is the same with the limit as without) */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -453,7 +457,7 @@ export function starterChoices(recipe) {
 const clearsHaz = (c, h) => c.clears === 'any' || (Array.isArray(c.clears) ? c.clears.includes(h.key) : h.key === c.clears);
 export class Game {
   constructor({ players, seed = 1, verbose = false, rules = {}, maxTurns = 300, stack = null }) {
-    this.rng = makeRng(seed); this.verbose = verbose; this.lines = []; this.rules = { ...RULES, ...rules }; this.winAt = this.rules.goal; this.maxTurns = maxTurns;
+    this.rng = makeRng(seed); Object.defineProperty(this, 'seed', { value: seed, enumerable: false }); Object.defineProperty(this, 'dice', { value: null, writable: true, enumerable: false }); /* THE DAY'S DICE (rules.dailyDice, diceFor): the seed, kept for them, and the turn's stream. Neither is enumerable, so neither is in a seat's view of an online game (pt3-net.js capture): the seed is every hidden card. pt3-view-test.mjs fails if it gets out */ this.verbose = verbose; this.lines = []; this.rules = { ...RULES, ...rules }; this.winAt = this.rules.goal; this.maxTurns = maxTurns;
     this.fx = {}; this.dealing = true;
     this.players = players.map((cfg, idx) => ({ idx, name: cfg.name, policy: cfg.policy, trader: null, recipe: cfg.deck ? 'custom' : cfg.recipe || 'devotion', deckName: cfg.deckName || null,
       deck: this.shuffle(cfg.deck ? cfg.deck.filter((k) => byKey[k]).map((k) => ({ ...byKey[k] })) /* A BUILT DECK (DECK_RULES) */ : RECIPES[cfg.recipe || 'devotion'].flatMap(([k, n]) => Array.from({ length: n }, () => ({ ...byKey[k] })))),
@@ -612,8 +616,8 @@ export class Game {
   }
   // A strike from a Calamity. The Halo (noStrikes) turns it aside.
   async strike(t, why) {
-    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} takes no strike (${why})`); return; } // a knob for The Octobot: no strike touches it
-    if (t.trader && t.artifacts.some((a) => a.noStrikes)) { this.log(`THE HALO holds: ${t.trader.name} takes no strike (${why})`); return; }
+    if (t.trader && t.trader.ironclad && this.abilityOn(t)) { this.log(`${t.trader.name} keeps their standing (${why})`); return; } // a knob for The Octobot: no strike touches it
+    if (t.trader && t.artifacts.some((a) => a.noStrikes)) { this.log(`THE HALO holds: ${t.trader.name} keeps their standing (${why})`); return; }
     if (await this.canHolds(t, why)) return; // A CAN ON THE DESK: RL80 Energy
     await this.credDamage(t, 1, why);
   }
@@ -698,7 +702,7 @@ export class Game {
     if (c.key === 'rueda' && c.wheel) { // THE WHEEL, SPUN (WHEEL, above)
       this.wheelSpins = [];
       for (const p of (forAll ? [...this.order] : [p0])) {
-      const roll = 1 + Math.floor(this.rng() * 8), W = WHEEL[roll - 1], val = (a) => this.paperValue(a); let lost = null, candle = false;
+      const roll = 1 + Math.floor((this.dice || this.rng)() * 8), W = WHEEL[roll - 1], val = (a) => this.paperValue(a); let lost = null, candle = false;
       this.wheelSpin = { by: p.idx, roll, ...W }; this.wheelSpins.push(this.wheelSpin); p.stats.wheel = W.w; this.log(`THE WHEEL turns for ${p.name}: the die shows ${roll}, ${W.name.toUpperCase()}`);
       if (W.collect) p.cash += W.collect;
       if (W.next) p.wheelNext = (p.wheelNext || 0) + W.next;
@@ -980,7 +984,9 @@ export class Game {
     this.log(`DUE DILIGENCE — ${p.name} reads the tape and sends ${top.name} to the bottom`); return true;
   }
   // One die for the whole game (RULES.die). The targets printed for a d6 move up one on the d8.
-  roll() { return 1 + Math.floor(this.rng() * this.rules.die); }
+  roll() { return 1 + Math.floor((this.dice || this.rng)() * this.rules.die); }
+  // THE DAY'S DICE (rules.dailyDice): a stream of dice worked out from the seed, the round and whose turn it is (0: the round's own, before anyone plays)
+  diceFor(who) { return makeRng(((Math.imul((this.seed ^ 0x9e3779b9) | 0, 0x85ebca6b) >>> 0) + Math.imul(this.turnNo * 8 + who, 0x9e3779b1)) >>> 0); }
   d8() { return this.rules.die === 8 ? 1 : 0; }
   // THE TRACK: an Asset with a `venue` wins on more faces while its holder has that Location open (Racehorse at the Prediction Market).
   atVenue(p, a) { return a.venue && p && p.location && p.location.key === a.venue.location ? a.venue.n : 0; }
@@ -1035,6 +1041,7 @@ export class Game {
         break; }
       case 'hazard': {
         const t = choice.target; c.landed = false; if (!t || !this.canHit(t, c)) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
+        p.calTurn = this.turnNo; // ONE CALAMITY A TURN (rules.oneCalamity): played is played, whether it lands, is stopped, or comes back to the hand
         // THE TRUCE BROKEN (2026-12-18; Michelle chose this): a Calamity played on the rival you gave the Rose ends the truce at once, and they are
         // free to hit back. The Rose's protection is yours only while you keep the peace.
         if (t.truce && t.truce.lit && t.truce.with === p.idx) { t.truce = null; p.stats.truceBroken = (p.stats.truceBroken || 0) + 1; this.log(`THE ROSE: ${p.name} plays a Calamity on ${t.name}: the truce is broken`); }
@@ -1209,7 +1216,7 @@ export class Game {
       if (this.rules.inflOffer && this.rules.traits && p.trader && !p.trader.disgraced) { const t = this.roll(); p.stats.talkRolls = (p.stats.talkRolls || 0) + 1; if (t <= this.third(p)) { o = { ...o, dice: o.dice + this.rules.inflOffer, talk: t }; p.stats.talks = (p.stats.talks || 0) + 1; this.log(`${p.name} talks ${a.name} up (Influence, a ${t}): the offer is $${this.rules.inflOffer}M better`); } } // TALK IT UP (built 2026-12-01 night; rules.inflOffer, $M): on a d8 roll of your Influence or lower the market's offer is that much better
       // A MIRACLE FOR A POOR OFFER (trial, rules.offerMiracle, 2026-12-18): the market's offer is a die too; a Miracle may roll it again.
       if (this.rules.offerMiracle && !a._full && o.dice < 0 && await this.miracle(p, { kind: 'offer', name: a.name, roll: o.r, dice: o.dice, price: quote(o).price, par: quote(o).par })) { const o2 = one(); p.stats.offerMiracles = (p.stats.offerMiracles || 0) + 1; o = { ...o2, again: o.r }; }
-      const lim = o.dice < 0 && p.hand.find((x) => x.limit); let filled = false; if (lim && p.policy.useLimit && await p.policy.useLimit(this, p, a, quote(o))) { p.hand.splice(p.hand.indexOf(lim), 1); p.discard.push(lim); p.stats.limits = (p.stats.limits || 0) + 1; p.stats.limitGain = (p.stats.limitGain || 0) - o.dice; this.log(`${p.name} plays LIMIT ORDER on ${a.name}: the die showed ${o.r}, and the sale fills at its price all the same`); o = { r: o.r, dice: 0, limit: true }; filled = true; }
+      const lim = o.dice < 0 && p.hand.find((x) => x.limit); let filled = false; if (lim && p.policy.useLimit && await p.policy.useLimit(this, p, a, quote(o))) { p.hand.splice(p.hand.indexOf(lim), 1); p.discard.push(lim); p.stats.limits = (p.stats.limits || 0) + 1; const over = this.rules.limitBonus || 0; /* A LIMIT ORDER FILLS OVER THE PRICE (rules.limitBonus, in $M) */ p.stats.limitGain = (p.stats.limitGain || 0) - o.dice + over; this.log(`${p.name} plays LIMIT ORDER on ${a.name}: the die showed ${o.r}, and the sale fills at ${over ? '$' + over + 'M over its price' : 'its price all the same'}`); o = { r: o.r, dice: over, limit: true }; filled = true; }
       const price = quote(o).price;
       if (!filled && !a._full && p.policy.takeOffer && !(await p.policy.takeOffer(this, p, a, quote(o)))) { p.stats.offersHeld = (p.stats.offersHeld || 0) + 1; a.heldTurn = this.turnNo; this.log(`${p.name} is offered $${price}M for ${a.name} (the die shows ${o.r}) and keeps it${this.sameTurnWhy(p, a)}`); return false; }
       a.offer = o; }
@@ -1251,7 +1258,7 @@ export class Game {
     this.openCan(t, k); this.log(`${t.name} opens ${this.aCan(t, k)}: ${c.name} fails. ${c.name} went to ${by.policy.human ? 'your' : by.name + "’s"} discard pile.`); return true; }
   async canHolds(t, why) { const k = t.can; if (true) return false; /* retired with the one-can machine: no can stops a strike */ if (k !== 'energy' || !this.rules.bar || !t.trader || t.trader.disgraced) return false;
     if (t.policy.openCan && !(await t.policy.openCan(this, t, k, { why }))) return false;
-    this.openCan(t, k); this.log(`${t.name} opens ${this.aCan(t, k)}: ${t.trader.name} takes no strike (${why})`); return true; }
+    this.openCan(t, k); this.log(`${t.name} opens ${this.aCan(t, k)}: ${t.trader.name} keeps their standing (${why})`); return true; }
   aCan(t, k) { const n = this.drinkName(t, k); return (/^(?:[AEIOU]|RL80)/.test(n) ? 'an ' : 'a ') + n; }
   openCan(t, k) { t.can = null; delete t.canFrom; (t.cansOpened ||= []).push(k); t.stats.cansOpened = (t.stats.cansOpened || 0) + 1; }
   // THE CANDLE on the machine's shelf: one a game, lit at once. The Octobot's bought candle burns without a prayer.
@@ -1379,7 +1386,7 @@ export class Game {
   lastPrayerPay(p) { const L = this.lastLead(p); return L ? L.gap + this.rules.lastPrayer.plus : 0; }
   canLastPrayer(p) { const R = this.rules.lastPrayer, L = R && !p.lastPrayed && this.lastLead(p); return !!L && this.netWorth(L.top) >= this.winAt && L.gap > 0; }
   async lastPrayer(p) { const R = this.rules.lastPrayer, L = this.lastLead(p), pay = L.gap + R.plus; p.lastPrayed = true; p.stats.lastPrayer = (p.stats.lastPrayer || 0) + 1;
-    const roll = 1 + Math.floor(this.rng() * HAIL_DIE_SIDES), ok = roll > HAIL_DIE_SIDES - R.faces;
+    const roll = 1 + Math.floor((this.dice || this.rng)() * HAIL_DIE_SIDES), ok = roll > HAIL_DIE_SIDES - R.faces;
     this.log(`✝ ${p.name} throws the HAIL MARY for $${pay}M (${L.top.name} holds $${this.netWorth(L.top)}M)… the die shows ${roll}: ${ok ? 'it LANDS' : 'it falls short'}`);
     if (ok) { for (const h of [...p.hazards]) this.clearHazard(p, h, p, 'grace'); p.stats.lastPrayerWon = (p.stats.lastPrayerWon || 0) + 1; p.cash += pay; }
     if (this.rules.rekindle) { p.deeds = 0; p.fountain = 0; this.endTruces(p); }
@@ -1392,9 +1399,9 @@ export class Game {
   async hailMary(p) {
     const pay = this.hailPay(p); p.prayers = (p.prayers || 0) + 1;
     p.hailUsed = true; p.stats.hail++; const winningFaces = this.odds(p);
-    const rolls = [this.nextHailRoll || 1 + Math.floor(this.rng() * HAIL_DIE_SIDES)]; this.nextHailRoll = 0; // nextHailRoll: the guided First Game sets her first answer (the table, 2026-12-15)
+    const rolls = [this.nextHailRoll || 1 + Math.floor((this.dice || this.rng)() * HAIL_DIE_SIDES)]; this.nextHailRoll = 0; // nextHailRoll: the guided First Game sets her first answer (the table, 2026-12-15)
     if (rolls[0] > winningFaces && await this.miracle(p, { kind: 'hail', roll: rolls[0] })) {
-      rolls.push(1 + Math.floor(this.rng() * HAIL_DIE_SIDES));
+      rolls.push(1 + Math.floor((this.dice || this.rng)() * HAIL_DIE_SIDES));
     }
     const roll = rolls[rolls.length - 1];
     const before = p.pros;
@@ -1451,7 +1458,7 @@ export class Game {
       else if (c.lights) { if (this.candlesFrom(p, c) > 0 && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // LOST SOUL: while it would light a candle; one a turn
       else if (c.audit) { if (this.rivals(p).some((r) => r.hand.length > 0) && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // THE AUDIT: a rival must hold a card to look at; one a turn
       else if (c.type === 'event' && c.played) { if (c.limit) continue; /* Limit Order is played on an offer, not as an action */ if (c.standing && p.standing.some((x) => x.key === c.key)) continue; /* already in effect */ if (this.hasHaz(p, 'scam')) continue; if (!c.choice) { if (c.bearProof || c.bloom || !(this.hasHaz(p, 'bear') && this.eventPayout(p, c) > 75)) A.push({ t: 'play', c }); } else { A.push({ t: 'play', c, choice: { cash: true } }); if (!(this.hasHaz(p, 'bear') && c.pros > 75)) A.push({ t: 'play', c, choice: {} }); } }
-      else if (c.type === 'hazard') { for (const r of this.rivals(p)) if (this.canHit(r, c) && !(p.truce && p.truce.with === r.idx)) A.push({ t: 'play', c, choice: { target: r } }); } // THE ROSE: no Calamity on the one who gave it
+      else if (c.type === 'hazard') { if (!(this.rules.oneCalamity && p.calTurn === this.turnNo)) for (const r of this.rivals(p)) if (this.canHit(r, c) && !(p.truce && p.truce.with === r.idx)) A.push({ t: 'play', c, choice: { target: r } }); } // THE ROSE: no Calamity on the one who gave it
       else if (c.type === 'remedy') { if (c.key === 'stimulus' && this.buff('stimulus') && !p.hazards.some((h) => clearsHaz(c, h))) A.push({ t: 'play', c, choice: { target: p, hazard: null } }); for (const q of this.players) for (const h of q.hazards) if (clearsHaz(c, h) && !(c.whistle && q !== p)) A.push({ t: 'play', c, choice: { target: q, hazard: h } }); /* The Whistleblower answers only what was played on her own player */ if (c.key === 'publicista' && p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred) A.push({ t: 'play', c, choice: { polish: true } }); if (c.refresh) A.push({ t: 'play', c, choice: { refresh: true } }); if (c.whistle && p.lastFraud) A.push({ t: 'play', c, choice: { whistle: true, target: p } }); if (c.rewind && this.rewindable(p)) A.push({ t: 'play', c, choice: { rewind: this.rewindable(p), target: p } }); }
       else if (c.type === 'grace' && this.soulless(p) && p.trader.graceSale) A.push({ t: 'sellgrace', c }); // no religious observances: it sells them
       else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { if (this.rules.roseLit || !this.rules.roseGift || p.cash >= this.rules.roseGift) for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
@@ -1674,7 +1681,7 @@ export class Game {
   async run() {
     this.order = this.order || this.seatOrder();
     if (this.rules.prayer && !this.prayed) await this.openingPrayer();
-    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.fates && this.rules.fates.per !== 'turn') { if (this.turnNo >= (this.rules.marketFrom || 1)) { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } else { const nx = this.nextFate(); this.log(`THE MARKET opens in round ${this.rules.marketFrom}${nx ? `: ${nx.name} is next` : ''}`); /* rules.marketFrom: nothing is turned before the market opens; who turns each report goes by the round's number, as before, so the second player turns the first */ } } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
+    while (!this.over && this.turnNo < this.maxTurns) { this.turnNo++; if (this.rules.dailyDice) this.dice = this.diceFor(0); /* THE DAY'S DICE: the round's own, for its Market Report */ if (this.rules.fates && this.rules.fates.per !== 'turn') { if (this.turnNo >= (this.rules.marketFrom || 1)) { await this.flipFate(this.order[(this.turnNo - 1) % this.order.length]); this.checkWin(null); } else { const nx = this.nextFate(); this.log(`THE MARKET opens in round ${this.rules.marketFrom}${nx ? `: ${nx.name} is next` : ''}`); /* rules.marketFrom: nothing is turned before the market opens; who turns each report goes by the round's number, as before, so the second player turns the first */ } } for (const p of this.order) { if (this.over) break; this.active = p; if (this.rules.dailyDice) this.dice = this.diceFor(p.idx + 1); /* and each player's turn in it has its own */ if (this.rules.fates && this.rules.fates.per === 'turn') await this.flipFate(p); if (this.over) break; if (this.hooks && this.hooks.render) await this.hooks.render(); await this.turn(p); } }
     if (this.verbose) { this.lines.forEach((l) => console.log(l)); console.log(`END turn ${this.turnNo}: ${this.players.map((q) => `${q.name} $${q.pros}M net ($${q.cash}M cash)/${q.deeds}d`).join(' · ')}`); }
     return { winner: this.winner ? this.winner.name : null, winnerIdx: this.winner ? this.winner.idx : -1, turns: this.turnNo,
       players: this.players.map((q) => ({ name: q.name, recipe: q.recipe, trader: q.trader ? q.trader.key : null, starter: q.starter || null, pros: q.pros, cash: q.cash, paper: q.invest.reduce((s, a) => s + this.paperValue(a), 0), ...q.stats })) };

@@ -138,6 +138,8 @@ export function answerAllowed(g, p, ask, args, e) {
       if (t === 'pull' && k === 'pick' && typeof e.x.pick === 'string' && g.rules.slot && g.rules.slot.drinks && e.x.pick in g.rules.slot.drinks) continue; // the drink pressed
       if (t === 'play' && k === 'choice' && L[e.i].c && L[e.i].c.short) { const c = e.x.choice, inner = c && c.$x ? c.$x : c && c.$o; // The Short: the Asset it is put on
         if (inner && Object.keys(inner).every((q) => q === 'asset') && rivalAsset(inner.asset)) continue; }
+      if (t === 'play' && k === 'choice' && L[e.i].c && L[e.i].c.type === 'artifact') { const c = e.x.choice, inner = c && c.$x ? c.$x : c && c.$o, d = inner && inner.drop; // a Relic played onto a full tray: which of your own Relics makes room (2026-12-19; the bot names one, and a seat's own Relic is its to name)
+        if (inner && Object.keys(inner).every((q) => q === 'drop') && isObj(d) && Array.isArray(d.$c) && d.$c[0] === p.idx && d.$c[1] === 'artifacts' && d.$c[2] >= 0 && d.$c[2] < p.artifacts.length) continue; }
       no(`"${k}" added to a ${t}`);
     }
     return true;

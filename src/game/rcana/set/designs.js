@@ -117,7 +117,7 @@ export const DESIGNS = [
   // LIMIT ORDER (2026-12-01, Michelle's pick for The Offering's place): the first card that plays with the market's offer. It is not
   // played as an action: when the die offers less than an Asset's price, discard this from your hand and the sale fills
   // at the price: the die is ignored (`limit`; sellAsset() in the engine). As a sell limit works. Free.
-  D('limit', 'Limit Order', 'event', 0, { played: true, limit: true, text: 'When the market offers less than an Asset’s price, play this: sell at the price instead' }),
+  D('limit', 'Limit Order', 'event', 0, { played: true, limit: true, text: 'When the market offers less than an Asset’s price, play this: sell at $25M over the price instead' }), // 'sell at the price instead' until 2026-12-19 (pt3-sim.js: rules.limitBonus)
   D('inherit', 'The Inheritance', 'event', 0, { cash: 5, pros: 100, trust: 5, choice: true, played: true, text: 'Take 5 Liquidity now — or put it in trust: five rounds on, bank 100' }),
   // The two that replaced Rocket (2026-11-10). Called Events that care what is on
   // your table: suffering pays for Devotion, the Degen windfall leaks to the room.
@@ -142,16 +142,23 @@ export const DESIGNS = [
   // D('virtue', 'The Virtue Signal', 'hazard', 2, { text: 'Performative piety: their candles add no winning faces to the Hail Mary until cleared' }),
   // Hellfire: a spiritual lock, not damage. Prayers do not leave hell. (Keeps
   // its Spanish name in the English row by the user's choice, like the apparitions.)
-  D('infierno', 'El Infierno', 'hazard', 3, { text: 'Hellfire: they cannot ask Our Lady for her Favor or offer a Grace until cleared' }),
+  // A CONDITION IS A BONUS PLAY (2026-12-19; Michelle: "yes, sounds good", of pt3-trial-calamity.mjs): The Inferno, Tax Collector, Liquidity Trap and
+  // Scandal carry `free`, so they are played beside the turn's main action. One Calamity of any kind a turn (pt3-sim.js: rules.oneCalamity).
+  // Their lines began 'Hellfire: they cannot…', 'Pay 1 to the bank…', 'Trapped: every Liquidity…', 'A strike when it lands…'.
+  D('infierno', 'El Infierno', 'hazard', 3, { free: true, text: 'Bonus play: hellfire. They cannot ask Our Lady for her Favor or offer a Grace until cleared' }),
   D('rug', 'Rug Pull', 'hazard', 3, { hit: true, text: 'Your rival discards the Asset they bought most recently' }),
   // Paper Hands (2026-11-21): a condition. Each turn it stays, its victim sells the Asset they bought most
   // recently (the same Asset a Rug Pull would take) at its cash price, the lower of its two. Cleared by
   // The Stimulus or The Miracle Tortilla; Diamond Hands turns it away.
   // Paper Hands left the set on 2026-11-26 (the cut that made room for six more Assets and Garth Gila; PLAYTEST3.md). Kept on file.
   // D('paperhands', 'Paper Hands', 'hazard', 3, { text: 'At the start of each turn, they sell the Asset they bought most recently, for its cash price' }),
-  D('taxman', 'Tax Collector', 'hazard', 2, { text: 'Pay 1 to the bank at the start of each turn' }),
-  D('trap', 'Liquidity Trap', 'hazard', 3, { text: 'Trapped: every Liquidity they collect goes under this card instead. Clear it, and the pile is theirs' }),
-  D('escandalo', 'Scandal', 'hazard', 2, { text: 'A strike when it lands. While it stays, the Trader cannot return to good standing' }),
+  D('taxman', 'Tax Collector', 'hazard', 2, { free: true, text: 'Bonus play: they pay 1 to the bank at the start of each turn' }),
+  D('trap', 'Liquidity Trap', 'hazard', 3, { free: true, text: 'Bonus play: trapped. Every Liquidity they collect goes under this card instead. Clear it, and the pile is theirs' }),
+  // SCANDAL, IN ONE STAGE (2026-12-19; Michelle: "let's simplify the Scandal card, eliminating the second stage that rarely occurs anyway"). The
+  // engine has had one stage since 2026-12-03 (pt3-sim.js: rules.oneState): in good standing or in scandal, and nothing after it. What was
+  // left was the word for counting them, "a strike", here, on Fall From Grace and in the Rules. The card said 'Bonus play: a strike when it
+  // lands. While it stays, the Trader cannot return to good standing'.
+  D('escandalo', 'Scandal', 'hazard', 2, { free: true, text: 'Bonus play: their Trader is in scandal. No candle restores them while this stays' }),
   // needsAsset (2026-11-28): an exit scam needs something to exit from. It can only be played on a rival who holds an Asset
   // (the Bot played it on Michelle before her first turn, with nothing in her portfolio).
   D('scam', 'The Swindle' /* Exit Scam until 2026-12-07 */, 'hazard', 3, { hit: true, loss: 75, needsAsset: true, text: 'Your rival loses $75M. Only a rival who holds an Asset can be swindled' }),
@@ -322,7 +329,7 @@ export const DESIGNS = [
   // currency does not spoil, so its rate swings: the peak comes round again (`swing`; pt3-sim.js baseProsOf). Pork Bellies, as it was, on file:
   // D('porkbellies', 'Pork Bellies', 'asset', 3, { cash: 2, pros: 50, ripe: true, text: 'Futures: worth $150M on the second round you hold them. Before that, $50M; after it, $50M less each round' }),
   D('porkbellies', 'Forex', 'asset', 3, { cash: 2, pros: 50, swing: 150, text: 'Exchange rate: worth $150M on every second round you hold it; $50M in between' }),
-  D('fineart', 'Fine Art', 'asset', 5, { set: 'collector', cash: 5, pros: 300, bullOnly: true, text: 'It can only be sold in a bull market' }),
+  D('fineart', 'Fine Art', 'asset', 8 /* $50M, target $300M until 2026-12-19: its holder won 58.9% (pt3-trial-fineart.mjs). A sale that waits for a bull market always carries the bull's bonus, so it fetched $417M for a $50M stake. At $80M and $250M: 54.1%, with the best of the other Assets. Michelle chose this over $50M with a $200M target */, { set: 'collector', cash: 5, pros: 250, bullOnly: true, text: 'It can only be sold in a bull market' }),
   D('racehorse', 'Racehorse', 'asset', 3, { venue: { location: 'predict', n: 1 }, cash: 1 /* $30M until 2026-12-14: a sale at a loss now */, pros: 350, gamble: true, gambleOn: 6, text: 'Sell her for $10M, or race her: on a 7 or 8 she wins $350M, else nothing' }),
   // Hail Mary Prospecting Co. — three claims:
   // the map leads somewhere (cards), the mine pays the longer you dig, the well is a wildcat.
@@ -339,7 +346,7 @@ export const DESIGNS = [
   D('crash', 'Flash Crash', 'event', 0, { subtype: 'Calamity', text: 'Everyone holding 8+ Liquidity loses a quarter of it' }),
   // The dot-com bust: it finds every Tech Stock on the table, whoever holds it.
   // The reputational crash: the Calamity that makes SAVING GRACE matter.
-  D('fall', 'Fall From Grace', 'event', 0, { subtype: 'Calamity', text: 'The fall: every seated Trader takes a strike' }),
+  D('fall', 'Fall From Grace', 'event', 0, { subtype: 'Calamity', text: 'The fall: every Trader in good standing is in scandal' }), // 'every seated Trader takes a strike' until 2026-12-19 (SCANDAL, IN ONE STAGE)
   // Apparitions: Our Lady appears to the whole table, unbidden. Each is an
   // on-draw Event named for her; the names are hers, so the Spanish one stays.
   // MARKET APPARITIONS (2026-11-26): these two were handouts (draw a card and collect $10M; everyone collects $75M). Now they move the

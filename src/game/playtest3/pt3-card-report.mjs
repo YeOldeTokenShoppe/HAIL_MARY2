@@ -21,6 +21,7 @@ for (let i = 0; i < GAMES; i++) {
   const players = [0, 1].map((j) => ({ name: 'AB'[j], recipe: 'shuffle', starter: null, policy: new GreedyBot() })); if (i % 2) players.push(players.shift());
   const g = new G({ players, seed: SEED + i }); await g.run();
   for (const p of g.players) { const r = p._r || { held: new Set(), played: new Set(), sold: new Set() }, w = g.winner === p;
+    if (p.stats.limits) r.played.add('limit'); // LIMIT ORDER is spent on an offer, inside a sale, and never goes through playCard: it showed "played 0%" until 2026-12-19 (pt3-trial-limit.mjs)
     for (const k of r.held) { const s = row(k); s.held++; if (w) s.heldWon++; if (r.played.has(k)) { s.played++; if (w) s.playedWon++; } if (r.sold.has(k)) s.sold++; }
     const o = (opener[p.starter] ||= { g: 0, w: 0 }); o.g++; if (w) o.w++; }
   for (const [k, d] of g._fates || []) { const f = (F[k] ||= { n: 0, w: 0 }); f.n++; if (g.winner === d) f.w++; }
