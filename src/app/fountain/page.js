@@ -13,6 +13,7 @@ import CyberNav from '@/components/CyberNav';
 import NavControlsHome from '@/components/NavControlsHome';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import FountainDonationModal from '@/components/FountainDonationModal';
+import StatuePatronModal from '@/components/StatuePatronModal';
 import BuyModal from '@/components/BuyModal';
 import PolaroidSnapshot from '@/components/PolaroidSnapshot';
 import globalAudioManager from '@/lib/globalAudio';
@@ -43,6 +44,19 @@ export default function FountainPage() {
   // the panel is open — that's what lets the panel visually "cover" the icons.
   const [infoPanelOpen, setInfoPanelOpen] = useState(false);
   const iframeRef = useRef(null);
+  // Card-paid coin: the giver comes back from Stripe Checkout on
+  // /fountain?coin_session=cs_... . We confirm it server-side, then hand the
+  // golden coin to the scene once the iframe says it is ready to listen.
+  const [fountainReady, setFountainReady] = useState(false);
+  const [cardCoin, setCardCoin] = useState(null);
+  const cardReturnHandled = useRef(false);
+  // Patron saints: which statue's sign-up modal is open, and the thank-you
+  // shown after returning from Stripe (/fountain?statue_session=cs_...).
+  const [patronSlot, setPatronSlot] = useState(null); // { slotId, manage }
+  const [patronNotice, setPatronNotice] = useState(null);
+  const [statuesStale, setStatuesStale] = useState(false);
+  const statueReturnHandled = useRef(false);
+  const handlePatronClick = useCallback((slotId, manage) => setPatronSlot({ slotId, manage: !!manage }), []);
   // Snapshot: the scene lives in the iframe, so we ask it to grab its canvas, draw the
   // returned image onto a hidden parent canvas, then hand that to <PolaroidSnapshot>.
   const [snapshotTrigger, setSnapshotTrigger] = useState(false);
@@ -221,8 +235,116 @@ export default function FountainPage() {
   }, []);
 
 
+  // Back from Stripe Checkout: confirm the session, then arm the coin (below).
+  useEffect(() => {
+    if (cardReturnHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('coin_session');
+    if (!sessionId) return;
+    cardReturnHandled.current = true;
+
+    // Drop the id from the address bar so a reload or shared link can't replay it.
+    params.delete('coin_session');
+    const rest = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+
+    if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sessionId)) return;
+    // One coin in hand per payment per browser (Back button, restored tab).
+    const armedKey = `rl80_card_coin_${sessionId}`;
+    try { if (sessionStorage.getItem(armedKey)) return; } catch {}
+
+    let cancelled = false;
+    (async () => {
+      // Stripe can take a moment to mark the session paid; retry briefly.
+      for (let attempt = 0; attempt < 4 && !cancelled; attempt++) {
+        try {
+          const res = await fetch('/api/fountain-checkout/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.coin) {
+            if (cancelled) return;
+            try { sessionStorage.setItem(armedKey, '1'); } catch {}
+            setCardCoin(data.coin);
+            return;
+          }
+          if (!data.retryable) break;
+        } catch {
+          // network hiccup — retry
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (!cancelled) console.warn('[Fountain] card coin could not be confirmed');
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Put the confirmed card coin in the giver's hand (same message the modal
+  // sends for an on-chain coin). Waits for the scene's own ready signal: the
+  // loading-timeout fallback can clear the loader before the iframe listens.
+  useEffect(() => {
+    if (!cardCoin || !fountainReady) return;
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage({ type: 'donationComplete', donation: cardCoin }, '*');
+    setCardCoin(null);
+  }, [cardCoin, fountainReady]);
+
+  // Back from Stripe Checkout for a statue: confirm, thank, refresh the scene.
+  useEffect(() => {
+    if (statueReturnHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('statue_session');
+    if (!sessionId) return;
+    statueReturnHandled.current = true;
+    params.delete('statue_session');
+    const rest = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+    if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sessionId)) return;
+
+    let cancelled = false;
+    (async () => {
+      for (let attempt = 0; attempt < 4 && !cancelled; attempt++) {
+        try {
+          const res = await fetch('/api/statue-checkout/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (cancelled) return;
+          if (res.ok) {
+            setPatronNotice({ ok: true, text: `Thank you. ${data.label || 'Your statue'} is reserved for you; your name appears once it has been reviewed.` });
+            setStatuesStale(true);
+            return;
+          }
+          if (data.error === 'statue-taken') {
+            setPatronNotice({ ok: false, text: 'That statue was claimed just before your payment went through. We will be in touch to refund you or offer another.' });
+            return;
+          }
+          if (!data.retryable) break;
+        } catch {
+          // network hiccup — retry
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (!cancelled) setPatronNotice({ ok: false, text: 'Your payment is still being confirmed. Check back in a minute.' });
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Tell the scene to re-read /api/statues once it is listening.
+  useEffect(() => {
+    if (!statuesStale || !fountainReady) return;
+    iframeRef.current?.contentWindow?.postMessage({ type: 'statuesChanged' }, '*');
+    setStatuesStale(false);
+  }, [statuesStale, fountainReady]);
+
   // Handle fountain ready signal from iframe
   const handleFountainReady = useCallback(() => {
+    setFountainReady(true);
 
     setIsLoading(false);
     // Clear the fallback timeout if it exists
@@ -328,6 +450,7 @@ export default function FountainPage() {
         ref={iframeRef}
         onFullyLoaded={handleFountainReady}
         onDonateClick={() => setShowDonationModal(true)}
+        onPatronClick={handlePatronClick}
       />
 
       {/* UI Overlay - Our Lady of Perpetual Profit Logo (Desktop) / RL80 (Mobile) */}
@@ -618,6 +741,32 @@ export default function FountainPage() {
         isOpen={showBuyModal}
         onClose={() => setShowBuyModal(false)}
       />
+
+      {/* Patron saint sign-up (opened from a statue close-up in the scene) */}
+      <StatuePatronModal slotId={patronSlot?.slotId || null} manage={!!patronSlot?.manage} onClose={() => setPatronSlot(null)} />
+
+      {/* Thank-you / status after returning from statue checkout */}
+      {patronNotice && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100001,
+            maxWidth: 'min(520px, calc(100vw - 32px))', padding: '12px 14px 12px 16px', borderRadius: 12,
+            display: 'flex', gap: 12, alignItems: 'flex-start',
+            background: 'rgba(22, 12, 34, 0.96)', color: '#fff', fontSize: 14, lineHeight: 1.4,
+            border: `1px solid ${patronNotice.ok ? 'rgba(212, 175, 55, 0.7)' : 'rgba(255, 138, 128, 0.6)'}`,
+            boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+          }}
+        >
+          <span>{patronNotice.text}</span>
+          <button
+            type="button"
+            onClick={() => setPatronNotice(null)}
+            aria-label="Dismiss"
+            style={{ background: 'none', border: 0, color: 'rgba(255,255,255,0.7)', cursor: 'pointer', fontSize: 14, padding: 2 }}
+          >✕</button>
+        </div>
+      )}
 
       {/* Donation Modal */}
       <FountainDonationModal

@@ -12,6 +12,13 @@ const recipient = DEV_WALLET;
 import { useWriteContract, useSendTransaction, useBalance, useReadContract } from 'wagmi';
 import { erc20Abi, parseEther, parseUnits, formatUnits } from 'viem';
 
+// Card coin limits — mirrored (and enforced) server-side in
+// lib/fountainCardCoin.js. The floor keeps Stripe's fixed fee from eating
+// the coin.
+const CARD_MIN_USD = 3;
+const CARD_MAX_USD = 500;
+const CARD_PRESETS = ['5', '10', '25'];
+
 const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
   const [amount, setAmount] = useState('');
   // Optional public one-liner carried by the golden coin — shown in the
@@ -25,6 +32,10 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
   const [txHash, setTxHash] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
   const [pendingDonation, setPendingDonation] = useState(null); // Store donation info for coin toss
+  // How the coin is paid for. 'card' goes through Stripe Checkout (no wallet
+  // needed; /api/fountain-checkout); 'crypto' is the direct USDC/ETH send below.
+  const [payMethod, setPayMethod] = useState('card');
+  const [isCardRedirecting, setIsCardRedirecting] = useState(false);
 
   const {
     walletAddress,
@@ -83,8 +94,13 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
       setError(null);
       setTxHash(null);
       setPendingDonation(null);
+      setIsCardRedirecting(false);
+      // A connected wallet most likely wants the on-chain coin; everyone else
+      // starts on card.
+      setPayMethod(isWalletConnected ? 'crypto' : 'card');
       setStep('amount'); // single recipient — no select step
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   // Close modal and trigger coin toss animation
@@ -94,6 +110,49 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
     }
     setPendingDonation(null);
     onClose();
+  };
+
+  const switchMethod = (m) => {
+    if (m === payMethod) return;
+    setPayMethod(m);
+    setAmount('');
+    setError(null);
+    setStep('amount');
+  };
+
+  // Card: the server creates a Stripe Checkout Session and we leave for
+  // Stripe's hosted page. The coin is logged server-side once Stripe reports
+  // it paid; the fountain page arms the golden coin when the giver lands
+  // back on /fountain?coin_session=... (see app/fountain/page.js).
+  const handleCardCheckout = async () => {
+    const dollars = Number(amount);
+    if (!Number.isFinite(dollars) || dollars < CARD_MIN_USD || dollars > CARD_MAX_USD) {
+      setError(`Card coins run from $${CARD_MIN_USD} to $${CARD_MAX_USD}`);
+      return;
+    }
+    setError(null);
+    setIsCardRedirecting(true);
+    try {
+      const trimmedWish = wish.trim().slice(0, 80);
+      const trimmedName = name.trim().slice(0, 24);
+      const res = await fetch('/api/fountain-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: dollars,
+          ...(trimmedWish ? { wish: trimmedWish } : {}),
+          ...(trimmedName ? { donorName: trimmedName } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.message || 'Card checkout is unavailable right now.');
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err.message || 'Card checkout is unavailable right now.');
+      setIsCardRedirecting(false);
+    }
   };
 
   const handleAmountSubmit = () => {
@@ -350,6 +409,16 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           background: linear-gradient(135deg, #ffd700, #ffb700);
         }
         .fdm-presets { display: flex; gap: 8px; margin-top: 10px; }
+        .fdm-methods { display: flex; gap: 8px; margin-top: 14px; }
+        .fdm-usd {
+          align-self: center;
+          padding: 5px 10px;
+          border-radius: 8px;
+          color: #3a2c00;
+          background: linear-gradient(135deg, #ffd700, #ffb700);
+          font-size: 12px;
+          font-weight: 800;
+        }
         .fdm-chip {
           flex: 1;
           padding: 8px 0;
@@ -512,8 +581,110 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           <h2 id="fdm-title" className="fdm-title">Toss a coin</h2>
           <p className="fdm-sub">A golden coin for the fountain.</p>
 
+          {/* How to pay */}
+          {step === 'amount' && (
+            <div className="fdm-methods" role="group" aria-label="How to pay">
+              {[['card', 'Card'], ['crypto', 'Crypto']].map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="fdm-chip"
+                  aria-pressed={payMethod === m}
+                  onClick={() => switchMethod(m)}
+                  disabled={isCardRedirecting}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Card: amount, name and wish on one step, then off to Stripe */}
+          {payMethod === 'card' && step === 'amount' && (
+            <div>
+              <div className="fdm-section">
+                <label className="fdm-label" htmlFor="fdm-card-amount">Amount</label>
+                <div className="fdm-amount">
+                  <input
+                    id="fdm-card-amount"
+                    type="number"
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(e) => { setAmount(e.target.value); setError(null); }}
+                    placeholder="0"
+                    min={CARD_MIN_USD}
+                    max={CARD_MAX_USD}
+                    step="any"
+                  />
+                  <div className="fdm-currency">
+                    <span className="fdm-usd">USD</span>
+                  </div>
+                </div>
+                <div className="fdm-presets">
+                  {CARD_PRESETS.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="fdm-chip"
+                      aria-pressed={amount === v}
+                      onClick={() => { setAmount(v); setError(null); }}
+                    >
+                      ${v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="fdm-section">
+                <label className="fdm-label" htmlFor="fdm-card-name">
+                  Your name <small>(optional, shown on your coin)</small>
+                </label>
+                <input
+                  id="fdm-card-name"
+                  type="text"
+                  className="fdm-input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={24}
+                  placeholder="How you'd like to be credited"
+                />
+              </div>
+              <div className="fdm-section" style={{ marginTop: 12 }}>
+                <label className="fdm-label" htmlFor="fdm-card-wish">
+                  A wish <small>(optional, shown publicly)</small>
+                </label>
+                <input
+                  id="fdm-card-wish"
+                  type="text"
+                  className="fdm-input"
+                  value={wish}
+                  onChange={(e) => setWish(e.target.value)}
+                  maxLength={80}
+                  placeholder="Carried into the fountain by your golden coin"
+                />
+              </div>
+
+              {error && <div className="fdm-error" role="alert">{error}</div>}
+
+              <button
+                type="button"
+                className="fdm-primary"
+                onClick={handleCardCheckout}
+                disabled={isCardRedirecting || !amount || parseFloat(amount) <= 0}
+              >
+                {isCardRedirecting
+                  ? 'Opening secure checkout…'
+                  : amount && parseFloat(amount) > 0 ? `Pay $${amount} by card` : 'Pay by card'}
+              </button>
+              <p className="fdm-foot">
+                Card payments are handled by Stripe. A voluntary contribution to the site: no perks,
+                no promises, just thanks. Not a charitable donation.
+              </p>
+            </div>
+          )}
+
           {/* Not connected */}
-          {!isWalletConnected && (
+          {payMethod === 'crypto' && !isWalletConnected && (
             <div className="fdm-section fdm-center">
               <p style={{ color: 'rgba(255,255,255,0.8)' }}>
                 Connect a wallet to send a golden coin.
@@ -525,7 +696,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           )}
 
           {/* Step: amount */}
-          {isWalletConnected && step === 'amount' && (
+          {payMethod === 'crypto' && isWalletConnected && step === 'amount' && (
             <div>
               <div className="fdm-section fdm-recipient">
                 <span className="fdm-recipient-icon" aria-hidden="true">{recipient.icon}</span>
@@ -696,7 +867,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           )}
 
           {/* Footer */}
-          {isWalletConnected && ['amount', 'confirm'].includes(step) && (
+          {payMethod === 'crypto' && isWalletConnected && ['amount', 'confirm'].includes(step) && (
             <p className="fdm-foot">
               Sent directly to {recipient.ens} on Base. Every transaction is public and verifiable.
             </p>

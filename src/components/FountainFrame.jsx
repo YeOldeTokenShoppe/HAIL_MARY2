@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick }, ref) => {
+const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick }, ref) => {
   const iframeRef = useRef(null);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -13,7 +13,7 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick }, ref) => {
   // once per mount so the iframe doesn't reload on every re-render).
   const [frameBase] = useState(() => process.env.NODE_ENV === 'development'
     ? `/fountain.html?dev=${Date.now()}`
-    : '/fountain.html?v=20261212-spatial-coins');
+    : '/fountain.html?v=20261219-patron-saints3');
   const frameSrc = useMemo(() => {
     const flags = ['lights', 'fx', 'perf', 'coins'].filter((flag) => searchParams.has(flag));
     if (searchParams.get('from') === 'mission-interior') flags.push('from=mission-interior');
@@ -36,6 +36,11 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick }, ref) => {
       if (event.data?.type === 'openDonation') {
         if (onDonateClick) onDonateClick();
       }
+      // "Become this statue's patron" was tapped in a statue close-up.
+      if (event.data?.type === 'openPatronage' && event.origin === window.location.origin
+        && typeof event.data.slotId === 'string' && /^statue\d\d$/.test(event.data.slotId)) {
+        if (onPatronClick) onPatronClick(event.data.slotId, event.data.manage === true);
+      }
       // A sign-post board was tapped inside the scene — same-origin, site-relative
       // paths only. Client-side navigation, so the music (MusicContext) plays through.
       const sitePath = (h) => typeof h === 'string' && /^\/(?!\/)[a-z0-9\-/]*$/i.test(h);
@@ -51,7 +56,7 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick }, ref) => {
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onFullyLoaded, onDonateClick, router]);
+  }, [onFullyLoaded, onDonateClick, onPatronClick, router]);
 
   return (
     <div style={{

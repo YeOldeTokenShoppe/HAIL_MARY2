@@ -2626,7 +2626,8 @@
 							// usdValue logged at donation time. Legacy RL80 docs
 							// (no currency) stay out of the $ counter.
 							let usd = 0;
-							if (data.currency === 'USDC') {
+							// USD = a card-paid coin (Stripe), at face value.
+							if (data.currency === 'USDC' || data.currency === 'USD') {
 								usd = parseFloat(data.usdValue) || amount;
 							} else if (data.currency === 'ETH') {
 								usd = parseFloat(data.usdValue) || 0;
@@ -5642,8 +5643,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 
 						// --- Statue + plaque click-to-zoom targets (Statue01..10, Plaque01..10) ---
 						// Tap a statue or its plaque to dolly in on it (shared close-up tween / Back pill /
-						// Escape). Plaque numbers don't all match the statue above them (Plaque03 sits
-						// under statue04), so each plaque is its own close-up, framed front-on to read.
+						// Escape). PlaqueNN sits under StatueNN; each plaque is still its own
+						// close-up, framed front-on to read.
 						// A statue can be split across several nodes: GLTFLoader strips the '.' from
 						// Blender's ".001" suffix, so "Statue08.001" arrives as "Statue08001" — group on the
 						// first two digits. statue04 is the patron saint (her "patronSaint1.002" piece joins
@@ -8749,10 +8750,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 controls.enabled = false;
                 stopIntroOrbit();
                 showCloseupBackBtn();
+                showPatronCard(patronKeyFor(entry));
             }
 
             function startCloseupZoomOut() {
                 if (!closeupActive || closeupPhase === 'out') return;
+                hidePatronCard();
                 _closeupFromPos.copy(camera.position);
                 _closeupFromTarget.copy(controls.target);
                 _closeupToPos.copy(_closeupSavedPos);
@@ -8855,10 +8858,234 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 requestAnimationFrame(function () { if (closeupBackBtn) closeupBackBtn.style.opacity = '1'; });
             }
             function hideCloseupBackBtn() {
+                hidePatronCard();
                 if (!closeupBackBtn) return;
                 closeupBackBtn.style.opacity = '0';
                 setTimeout(function () { if (closeupBackBtn && !closeupActive) closeupBackBtn.style.display = 'none'; }, 250);
             }
+
+            // ---- Patron saints ------------------------------------------------------
+            // Each statue (statue01..statue10) can have one paying patron. Who holds
+            // which comes from GET /api/statues, which only exposes APPROVED names. In a
+            // statue close-up a small card at the top centre shows the patron, or
+            // offers the statue; the sign-up + checkout live in the parent page
+            // (StatuePatronModal), reached with an 'openPatronage' message.
+            // PlaqueNN sits under StatueNN (same number), so a plaque close-up shows the
+            // same card, and an approved name is engraved on the plaque itself (see
+            // applyPlaqueNames).
+            let statuePatrons = {};   // slot id -> { status, patronName, dedication }
+            let statueMine = {};      // slot id -> the signed-in viewer's own entry (GET /api/statues/mine)
+            let statuePriceUsd = 100;
+            let patronCard = null;
+            let patronCardKey = null;
+            function patronKeyFor(entry) {
+                if (!entry) return null;
+                const m = typeof entry.key === 'string' ? /^(?:statue|plaque)(\d\d)$/.exec(entry.key) : null;
+                if (m) return 'statue' + m[1];
+                if (entry === saintFocusEntry) return 'statue04'; // her double-tap entry has no key
+                return null;
+            }
+            function loadStatuePatrons() {
+                fetch('/api/statues', { cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        if (!d || !Array.isArray(d.statues)) return;
+                        statuePriceUsd = d.priceUsd || statuePriceUsd;
+                        const next = {};
+                        d.statues.forEach(function (s) { next[s.id] = s; });
+                        statuePatrons = next;
+                        window.statuePatrons = statuePatrons; // console: inspect
+                        applyPlaqueNames();
+                        if (patronCardKey && closeupActive) showPatronCard(patronCardKey);
+                    })
+                    .catch(function () { /* card just stays hidden */ });
+                // Which statues belong to the signed-in viewer (same-origin, so the
+                // Clerk session rides along; signed out = empty list).
+                fetch('/api/statues/mine', { cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        const next = {};
+                        ((d && d.statues) || []).forEach(function (s) { next[s.slotId] = s; });
+                        statueMine = next;
+                        if (patronCardKey && closeupActive) showPatronCard(patronCardKey);
+                    })
+                    .catch(function () {});
+            }
+            function showPatronCard(key) {
+                const info = key ? statuePatrons[key] : null;
+                if (!info) { hidePatronCard(); return; }
+                if (!patronCard) {
+                    patronCard = document.createElement('div');
+                    // Top centre: the top-left corner belongs to the RL80 logo and the
+                    // top-right to the music / camera buttons. On a narrow screen it drops
+                    // below that row instead of squeezing between them.
+                    patronCard.style.cssText = 'position:fixed; left:50%; transform:translateX(-50%); z-index:10001;' +
+                        'top:' + (window.innerWidth < 640 ? 84 : 18) + 'px; text-align:center; width:max-content;' +
+                        'max-width:min(300px, calc(100vw - 36px)); padding:10px 14px 12px; border-radius:14px;' +
+                        'border:1px solid rgba(255,210,150,0.5); background:rgba(20,12,6,0.72); color:#ffe2c2;' +
+                        'font:500 13px/1.35 ui-sans-serif,system-ui,sans-serif; backdrop-filter:blur(4px);' +
+                        '-webkit-backdrop-filter:blur(4px); box-shadow:0 2px 10px rgba(0,0,0,0.4);';
+                    ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(function (t) {
+                        patronCard.addEventListener(t, function (e) { e.stopPropagation(); });
+                    });
+                    patronCard.addEventListener('click', function (e) {
+                        const b = e.target.closest ? e.target.closest('button[data-patron]') : null;
+                        if (b && window.parent !== window) {
+                            window.parent.postMessage({ type: 'openPatronage', slotId: b.getAttribute('data-patron'), manage: b.hasAttribute('data-manage') }, window.location.origin);
+                        }
+                    });
+                    document.body.appendChild(patronCard);
+                }
+                patronCardKey = key;
+                const small = 'font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.7;';
+                const mine = statueMine[key];
+                const manageBtn = '<button type="button" data-patron="' + key + '" data-manage style="margin-top:8px; padding:7px 12px;' +
+                    ' border:1px solid rgba(255,210,150,0.6); border-radius:10px; background:transparent; color:#ffe2c2;' +
+                    ' font:600 12px/1.2 ui-sans-serif,system-ui,sans-serif; cursor:pointer;">Manage your statue</button>';
+                if (mine) {
+                    // The viewer's own statue: what it says (or that it is awaiting review) + manage.
+                    patronCard.innerHTML = '<div style="' + small + '">Your statue</div>' +
+                        (info.status === 'claimed' && info.patronName
+                            ? '<div style="font-size:16px; font-weight:700; color:#ffe93d; overflow-wrap:anywhere;">' + escapeHtml(info.patronName) + '</div>' +
+                              (info.dedication ? '<div style="margin-top:2px; font-style:italic; overflow-wrap:anywhere;">' + escapeHtml(info.dedication) + '</div>' : '')
+                            : '<div>Your name is awaiting review.</div>') +
+                        (mine.pendingEdit ? '<div style="margin-top:4px; opacity:.8;">A change is awaiting review.</div>' : '') +
+                        '<div>' + manageBtn + '</div>';
+                } else if (info.status === 'claimed' && info.patronName) {
+                    patronCard.innerHTML = '<div style="' + small + '">Patron saint</div>' +
+                        '<div style="font-size:16px; font-weight:700; color:#ffe93d; overflow-wrap:anywhere;">' + escapeHtml(info.patronName) + '</div>' +
+                        (info.dedication ? '<div style="margin-top:2px; font-style:italic; overflow-wrap:anywhere;">' + escapeHtml(info.dedication) + '</div>' : '');
+                } else if (info.status === 'open') {
+                    patronCard.innerHTML = '<div style="' + small + '">No patron saint yet</div>' +
+                        '<button type="button" data-patron="' + key + '" style="margin-top:8px; padding:8px 12px; border:0; border-radius:10px;' +
+                        ' background:linear-gradient(135deg,#ffd700,#ffb700); color:#3a2c00; font:700 13px/1.2 ui-sans-serif,system-ui,sans-serif; cursor:pointer;">' +
+                        'Become its patron · $' + statuePriceUsd + '/yr</button>';
+                } else {
+                    patronCard.innerHTML = '<div style="' + small + '">Patron saint</div><div>Reserved. A name is on its way.</div>';
+                }
+                patronCard.style.display = 'block';
+            }
+            function hidePatronCard() {
+                patronCardKey = null;
+                if (patronCard) patronCard.style.display = 'none';
+            }
+            // --- Names on the plaques ---
+            // Each Plaque node carries a child "Text" mesh: the "Patron Saint"
+            // placeholder, a flat mesh in the plaque's local XZ plane (reads along +X,
+            // glyph-up is -Z, faces +Y: Blender's text-on-XY after the glTF axis swap).
+            // For a claimed statue that placeholder is hidden and a same-plane quad with
+            // a canvas texture takes its place: a small "PATRON SAINT" header, the name,
+            // and the dedication. Open / reserved statues keep the placeholder.
+            // Console: window.plaquePlate = { width, lift, canvasAspect } then
+            // applyPlaqueNames(true) to re-lay them out.
+            const PLAQUE_PLATE = { width: 32, lift: 0, canvasAspect: 2 }; // width in plaque-local units (face is ~35 wide)
+            window.plaquePlate = PLAQUE_PLATE;
+            const plaquePlates = {}; // 'statue01'.. -> { mesh, canvas, texture, sig }
+            function drawPlaqueCanvas(canvas, name, dedication) {
+                const W = canvas.width, H = canvas.height;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, W, H);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#f6ecd4';
+                const pad = W * 0.06;
+                const fit = function (text, weightStyle, startPx, minPx, family) {
+                    let px = startPx;
+                    do { ctx.font = weightStyle + ' ' + px + 'px ' + family; px -= 2; }
+                    while (ctx.measureText(text).width > W - pad * 2 && px > minPx);
+                };
+                // header
+                ctx.font = '600 ' + Math.round(H * 0.085) + 'px Georgia, "Times New Roman", serif';
+                const header = 'P A T R O N   S A I N T';
+                ctx.globalAlpha = 0.8;
+                ctx.fillText(header, W / 2, H * (dedication ? 0.17 : 0.24));
+                ctx.globalAlpha = 1;
+                // name
+                fit(name, '700', Math.round(H * 0.26), Math.round(H * 0.11), 'Georgia, "Times New Roman", serif');
+                ctx.fillText(name, W / 2, H * (dedication ? 0.45 : 0.58));
+                // dedication: up to two lines
+                if (dedication) {
+                    const px = Math.round(H * 0.095);
+                    ctx.font = 'italic 500 ' + px + 'px Georgia, "Times New Roman", serif';
+                    const words = dedication.split(' ');
+                    const lines = [];
+                    let line = '';
+                    words.forEach(function (w) {
+                        const test = line ? line + ' ' + w : w;
+                        if (ctx.measureText(test).width > W - pad * 2 && line) { lines.push(line); line = w; }
+                        else line = test;
+                    });
+                    if (line) lines.push(line);
+                    if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].replace(/.{0,3}$/, '…'); }
+                    lines.forEach(function (ln, i) { ctx.fillText(ln, W / 2, H * 0.73 + i * px * 1.25, W - pad * 2); });
+                }
+            }
+            function applyPlaqueNames(relayout) {
+                if (!statueFocusEntries || !statueFocusEntries.length) return false; // model not in yet
+                for (let n = 1; n <= 10; n++) {
+                    const nn = (n < 10 ? '0' : '') + n;
+                    const key = 'statue' + nn;
+                    const entry = statueFocusEntries.find(function (e) { return e.key === 'plaque' + nn; });
+                    const node = entry && entry.node;
+                    if (!node) continue;
+                    const placeholder = node.children.find(function (c) { return c !== (plaquePlates[key] && plaquePlates[key].mesh) && /^text/i.test(c.name || ''); });
+                    const info = statuePatrons[key];
+                    const claimed = !!(info && info.status === 'claimed' && info.patronName);
+                    let plate = plaquePlates[key];
+                    if (!claimed) {
+                        if (plate) plate.mesh.visible = false;
+                        if (placeholder) placeholder.visible = true;
+                        continue;
+                    }
+                    if (!plate) {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 1024;
+                        canvas.height = Math.round(1024 / PLAQUE_PLATE.canvasAspect);
+                        const texture = new THREE.CanvasTexture(canvas);
+                        texture.colorSpace = THREE.SRGBColorSpace;
+                        texture.anisotropy = 8;
+                        const mesh = new THREE.Mesh(
+                            new THREE.PlaneGeometry(1, 1),
+                            new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.7, metalness: 0.0, depthWrite: false })
+                        );
+                        mesh.name = 'patronNamePlate' + nn; // not "Text…": never mistaken for the placeholder
+                        mesh.rotation.x = -Math.PI / 2;     // plane XY -> plaque-local X / -Z, facing +Y
+                        mesh.renderOrder = 2;
+                        node.add(mesh);
+                        plate = plaquePlates[key] = { mesh: mesh, canvas: canvas, texture: texture, sig: null, laidOut: false };
+                    }
+                    if (!plate.laidOut || relayout) {
+                        // The plaque node is scaled unevenly (x vs z), so size the quad to
+                        // come out at the canvas's aspect in WORLD space.
+                        const w = PLAQUE_PLATE.width;
+                        const h = w * Math.abs(node.scale.x) / (PLAQUE_PLATE.canvasAspect * Math.abs(node.scale.z));
+                        plate.mesh.scale.set(w, h, 1);
+                        plate.mesh.position.set(0, (placeholder ? placeholder.position.y : 6) + PLAQUE_PLATE.lift, 0);
+                        plate.laidOut = true;
+                    }
+                    const sig = info.patronName + '\n' + (info.dedication || '');
+                    if (plate.sig !== sig) {
+                        drawPlaqueCanvas(plate.canvas, info.patronName, info.dedication || '');
+                        plate.texture.needsUpdate = true;
+                        plate.sig = sig;
+                    }
+                    plate.mesh.visible = true;
+                    if (placeholder) placeholder.visible = false;
+                }
+                return true;
+            }
+            window.applyPlaqueNames = applyPlaqueNames;
+            // The patron list can arrive before the model does: retry until the
+            // plaques exist (gives up after a minute).
+            let _plaqueTries = 0;
+            const _plaqueTimer = setInterval(function () {
+                if (applyPlaqueNames() || ++_plaqueTries > 120) clearInterval(_plaqueTimer);
+            }, 500);
+
+            window.addEventListener('message', function (event) {
+                if (event.origin === window.location.origin && event.data && event.data.type === 'statuesChanged') loadStatuePatrons();
+            });
+            loadStatuePatrons();
 
             // ---- 2026-12-19: easier navigation -------------------------------------
             // Home button (bottom toolbar) glides back to the fly-in's resting view;
