@@ -3436,7 +3436,7 @@ body #board.guided.coach-new:not(.spot).duel:not(.awaiting-deal) .panel.me #coac
 <dialog id="rules" aria-labelledby="rulesTitle">
   <header><h2 id="rulesTitle">Rules · Mater ex Machina</h2><form method="dialog"><button autofocus>Close</button></form></header>
   <article>
-    <p><strong>Be the first to hold $1 billion in cash.</strong> Cash is the only score: the money you spend to play cards is the same money you count to win. Unsold Assets count for nothing until you sell them.</p>
+    <p><strong>Be the first to hold $1 billion in cash.</strong> Cash is the only score: the money you spend to play cards is the same money you count to win. Unsold Assets count for nothing until you sell them. The round is always played out: when one of you reaches $1 billion, the other still gets their turn, and whoever then holds more wins. So if you get there first, keep building your lead until your turn ends.</p>
     <p>There are two ways to play. In the <strong>General shuffle</strong>, <span data-shuffle="rules">where every card in the set is shuffled together and dealt between the two of you, a deck each</span>; it is how you learn, and how you play a friend or a ranked game. Or bring a <strong>deck you built</strong> (see Build your own deck, below) and play it against BOT. Press <strong>Start Game</strong>, then select <strong>Deal opening hand</strong>. Before the deal you get your <strong>Trader</strong>: tap one of the eight to play as them, or let the d8 choose (<span data-shuffle="roll"></span>); each has its number in the die at the foot of its card. In the General shuffle BOT plays as The Octobot; against a deck you built it brings one of its own decks and another of the eight. Your Trader is who you play as, from the first turn to the last: a Trader is not a card in the deck, and you do not change Traders during a game. Each player is then dealt five cards (eight for The Octobot).</p>
     <p><strong>The opening roll.</strong> Before the first turn each player rolls the die: the highest number goes first. A tie is rolled again. Each player starts with $150M and three coins for the vending machine.</p>
     <h3>The Market Report</h3>
@@ -11137,7 +11137,7 @@ function markCoachPick(action) { COACH_PICK = action || null;
 // would make before passing), or null. Only then does End turn ask: on a turn the Coach would end itself, one tap ends it. The ask is
 // the button's own second tap, within six seconds and before anything else is done (endAsking); no window to dismiss.
 function playLeft() { const g = S.g, me = S.me; if (!S.running || !S.mainResolve) return null;
-  const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) return null; // you have your billion: ending the turn is the play
+  const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me && g.order[g.order.length - 1] === me) return null; // you have your billion and play last: ending the turn is the play (with a turn to come for your rival, every dollar more is lead: 2026-12-19)
   const best = acts().filter((a) => a.t !== 'pass' && a.t !== 'pull' && !COACH.holdsFor(g, me, a)).map((a) => ({ a, s: COACH.score(g, me, a) })).sort((x, y) => y.s - x.s)[0];
   return best && best.s > COACH_FLOOR ? best.a : null; }
 function endAsking(g, me) { const a = S.endAsk; return !!a && a.g === g && a.turn === g.turnNo && a.acts === (me.stats.acts || 0) && Date.now() - a.at < 6000; }
@@ -11656,8 +11656,8 @@ function coachTipsSay0() {
     return;
   }
   const g = S.g, me = S.me;
-  { const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me) { markCoachPick(null); // you have your billion: nothing more to do
-      $('coachTxt').innerHTML = `<strong id="coachPickText">You hold ${usd(g.netWorth(me))}. End your turn${g.order[g.order.length - 1] === me ? ' to win.' : `: ${esc(FT.rivalOf(me).name)} gets one last turn to catch you.`}</strong>`; return; } }
+  { const FT = finalTurn(g); if (FT && FT.there.includes(me) && FT.top === me && g.order[g.order.length - 1] === me) { markCoachPick(null); // you have your billion and play last: nothing more to do
+      $('coachTxt').innerHTML = `<strong id="coachPickText">You hold ${usd(g.netWorth(me))}. End your turn to win.</strong>`; return; } } // THE LEAD STILL COUNTS (2026-12-19; Michelle: she passed $1 billion with her first action, was told to end her turn, and BOT passed her on its last turn): with a turn to come for the rival, the Coach goes on advising plays
   const actions = acts();
   // THE GAME IS DECIDED (2026-12-16; Michelle: "the bot crossed 1 billion and i had a last turn to catch up. I tried the Hail Mary but it failed, so
   // then there was no chance for me to win, and the coach advised me to invest in another asset"). In your final turn, with your rival past the goal:
@@ -12055,7 +12055,7 @@ function render() {
   $('roundLabel').textContent = g.turnNo ? `Round ${g.turnNo}${S.running ? (FT ? ' · Final turn' : '') : ' · Final'}` : 'Opening deal';
   if (FT) { const said = (S.goalSaid ||= {}); for (const q of FT.there) if (!said[q.idx]) { said[q.idx] = true;
       const rival = g.players.find((x) => x !== q), lastToPlay = g.order[g.order.length - 1] === q, goal = g.winAt === 1000 ? '$1 billion' : usd(g.winAt);
-      toast(q === S.me ? (lastToPlay ? `You have reached ${goal}. End your turn to win.` : `You have reached ${goal}. The round is played out: ${rival.name} gets one last turn to catch you.`)
+      toast(q === S.me ? (lastToPlay ? `You have reached ${goal}. End your turn to win.` : `You have reached ${goal}. ${rival.name} gets one last turn, and the richer of you then wins: use the rest of your turn to build your lead.`)
         : lastToPlay ? `${q.name} has reached ${goal}.` : `${q.name} has reached ${goal}. You get one last turn: finish with more than ${q.name} to win.`, 12000); } } // the one note that matters most stays longest (the round's label goes on saying "Final turn")
   { const zone = $('fatesZone'); zone.hidden = !g.fates;
     if (g.fates) { const now = g.fateNow && S.fateSeen === g.fateNow ? g.fateNow : null, c = now && now.card, face = c && FACES[c.key]?.face, whom = now ? (g.players[now.for] === me ? 'you' : g.players[now.for].name) : '';
@@ -12324,7 +12324,7 @@ function render() {
   const drawPrompt = S.hasDrawn ? 'Your turn · draw from your deck' :
     `You hold ${usd(me.cash)}. Draw a card.`;
   const turnNote = S.drawResolve ? drawPrompt : mine ? (g.armsOnly ? 'Eight Arms · you may also buy or sell one Asset, or pass' : g.bonusAction ? 'An apparition · you have one more action of any kind, or end your turn' : g.speedAction ? 'Speed · The Octobot takes a second main action, or pass' : g.secondAction ? 'The Singular80 · choose a second main action, or pass' : g.slots ? 'Your turn · you may still ' + [['buy', 'buy an Asset'], ['sell', g.rules.sells > 1 ? 'sell Assets' : 'sell an Asset'], ['main', 'play a card']].filter(([k]) => !g.slots[k] || g.freeNow > 0).map(([, t]) => t).join(', ') + (g.freeNow > 0 ? ', with one more action of any kind' + (g.accelerated ? ' from The Singular80' : '') : '') + ', or end your turn' : g.accelerated ? 'Your turn · choose the first of two main actions' : 'Your turn · choose one main action') : S.running ? (g.active && g.active !== me ? 'Turn over · ' + g.active.name + ' is playing…' : '') : '';
-  const ftNote = FT && !S.drawResolve && g.active === me ? (FT.there.includes(me) && FT.top === me ? `You hold ${usd(g.netWorth(me))} · end your turn${g.order[g.order.length - 1] === me ? ' to win' : `, then ${FT.rivalOf(me).name} has one last turn`}`
+  const ftNote = FT && !S.drawResolve && g.active === me ? (FT.there.includes(me) && FT.top === me ? (g.order[g.order.length - 1] === me ? `You hold ${usd(g.netWorth(me))} · end your turn to win` : `You hold ${usd(g.netWorth(me))} · ${FT.rivalOf(me).name} has one last turn: build your lead`)
     : `Final turn · ${FT.top.name} holds ${usd(g.netWorth(FT.top))}: finish with more to win`) : '';
   if ($('turnNote').textContent !== (ftNote || turnNote)) $('turnNote').textContent = ftNote || turnNote;
   const hailAct = A.find((x) => x.t === 'hail');
