@@ -14,6 +14,9 @@
 		</script>
 		<style>
 			@import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap');
+			/* Monochrome line-art emoji for the engraved plaques (see drawPlaqueCanvas).
+			   Its own @import so a failure here can't take the blackletter down with it. */
+			@import url('https://fonts.googleapis.com/css2?family=Noto+Emoji&display=swap');
 
 			body {
 				margin: 0;
@@ -3141,12 +3144,16 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			const CAUSTIC_RES  = isMobileDevice ? 512 : 1024;
 			const CAUSTIC_SPAN = BOUNDS * 1.3;   // world extent of the light map (pool + the sun's sideways shift)
 			let causticRT = null, causticMat = null, causticScene = null, causticCam = null;
+			const CAUSTIC_RGB = !isMobileDevice;   // 2026-12-21: rainbow-edged caustics (3 light-map passes) on desktop
+			const causticChannelMats = [];
 			let causticFloorDepth = 0.28;        // basin floor below the surface (matches COIN_STREAM.restDepth)
 			let causticSlopeGain  = 0.55;        // <1 softens the surface slope the light map sees; >1 gives crisper bands
 			window.causticFloorDepth = causticFloorDepth;   // live tuning
 			window.causticSlopeGain  = causticSlopeGain;    // live tuning
 			const _causLightDir = new THREE.Vector3( 0, 1, 0 );
 			const _causShift = new THREE.Vector2();
+			const _causUp = new THREE.Vector3( 0, 1, 0 );
+			window.causticSunSlant = 0;   // 2026-12-21: 0 = caustics centred under the ripples, 1 = shifted by the real sun angle
 			let stats = null, perfHud = null;   // perf monitor (FPS panel + draw-call/refraction readout); window.togglePerf() to hide
 			let _refractLastOn = refractionMix > 0 ? refractionMix : 0.5;   // remembers tuned mix across the 'P' on/off toggle
 			// --- Planar reflection (gated): a REAL upside-down mirror of the statue/scene
@@ -3822,6 +3829,11 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				fromTarget: new THREE.Vector3(), toTarget: new THREE.Vector3(),
 			};
 			const _glideTmp = new THREE.Vector3();
+			// 2026-12-21: keyboard walking state (see updateKeyboardWalk)
+			const walkKeys = new Set();
+			const walkVel = new THREE.Vector3();
+			let walkLastMs = 0;
+			let turnVel = 0; // 2026-12-21: keyboard turn rate (rad/s), eased
 			let closeupStartMs = 0;
 			const CLOSEUP_DUR = 900; // ms ease in/out
 			const _closeupFromPos = new THREE.Vector3();
@@ -4180,6 +4192,11 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				fc.add( window, 'floorCausticOnStrength', 0, 1.5, 0.05 ).name( 'strength' ).listen();
 				fc.add( window, 'causticSlopeGain', 0, 3, 0.05 ).name( 'slope gain' ).listen();
 				fc.add( window, 'causticFloorDepth', 0.05, 1.2, 0.01 ).name( 'floor depth' ).listen();
+				fc.add( window, 'causticSunSlant', 0, 1, 0.05 ).name( 'sun slant (0 = centred)' ).listen();
+				window.causticAmbient ??= 0.3;
+				fc.add( window, 'causticAmbient', 0, 1, 0.01 ).name( 'wider net (0 = ring only)' ).listen();
+				window.causticDispersion ??= 0.3;
+				fc.add( window, 'causticDispersion', 0, 0.6, 0.01 ).name( 'rainbow edges (0 = white)' ).listen();
 
 				const wf = fxGui.addFolder( 'Waterfall curtains' );
 				wf.add( window, 'curtainRefract', 0, 1, 0.05 ).name( 'see-through  (0 = tinted)' ).listen();
@@ -4187,6 +4204,30 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				wf.add( window, 'curtainOpacity', 0, 1, 0.05 ).name( 'opacity' ).listen();
 				wf.add( window, 'curtainSplash', 0, 3, 0.1 ).name( 'foot droplets' ).listen();
 				wf.add( window, 'curtainMist', 0, 2, 0.05 ).name( 'foot mist' ).listen();
+
+				// 2026-12-21: depth absorption (water turns teal with the depth the view ray travels)
+				window.waterAbsorb ??= 1.0;
+				window.waterAbsorbOpacity ??= 0.6;
+				window.waterAbsorbCoef ??= [ 2.2, 0.55, 0.4 ];
+				window.waterDeepColor ??= '#0b4650';
+				const dc = fxGui.addFolder( 'Depth colour' );
+				dc.add( window, 'waterAbsorb', 0, 1.5, 0.05 ).name( 'strength (0 = off)' ).listen();
+				dc.add( window, 'waterAbsorbOpacity', 0, 1, 0.05 ).name( 'hides floor' ).listen();
+				const _coef = {
+					get red() { return window.waterAbsorbCoef[ 0 ]; }, set red( v ) { window.waterAbsorbCoef[ 0 ] = v; },
+					get green() { return window.waterAbsorbCoef[ 1 ]; }, set green( v ) { window.waterAbsorbCoef[ 1 ] = v; },
+					get blue() { return window.waterAbsorbCoef[ 2 ]; }, set blue( v ) { window.waterAbsorbCoef[ 2 ] = v; },
+				};
+				dc.add( _coef, 'red', 0, 8, 0.05 ).name( 'absorb red' );
+				dc.add( _coef, 'green', 0, 4, 0.05 ).name( 'absorb green' );
+				dc.add( _coef, 'blue', 0, 4, 0.05 ).name( 'absorb blue' );
+				dc.addColor( window, 'waterDeepColor' ).name( 'deep colour' );
+				dc.add( { copy() {
+					const text = JSON.stringify( { waterAbsorb: window.waterAbsorb, waterAbsorbOpacity: window.waterAbsorbOpacity,
+						waterAbsorbCoef: window.waterAbsorbCoef, waterDeepColor: window.waterDeepColor }, null, 2 );
+					console.log( '[Fountain] depth colour:\n' + text );
+					if ( navigator.clipboard ) navigator.clipboard.writeText( text );
+				} }, 'copy' ).name( '⧉ copy depth-colour values' );
 
 				const uw = fxGui.addFolder( 'Underwater tint' );
 				uw.add( window, 'underwaterMinAlpha', 0, 1, 0.01 ).name( 'min (at surface)' ).listen();
@@ -5239,12 +5280,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 								if ( mask > 0.0 ) {
 									// the light map is rendered in the same world frame over CAUSTIC_SPAN
 									vec2 cuv = vec2( vCausWorld.x / uCausSpan + 0.5, - vCausWorld.z / uCausSpan + 0.5 );
-									float ca = texture2D( uCausticMap, cuv ).x;   // ≈1 on average: >1 focused, <1 spread out
+									vec3 ca = texture2D( uCausticMap, cuv ).rgb;   // ≈1 on average: >1 focused, <1 spread out (per colour)
 									// only floor that some surface patch actually lights carries the map;
 									// the strip outside the sun-shifted pool footprint stays neutral
 									vec2 src = vCausWorld.xz - uCausShift;
 									float cov = causEdge( vec2( src.x / uCausBounds + 0.5, - src.y / uCausBounds + 0.5 ) );
-									ca = mix( 1.0, ca, cov );
+									ca = mix( vec3( 1.0 ), ca, cov );
 									float k = mask * uCausStrength;
 									gl_FragColor.rgb *= 1.0 + ( ca - 1.0 ) * 0.35 * k;             // dark lanes between the bands
 									gl_FragColor.rgb += vec3( 0.45, 0.72, 0.82 ) * ca * 0.25 * k;  // the transmitted light itself
@@ -6875,13 +6916,35 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						uWaterY:    { value: WATER_SURFACE_Y },
 						uFloorY:    { value: WATER_SURFACE_Y - causticFloorDepth },
 						uSpanHalf:  { value: CAUSTIC_SPAN * 0.5 },
-						uSlopeGain: { value: causticSlopeGain }
+						uSlopeGain: { value: causticSlopeGain },
+						uTime:      { value: 0 },
+						uAmbient:   { value: 0 },
+						uIor:       { value: 1.333 },
+						uDisp:      { value: 1.0 },                // 2026-12-21: per-channel bend scale (see the RGB copies below)
+						uChannel:   { value: new THREE.Vector3( 1, 1, 1 ) }
 					},
 					vertexShader: /* glsl */`
 						uniform sampler2D heightmap;
 						uniform vec3 uLightDir;
 						uniform float uWaterY, uFloorY, uSpanHalf, uSlopeGain;
+						uniform float uTime, uAmbient, uIor, uDisp;
 						varying vec3 vOld; varying vec3 vNew;
+						// 2026-12-21: a gentle background swell for the light map only (after the
+						// sum-of-waves in three.js webgpu_demo_hall), so the whole basin floor carries a
+						// soft moving net of light, not just the ring where the curtain's ripples reach.
+						// Returns the surface slope d h / d(x, z); uAmbient scales it.
+						vec2 ambientSlope( vec2 xz ) {
+							vec2 s = vec2( 0.0 );
+							for ( int i = 0; i < 7; i++ ) {
+								float fi = float( i );
+								float ang = fi * 2.4;
+								float k = 18.0 * pow( 2.5, fi / 6.0 );         // wavelengths ~0.35 down to ~0.14 (matches the ring's fine net)
+								vec2 kv = vec2( cos( ang ), sin( ang ) ) * k;
+								float speed = sqrt( 9.8 * k ) * 0.12;            // short waves run a bit faster
+								s += normalize( kv ) * cos( dot( xz, kv ) - uTime * speed + fi * fi );
+							}
+							return s * ( uAmbient / sqrt( 7.0 ) );
+						}
 						void main() {
 							// plane local (x, y) → world (x, -y); local z (height) → world y
 							float h  = texture2D( heightmap, uv ).x;
@@ -6892,33 +6955,61 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 							float hu = texture2D( heightmap, uv + vec2( 0.0, cs.y ) ).x;
 							// same slope scaling the water surface's own vertex normal uses
 							vec2 slope = vec2( hr - hl, -( hu - hd ) ) * ( WIDTH / BOUNDS ) * uSlopeGain;   // d h / d(x, z)
+							if ( uAmbient > 0.0 ) slope += ambientSlope( vec2( position.x, - position.y ) );
 							vec3 N = normalize( vec3( - slope.x, 1.0, - slope.y ) );
 							vec3 L = normalize( uLightDir );
-							vec3 flatR = refract( - L, vec3( 0.0, 1.0, 0.0 ), 1.0 / 1.333 );   // sun through flat water
-							vec3 R = refract( - L, N, 1.0 / 1.333 );                           // sun through THIS patch
+							vec3 flatR = refract( - L, vec3( 0.0, 1.0, 0.0 ), 1.0 / uIor );   // sun through flat water
+							vec3 R = refract( - L, N, 1.0 / uIor );                           // sun through THIS patch
 							if ( R.y > -0.05 ) R = flatR;
 							vec3 s0 = vec3( position.x, uWaterY, - position.y );
 							vec3 p  = vec3( position.x, uWaterY + h, - position.y );
 							vOld = s0 + flatR * ( ( uFloorY - s0.y ) / flatR.y );   // where it would land, flat
 							vNew = p  + R     * ( ( uFloorY - p.y ) / R.y );        // where it actually lands
+							// Dispersion: each colour bends by its own amount. Physically ~±5% for a
+							// demo-like IOR spread, but the basin is only ~0.28 deep, so that's a
+							// sub-pixel fringe here; uDisp exaggerates it (red < 1 < blue).
+							vNew = vOld + ( vNew - vOld ) * uDisp;
 							gl_Position = vec4( vNew.x / uSpanHalf, - vNew.z / uSpanHalf, 0.0, 1.0 );   // floor space → light map
 						}`,
 					fragmentShader: /* glsl */`
 						precision highp float;
+						uniform vec3 uChannel;   // which colour(s) this pass carries
 						varying vec3 vOld; varying vec3 vNew;
 						void main() {
 							float oldA = length( dFdx( vOld ) ) * length( dFdy( vOld ) );
 							float newA = length( dFdx( vNew ) ) * length( dFdy( vNew ) );
 							float it = oldA / max( newA, 1e-6 );   // light concentrates where the patch shrank
-							gl_FragColor = vec4( clamp( it, 0.0, 4.0 ), 1.0, 0.0, 1.0 );
+							gl_FragColor = vec4( uChannel * clamp( it, 0.0, 4.0 ), 1.0 );
 						}`
 				} );
 				causticScene = new THREE.Scene();
 				causticCam = new THREE.OrthographicCamera( -1, 1, 1, -1, 0, 1 );
 				const seg = isMobileDevice ? 128 : 220;
-				const mesh = new THREE.Mesh( new THREE.PlaneGeometry( BOUNDS, BOUNDS, seg, seg ), causticMat );
-				mesh.frustumCulled = false;   // gl_Position is set directly; skip the bounds test
-				causticScene.add( mesh );
+				const causticGeo = new THREE.PlaneGeometry( BOUNDS, BOUNDS, seg, seg );
+				// 2026-12-21: rainbow-edged caustics (after three.js webgpu_demo_hall). Desktop draws the
+				// light map three times, one colour each, with blue bending slightly more than red, so
+				// the bright lines pick up faint colour fringes. Each copy shares causticMat's uniform
+				// objects (so the per-frame updates reach all three) but has its own uIor + uChannel.
+				// Phones keep the single white pass. Spread: window.causticDispersion (0 = white).
+				if ( CAUSTIC_RGB ) {
+					[ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, 1 ] ].forEach( ( ch, i ) => {
+						const m = causticMat.clone();
+						m.uniforms = Object.assign( {}, causticMat.uniforms, {
+							uIor: { value: 1.333 },
+							uDisp: { value: 1.0 },
+							uChannel: { value: new THREE.Vector3( ...ch ) },
+						} );
+						m.userData.channelIndex = i;   // 0 red .. 2 blue
+						causticChannelMats.push( m );
+						const mesh = new THREE.Mesh( causticGeo, m );
+						mesh.frustumCulled = false;   // gl_Position is set directly; skip the bounds test
+						causticScene.add( mesh );
+					} );
+				} else {
+					const mesh = new THREE.Mesh( causticGeo, causticMat );
+					mesh.frustumCulled = false;   // gl_Position is set directly; skip the bounds test
+					causticScene.add( mesh );
+				}
 				// floor materials compiled before this ran get the map on their next bind (render loop)
 			}
 
@@ -6929,10 +7020,20 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			function renderFloorCaustics( heightTex ) {
 				if ( ! causticMat || ! sun ) return;
 				_causLightDir.copy( sun.position ).sub( sun.target.position ).normalize();
+				// 2026-12-21: how much the sun's slant shifts the caustics across the floor.
+				// 1 = physical (the low back-horizon sun throws them ~0.3 toward the mission,
+				// off-centre from the falling water); 0 = straight down, centred under the ripples.
+				const slant = window.causticSunSlant ?? 0;
+				if ( slant < 1 ) _causLightDir.lerp( _causUp, 1 - Math.max( slant, 0 ) ).normalize();
 				const depth = ( window.causticFloorDepth ?? causticFloorDepth );
 				causticMat.uniforms.heightmap.value = heightTex;
 				causticMat.uniforms.uFloorY.value = WATER_SURFACE_Y - depth;
 				causticMat.uniforms.uSlopeGain.value = ( window.causticSlopeGain ?? causticSlopeGain );
+				causticMat.uniforms.uTime.value = performance.now() / 1000;
+				causticMat.uniforms.uAmbient.value = ( window.causticAmbient ?? 0.3 );   // 2026-12-21: background swell (0 = ring only)
+				// 2026-12-21: rainbow edges — each colour's bend is scaled by 1 -/+ this (red less, blue more)
+				const disp = window.causticDispersion ?? 0.3;
+				for ( const m of causticChannelMats ) m.uniforms.uDisp.value = 1 + ( m.userData.channelIndex - 1 ) * disp;
 				// flat-water refracted sun ray (Snell, air → water), then its floor offset
 				const L = _causLightDir, eta = 1.0 / 1.333, cosI = L.y;
 				const k = 1.0 - eta * eta * ( 1.0 - cosI * cosI );
@@ -8895,7 +8996,11 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                         d.statues.forEach(function (s) { next[s.id] = s; });
                         statuePatrons = next;
                         window.statuePatrons = statuePatrons; // console: inspect
+                        const cat = {};
+                        (Array.isArray(d.catalog) ? d.catalog : []).forEach(function (c) { if (c && c.id && c.model) cat[c.id] = c; });
+                        statueCatalog = cat;
                         applyPlaqueNames();
+                        applyStatueDesigns();
                         if (patronCardKey && closeupActive) showPatronCard(patronCardKey);
                     })
                     .catch(function () { /* card just stays hidden */ });
@@ -8981,6 +9086,29 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
             const PLAQUE_PLATE = { width: 32, lift: 0, canvasAspect: 2 }; // width in plaque-local units (face is ~35 wide)
             window.plaquePlate = PLAQUE_PLATE;
             const plaquePlates = {}; // 'statue01'.. -> { mesh, canvas, texture, sig }
+            // Emoji on a plaque are engraved, not printed in colour. Two layers:
+            //  1. "Noto Emoji" (monochrome outline emoji) sits in the font stack
+            //     after Georgia, so emoji are drawn as line art in the text colour,
+            //     the same on every device.
+            //  2. If that font is missing (offline, blocked), the system's colour
+            //     emoji get drawn instead; engravePlaqueCanvas() then flattens the
+            //     whole canvas to the one engraving colour, keeping each pixel's
+            //     brightness as opacity so the emoji's detail survives as relief.
+            const PLAQUE_FONT = 'Georgia, "Times New Roman", "Noto Emoji", serif';
+            const PLAQUE_INK = [246, 236, 212]; // #f6ecd4
+            function engravePlaqueCanvas(canvas) {
+                const ctx = canvas.getContext('2d');
+                let img;
+                try { img = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) { return; }
+                const d = img.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    if (!d[i + 3]) continue;
+                    const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+                    d[i] = PLAQUE_INK[0]; d[i + 1] = PLAQUE_INK[1]; d[i + 2] = PLAQUE_INK[2];
+                    d[i + 3] = Math.round(d[i + 3] * (0.25 + 0.75 * lum));
+                }
+                ctx.putImageData(img, 0, 0);
+            }
             function drawPlaqueCanvas(canvas, name, dedication) {
                 const W = canvas.width, H = canvas.height;
                 const ctx = canvas.getContext('2d');
@@ -8995,18 +9123,18 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                     while (ctx.measureText(text).width > W - pad * 2 && px > minPx);
                 };
                 // header
-                ctx.font = '600 ' + Math.round(H * 0.085) + 'px Georgia, "Times New Roman", serif';
+                ctx.font = '600 ' + Math.round(H * 0.085) + 'px ' + PLAQUE_FONT;
                 const header = 'P A T R O N   S A I N T';
                 ctx.globalAlpha = 0.8;
                 ctx.fillText(header, W / 2, H * (dedication ? 0.17 : 0.24));
                 ctx.globalAlpha = 1;
                 // name
-                fit(name, '700', Math.round(H * 0.26), Math.round(H * 0.11), 'Georgia, "Times New Roman", serif');
+                fit(name, '700', Math.round(H * 0.26), Math.round(H * 0.11), PLAQUE_FONT);
                 ctx.fillText(name, W / 2, H * (dedication ? 0.45 : 0.58));
                 // dedication: up to two lines
                 if (dedication) {
                     const px = Math.round(H * 0.095);
-                    ctx.font = 'italic 500 ' + px + 'px Georgia, "Times New Roman", serif';
+                    ctx.font = 'italic 500 ' + px + 'px ' + PLAQUE_FONT;
                     const words = dedication.split(' ');
                     const lines = [];
                     let line = '';
@@ -9019,6 +9147,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                     if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].replace(/.{0,3}$/, '…'); }
                     lines.forEach(function (ln, i) { ctx.fillText(ln, W / 2, H * 0.73 + i * px * 1.25, W - pad * 2); });
                 }
+                engravePlaqueCanvas(canvas);
             }
             function applyPlaqueNames(relayout) {
                 if (!statueFocusEntries || !statueFocusEntries.length) return false; // model not in yet
@@ -9068,6 +9197,15 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                         drawPlaqueCanvas(plate.canvas, info.patronName, info.dedication || '');
                         plate.texture.needsUpdate = true;
                         plate.sig = sig;
+                        // Anything beyond plain Latin (emoji, mostly): make sure the outline
+                        // emoji font has the glyphs, then draw again with it.
+                        if (/[^\u0000-\u024f]/.test(sig) && document.fonts && document.fonts.load) {
+                            document.fonts.load('700 48px "Noto Emoji"', sig).then(function () {
+                                if (plate.sig !== sig) return; // text changed meanwhile
+                                drawPlaqueCanvas(plate.canvas, info.patronName, info.dedication || '');
+                                plate.texture.needsUpdate = true;
+                            }).catch(function () { /* colour emoji were already flattened */ });
+                        }
                     }
                     plate.mesh.visible = true;
                     if (placeholder) placeholder.visible = false;
@@ -9075,11 +9213,158 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 return true;
             }
             window.applyPlaqueNames = applyPlaqueNames;
+
+            // --- Catalog statues ---
+            // A patron can stand a statue from the catalog (lib/statues.js, sent with
+            // /api/statues) in their niche. The niche's own StatueNN meshes are hidden
+            // (still raycast, so tap-to-zoom keeps working) and the catalog GLB is
+            // loaded in their place:
+            //   - turned to face out of the niche (the plaque's face normal)
+            //   - scaled to one shared height for every niche: the median height of
+            //     the ten original statues (they vary 1.14-1.34 m, so matching each
+            //     niche's own statue made the same model a different size per niche)
+            //   - its ORIGIN set over the middle of the plinth: centred left-right on
+            //     the plaque and STATUE_SWAP.plinthBack metres behind the plaque's
+            //     face (the plaque is on the plinth's front; the originals' own
+            //     centres are no guide, a scroll or wing drags them off the plinth)
+            //   - its lowest point on the base the original stood on
+            // Console: window.statueSwap = { height (m, null = median), plinthBack }
+            // Catalog models are authored Y-up, facing +Z, origin at the centre of
+            // the base. Per-statue fine-tuning lives on the catalog entry:
+            //   scale  (multiplier, default 1)
+            //   offset ([right, up, forward] in metres, as seen facing the statue)
+            //   turn   (degrees, + = anticlockwise from above)
+            // Try values live from the console, then copy the printed line into
+            // STATUE_CATALOG:  statueTune('angel-male', { scale: 0.95, offset: [0, 0, 0.03] })
+            let statueCatalog = {};   // design id -> { id, name, model, thumb }
+            const statueSwaps = {};   // 'statue01'.. -> { design, holder }
+            let _statueSwapLoader = null;
+            const STATUE_SWAP = { height: null, plinthBack: 0.04 }; // 0.04 set by eye in the scene
+            window.statueSwap = STATUE_SWAP;
+            let _statueRefHeight = 0;
+            function statueRefHeight() {
+                if (STATUE_SWAP.height > 0) return STATUE_SWAP.height;
+                if (!_statueRefHeight) {
+                    const hs = statueFocusEntries
+                        .filter(function (e) { return /^statue\d\d$/.test(e.key) && e.meshes && e.meshes.length; })
+                        .map(function (e) { const b = statueWorldBox(e); return b.max.y - b.min.y; })
+                        .filter(function (h) { return h > 0; })
+                        .sort(function (a, b) { return a - b; });
+                    if (hs.length) _statueRefHeight = hs.length % 2 ? hs[(hs.length - 1) / 2] : (hs[hs.length / 2 - 1] + hs[hs.length / 2]) / 2;
+                }
+                return _statueRefHeight || 1.2;
+            }
+            const statueTuning = {};  // design id -> live overrides from statueTune()
+            window.statueTune = function (id, tune) {
+                if (!statueCatalog[id]) { console.warn('No catalog statue "' + id + '". Have:', Object.keys(statueCatalog)); return; }
+                statueTuning[id] = Object.assign({}, statueTuning[id], tune || {});
+                Object.keys(statueSwaps).forEach(function (key) {
+                    if (statueSwaps[key].design !== id) return;
+                    const entry = statueFocusEntries.find(function (e) { return e.key === key; });
+                    if (entry) removeStatueSwap(key, entry);
+                });
+                applyStatueDesigns();
+                const t = Object.assign({ scale: 1, offset: [0, 0, 0], turn: 0 }, statueTuning[id]);
+                console.log("[Fountain] " + id + " -> add to its STATUE_CATALOG entry:  scale: " + t.scale +
+                    ", offset: [" + t.offset.join(', ') + "], turn: " + t.turn);
+            };
+            function statueWorldBox(entry) {
+                const box = new THREE.Box3(), tmp = new THREE.Box3();
+                entry.meshes.forEach(function (m) {
+                    if (!m.geometry) return;
+                    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+                    m.updateWorldMatrix(true, false);
+                    box.union(tmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+                });
+                return box;
+            }
+            function removeStatueSwap(key, entry) {
+                const cur = statueSwaps[key];
+                if (cur && cur.holder) {
+                    scene.remove(cur.holder);
+                    cur.holder.traverse(function (o) {
+                        if (o.geometry) o.geometry.dispose();
+                        const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+                        mats.forEach(function (mt) { if (mt.map) mt.map.dispose(); mt.dispose(); });
+                    });
+                }
+                delete statueSwaps[key];
+                entry.meshes.forEach(function (m) { m.visible = true; });
+            }
+            function applyStatueDesigns() {
+                if (!statueFocusEntries || !statueFocusEntries.length) return false; // model not in yet
+                for (let n = 1; n <= 10; n++) {
+                    const nn = (n < 10 ? '0' : '') + n;
+                    const key = 'statue' + nn;
+                    const entry = statueFocusEntries.find(function (e) { return e.key === key; });
+                    if (!entry || !entry.meshes || !entry.meshes.length) continue;
+                    const info = statuePatrons[key];
+                    const want = info && info.status === 'claimed' && info.design && statueCatalog[info.design] ? info.design : null;
+                    const cur = statueSwaps[key];
+                    if ((cur ? cur.design : null) === want) continue;
+                    removeStatueSwap(key, entry);
+                    if (!want) continue;
+                    const swap = statueSwaps[key] = { design: want, holder: null };
+                    if (!_statueSwapLoader) {
+                        _statueSwapLoader = new GLTFLoader();
+                        const draco = new DRACOLoader();
+                        draco.setDecoderPath('/draco/');
+                        _statueSwapLoader.setDRACOLoader(draco);
+                    }
+                    _statueSwapLoader.load(statueCatalog[want].model, function (gltf) {
+                        if (statueSwaps[key] !== swap) return; // choice changed while loading
+                        const target = statueWorldBox(entry);
+                        if (target.isEmpty()) { delete statueSwaps[key]; return; }
+                        const tSize = target.getSize(new THREE.Vector3());
+                        const tCenter = target.getCenter(new THREE.Vector3());
+                        const tune = Object.assign({}, statueCatalog[want], statueTuning[want]);
+                        const offset = Array.isArray(tune.offset) ? tune.offset : [0, 0, 0];
+                        const holder = new THREE.Group();
+                        holder.name = 'patronStatue' + nn;
+                        holder.add(gltf.scene);
+                        // Niche axes from the plaque: its face normal (local +Y) points out
+                        // of the niche; "right" is as seen facing the statue.
+                        const plaque = statueFocusEntries.find(function (e) { return e.key === 'plaque' + nn; });
+                        const out = new THREE.Vector3(0, 0, 1);
+                        if (plaque && plaque.node) {
+                            plaque.node.updateWorldMatrix(true, false);
+                            out.set(0, 1, 0).transformDirection(plaque.node.matrixWorld).setY(0);
+                            if (out.lengthSq() < 1e-6) out.set(0, 0, 1);
+                            out.normalize();
+                        }
+                        const right = new THREE.Vector3(out.z, 0, -out.x);
+                        holder.rotation.y = Math.atan2(out.x, out.z) + (Number(tune.turn) || 0) * Math.PI / 180;
+                        scene.add(holder);
+                        holder.updateMatrixWorld(true);
+                        let box = new THREE.Box3().setFromObject(holder);
+                        const size = box.getSize(new THREE.Vector3());
+                        if (!(size.y > 0)) { scene.remove(holder); delete statueSwaps[key]; return; }
+                        holder.scale.setScalar((statueRefHeight() / size.y) * (Number(tune.scale) > 0 ? Number(tune.scale) : 1));
+                        holder.updateMatrixWorld(true);
+                        box = new THREE.Box3().setFromObject(holder); // holder still at the world origin
+                        // Origin over the middle of the plinth, found from the plaque on its
+                        // front face. No plaque: fall back to the original statue's centre.
+                        const anchor = tCenter.clone();
+                        if (plaque && plaque.center) anchor.copy(plaque.center).addScaledVector(out, -STATUE_SWAP.plinthBack);
+                        holder.position.set(anchor.x, target.min.y - box.min.y, anchor.z)
+                            .addScaledVector(right, Number(offset[0]) || 0)
+                            .addScaledVector(out, Number(offset[2]) || 0);
+                        holder.position.y += Number(offset[1]) || 0;
+                        swap.holder = holder;
+                        entry.meshes.forEach(function (m) { m.visible = false; });
+                    }, undefined, function (err) {
+                        console.warn('[Fountain] catalog statue failed to load:', want, err);
+                        if (statueSwaps[key] === swap) delete statueSwaps[key]; // original stays
+                    });
+                }
+                return true;
+            }
+            window.applyStatueDesigns = applyStatueDesigns;
             // The patron list can arrive before the model does: retry until the
             // plaques exist (gives up after a minute).
             let _plaqueTries = 0;
             const _plaqueTimer = setInterval(function () {
-                if (applyPlaqueNames() || ++_plaqueTries > 120) clearInterval(_plaqueTimer);
+                if (applyPlaqueNames() || ++_plaqueTries > 120) { applyStatueDesigns(); clearInterval(_plaqueTimer); }
             }, 500);
 
             window.addEventListener('message', function (event) {
@@ -9243,6 +9528,116 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 return startCameraGlide(pos, target, window.refocusGlideMs ?? 900);
             }
             window.refocusOn = (x, y, z) => refocusOn(new THREE.Vector3(x, y, z));
+
+            // ---- 2026-12-21: keyboard walking (desktop) --------------------------------
+            // W/S or Up/Down walk forward/back along the ground, A/D step sideways,
+            // Left/Right or Q/E turn in place, Shift walks faster. Camera AND orbit pivot move together, so drag-orbit,
+            // double-tap and Home keep working; height never changes (the floor is untouched)
+            // and the mission keep-out stops you at its walls. Tunables: window.walkSpeed
+            // (units/s), window.walkRunMult, window.walkAccel, window.walkMaxRadius.
+            // Left/Right arrows + Q/E turn in place (2026-12-21; arrows used to strafe like A/D).
+            const WALK_KEYS = {
+                w: 'f', arrowup: 'f', s: 'b', arrowdown: 'b',
+                a: 'l', d: 'r',
+                arrowleft: 'tl', q: 'tl', arrowright: 'tr', e: 'tr',
+            };
+            const _walkFwd = new THREE.Vector3(), _walkRight = new THREE.Vector3();
+            const _walkWant = new THREE.Vector3(), _walkFix = new THREE.Vector3();
+            let walkRun = false;
+            function walkKeyTarget(e) {
+                const t = e.target;
+                return !(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable));
+            }
+            window.addEventListener('keydown', function (e) {
+                walkRun = e.shiftKey;
+                if (e.metaKey || e.ctrlKey || e.altKey || !walkKeyTarget(e)) return;
+                const dir = WALK_KEYS[e.key.toLowerCase()];
+                if (!dir) return;
+                walkKeys.add(dir);
+                if (e.key.startsWith('Arrow')) e.preventDefault(); // no page scroll
+            });
+            window.addEventListener('keyup', function (e) {
+                walkRun = e.shiftKey;
+                const dir = WALK_KEYS[e.key.toLowerCase()];
+                if (dir) walkKeys.delete(dir);
+            });
+            window.addEventListener('blur', function () { walkKeys.clear(); }); // no stuck keys
+
+            function updateKeyboardWalk() {
+                const now = performance.now();
+                const dt = Math.min((now - (walkLastMs || now)) / 1000, 0.05);
+                walkLastMs = now;
+                if (!controls) return;
+                const free = cameraPhase === 'none' && !cameraFollowActive && !entranceTrip &&
+                    closeupPhase !== 'in' && closeupPhase !== 'out';
+                if (!free) { walkVel.set(0, 0, 0); return; }
+
+                // Turn in place: swing the pivot around the camera (yaw only, so the view's
+                // up/down tilt is kept). Eased like walking. Tunable: window.turnSpeed (rad/s).
+                const turnWant = ((walkKeys.has('tl') ? 1 : 0) - (walkKeys.has('tr') ? 1 : 0)) * (window.turnSpeed ?? 1.5);
+                turnVel += (turnWant - turnVel) * (1 - Math.exp(-dt * (window.walkAccel ?? 8)));
+                if (Math.abs(turnVel) < 1e-4 && !turnWant) turnVel = 0;
+                if (turnVel) {
+                    if (turnWant && camGlide.active) cancelCameraGlide();
+                    if (turnWant && closeupActive) { closeupActive = false; closeupPhase = 'idle'; hideCloseupBackBtn(); }
+                    if (controls.enabled && !camGlide.active) {
+                        stopIntroOrbit();
+                        const ang = turnVel * dt, cs = Math.cos(ang), sn = Math.sin(ang);
+                        const ox = controls.target.x - camera.position.x, oz = controls.target.z - camera.position.z;
+                        controls.target.x = camera.position.x + ox * cs + oz * sn;
+                        controls.target.z = camera.position.z - ox * sn + oz * cs;
+                        camera.lookAt(controls.target);
+                    } else turnVel = 0;
+                }
+
+                _walkWant.set(0, 0, 0);
+                if (walkKeys.has('f') || walkKeys.has('b') || walkKeys.has('l') || walkKeys.has('r')) {
+                    // A key takes over from a glide / close-up, like grabbing the scene does.
+                    if (camGlide.active) cancelCameraGlide();
+                    if (closeupActive) { closeupActive = false; closeupPhase = 'idle'; hideCloseupBackBtn(); }
+                    if (!controls.enabled) return;
+                    stopIntroOrbit();
+                    camera.getWorldDirection(_walkFwd);
+                    _walkFwd.y = 0;
+                    if (_walkFwd.lengthSq() < 1e-6) _walkFwd.set(0, 0, -1); // looking straight down
+                    _walkFwd.normalize();
+                    _walkRight.crossVectors(_walkFwd, camera.up).normalize();
+                    if (walkKeys.has('f')) _walkWant.add(_walkFwd);
+                    if (walkKeys.has('b')) _walkWant.sub(_walkFwd);
+                    if (walkKeys.has('r')) _walkWant.add(_walkRight);
+                    if (walkKeys.has('l')) _walkWant.sub(_walkRight);
+                    if (_walkWant.lengthSq() > 0) {
+                        _walkWant.normalize().multiplyScalar(
+                            (window.walkSpeed ?? 2.5) * (walkRun ? (window.walkRunMult ?? 2.2) : 1));
+                    }
+                } else if (walkVel.lengthSq() < 1e-6) {
+                    walkVel.set(0, 0, 0);
+                    return;
+                }
+                if (!controls.enabled || camGlide.active) { walkVel.set(0, 0, 0); return; }
+                // Ease in/out instead of starting and stopping dead.
+                walkVel.lerp(_walkWant, 1 - Math.exp(-dt * (window.walkAccel ?? 8)));
+                if (walkVel.lengthSq() < 1e-6) return;
+                camera.position.addScaledVector(walkVel, dt);
+                controls.target.addScaledVector(walkVel, dt);
+                // Walls: push the camera out of the mission and carry the pivot along with it.
+                _walkFix.copy(camera.position);
+                keepCameraOutsideMission(_walkFix);
+                _walkFix.sub(camera.position);
+                if (_walkFix.lengthSq() > 0) {
+                    camera.position.add(_walkFix);
+                    controls.target.add(_walkFix);
+                }
+                // Stay on the plaza side of the horizon.
+                const maxR = window.walkMaxRadius ?? 28;
+                const r = Math.hypot(camera.position.x, camera.position.z);
+                if (r > maxR) {
+                    const k = maxR / r;
+                    _walkFix.set(camera.position.x * k - camera.position.x, 0, camera.position.z * k - camera.position.z);
+                    camera.position.add(_walkFix);
+                    controls.target.add(_walkFix);
+                }
+            }
 
             function startCameraFollow(coin) {
                 // Check if coin cam is enabled by user preference
@@ -10627,6 +11022,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                  updateCameraFollow(dt);
                  updateCloseup(); // tap-to-close-up dolly tween
                  updateCameraGlide(); // Home button / double-tap re-centre glide
+                 updateKeyboardWalk(); // WASD / arrow keys (desktop)
                  updateInfoHubCoin(dt);
                  if (!RAPIER_MODE) updateCoinStream(dt); // old instanced stream; Rapier mode uses stepRapierCoins' drain
                  else updateCoinStreamMarkers();        // keep the ?coins hand markers glued under ?rapier=1
@@ -11419,12 +11815,23 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						m.material.uRefractBend = (window.refractionBend ?? refractionBend);
 						m.material.uRefractDepth = refractRT.depthTexture;
 						// Snell refraction needs the camera projection and this pool's floor plane
-						m.material.uProj = camera.projectionMatrix;
-						m.material.uSurfaceY = m.position.y;
-						m.material.uFloorDepth = (m === waterMesh) ? (window.causticFloorDepth ?? causticFloorDepth) : 0.1;   // the bowls are shallow
 					}
 				}
 				for (const m of _waterMeshes) { if (m.material && ('uRefractMix' in m.material)) m.material.uRefractMix = _rMix; }
+				// Every frame (phones too): this pool's floor plane + the depth-absorption knobs.
+				// 2026-12-21: moved out of the refraction pass so mobile gets the right planes.
+				for (const m of _waterMeshes) {
+					const mat = m.material;
+					if (!mat || !('uAbsorb' in mat)) continue;
+					mat.uProj = camera.projectionMatrix;
+					mat.uSurfaceY = m.position.y;
+					mat.uFloorDepth = (m === waterMesh) ? (window.causticFloorDepth ?? causticFloorDepth) : 0.1;   // the bowls are shallow
+					mat.uAbsorb = window.waterAbsorb ?? 1.0;
+					mat.uAbsorbOpacity = window.waterAbsorbOpacity ?? 0.6;
+					mat.uAbsorbDepthOn = _curtainFed ? 1.0 : 0.0;   // the under-water pass ran this frame
+					if (window.waterAbsorbCoef) mat.uAbsorbCoef.set(...window.waterAbsorbCoef);
+					if (window.waterDeepColor) mat.uDeepColor.set(window.waterDeepColor);
+				}
 				if (!_curtainFed) for (const m of curtainMeshes) m.material.uniforms.uRefrOn.value = 0.0;   // no pass this frame → tinted sheet
 
 				// Planar reflection: update strength + gate. Hiding the reflector when off
@@ -11521,6 +11928,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					this.addParameter( 'uFloorDepth', 0.28 );           // its floor, below the surface
 					this.addParameter( 'uRefractMix', 0.0 );
 					this.addParameter( 'uRefractDepth', null );   // under-water scene depth → reject foreground (statue/pedestal)
+					// 2026-12-21: depth absorption (fed each frame from window.waterAbsorb* in render())
+					this.addParameter( 'uAbsorb', 1.0 );
+					this.addParameter( 'uAbsorbCoef', new THREE.Vector3( 2.2, 0.55, 0.4 ) );
+					this.addParameter( 'uDeepColor', new THREE.Color( 0x0b4650 ) );
+					this.addParameter( 'uAbsorbOpacity', 0.6 );
+					this.addParameter( 'uAbsorbDepthOn', 0.0 );
 
 					this.setValues( parameters );
 
@@ -11705,13 +12118,20 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				uniform sampler2D uRefractDepth; // its depth — to reject foreground geometry (statue/pedestal)
 				uniform vec2 uRefractRes;        // refractRT pixel size (for screen-space sampling)
 				uniform float uRefractBend;      // 0 = straight through, 1 = full Snell bending
+				uniform float uRefractMix;       // 0..1 blend toward the refracted view
+				#endif
 				uniform float uSurfaceY;         // this pool's surface height (world)
 				uniform float uFloorDepth;       // its floor, below the surface
 				uniform mat4  uProj;             // camera projection (re-projects the refracted floor hit to the screen)
 				// view-space direction → world (viewMatrix is rigid, so its transpose is its inverse)
 				vec3 refrViewToWorld( vec3 d ){ return vec3( dot( viewMatrix[ 0 ].xyz, d ), dot( viewMatrix[ 1 ].xyz, d ), dot( viewMatrix[ 2 ].xyz, d ) ); }
-				uniform float uRefractMix;       // 0..1 blend toward the refracted view
-				#endif
+				// 2026-12-21: depth absorption (after three.js webgpu_demo_hall's water): light is
+				// absorbed along the path the view ray travels through the water, red first.
+				uniform float uAbsorb;           // 0 = off, 1 = full
+				uniform vec3  uAbsorbCoef;       // per-channel absorption per world unit (r, g, b)
+				uniform vec3  uDeepColor;        // colour the water scatters back where it's thick
+				uniform float uAbsorbOpacity;    // how much thick water hides what's beneath
+				uniform float uAbsorbDepthOn;    // 1 = the under-water depth pass is fresh this frame
 
 				// --- value-noise FBM (ported from water.js) for organic micro-ripple normals ---
 				float vhash21( vec2 p ){ return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
@@ -11825,6 +12245,38 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					gl_FragColor.rgb = mix( gl_FragColor.rgb, _refr, uRefractMix * _valid );
 				}
 				#endif
+				// 2026-12-21: Depth absorption (Beer-Lambert along the view ray, after the three.js
+				// "demo hall" water). Shallow views straight down stay clear; looking across the
+				// basin or into deeper water turns teal and hides the floor. The path runs from the
+				// surface to the pool floor plane along the (flat-surface) refracted view ray; on
+				// desktop the under-water depth pass shortens it where something stands nearer
+				// (pedestal, coins). Before the caustics/foam so those stay bright on top.
+				if ( uAbsorb > 0.0 ) {
+					vec3 _aW = cameraPosition + refrViewToWorld( - vViewPosition );            // fragment, world
+					vec3 _aD = normalize( _aW - cameraPosition );
+					vec3 _aT = refract( _aD, vec3( 0.0, 1.0, 0.0 ), 1.0 / 1.333 );
+					_aT.y = min( _aT.y, -0.08 );
+					float _path = max( ( ( uSurfaceY - uFloorDepth ) - _aW.y ) / _aT.y, 0.0 );
+					if ( uAbsorbDepthOn > 0.5 ) {
+						vec4 _ac = uProj * vec4( - vViewPosition, 1.0 );
+						vec2 _auv = clamp( _ac.xy / _ac.w * 0.5 + 0.5, 0.002, 0.998 );
+						#ifdef USE_REFRACTION
+						float _ad = texture2D( uRefractDepth, _auv ).x;
+						if ( _ad >= gl_FragCoord.z && _ad < 1.0 ) {
+							float _ndc = _ad * 2.0 - 1.0;
+							float _vz  = uProj[ 3 ][ 2 ] / ( _ndc + uProj[ 2 ][ 2 ] );         // = -viewZ of the scene point (positive)
+							float _fd  = length( vViewPosition );
+							float _sceneDist = _fd * _vz / max( vViewPosition.z, 1e-4 );
+							_path = min( _path, max( _sceneDist - _fd, 0.0 ) );
+						}
+						#endif
+					}
+					vec3 _tr = exp( - uAbsorbCoef * _path );
+					float _thick = 1.0 - _tr.g;
+					vec3 _absorbed = gl_FragColor.rgb * _tr + uDeepColor * _thick;
+					gl_FragColor.rgb = mix( gl_FragColor.rgb, _absorbed, uAbsorb );
+					gl_FragColor.a = mix( gl_FragColor.a, 1.0, clamp( _thick * uAbsorbOpacity, 0.0, 1.0 ) * uAbsorb );
+				}
 				// Wave-driven caustics + crest sub-surface glow (both ported from water.js).
 				// The caustic net is focused by the real wave curvature (laplacian of the
 				// heightmap), so bright bands travel WITH the ripples; the crest term gives

@@ -16,6 +16,8 @@ export async function POST(request) {
     const result = await submitEdit(userId, body?.slotId, {
       patronName: body?.patronName,
       dedication: body?.dedication,
+      // undefined = leave the statue as it is; null = back to the original
+      ...(body && 'design' in body ? { design: body.design } : {}),
     });
     if (!result.ok) {
       const message = result.reason === 'name-required'
@@ -23,7 +25,7 @@ export async function POST(request) {
         : 'This statue is not yours to edit.';
       return NextResponse.json({ error: result.reason, message }, { status: result.reason === 'name-required' ? 400 : 403 });
     }
-    return NextResponse.json({ success: true, review: result.review });
+    return NextResponse.json({ success: true, review: result.review, designChanged: !!result.designChanged });
   } catch (error) {
     console.error('[statue-edit] error:', error);
     return NextResponse.json({ error: 'failed', message: 'Could not save that right now.' }, { status: 500 });

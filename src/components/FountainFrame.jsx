@@ -13,7 +13,7 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick 
   // once per mount so the iframe doesn't reload on every re-render).
   const [frameBase] = useState(() => process.env.NODE_ENV === 'development'
     ? `/fountain.html?dev=${Date.now()}`
-    : '/fountain.html?v=20261219-patron-saints3');
+    : '/fountain.html?v=20261219-patron-saints8');
   const frameSrc = useMemo(() => {
     const flags = ['lights', 'fx', 'perf', 'coins'].filter((flag) => searchParams.has(flag));
     if (searchParams.get('from') === 'mission-interior') flags.push('from=mission-interior');

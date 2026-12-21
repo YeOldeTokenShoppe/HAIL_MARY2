@@ -743,7 +743,7 @@ export default function FountainPage() {
       />
 
       {/* Patron saint sign-up (opened from a statue close-up in the scene) */}
-      <StatuePatronModal slotId={patronSlot?.slotId || null} manage={!!patronSlot?.manage} onClose={() => setPatronSlot(null)} />
+      <StatuePatronModal slotId={patronSlot?.slotId || null} manage={!!patronSlot?.manage} onClose={() => setPatronSlot(null)} onChanged={() => setStatuesStale(true)} />
 
       {/* Thank-you / status after returning from statue checkout */}
       {patronNotice && (

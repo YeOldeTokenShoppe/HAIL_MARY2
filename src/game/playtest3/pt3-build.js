@@ -99,7 +99,8 @@ engine = engine + '\n' + `const PT3_BUILD = ${JSON.stringify(buildId)};\n` + net
 
 const confetti = readFileSync(join(root, 'node_modules/canvas-confetti/dist/confetti.browser.js'), 'utf8');
 let page = readFileSync(join(here, 'pt3-table.src.html'), 'utf8');
-for (const [slot, src] of [['/*__CONFETTI__*/', confetti], ['/*__ENGINE__*/', engine], ['/*__FACES__*/', facesSrc]]) {
+const patface = readFileSync(join(here, 'pt3-patface.js'), 'utf8'); // the pattern cards' drawn faces (2026-12-21): the table's own, until the five are printed
+for (const [slot, src] of [['/*__CONFETTI__*/', confetti], ['/*__ENGINE__*/', engine], ['/*__FACES__*/', facesSrc], ['/*__PATFACE__*/', patface]]) {
   if (!page.includes(slot)) throw new Error(`pt3-table.src.html is missing its ${slot} slot`);
   page = page.replace(slot, () => src);
 }

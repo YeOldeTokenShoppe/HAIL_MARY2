@@ -61,3 +61,13 @@ Every Asset card has two numbers. Top left is its cost: what you pay. Top right 
 ## No longer used
 
 `first-17.mp3`: its line is gone from the game; move it to `_to_delete`. (`first-19.mp3` stays: it plays when a Calamity of BOT’s fails.)
+
+## Optional: the chart in the First Game (2026-12-20)
+
+The First Game is still dealt without trends or pattern cards, so every line above matches what happens. Its two stacked reports, Bull Run then
+The Feast, are two green candles in a row: with trends switched on that is a trend in round 3, and a natural place for one new line. It needs a
+new take and a fresh check of the seed (a trend changes round 3's prices, and with them BOT's turn and the dice after it).
+
+### New line, after line 13 — `first-30.mp3`
+
+See the chart beside the report? Every report adds a candle. Two green in a row is a trend: prices are $25M higher this round.

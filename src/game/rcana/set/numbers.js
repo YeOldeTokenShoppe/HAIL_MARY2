@@ -98,6 +98,7 @@ export const RESERVED_NUMBERS = {
   lostsoul: 89, // Lost Soul (added 2026-12-03): Degen's candle, and the set's 89th design
   muertos: 90, // Day of the Dead (added 2026-12-03): Degen's second candle
   audit: 91, // The Audit (back 2026-12-03, as an Opportunity: Devotion's look at the rival's hand; it was 87 as a Relic)
+  bullflag: 93, bearflag: 94, morningstar: 95, eveningstar: 96, doji: 97, // the pattern cards (2026-12-20, on trial; unprinted)
   ofrenda: 92, // The Offering (back 2026-12-03, with a box to pass; Limit Order keeps its old number, 75)
   motherboard: 5, // La Placa Madre (a Relic since 2026-11-12)
   // Graces

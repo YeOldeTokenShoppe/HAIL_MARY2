@@ -137,7 +137,8 @@ export const TRINITY_TEXT = {
   prospector: "Assets you buy cost $20M less.",
   garth: "In a bear market, your Assets' prices rise instead of fall.", // "…sell for more instead of less" until 2026-12-13: no line promises a sale
   general: "When a Calamity fails against your Nerve, collect $10M.",
-  bot: "You may sell an Asset on the turn you buy it.", // 2026-12-19 (High-Frequency Trading). Until then: "Opens with eight cards. Our Lady never appears to it: an apparition gives it no Miracle and no extra action." // "Goes first. Opens with eight cards but holds only five." until 2026-12-17 // "No religious observances: sells a Grace for $30M." until 2026-12-16: it keeps the faith now // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
+  bot: "You may sell an Asset on the turn you buy it. A long shot still waits a turn.", // long shots wait since 2026-12-20 (pt3-sim.js: quick). Until then: "You may sell an Asset on the turn you buy it."
+  // bot (2026-12-19): // 2026-12-19 (High-Frequency Trading). Until then: "Opens with eight cards. Our Lady never appears to it: an apparition gives it no Miracle and no extra action." // "Goes first. Opens with eight cards but holds only five." until 2026-12-17 // "No religious observances: sells a Grace for $30M." until 2026-12-16: it keeps the faith now // Eight Arms, as speed (2026-11-24); everyone draws two since the fuller turn
   // The Spectacle counts $25M on each unsold Asset since 2026-12-04 (pt3-sim.js: PT3.unicornio); it printed "plus $50M".
   // EUGENE (2026-12-07, twice). "At its sale price" became "at its valuation": the engine counts the valuation, which the market does not move
   // (paperValue). Then, with his move to Devotion: no premium, and an Asset counts a round after it is bought, when it could first be sold

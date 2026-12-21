@@ -35,9 +35,9 @@ export function sanitizeLine(raw, cap) {
   const cleaned = raw
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\ufeff]/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, cap);
-  return cleaned || null;
+    .trim();
+  // Cap by whole characters, so an emoji (two UTF-16 units) is never cut in half.
+  return Array.from(cleaned).slice(0, cap).join('').trim() || null;
 }
 
 // The fountain lowercases every coin key before it looks a donation up,

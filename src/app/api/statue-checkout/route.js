@@ -9,7 +9,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { createCheckoutSession, stripeConfigured } from '@/lib/stripe';
-import { getStatueSlot, STATUE_PRICE_USD } from '@/lib/statues';
+import { getStatueSlot, STATUE_PRICE_USD, validDesign } from '@/lib/statues';
 import {
   STATUE_KIND,
   CHECKOUT_TTL_SEC,
@@ -42,6 +42,7 @@ export async function POST(request) {
     if (!slot) return NextResponse.json({ error: 'unknown-statue' }, { status: 400 });
     const patronName = cleanName(body?.patronName);
     const dedication = cleanDedication(body?.dedication);
+    const design = validDesign(body?.design); // catalog statue, or null = keep the original
     if (!patronName) {
       return NextResponse.json({ error: 'name-required', message: 'Add the name to put on the statue.' }, { status: 400 });
     }
@@ -64,6 +65,7 @@ export async function POST(request) {
       holdToken: hold.holdToken,
       patronName,
       ...(dedication ? { dedication } : {}),
+      ...(design ? { design } : {}),
     };
     const returnPath = slot.location === 'mission-interior' ? '/mission-interior' : '/fountain';
     const session = await createCheckoutSession({

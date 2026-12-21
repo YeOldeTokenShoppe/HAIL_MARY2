@@ -33,6 +33,7 @@ import {
   STATUE_SLOT_IDS,
   PATRON_NAME_MAX,
   PATRON_DEDICATION_MAX,
+  validDesign,
 } from '@/lib/statues';
 
 export const STATUE_KIND = 'statue_patronage';
@@ -80,6 +81,8 @@ export async function listStatues() {
       status: status === 'claimed' ? 'claimed' : status === 'open' ? 'open' : 'reserved',
       patronName: status === 'claimed' ? doc.patronName || null : null,
       dedication: status === 'claimed' ? doc.dedication || null : null,
+      // Catalog statue standing in the niche (null = the original).
+      design: status === 'claimed' ? validDesign(doc.design) : null,
     };
   });
 }
@@ -156,6 +159,7 @@ export async function claimFromSession(session) {
     email: session.customer_details?.email || null,
     submittedName: cleanName(meta.patronName),
     submittedDedication: cleanDedication(meta.dedication),
+    design: validDesign(meta.design),
     stripeSessionId: session.id,
     stripeSubscriptionId: subscriptionId,
     stripeCustomerId: typeof session.customer === 'string' ? session.customer : session.customer?.id || null,
@@ -203,6 +207,7 @@ export async function listPatronages() {
         submittedDedication: p.submittedDedication || null,
         approvedName: p.approvedName || null,
         approvedDedication: p.approvedDedication || null,
+        design: validDesign(p.design),
         pendingEdit: p.pendingEdit
           ? { patronName: p.pendingEdit.patronName || null, dedication: p.pendingEdit.dedication || null }
           : null,
@@ -243,7 +248,8 @@ export async function approvePatronage(id, edits = {}) {
       subscriptionId: p.stripeSubscriptionId || null,
       patronName,
       dedication,
-      claimedAt: Date.now(),
+      design: validDesign(p.design),
+      claimedAt: sSnap.data().claimedAt || Date.now(),
     });
     return { ok: true, slotId: p.slotId };
   });
@@ -294,6 +300,7 @@ export async function listMine(userId) {
       status: approved ? 'claimed' : 'awaiting-review',
       patronName: (approved ? p.approvedName : p.submittedName) || null,
       dedication: (approved ? p.approvedDedication : p.submittedDedication) || null,
+      design: validDesign(p.design),
       pendingEdit: p.pendingEdit
         ? { patronName: p.pendingEdit.patronName || null, dedication: p.pendingEdit.dedication || null }
         : null,
@@ -305,13 +312,41 @@ async function myPatronage(userId, slotId) {
   return (await patronagesOf(userId)).find((d) => d.data().slotId === slotId) || null;
 }
 
-// Returns { ok, review: 'first' | 'change' } or { ok:false, reason }.
+// The statue itself (a catalog pick) is different: every catalog statue is
+// already vetted, so that choice applies at once, no review.
+//
+// Returns { ok, review: 'first' | 'change' | 'none', designChanged } or
+// { ok:false, reason }.
 export async function submitEdit(userId, slotId, raw) {
   const doc = await myPatronage(userId, slotId);
   if (!doc) return { ok: false, reason: 'not-your-statue' };
   const patronName = cleanName(raw?.patronName);
   const dedication = cleanDedication(raw?.dedication);
   if (!patronName) return { ok: false, reason: 'name-required' };
+  const designChanged = raw?.design !== undefined && (await setDesign(doc, raw.design));
+  const result = await submitText(doc, patronName, dedication);
+  return { ...result, designChanged };
+}
+
+// Store the catalog pick; if the patronage is live on its statue, the
+// statue changes too. Returns whether anything changed.
+async function setDesign(doc, rawDesign) {
+  const design = validDesign(rawDesign);
+  const p = doc.data();
+  if (validDesign(p.design) === design) return false;
+  const adb = db();
+  const slotRef = adb.collection(SLOTS).doc(p.slotId);
+  await adb.runTransaction(async (tx) => {
+    const sSnap = await tx.get(slotRef);
+    tx.update(doc.ref, { design });
+    if (sSnap.exists && sSnap.data().patronageId === doc.id && sSnap.data().status === 'claimed') {
+      tx.update(slotRef, { design });
+    }
+  });
+  return true;
+}
+
+async function submitText(doc, patronName, dedication) {
   const p = doc.data();
   if (p.status === 'pending_review') {
     await doc.ref.update({ submittedName: patronName, submittedDedication: dedication });

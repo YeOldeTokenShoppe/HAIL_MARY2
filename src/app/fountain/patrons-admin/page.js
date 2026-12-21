@@ -66,7 +66,7 @@ export default function PatronsAdminPage() {
               </span>
             </div>
             <div style={{ color: '#aaa', fontSize: 13, margin: '6px 0 10px' }}>
-              {p.email || 'no email'} · ${p.amountUsd}/yr{p.createdAtMs ? ` · ${new Date(p.createdAtMs).toLocaleString()}` : ''}
+              {p.email || 'no email'} · ${p.amountUsd}/yr{p.design ? ` · statue: ${p.design}` : ''}{p.createdAtMs ? ` · ${new Date(p.createdAtMs).toLocaleString()}` : ''}
             </div>
             {p.status === 'conflict' && (
               <p style={{ color: '#ffb3ab', fontSize: 13 }}>

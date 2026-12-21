@@ -3448,3 +3448,115 @@ Michelle, of a picture to post: "yes!" Table only (`pt3-table.src.html`, THE RES
 - **The record** keeps two more things for it: the Trader's key (`tk`) and the cash at the deal and at the end of each round (`line`). A result kept before this has neither: its card shows the card back, and candles of one height from its marks.
 - **A JPEG** (Michelle: "we should go to jpeg"): the picture shown, saved and shared is `rl80-daily-N.jpg` at quality 0.9; Copy image still puts a PNG on the clipboard, which takes nothing else.
 **Checked** in headless Chrome with the table's own type and the real art for two Traders: a win (day 6, a five-day streak), a loss, and an older record; the window at 1500 and at 390 wide; Save's file name; no errors. **Not checked:** the share sheet on a phone, Safari, and Copy image outside Chrome.
+
+## Trial: the chart, candles on the Market Reports, trends and pattern cards (2026-12-20)
+
+Michelle: "What if we were to experiment with cards with red or green candles and the game builds a chart pattern over the course of the game?"
+Scripts: pt3-trial-chart.mjs, pt3-trial-chart2.mjs, pt3-trial-patterns.mjs, pt3-trial-trend.mjs (General shuffle, two bots, same seeds a line).
+
+- **Candles played by the players, in place of the bull/bear reports and the offer die** (pt3-trial-chart): not built. Choosing the candle is a
+  real decision (the bot that chooses beats one that plays what it drew 58 to 42, and beats always-green and always-red 57 to 43), but lead
+  changes (3.1 to 3.3) and comebacks (37% to 36%) do not move, games over by round 4 go from 4% to 13%, the first player drops from 48% to
+  43%, Garth Gila reaches 56%, and Stop Loss, Limit Order and The Chart Cathedral have no job without the die. A candle played after the turn
+  drags the game to 11.5 rounds.
+- **Chart patterns as secret goals** (toy model only): full-size patterns need 15 to 21 of a game's 24 candles; short forms (3 to 4 swings)
+  complete for about two players in three. Not taken further.
+- **A candle on every Market Report** (BUILT, table only): bull green, bear red, news that moves no price a short green or red candle
+  (CANDLE_NEWS), the rest a doji; the turned reports are the chart. With only bull and bear reports coloured the row is 59% doji; with the
+  news coloured it is 44% green, 33% red, 23% doji, and a named candlestick pattern appears in 93% of games.
+- A $25M price lean on the news reports: not built (Eugene 51% to 57%, Fine Art's holders 54% to 57%).
+- **Trends** (BUILT, on trial; rules.trend): a candle the same colour as the one before moves the market $25M further that round. 1.7 a game;
+  length, the first player's share and the Traders' spread do not move; waiting a round for one is not worth it (49%).
+- **Pattern cards** (BUILT, on trial; unprinted; designs.js `pattern`): Bull Flag $125M, Bear Flag $150M, Morning Star $125M, Evening Star
+  $150M, Doji $75M, paid on the colour of the candles to come. They pay 40% to 54% of the time (Doji 78%) for about $40M net a play; a player
+  who played one won 48% to 50%. Lead changes and comebacks do not move.
+- To take the trial out: rules.trend: null in RULES, and the five cards off RECIPES.shuffle (pt3-sim.js); the candles and chart are the table's.
+- **Made plainer, and in the Coach** (2026-12-20, night; Michelle: "its effect isn't clear enough. And we should build it into the coaching. I
+  think it's a keeper"). Under the word Chart, what the next candle would do ("next green: +$25M"); a trend said in the report's own line and in
+  a toast, with a pattern card's payout or loss; the chart is a button that opens its own window (every candle named, what it means now, your
+  pattern cards, how to read it). The Coach names a pattern card's bet and its odds (or what a Coffee shows), and says when a trend makes it a
+  good round to sell. **The guided First Game is dealt without pattern cards or trends** (rules.patterns false, trend null): its seed, cues and
+  recordings are from before them; seeds 212, 7 and 99 end in the same round with the same winner as before. The candles and chart still show there.
+- **When to play it, why, and when the result comes** (2026-12-20, late; Michelle, of what was still unclear after a five-round game). A pattern
+  card in the hand carries a chip ("Play now", and it glows, or "Waits for green"); opened, it shows three lines, When, Why and Result, with the
+  rounds named; its button reads "Bet $20M → $125M if it comes in" (it read "collect $NaNM"); a toast as it is placed says what it needs and the
+  round the result arrives; in the portfolio its tag counts the reports left. A holding's price names "a trend on the chart" as its own part.
+  **Two of each pattern card** in the shuffle (plays 1.3 → 2.2 a player a game; 12,000 games: length 8.1 → 8.2, first player 48%, Traders' spread
+  unchanged). The market opening in round 1 was tried and not built: one more candle (7.1 → 8.0) and nothing out of balance, but round-1 reports
+  that do nothing, a Flash Crash before anyone has played, and the First Game's recorded "From round 2 on".
+  Found on the way: plantedEl's `el.appendChild(tag)` had slid into a comment, so no planted card (a Seed Round's 🔒 either) showed its tag. Put back.
+
+## Trial: The Octobot's same-turn sale, and a trend on a news candle (2026-12-20, late)
+
+Michelle, after BOT bought a Racehorse and collected $350M in the same turn: "it seems like the bot can make too large a gain in one turn."
+pt3-trial-flip.mjs: each of the eight Traders against The Octobot, 9,600 games a line.
+- As built it wins 49.3%; a turn that gains $300M or more comes 0.76 times a game for it and 0.89 for the other Trader. What is its own is a
+  long shot bought and settled in one move, with no round in which it can be shorted, pulled or wrecked: same-turn sales of $200M or more, 0.51 a game.
+- **BUILT: a long shot waits a turn** (Racehorse, Oil Field Claim, Meme Coin; rules.flipGamble false): 49.1%, big same-turn sales 0.34 a game.
+  Not built: no Speculative Asset the same turn (46.6%), Safe Assets only (44.3%), one same-turn sale a turn (49.7%, no change).
+  The Octobot's printed ability now reads "You may sell an Asset on the turn you buy it. A long shot still waits a turn." (its face to re-render).
+- **BUILT: a trend on a news candle moves prices only** (rules.trend.newsMarket false; Michelle was unsure of this one). In her game Special
+  Offer's short green candle after Full Moon made a $25M bull market, in which BOT sold Fine Art for $325M and her Short on it was lost. Now such
+  a trend is neither a bull nor a bear market: Fine Art waits, a Short stands, nothing is liquidated, no Asset or Trader is spared or favoured.
+  16,000 games each way, 0.8 such trends a game: Fine Art's holders 55.9% → 54.7%, Eugene 53.7% → 52.4%, Shorts lost 0.29 → 0.26 a game.
+  To put it back: newsMarket true in RULES.trend.
+- The guided First Game keeps The Octobot's old rule too (flipGamble true), so its deal plays out as recorded.
+
+## The table's layout, from the mock-up (2026-12-21)
+
+Michelle, of a design-canvas mock-up of the desk ("RL80 TCG table layout mockup"): "i like it all! Let's go with this layout". Table only.
+- **The chart** is drawn about twice as wide (13 units a candle, 2.9rem tall, the band no taller), with a dashed line where it began. A phone shows the last eight candles.
+- **BOT's turn is a feed** where its fan of card backs stood, with the two desks side by side on a desktop (64rem and wider, your desk not pulled
+  out): what it bought, sold and played this turn, in order, what was done to you in gold, the hand as a count; a tap opens the whole turn. BOT's
+  cash and its "Last turn" line are not repeated in its panel there. The Octobot's animation stands at the right of the feed, smaller.
+  With your desk out, and on a phone, BOT's column is as it was.
+- **Liabilities is always on a desktop's desk**, both players': empty, a narrow rail reading "Liabilities · 0"; with a Calamity or a Short on it, the tray as before. A phone still shows it only when there is something on it.
+- Not built: "BOT, trading as …" (BOT rolling a Trader is not decided); the wax candles stay.
+- Checked in headless Chrome at 1440 by 860 with stand-in pictures: both desktop states, no errors. Not seen: the real art, the Octobot beside the feed, a phone in play.
+- **A long shot's roll is shown** (2026-12-21; Michelle: "When i rolled to sell the racehorse, nothing appears to happen other than my cash total
+  change. There's no visible die roll or announcement of results"). The engine tells the table as Racehorse, Oil Field Claim or Meme Coin is
+  settled (hooks.onGamble: every roll, the face needed, the prize, what was paid), and the table shows the die tumbling and landing in the
+  window her Favor uses: what it needed, what it showed, "She wins!" or "She loses" (it gushes / runs dry, moons / goes to zero), the money,
+  and a Miracle's second roll. Yours waits for Continue; BOT's stays for a read. 300 bot games: 522 rolls told, the game otherwise the same.
+  Not seen on the table in play (the test browser does not get as far as a long shot's sale).
+- **The title in the bar is whole** (2026-12-21; Michelle: "fix the title at top left that partially gets cut off"). On a desktop it read
+  "MATER EX …" once the bar's buttons (and Deal again, at the end of a game) left it too little room. Now it stands on two lines there, the
+  game's name over the set's, in a bar no taller; under 78rem it is "RL80 TCG ·" over the set's name, and under 68rem "RL80 TCG" alone.
+- **The report's candle is shown as it is revealed** (2026-12-21; Michelle: "prominently show the associated candle with each market card when it
+  is revealed"). In the Market Report's window, under the turned card: the candle, large, its colour in words ("Green candle", "Short red
+  candle", "Doji"), what it does to prices, and a Trend tag with its sentence when it follows one of its own colour. The Holy Roller's reads
+  "Green or red: her roll decides which". Seen in headless Chrome at 1440 and 1288 wide (a doji, a bull report); not seen on a phone or for a trend.
+
+## The game record (2026-12-21)
+
+Michelle: "let's start tracking the next few games - i'm losing to bot about 80% of the time." Every finished game is now kept in the browser
+(`localStorage`, key `rcana.pt3.track`, the last 20): date, seed, winner, rounds, who played first, each desk's Trader, cash, net worth and
+counts, the chart, whether the Coach was on, and the table history in full. The closing bell shows "Against BOT: N won of M" with the last ten
+as W and L, and two buttons that copy this game's record or all of them as text. Nothing is sent anywhere. Checked in headless Chrome with a
+stubbed result (three records kept, the bar on the bell, the text as expected); not yet seen at the end of a game played through, and the
+copy button's clipboard write was not tried.
+- **The pattern cards carry their pattern, drawn** (2026-12-21; Michelle: "let's add the candlestick patterns to the text-only cards"). `patternSVG`
+  draws each from its own rule in the chart's candles: the candle it is played on (NOW), the doji that may come between (MAY PAUSE), and the
+  candle that pays, ringed in gold (PAYS). These are also the textbook shapes: pole, flag, breakout; long red, star, long green. On the card in
+  hand, enlarged, and in the binder's pocket. Seen in headless Chrome at hand size and enlarged; the binder pocket was not looked at.
+- **The pattern cards' faces, drawn in the set's frame** (2026-12-21; Michelle, of the text cards with their diagram: "i want to make them look
+  more artful so that they blend in with the other cards… let's try the in-code restyle first"). `pt3-patface.js` (a new file, set into the
+  table by `pt3-build.js` at `/*__PATFACE__*/`) draws each of the five a face on a canvas when the table opens: RcanaCard3's frame, coin, ON PLAY
+  pill, parchment rule, plate, RL80 Blackletter name, gloss and seal, and in the window the pattern as faceted candles over a far skyline of
+  candles, the paying one haloed and alight, with NOW / MAY PAUSE / PAYS beneath. It is set as `FACES[key].face` with `drawn: true`, so the hand,
+  binder and bell show it as any printed face; enlarged, it is the picture alone (no live card). A stand-in, not printed art: a painted
+  `face3.webp` found by the build takes its place. The flavor lines are drafts, and the collector line reads "MXM: 93" to 97 with no "/92".
+  The text card and its diagram remain as the fallback for the moment before the faces are drawn. Seen in headless Chrome with the set's fonts
+  (Spectral excepted): the five faces, at hand size and enlarged. Not seen: in a hand during play, in the binder, on a phone, or in Safari.
+- **The way out of a Calamity is always shown** (2026-12-21; Michelle, in scandal with her Play spent on Sacred Heart: "i am advised to pay $30M
+  to clear it, but i can't see how to do this"). The Clear button stood only while clearing was legal; with the Play used, or under $30M, there
+  was no sign of it. `clearWay` / `clearButton`: your own Calamity always carries "Clear · $30M", at the Trader's seat and on its band above the
+  portfolio (where "Until cleared." was), and on its tag in Liabilities. When it cannot be pressed it is dimmed and says why ("Your Play is
+  spent: next turn.", "You have $20M.", "On your turn, as your Play."), and pressing it says so in full. Seen in headless Chrome, with a Scandal
+  set on the desk by hand: open, and with the Play spent. Not seen: under $30M, the Liabilities tag, a phone.
+- **The game record is taken out** (2026-12-21, the same day; Michelle: "i've been winning fairly regularly now, we can remove the win/loss
+  tracker"). `trackGame`, the line on the closing bell and its copy buttons are gone. Games already recorded stay in that browser's
+  `localStorage` under `rcana.pt3.track`, unread.
+- **The drawn faces in "All cards in Mater ex Machina"** (2026-12-21; Michelle's screenshot: the five still as text cards there). The gallery
+  is built as the page opens, before the faces are drawn; `patFaces` now rebuilds it once they are. Checked in headless Chrome: 93 cards, the
+  five with their faces, no errors.

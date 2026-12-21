@@ -98,7 +98,7 @@ Object.assign(PT3.bot, { speed: false, arms: false, draws: 2, opens: 8, prays: t
 // it buys it (`fastSell`). Vulnerability: Quantum Hack costs it $75M (trinity.js). 16,000 games: the Traders win 49.7% against it, each 47.3-51.6%
 // (eight cards and no apparitions: 53.6%; the same rules as everyone with no ability: 53.8%). Its Synergy with Tech Stock was "sells the same
 // turn", which the ability now covers: Tech Stock costs it $20M less instead.
-Object.assign(PT3.bot, { opens: 5, unseen: false, fastSell: true, abilityName: 'High-Frequency Trading', companion: { card: 'tech', short: 'Tech Stock costs $20M less', kind: 'cost', off: 2, text: 'costs $20M less to buy' }, text: 'You may sell an Asset on the turn you buy it' });
+Object.assign(PT3.bot, { opens: 5, unseen: false, fastSell: true, abilityName: 'High-Frequency Trading', companion: { card: 'tech', short: 'Tech Stock costs $20M less', kind: 'cost', off: 2, text: 'costs $20M less to buy' }, text: 'You may sell an Asset on the turn you buy it. A long shot still waits a turn' });
 // THE TRAITS ARE OUT (2026-12-08; rules.traits, and the note at VULNERABILITY in trinity.js). What a Trader's traits did that was theirs
 // alone is written into their ability: Marisol LOOKS at three cards when she draws for her turn (`looks`; it was her Insight 4), and what
 // she does not take goes to the bottom. VIRGIL IS A CARD, no longer a Trader: "Knock one Calamity off your table", a Remedy at $10M.
@@ -191,7 +191,8 @@ export const RECIPES = {
     // often as Devotion and the decks' split does not move (PLAYTEST3.md, "five new lines for cards"). The second copy holds the place
     // of a second card with a candle (Day of the Dead, if it is made).
     // DAY OF THE DEAD (the same evening) is made, and has that place: one of each.
-    ['lostsoul', 1], ['muertos', 1]],
+    ['lostsoul', 1], ['muertos', 1],
+    ['bullflag', 2], ['bearflag', 2], ['morningstar', 2], ['eveningstar', 2], ['doji', 2]], // THE PATTERN CARDS (2026-12-20, on trial): two of each since that night (one of each: a player played 1.3 a game and often met none in a short one; with two, 2.2, and length, the first player's share and the Traders' spread do not move)
 };
 // THE GENERAL SHUFFLE (2026-11-20, a third mode for testing): no starter decks. Every card in the set, one
 // copy each. When every player's recipe is 'shuffle' the Game deals it that way (Game.general): any Trader may
@@ -368,6 +369,9 @@ export const TRADE = { min: 50 };
 // go to sell an Asset the d8 is rolled: the face adds to or takes from its price ($M, `flat`). That is the offer. Take it, or hold:
 // the Asset stays, and (`shop`) the turn's sale is not spent, so you may ask about another Asset; one offer an Asset a turn.
 // The gamble cards (Meme Coin, Racehorse, Oil Field Claim) keep their own roll. Trials: pt3-trial-selldie.mjs, pt3-trial-offer.mjs.
+// THE CANDLES OF THE REPORTS THAT MOVE NO PRICE (2026-12-20, on trial; see Game.turnCandle): good news is a green candle, bad news a red
+// one. Every other report that moves no price is a doji. A bull or bear report is green or red by its market.
+export const CANDLE_NEWS = { green: ['moneda', 'feast', 'mardigras', 'special'], red: ['fall', 'techwreck', 'moralhazard', 'swan'] };
 export const SELL_OFFER = { flat: [-100, -50, -25, 0, 0, 25, 50, 100], offer: true, shop: true };
 // WHEN YOU SELL IS A DECISION (the rule since 2026-12-03, for Michelle to play: "ok we can try 'any number of sales and leave the die
 // alone'"). With one sale a turn a sale not made was a sale lost, so a player who waited for the better round lost to one who sold at
@@ -430,7 +434,7 @@ export const LAST_PRAYER = { faces: 1, plus: 50 };
 // (rescueOnly: Traders v Octobot 46.9% against 52.5% with cash; asked 0.9 a game; the one who can ask wins 53.2%).
 // reportWitness 'all' (2026-12-16; Michelle, of a Miracle that went to BOT from a report that turned itself): an apparition on the Market Report gives
 // every player a Miracle. null: only the player the round's report was turned for, as before. Trial: pt3-trial-devout.mjs (Traders 51.9%).
-export const RULES = { coffeeBury: true /* 2026-12-19: a Coffee may put the next Market Report at the bottom (pt3-trial-coffee.mjs) */, reportMiracle: false /* 2026-12-18: Our Lady on a Market Report gives the extra action, not a Miracle */, offerMiracle: true /* 2026-12-18: a Miracle may ask the market again */, roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, dailyDice: false /* THE DAY'S DICE (2026-12-19, the Daily Challenge): true gives every turn dice of its own, worked out from the seed and the turn's number, so what a player did in earlier turns does not change what the dice show in this one. Everyone who plays a seed meets the same dice turn by turn. Off, every die comes from the game's one stream, as always. The deal, the Trader and the opening roll are the seed's either way */, limitBonus: 25 /* A LIMIT ORDER FILLS AT $25M OVER THE PRICE (2026-12-19; Michelle: "yes"). At the price itself (0, the card until then) its holder won 48.1%: the fill only undid a poor die, and a poor die can be declined for nothing. At $25M over, 49.0% (pt3-trial-limit.mjs) */, oneCalamity: true /* ONE CALAMITY A TURN (2026-12-19): the four conditions are Bonus plays now (`free` in designs.js), so without this three or four could land on a player in one turn. A fraud counts, and so does one that is turned away. Trial: pt3-trial-calamity.mjs (the attacker's share is the same with the limit as without) */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
+export const RULES = { flipGamble: false /* see Game.quick */, trend: { add: 25, newsMarket: false /* A TREND ON A NEWS CANDLE MOVES PRICES ONLY (2026-12-20, late; Michelle: "probably stop news-candle trend from counting as bull market, although i am uncertain about that one"; true: it is a bull or bear market like any other). See Game.turnCandle, bullMarket */ } /* THE TREND (2026-12-20, ON TRIAL; null: off): a candle the same colour as the one before it moves the market $25M further that round. See Game.turnCandle */, coffeeBury: true /* 2026-12-19: a Coffee may put the next Market Report at the bottom (pt3-trial-coffee.mjs) */, reportMiracle: false /* 2026-12-18: Our Lady on a Market Report gives the extra action, not a Miracle */, offerMiracle: true /* 2026-12-18: a Miracle may ask the market again */, roseLit: 'one' /* THE ROSE'S CANDLE (2026-12-17): see the Rose in play() */, roseTruce: true, coffeeLasts: 2, reportsForAll: true, roseGift: 20 /* $50M until 2026-12-17: now a truce comes with it (roseTruce) */, roseCandles: 2, favorShorts: true, reportWitness: 'all', favor: 'rescue', lastPrayer: LAST_PRAYER, rekindle: REKINDLE, sellRoll: SELL_OFFER, slot: SLOT_TWO /* SLOT_ONCE (three drinks) until 2026-12-14 */ /* drinks that work once, since 2026-12-08; SLOT_COIN: each drink a point of a trait for the game, with traits: true */, purse: 3 /* LOOSE CHANGE: coins for the vending machine, all of them from the start (null: no purse and no limit) */, bar: true, trade: null, recycle: true, disgrace: 'stay', fates: { per: 'round', skip: ['singular'] }, slots: 3, sells: SELLS_ANY, forecast: false /* NOBODY SEES NEXT ROUND (2026-12-15; Michelle: "it seems to me that no one sees it until its turned"; then "hide it with the coffee peek, but only the player who got the coffee sees it"). true from 2026-12-03: it lay face up for everyone. Trial: pt3-trial-forecast.mjs (on 51.6% Traders v Octobot, off 53.0%; whoever alone sees wins 53.7%) */, draws: 2, prayer: PRAYER, liquidity: true, trait3: 'infl', inflOffer: 25, nerveOffer: false, deedCandle: true, buff: BUFF, income: false, rate: 10, goal: 1000, start: 10, crash: 0.25, rugFreezes: false, countAssets: false, finishRound: true, calamityStrikes: true, scandalFuse: false, die: 8, earnedHalo: false, candleHalo: false, giftsAlwaysTaken: false, giftKeen: 1, giftBlind: false, attrs: true, apparitionGift: '' /* a Miracle, and no extra action (2026-12-03); it was 'action+miracle' */, inflCarry: false /* Influence carrying a Calamity past Nerve */, dailyDice: false /* THE DAY'S DICE (2026-12-19, the Daily Challenge): true gives every turn dice of its own, worked out from the seed and the turn's number, so what a player did in earlier turns does not change what the dice show in this one. Everyone who plays a seed meets the same dice turn by turn. Off, every die comes from the game's one stream, as always. The deal, the Trader and the opening roll are the seed's either way */, limitBonus: 25 /* A LIMIT ORDER FILLS AT $25M OVER THE PRICE (2026-12-19; Michelle: "yes"). At the price itself (0, the card until then) its holder won 48.1%: the fill only undid a poor die, and a poor die can be declined for nothing. At $25M over, 49.0% (pt3-trial-limit.mjs) */, oneCalamity: true /* ONE CALAMITY A TURN (2026-12-19): the four conditions are Bonus plays now (`free` in designs.js), so without this three or four could land on a player in one turn. A fraud counts, and so does one that is turned away. Trial: pt3-trial-calamity.mjs (the attacker's share is the same with the limit as without) */, shortFree: true /* THE SHORT takes no action: one a turn, beside the main action (2026-12-03; false: it is the turn's main action, as before) */, oneState: true /* scandal is the only state: no disgrace, no Saving Face */,
   extraAnytime: true /* a free action (The Singular80's) may be taken at any point of the turn, and a pass ends the turn (2026-12-04). false: it comes after the usual three, and a pass among the three only ends the three, as before */,
   marketFrom: 2 /* THE MARKET OPENS IN ROUND 2 (2026-12-04): the first Market Report is turned at the start of this round; before it none is, and the deck's top card waits face up as next round's. 1: a report every round from the first, as before */,
   nerveBack: 'refund' /* A CALAMITY THAT NERVE TURNS AWAY goes back to its owner's hand with what it cost (2026-12-04). true: the card comes back and the money is gone. false: it goes to their discard pile and the money is gone, as it did until then */,
@@ -460,7 +464,7 @@ export class Game {
     this.rng = makeRng(seed); Object.defineProperty(this, 'seed', { value: seed, enumerable: false }); Object.defineProperty(this, 'dice', { value: null, writable: true, enumerable: false }); /* THE DAY'S DICE (rules.dailyDice, diceFor): the seed, kept for them, and the turn's stream. Neither is enumerable, so neither is in a seat's view of an online game (pt3-net.js capture): the seed is every hidden card. pt3-view-test.mjs fails if it gets out */ this.verbose = verbose; this.lines = []; this.rules = { ...RULES, ...rules }; this.winAt = this.rules.goal; this.maxTurns = maxTurns;
     this.fx = {}; this.dealing = true;
     this.players = players.map((cfg, idx) => ({ idx, name: cfg.name, policy: cfg.policy, trader: null, recipe: cfg.deck ? 'custom' : cfg.recipe || 'devotion', deckName: cfg.deckName || null,
-      deck: this.shuffle(cfg.deck ? cfg.deck.filter((k) => byKey[k]).map((k) => ({ ...byKey[k] })) /* A BUILT DECK (DECK_RULES) */ : RECIPES[cfg.recipe || 'devotion'].flatMap(([k, n]) => Array.from({ length: n }, () => ({ ...byKey[k] })))),
+      deck: this.shuffle(cfg.deck ? cfg.deck.filter((k) => byKey[k]).map((k) => ({ ...byKey[k] })) /* A BUILT DECK (DECK_RULES) */ : RECIPES[cfg.recipe || 'devotion'].filter(([k]) => rules.patterns !== false || !(byKey[k] && byKey[k].pattern)) /* rules.patterns false: a game without the pattern cards (the guided First Game, whose deal and recordings are from before them) */.flatMap(([k, n]) => Array.from({ length: n }, () => ({ ...byKey[k] })))),
       hand: [], discard: [], invest: [], seeds: [], standing: [], shorts: [], artifacts: [], location: null, hazards: [], deeds: 0, hailUsed: false, miracles: 0, purse: this.rules.purse ?? null,
       stats: { plays: 0, hires: 0, disgraces: 0, sells: 0, sellCash: 0, sellPros: 0, hazPlayed: 0, hazCleared: 0, remedyRival: 0, candles: 0, hail: 0, hailWon: 0, passes: 0, discards: 0, turns: 0, hazTurns: 0 } }));
     this.general = this.players.length > 1 && this.players.every((p) => p.recipe === 'shuffle'); // THE GENERAL SHUFFLE: every card in the set, any Trader
@@ -473,6 +477,7 @@ export class Game {
       for (const p of this.players) { if (seen.has(p.deck)) continue; seen.add(p.deck); for (let i = p.deck.length - 1; i >= 0; i--) if (fate(p.deck[i])) p.deck.splice(i, 1); } // any still in a deck go to the shared one
       const skip = this.general ? [] : (F.skip || []);
       this.fates = this.shuffle(RECIPES.shuffle.map(([k]) => byKey[k]).filter((d) => d && fate(d) && !skip.includes(d.key)).map((d) => ({ ...d }))); this.fatesGone = []; this.fateNow = null; }
+    this.chart = []; this.streak = 0; // the candles of the reports turned so far (turnCandle)
     if (this.general && !this.shared) { const set = this.players[0].deck; for (const p of this.players) { p.deck = []; p.discard = []; } set.forEach((c, i) => this.players[i % this.players.length].deck.push(c)); } // DEALT INTO A DECK EACH: a card at a time round the table, until the set is out (56 cards: 28 each for two)
     // A STACKED DEAL (2026-12-14), for the guided first game only (pt3-table: GUIDE_GAME.stack). In the General shuffle the cards a lesson
     // needs are rarely where it needs them: the one Blue Chip of 79 cards is in your first hand about one game in eight. `stack.decks[i]`
@@ -562,7 +567,7 @@ export class Game {
   // rule): the exception is The Octobot's Synergy with Tech Stock (or a Trader's fastSell), and the log says so whenever it is used.
   sameTurnWhy(p, a) { if (a.bornTurn !== this.turnNo || !this.quick(p, a)) return ''; const c = this.comp(p, a.key);
     return c && c.fast ? ` (bought this turn: ${p.trader.name}'s Synergy lets ${a.name} be sold the turn it is bought)` : ` (bought this turn: ${p.trader.name} may sell the turn it buys)`; }
-  quick(p, a) { return (!!p.trader && this.abilityOn(p) && !!p.trader.fastSell) || !!(a && (this.comp(p, a.key) || {}).fast) || !!(this.rules.specQuick && a && a.risk === 'speculative'); } // rules.specQuick (trial, 2026-12-17): a Speculative Asset may be sold the turn it is bought // or The Octobot's companion, its Tech Stock
+  quick(p, a) { return (!!p.trader && this.abilityOn(p) && !!p.trader.fastSell && !(a && a.gamble && !this.rules.flipGamble) /* A LONG SHOT WAITS A TURN (2026-12-20; Michelle: "it seems like the bot can make too large a gain in one turn, for example, buying racehorse and selling it same round for over $300M"; rules.flipGamble true: as before). Racehorse, Oil Field Claim and Meme Coin sit a round in The Octobot's portfolio like anyone's, where they can be shorted, pulled or wrecked. Trial: pt3-trial-flip.mjs (it wins 49% either way; same-turn sales of $200M or more go from 0.51 to 0.34 a game) */) || !!(a && (this.comp(p, a.key) || {}).fast) || !!(this.rules.specQuick && a && a.risk === 'speculative'); } // rules.specQuick (trial, 2026-12-17): a Speculative Asset may be sold the turn it is bought // or The Octobot's companion, its Tech Stock
   handLimit(p) { return (p.trader && p.trader.holds) || 7; } // EIGHT ARMS: a card for each
   drawsOf(p) { return Math.max(1, Math.max(this.rules.draws || 1, p.trader && this.abilityOn(p) && p.trader.draws ? p.trader.draws : 1)); }
   mainActions(p) { return (this.accelerated ? 2 : 1) + (this.speedy(p) ? 1 : 0); }
@@ -852,16 +857,20 @@ export class Game {
   }
   // The God Candle: a flat bonus on every Prosperity sale while it burns (was ×2 — a 500 swing in a race to 1,000).
   saleBonus() { return (this.fx.godcandle ? GOD_CANDLE_BONUS : 0) + (this.market || 0); } // what the round adds to (or takes off) every sale
-  saleLabel() { const m = this.market || 0; return (this.fx.godcandle ? ` · GOD CANDLE +${GOD_CANDLE_BONUS}` : '') + (m ? ` · ${m > 0 ? 'BULL MARKET +' : 'BEAR MARKET -'}${Math.abs(m)}` : ''); }
+  // A BULL OR BEAR MARKET comes from a Market Report (and a trend on top of one). A trend made by a news candle alone (this.trendOnly) moves
+  // every Asset's price and is neither: Fine Art still waits, a Short still stands, nothing is liquidated, and no Asset or Trader is spared or favoured.
+  bullMarket() { return this.saleBonus() > 0 && !this.trendOnly; }
+  bearMarket() { return this.saleBonus() < 0 && !this.trendOnly; }
+  saleLabel() { if (this.trendOnly) { const t = this.market || 0; return t ? ` · TREND ${t > 0 ? '+' : '-'}${Math.abs(t)}` : ''; } const m = this.market || 0; return (this.fx.godcandle ? ` · GOD CANDLE +${GOD_CANDLE_BONUS}` : '') + (m ? ` · ${m > 0 ? 'BULL MARKET +' : 'BEAR MARKET -'}${Math.abs(m)}` : ''); }
   // What the round adds for THIS seller and Asset. A bear market RAISES the price of a safe haven (Gold Bar: `haven`) and of
   // everything Garth Gila sells (`bearish` on the Trader), by the amount it lowers everyone else's.
-  bonusIf(p, a, m, candle) { if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (candle ? GOD_CANDLE_BONUS : 0) + m; }
+  bonusIf(p, a, m, candle) { if (this.trendOnly && m === (this.market || 0)) return (candle ? GOD_CANDLE_BONUS : 0) + m; /* a news candle's trend: the same for every Asset and Trader */ if (m < 0 && ((a && a.haven) || (p && p.trader && p.trader.bearish && this.abilityOn(p)))) m = -m; else if (m < 0 && a && a.bearProof) m = 0; /* Real Estate, the Savings Bond: a bear market does not touch them */ { const v = this.rules.vol && a && this.rules.vol[a.key]; if (v != null) m *= v; } /* VOLATILITY (trial, rules.vol: { key: 0 | 2 }): how much of the market an Asset feels */ return (candle ? GOD_CANDLE_BONUS : 0) + m; }
   saleBonusFor(p, a) { return this.bonusIf(p, a, this.market || 0, !!this.fx.godcandle) + (this.rules.candleSale && p ? p.deeds * this.rules.candleSale : 0) + this.hypeBonus(p, a); }
   // EUGENE'S NEW SPECTACLE (trial, 2026-12-18; Michelle: cash is the only score, so his unsold Assets can no longer count on paper; "how about the
   // speculative and growth assets sell for double?"). `hype` on his design: { mult, risks } sells those kinds for mult times their price;
   // { flat } adds $M to every sale; { per } adds $M for each other Asset still held. In good standing only, as The Spectacle was.
   hypeBonus(p, a) { const t = p && p.trader, h = t && t.hype; if (!h || !this.abilityOn(p) || (t.credNow != null && t.credNow < t.cred)) return 0;
-    if (h.bull && !(this.saleBonus() > 0)) return 0; const kind = (h.risks || ['growth', 'speculative']).includes(ASSET_RISK[a.key]);
+    if (h.bull && !this.bullMarket()) return 0; const kind = (h.risks || ['growth', 'speculative']).includes(ASSET_RISK[a.key]);
     if (h.mult) return kind ? Math.round((h.mult - 1) * this.prosOf(a)) : 0; // double the TARGET (the number at the card's top right); the bull market's own $50M is added once, as for everyone (doubling it too: 58% against The Octobot)
     if (h.kindFlat) return kind ? h.kindFlat : 0; if (h.flat) return h.flat; if (h.per) return h.per * p.invest.filter((x) => x !== a).length; return 0; } // CANDLES WORTH MORE (trial, rules.candleSale, $M a lit candle on each sale)
   // NEXT ROUND, for this seller and Asset (2026-12-03): what the Market Report lying face up would add or take, as far as it can be
@@ -1018,6 +1027,9 @@ export class Game {
           if (!on) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
           c.on = on.a; c.onPlayer = on.q; c.bornTurn = this.turnNo; on.a.shortBy = p.idx; c.pays = c.short + ((this.comp(p, c.key) || {}).more || 0); /* Garth Gila's companion: his Shorts pay more */ p.shorts.push(c); p.stats.shorts = (p.stats.shorts || 0) + 1; p.shortTurn = this.turnNo;
           this.log(`${p.name} plays ${c.name} on ${on.q.name}'s ${on.a.name}`); break; }
+        if (c.pattern) { // A PATTERN CARD (2026-12-20, on trial): a bet on the candles to come. It takes no action, and waits in the portfolio (settleBets)
+          if (!this.patternOpen(c)) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
+          c.born = this.fateCount || 0; c.bornTurn = this.turnNo; p.seeds.push(c); p.betTurn = this.turnNo; p.stats.bets = (p.stats.bets || 0) + 1; this.log(`${p.name} plays ${c.name}: ${c.pattern.want === 'move' ? 'a green or red candle next' : `a ${c.pattern.want === 'G' ? 'green' : 'red'} candle within ${c.pattern.within} reports`} pays $${c.pays}M`); break; }
         if (c.lights) { // LOST SOUL (2026-12-03): a candle, or two for whoever is behind in cash. It takes no action (noAction, takeTurn).
           const n = this.candlesFrom(p, c, cost * this.rules.rate); if (!n) { p.liq += cost; p.hand.push(c); p.stats.plays--; return false; }
           const dead = c.lights === 'dead', stat = dead ? 'deadDays' : 'lostSouls'; // DAY OF THE DEAD is the same play: its candles are counted from the discard pile
@@ -1202,7 +1214,7 @@ export class Game {
     return ok;
   }
   async sellAsset(p, a, wantPros) {
-    if (this.hasHaz(p, 'rug')) return false; if (a.bornTurn === this.turnNo && !this.quick(p, a)) return false; if (this.isCold(p, a)) return false; if (a.bullOnly && !(this.saleBonus() > 0)) return false; // FINE ART: a bull market only
+    if (this.hasHaz(p, 'rug')) return false; if (a.bornTurn === this.turnNo && !this.quick(p, a)) return false; if (this.isCold(p, a)) return false; if (a.bullOnly && !this.bullMarket()) return false; // FINE ART: a bull market only
     const base = this.prosOf(a), diamond = this.diamondOf(a);
     // THE OFFER (trial, rules.sellRoll.offer): the die is the market's offer for this Asset, this turn. The seller sees the price and
     // takes it, or holds: the Asset stays, and the turn's sale is spent. `twice`: a Trader with that much Logos rolls two and keeps the better.
@@ -1220,16 +1232,18 @@ export class Game {
       const price = quote(o).price;
       if (!filled && !a._full && p.policy.takeOffer && !(await p.policy.takeOffer(this, p, a, quote(o)))) { p.stats.offersHeld = (p.stats.offersHeld || 0) + 1; a.heldTurn = this.turnNo; this.log(`${p.name} is offered $${price}M for ${a.name} (the die shows ${o.r}) and keeps it${this.sameTurnWhy(p, a)}`); return false; }
       a.offer = o; }
-    p.invest.splice(p.invest.indexOf(a), 1); p.stats.sells++; a.soldAt = { turn: this.turnNo, bull: this.saleBonus() > 0 }; // The Short reads how it was sold
+    p.invest.splice(p.invest.indexOf(a), 1); p.stats.sells++; a.soldAt = { turn: this.turnNo, bull: this.bullMarket() }; // The Short reads how it was sold
     // SAINT'S SKULL: its holder takes a cut of each sale (`cut`, in old coins); of a rival's only, or of their own too (`cutAll`).
     for (const q of this.players) { const sk = q.artifacts.find((x) => x.key === 'skull'); if (sk && (q !== p || sk.cutAll)) { const n = sk.cut ?? 1; this.collect(q, n); q.stats.skullCut = (q.stats.skullCut || 0) + n * this.rules.rate; this.log(`${q.name} holds the SAINT’S SKULL: +${this.m(n)} from ${q === p ? 'their own' : p.name + "'s"} sale`); } }
     if (wantPros && a.gamble) {
       let roll = this.roll(); p.stats.sellPros++;
-      const need = this.gambleNeed(p, a);
-      if (roll < need && await this.miracle(p, { kind: 'gamble', name: a.name, roll })) roll = this.roll();
-      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}${this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } }
-      else if (a.bust) { p.discard.push(a); this.bank(p, a.bust, `${a.name} — the die shows ${roll}: it runs dry`); }
-      else { p.discard.push(a); this.log(`${p.name} sells ${a.name}… the die shows ${roll}: it goes to zero`); }
+      const need = this.gambleNeed(p, a), rolls = [roll], cash0 = p.cash, prize = Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond);
+      // THE ROLL IS SHOWN (2026-12-21; Michelle: "When i rolled to sell the racehorse, nothing appears to happen other than my cash total change. There's no visible die roll or announcement of results"): hooks.onGamble, once the money has moved, with every roll, what was needed and what it paid
+      const shown = async (won) => { await this.hooks?.onGamble?.(p, { key: a.key, name: a.name, rolls, need, won, prize, bust: a.bust || 0, paid: p.cash - cash0 }); };
+      if (roll < need && await this.miracle(p, { kind: 'gamble', name: a.name, roll })) { roll = this.roll(); rolls.push(roll); }
+      if (roll >= need) { const ok = this.bank(p, Math.max(0, a.pros + this.saleBonusFor(p, a) + diamond), `${a.name} — the die shows ${roll}: IT ${a.gambleOn ? 'GUSHES' : 'MOONS'}${this.saleLabel()}${this.hypeBonus(p, a) > 0 ? ' — THE SPECTACLE: double its target' : ''}`); if (!ok) { p.invest.push(a); p.stats.sells--; p.stats.sellPros--; return false; } await shown(true); }
+      else if (a.bust) { p.discard.push(a); this.bank(p, a.bust, `${a.name} — the die shows ${roll}: it runs dry`); await shown(false); }
+      else { p.discard.push(a); this.log(`${p.name} sells ${a.name}… the die shows ${roll}: it goes to zero`); await shown(false); }
       this.recycle(p, a); await this.mapDraw(p);
       return true;
     }
@@ -1455,6 +1469,7 @@ export class Game {
       if (c.type === 'trader' && this.cultBound(p)) continue; // CULT OF PERSONAL80: no other Trader may take the seat
       if (c.type === 'asset' || c.type === 'artifact' || c.type === 'location' || c.type === 'trader') A.push({ t: 'play', c });
       else if (c.short) { if (this.shortable(p).length && !(this.rules.shortFree && p.shortTurn === this.turnNo)) A.push({ t: 'play', c }); } // THE SHORT needs a rival's Asset within reach; one a turn when it takes no action
+      else if (c.pattern) { if (this.patternOpen(c) && p.betTurn !== this.turnNo) A.push({ t: 'play', c }); } // A PATTERN CARD: on the candle it names, while that report is the round's; one a turn
       else if (c.lights) { if (this.candlesFrom(p, c) > 0 && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // LOST SOUL: while it would light a candle; one a turn
       else if (c.audit) { if (this.rivals(p).some((r) => r.hand.length > 0) && !(p.freeTurn && p.freeTurn[c.key] === this.turnNo)) A.push({ t: 'play', c }); } // THE AUDIT: a rival must hold a card to look at; one a turn
       else if (c.type === 'event' && c.played) { if (c.limit) continue; /* Limit Order is played on an offer, not as an action */ if (c.standing && p.standing.some((x) => x.key === c.key)) continue; /* already in effect */ if (this.hasHaz(p, 'scam')) continue; if (!c.choice) { if (c.bearProof || c.bloom || !(this.hasHaz(p, 'bear') && this.eventPayout(p, c) > 75)) A.push({ t: 'play', c }); } else { A.push({ t: 'play', c, choice: { cash: true } }); if (!(this.hasHaz(p, 'bear') && c.pros > 75)) A.push({ t: 'play', c, choice: {} }); } }
@@ -1464,7 +1479,7 @@ export class Game {
       else if (c.type === 'grace') { const absolves = c.key === 'confession' && this.hasHaz(p, 'infierno'); /* the one Grace The Inferno cannot stop */ if (this.soulless(p) || (this.hasHaz(p, 'infierno') && !absolves)) continue; if (c.key === 'fountain') { if (!p.hailUsed) A.push({ t: 'play', c }); } else if (p.deeds < 3 || absolves) { if (c.key === 'rose') { if (this.rules.roseLit || !this.rules.roseGift || p.cash >= this.rules.roseGift) for (const r of this.rivals(p)) A.push({ t: 'play', c, choice: { target: r } }); } else A.push({ t: 'play', c }); } }
     }
     for (const a of p.invest) if (a.uncork && !this.isCold(p, a) && p.deeds < 3 && !this.soulless(p)) A.push({ t: 'uncork', a });
-    for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !(this.saleBonus() > 0)) || a.waits /* PURGATORY holds it */) continue;
+    for (const a of p.invest) { if (this.hasHaz(p, 'rug') || (a.bornTurn === this.turnNo && !this.quick(p, a)) || this.isCold(p, a) || (a.bullOnly && !this.bullMarket()) || a.waits /* PURGATORY holds it */) continue;
       if (a.heldTurn === this.turnNo && this.rules.sellRoll && this.rules.sellRoll.shop) continue; // an offer already turned down this turn (`shop`: holding does not spend the sale; each Asset gets one offer a turn)
       if (a.gamble) A.push({ t: 'sell', a, pros: false }); if (a.bearProof || !(this.hasHaz(p, 'bear') && this.saleValue(a) > 75)) A.push({ t: 'sell', a, pros: true }); }
     if (this.rules.earnedHalo && p.trader && (this.rules.deedCandle ? this.canDeed(p) : !p.trader.earned)) { if (this.rules.giftBlind) { if (p.hand.length) A.push({ t: 'gift', c: null }); } else for (const c of p.hand) if (c.type !== 'hazard' && c.type !== 'asset' && !(c.type === 'event' && c.played)) A.push({ t: 'gift', c }); /* nor an Opportunity (Seed Round, The Short, The Inheritance, The Ponzi...): 2026-12-01 */ /* an Asset is not given away (2026-11-28): sell it to your rival in a trade */ }
@@ -1559,7 +1574,7 @@ export class Game {
     if (p.location && p.location.alms && this.rivals(p).every((r) => p.cash < r.cash)) { this.collect(p, p.location.alms); p.stats.alms = (p.stats.alms || 0) + 1; this.log(`${p.location.name} looks after its own — ${p.name} is behind, and collects ${this.m(p.location.alms)}`); }
     // THE NATIVITY was a Location that gained a figure here each turn. Since 2026-12-03 it is a planted Event (p.seeds, `candle`): below.
     // SEED ROUND: a planted Event blooms after its rounds; a Bear Market holds the harvest until it is cleared.
-    for (const sd of [...p.seeds]) { if (this.turnNo - sd.bornTurn < (sd.bloom ?? sd.trust)) continue;
+    for (const sd of [...p.seeds]) { if (sd.pattern) continue; /* a pattern card waits on the candles, not on the rounds (settleBets) */ if (this.turnNo - sd.bornTurn < (sd.bloom ?? sd.trust)) continue;
       if (sd.candle && !sd.lit) { sd.lit = true; this.log(`midnight at ${sd.name.toUpperCase()} — the Niño arrives for ${p.name}`); await this.lightCandle(p, sd.name); if (this.over) { if (this.hooks && this.hooks.render) await this.hooks.render(); return; } } // THE NATIVITY: a candle, then the money
       const ok = this.bank(p, this.eventPayout(p, sd), (sd.candle ? `${sd.name}: the Niño arrives` : `${sd.name} IN BLOOM`) + (p.artifacts.some((a) => a.key === 'geometry') ? ' · SACRED GEOMETRY +25' : ''));
       if (ok) { p.seeds.splice(p.seeds.indexOf(sd), 1); p.discard.push(sd); } else this.log(`${p.name}'s ${sd.name} is in bloom, but the BEAR MARKET holds the harvest`);
@@ -1647,6 +1662,27 @@ export class Game {
   // Who goes first: the players in their seats, unless exactly one of them opened as a Trader with `first` (The Octobot).
   // Becoming that Trader later changes nothing.
   seatOrder() { const fast = this.players.filter((q) => q.trader && q.trader.first); if (fast.length !== 1 || fast[0] === this.players[0]) return [...this.players]; const i = this.players.indexOf(fast[0]); this.log(`${fast[0].trader.name} is quicker: ${fast[0].name} takes the first turn`); return [...this.players.slice(i), ...this.players.slice(0, i)]; }
+  // A CANDLE ON EVERY MARKET REPORT, AND THE TREND (2026-12-20, ON TRIAL; Michelle, of the chart shown on the table: "i really like the
+  // chart graphic that builds but it didn't seem to have an effect on the game", then "build it in so we can determine whether to keep
+  // it"). A report's candle is green in a bull market and red in a bear; a report that moves no price is green for good news, red for
+  // bad (CANDLE_NEWS), otherwise a doji. this.chart is the row, oldest first; the colour is stamped on the card too (c.stick) for the table.
+  // TREND (rules.trend: { add }): a green or red candle that follows one of its own colour moves the market `add` $M further that round.
+  // Trial: pt3-trial-trend.mjs (1.7 trends a game; length, the first player's share and the Traders' spread do not move).
+  candleColour(c) { const real = (c.market || 0) || (c.key === 'godcandle' ? GOD_CANDLE_BONUS : 0) || (c.key === 'holyroller' ? this.market || 0 : 0); return real > 0 ? 'G' : real < 0 ? 'R' : CANDLE_NEWS.green.includes(c.key) ? 'G' : CANDLE_NEWS.red.includes(c.key) ? 'R' : 'D'; }
+  turnCandle(c) { const col = this.candleColour(c), last = this.chart.length ? this.chart[this.chart.length - 1].col : null, T = this.rules.trend;
+    this.streak = col === 'D' ? 0 : col === last ? (this.streak || 1) + 1 : 1; let add = 0; this.trendOnly = false;
+    if (T && T.add && this.streak >= 2) { add = T.add * (col === 'G' ? 1 : -1); const was = this.market || 0; this.market = was + add; this.trendOnly = !was && !this.fx.godcandle && T.newsMarket === false;
+      this.log(`A TREND — ${this.streak} ${col === 'G' ? 'green' : 'red'} candles in a row: every Asset's price is $${Math.abs(add)}M ${add > 0 ? 'higher' : 'lower'} this round${was ? ' still' : ''}${this.trendOnly ? ` (prices only: not a ${add > 0 ? 'bull' : 'bear'} market)` : ''}`); if (this.market < 0 && !(was < 0) && !this.trendOnly) this.bearHits(); }
+    c.stick = col; this.chart.push({ round: this.turnNo, key: c.key, name: c.name, col, m: (this.market || 0) + (this.fx.godcandle ? GOD_CANDLE_BONUS : 0), trend: add, run: this.streak }); if (this.fateNow) this.fateNow.trend = add;
+    this.settleBets(col); }
+  // THE PATTERN CARDS (designs.js: `pattern`), settled as each candle turns. A bet waits among its player's planted cards (p.seeds).
+  patternOpen(c) { const now = this.chart.length ? this.chart[this.chart.length - 1] : null; return !!now && !!this.fateNow && this.fateNow.card && this.fateNow.card.key === now.key && now.col === c.pattern.when; }
+  settleBets(col) { const say = { G: 'green', R: 'red', D: 'a doji' };
+    for (const p of this.players) for (const b of p.seeds.filter((x) => x.pattern)) { const P = b.pattern, age = (this.fateCount || 0) - b.born; let out = null;
+      if (col === P.want || (P.want === 'move' && col !== 'D')) { out = 'paid'; this.collect(p, b.pays / this.rules.rate); p.stats.betsPaid = (p.stats.betsPaid || 0) + 1; this.log(`${b.name.toUpperCase()} pays: the candle is ${say[col]}, and ${p.name} collects $${b.pays}M`); }
+      else if (P.stop && col === P.stop) { out = 'stopped'; this.log(`${p.name}'s ${b.name} is lost: the candle is ${say[col]}`); }
+      else if (age >= P.within) { out = 'ran out'; this.log(`${p.name}'s ${b.name} runs out: no ${P.want === 'move' ? 'green or red' : say[P.want]} candle in time`); }
+      if (out) { p.seeds.splice(p.seeds.indexOf(b), 1); p.discard.push(b); (this.betsSettled ||= []).push({ idx: p.idx, key: b.key, name: b.name, out, pays: b.pays, round: this.turnNo }); } } }
   // THE FATES: turn the top card of the shared deck for player d, and let it happen to the table.
   async flipFate(d) { await this.flipFate0(d); this.settleShorts(); }
   async flipFate0(d) {
@@ -1661,6 +1697,7 @@ export class Game {
     this.sale = c.sale || 0; this.saleRate = c.saleRate || 0; if (this.sale) this.log(`SPECIAL OFFER: every Asset costs ${this.m(this.sale)} less to buy this round`); if (this.saleRate) this.log(`SPECIAL OFFER: every Asset is ${Math.round(this.saleRate * 100)}% off this round`); // a sale lasts the round, like a market
     if (this.rules.reportWitness === 'all') { for (const q of this.players) this.witness(q, c, true); } else this.witness(d, c, true); await this.event(d, c); // OUR LADY APPEARS TO EVERYONE (2026-12-16): an apparition on the Market Report is witnessed by every player
     await this.reportTurned(c); // a vulnerability among the Market Reports
+    this.turnCandle(c); // its candle, a trend if it makes one, and the pattern cards waiting on it (2026-12-20, on trial)
     if (this.hooks && this.hooks.render) await this.hooks.render();
   }
   async openingPrayer() {
@@ -1867,7 +1904,10 @@ export class GreedyBot {
       if (a.c.candle && wait && left >= wait && p.deeds < 3 && !p.hailUsed && !g.soulless(p)) s += 20; // The Nativity: the candle it lights is worth about a third of a Grace played now
       if (a.c.standing) s = left >= 3 ? 45 - spend : 0; // Back to the 80s: one more card to choose from at every draw, if there are draws left to make
     }
-    if (a.t === 'play' && a.c.short) s = 0.6 * a.c.short * R * 0.8 - spend; // THE SHORT: it pays about half the time (PLAYTEST3.md)
+    if (a.t === 'play' && a.c.short) s = 0.6 * a.c.short * R * 0.8 - spend;
+    if (a.t === 'play' && a.c.pattern) { const P = a.c.pattern, n = g.foresees(p) && g.nextFate(); let sure = null; // A PATTERN CARD: its odds (designs.js), or what a Coffee shows of the next candle
+      if (n && n.key !== 'holyroller') { const nc = g.candleColour(n); if (nc === P.want || (P.want === 'move' && nc !== 'D')) sure = true; else if (nc === P.stop || P.within === 1) sure = false; }
+      s = sure === true ? a.c.pays - spend : sure === false || g.roundsLeft() < 2 ? -1 : P.odds * a.c.pays * 0.8 - spend; } // THE SHORT: it pays about half the time (PLAYTEST3.md)
     // LOST SOUL takes no action, so it is played first in the turn (just under a coin for the machine) or held. Held while it would light
     // one candle and could light two (ahead in cash, room on the shrine, rounds to go), unless a candle would end a scandal now.
     if (a.t === 'play' && a.c.lights) { const n = g.candlesFrom(p, a.c), scandal = !!p.trader && p.trader.credNow != null && p.trader.credNow < p.trader.cred && !g.hasHaz(p, 'escandalo');
@@ -1906,7 +1946,7 @@ export class GreedyBot {
     if (a.t === 'play' && a.c.type === 'hazard' && a.c.hit) { const t = a.choice.target; const take = a.c.key === 'rug' ? g.prosOf(g.exposed(t)[g.exposed(t).length - 1]) * 0.7 : a.c.steal ? Math.min(a.c.steal, t.cash) * 2 : Math.min(a.c.loss || 0, t.cash);
       s = take * (1 - (t.trader ? nerveOn(t) / g.rules.die : 0)) * 0.7 - spend; }
     if (a.t === 'play' && a.c.key === 'rug') { const hot = g.exposed(a.choice.target), x = hot[hot.length - 1], mine = x && p.shorts.find((c) => c.on === x); if (mine) s += mine.short * R; } // short it, then pull the rug
-    if (a.t === 'sell' && a.a.shortBy != null && s < 9000 && !(g.saleBonus() > 0)) s -= 60; // a shorted Asset: selling outside a bull market pays the rival
+    if (a.t === 'sell' && a.a.shortBy != null && s < 9000 && !g.bullMarket()) s -= 60; // a shorted Asset: selling outside a bull market pays the rival
     const inGood = p.trader && (p.trader.credNow == null || p.trader.credNow >= p.trader.cred);
     const haloWorth = g.rules.deedCandle ? (g.rules.earnedHalo ? g.haloWorth(p) : 0) : g.rules.earnedHalo && inGood && !p.trader.earned && left >= 3 ? R * (left - 1) * (g.rules.income ? 0.75 : 0.25) : 0; // what an earned halo will pay (or, with deedCandle, what the candle is worth)
     if (a.t === 'play' && a.c.type === 'remedy') { const mine = a.choice.target === p; s = (mine ? 80 : 8 + (haloWorth ? haloWorth - 30 : 0)) - spend; }

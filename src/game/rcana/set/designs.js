@@ -110,6 +110,16 @@ export const DESIGNS = [
   // each Calamity in its player's discard pile (`lights: 'dead'`): the frauds they have played, and the Calamities of theirs that were
   // turned away or have been cleared. One still sitting on a rival is not in the pile.
   D('muertos', 'Day of the Dead', 'event', 1, { played: true, free: true, lights: 'dead', text: 'Bonus play: light a candle for each Calamity in your discard pile' }),
+  // THE PATTERN CARDS (2026-12-20, ON TRIAL; Michelle: "build it in so we can determine whether to keep it in the game"). Every Market
+  // Report carries a candle (pt3-sim.js: CANDLE_NEWS, turnCandle), and these five are bets on the colour of the candles to come. A Bonus
+  // play, made on the candle named in `when` (G green, R red, D a doji). It waits with its player (in the portfolio, locked, like a Seed
+  // Round) and pays `pays` $M when a candle of the colour in `want` turns ('move': any green or red). It is lost if the colour in `stop`
+  // turns first, or `within` reports pass. `odds`: how often it pays, for the bots (pt3-trial-trend.mjs). No faces yet: unprinted.
+  D('bullflag', 'Bull Flag', 'event', 2, { played: true, free: true, pays: 125, pattern: { when: 'G', want: 'G', stop: 'R', within: 2, odds: 0.5 }, text: 'Bonus play, on a green candle: if another green candle turns within the next two Market Reports, before a red one, collect $125M' }),
+  D('bearflag', 'Bear Flag', 'event', 2, { played: true, free: true, pays: 150, pattern: { when: 'R', want: 'R', stop: 'G', within: 2, odds: 0.4 }, text: 'Bonus play, on a red candle: if another red candle turns within the next two Market Reports, before a green one, collect $150M' }),
+  D('morningstar', 'Morning Star', 'event', 2, { played: true, free: true, pays: 125, pattern: { when: 'R', want: 'G', stop: 'R', within: 2, odds: 0.54 }, text: 'Bonus play, on a red candle: if a green candle turns within the next two Market Reports, before another red one, collect $125M' }),
+  D('eveningstar', 'Evening Star', 'event', 2, { played: true, free: true, pays: 150, pattern: { when: 'G', want: 'R', stop: 'G', within: 2, odds: 0.41 }, text: 'Bonus play, on a green candle: if a red candle turns within the next two Market Reports, before another green one, collect $150M' }),
+  D('doji', 'Doji', 'event', 2, { played: true, free: true, pays: 75, pattern: { when: 'D', want: 'move', stop: null, within: 1, odds: 0.78 }, text: 'Bonus play, on a doji: if the next Market Report’s candle is green or red, collect $75M' }),
   // THE AUDIT (back in the set on 2026-12-03, as an Opportunity; it was a Relic until 2026-11-21, kept on file below). Devotion's look
   // at the rival's hand: it takes no action (`free`), opens the hand to its player, and one Calamity found there is discarded (`audit`),
   // to its owner's own discard pile. In the trial it had to take no action and be cheap to be played at all.
@@ -483,6 +493,12 @@ export const ASSET_RISK = {
 // A TRADER'S HANDLE (2026-12-17): printed under the name where an Asset prints what it means (DEFINE). Keyed by face id.
 export const HANDLE = { "the-celebrity": "@k80trades" };
 export const DEFINE = {
+  // the pattern cards (2026-12-20, on trial), by design key until they have faces
+  bullflag: 'a short pause in a rising market, after which traders expect it to go on rising',
+  bearflag: 'a short pause in a falling market, after which traders expect it to go on falling',
+  morningstar: 'a fall, a pause, then a rise: traders read it as the market turning up',
+  eveningstar: 'a rise, a pause, then a fall: traders read it as the market turning down',
+  doji: 'a candle with no body: the price ended where it began, and the market is undecided',
   'nativity-scene': 'the Niño is the Christ child, laid in the manger at midnight', // 2026-12-17 (Michelle: "what does that mean?")
   'el-toro': 'a stretch when prices keep rising',
   'el-oso': 'a stretch when prices keep falling',

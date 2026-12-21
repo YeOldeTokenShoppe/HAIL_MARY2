@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server';
 import { listStatues } from '@/lib/statuePatronage';
-import { STATUE_PRICE_USD } from '@/lib/statues';
+import { STATUE_PRICE_USD, STATUE_CATALOG } from '@/lib/statues';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,7 @@ export async function GET() {
   try {
     const statues = await listStatues();
     return NextResponse.json(
-      { priceUsd: STATUE_PRICE_USD, statues },
+      { priceUsd: STATUE_PRICE_USD, statues, catalog: STATUE_CATALOG },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch (error) {

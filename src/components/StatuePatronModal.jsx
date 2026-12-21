@@ -13,15 +13,18 @@ import React, { useState, useEffect } from 'react';
 import { useUser, SignInButton } from '@clerk/nextjs';
 import {
   getStatueSlot,
+  STATUE_CATALOG,
   STATUE_PRICE_USD,
   PATRON_NAME_MAX,
   PATRON_DEDICATION_MAX,
 } from '@/lib/statues';
 
-const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
+const StatuePatronModal = ({ slotId, manage = false, onClose, onChanged }) => {
   const { isSignedIn, isLoaded } = useUser();
   const [name, setName] = useState('');
   const [dedication, setDedication] = useState('');
+  // Catalog statue for the niche; '' = keep the one that is there.
+  const [design, setDesign] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   // manage mode: the patron's current entry (null while loading, false if
@@ -34,6 +37,7 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
     if (!slotId) return;
     setName('');
     setDedication('');
+    setDesign('');
     setError(null);
     setBusy(false);
     setMine(null);
@@ -50,6 +54,7 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
           // Start from the change they already asked for, if any.
           setName((entry.pendingEdit ? entry.pendingEdit.patronName : entry.patronName) || '');
           setDedication((entry.pendingEdit ? entry.pendingEdit.dedication : entry.dedication) || '');
+          setDesign(entry.design || '');
         }
       })
       .catch(() => { if (!cancelled) setMine(false); });
@@ -75,6 +80,7 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
           slotId: slot.id,
           patronName: trimmedName,
           ...(trimmedDedication ? { dedication: trimmedDedication } : {}),
+          ...(design ? { design } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -105,13 +111,16 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
           slotId: slot.id,
           patronName: trimmedName,
           dedication: dedication.trim().slice(0, PATRON_DEDICATION_MAX),
+          ...(STATUE_CATALOG.length ? { design: design || null } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || 'Could not save that right now.');
-      setSaved(data.review === 'none'
-        ? 'That is what your statue already says.'
-        : 'Sent for review. Your statue updates once the change is approved.');
+      const textNote = data.review === 'none'
+        ? (data.designChanged ? '' : 'Nothing to change: that is what your statue already says.')
+        : 'Your wording was sent for review and updates once approved.';
+      setSaved([data.designChanged ? 'Your statue has been changed.' : '', textNote].filter(Boolean).join(' '));
+      if (data.designChanged && onChanged) onChanged();
     } catch (err) {
       setError(err.message || 'Could not save that right now.');
     } finally {
@@ -137,9 +146,65 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
     }
   };
 
+  // Statue picker: the niche's original plus the catalog. Hidden while the
+  // catalog is empty.
+  const picker = STATUE_CATALOG.length > 0 && (
+    <div className="spm-picker">
+      <span className="spm-picker-label" id="spm-design-label">Statue</span>
+      <div className="spm-designs" role="group" aria-labelledby="spm-design-label">
+        {[{ id: '', name: 'Original' }, ...STATUE_CATALOG].map((d) => (
+          <button
+            key={d.id || 'original'}
+            type="button"
+            className="spm-design"
+            aria-pressed={design === d.id}
+            onClick={() => { setDesign(d.id); setSaved(null); }}
+            disabled={busy}
+          >
+            {d.thumb
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={d.thumb} alt="" loading="lazy" />
+              : <span className="spm-design-blank" aria-hidden="true">{d.id ? d.name.charAt(0) : '✦'}</span>}
+            <span className="spm-design-name">{d.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
       <style jsx>{`
+        /* :global because the picker's JSX is built outside this tree */
+        :global(.spm-designs) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        :global(.spm-design) {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 6px;
+          border-radius: 12px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(0, 0, 0, 0.25);
+          color: rgba(255, 255, 255, 0.8);
+          font: inherit;
+          font-size: 12px;
+          cursor: pointer;
+        }
+        :global(.spm-design[aria-pressed='true']) { border-color: #ffe93d; box-shadow: 0 0 0 2px rgba(255, 233, 61, 0.25); color: #ffe93d; }
+        :global(.spm-design:focus-visible) { outline: 2px solid #ffe93d; outline-offset: 2px; }
+        :global(.spm-design:disabled) { opacity: 0.6; cursor: not-allowed; }
+        :global(.spm-design img), :global(.spm-design-blank) {
+          width: 100%;
+          aspect-ratio: 2 / 3; /* statues are tall */
+          border-radius: 8px;
+          object-fit: contain;
+          background: rgba(255, 255, 255, 0.06);
+        }
+        :global(.spm-design-blank) { display: flex; align-items: center; justify-content: center; font-size: 22px; color: rgba(255, 233, 61, 0.7); }
+        :global(.spm-design-name) { text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+        :global(.spm-picker-label) { display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.8); font-size: 13px; font-weight: 600; }
+        :global(.spm-picker) { margin-top: 14px; }
         .spm-ghost {
           display: block;
           width: 100%;
@@ -347,11 +412,13 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
                 />
               </div>
 
+              {picker}
+
               {error && <div className="spm-error" role="alert">{error}</div>}
               {saved && <div className="spm-ok" role="status">{saved}</div>}
 
               <button type="button" className="spm-primary" onClick={handleSaveEdit} disabled={busy || !name.trim()}>
-                {busy ? 'Working…' : 'Send change for review'}
+                {busy ? 'Working…' : 'Save changes'}
               </button>
               <button type="button" className="spm-ghost" onClick={handlePortal} disabled={busy}>
                 Billing and cancellation
@@ -399,6 +466,8 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
                 />
               </div>
 
+              {picker}
+
               {error && <div className="spm-error" role="alert">{error}</div>}
 
               <button type="button" className="spm-primary" onClick={handleCheckout} disabled={busy || !name.trim()}>
@@ -409,7 +478,7 @@ const StatuePatronModal = ({ slotId, manage = false, onClose }) => {
 
           <p className="spm-foot">
             {manage
-              ? 'Changes are reviewed before they appear. Billing and cancellation open Stripe’s secure page; if you cancel, your name stays until the paid year ends.'
+              ? 'Wording changes are reviewed before they appear. Billing and cancellation open Stripe’s secure page; if you cancel, your name stays until the paid year ends.'
               : 'Names are reviewed before they appear on the statue. Paid by card through Stripe and renewed each year until cancelled; you can cancel any time from your statue. A sponsorship of the site, not a charitable donation.'}
           </p>
         </div>
