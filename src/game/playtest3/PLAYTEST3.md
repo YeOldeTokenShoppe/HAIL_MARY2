@@ -3560,3 +3560,13 @@ copy button's clipboard write was not tried.
 - **The drawn faces in "All cards in Mater ex Machina"** (2026-12-21; Michelle's screenshot: the five still as text cards there). The gallery
   is built as the page opens, before the faces are drawn; `patFaces` now rebuilds it once they are. Checked in headless Chrome: 93 cards, the
   five with their faces, no errors.
+- **The enlarged card's flip on a tablet** (2026-12-21; Michelle: "it flashes backside, frontside, and then settles on the backside"). Not in the
+  table: the flip is `src/components/RcanaFlipCard.jsx`, on the live card in the lightbox's iframe. One tap makes one turn there, so the flash
+  is taken to be the front's layers being re-made mid-turn: it stopped being interactive (perspective, will-change, the device's tilt) on the
+  frame the turn began. Now it changes 680ms later, once the turn is over, and takes no pointer while turned. NOT reproduced and NOT verified:
+  no tablet here; the file parses. If it still flashes, the next thing to know is the tablet and browser.
+- **The flip on an iPad, second pass** (2026-12-21; Michelle: "i tested on chrome on the ipad via the local server and it still occurs"; Chrome
+  on an iPad is WebKit). `RcanaFlipCard.jsx`: the turn is now a keyframe animation with both ends written out (`data-turn`, set once the card
+  has first been turned), and each face is switched with `visibility` when the card is edge-on (271ms of 620ms), so the far side is not drawn
+  before then whatever backface-visibility does. The first pass (the front staying live through the turn) is kept. Checked in desktop Chrome
+  on the component's own CSS: the angle runs 0 to 180 and back, and the faces change places mid-turn, three turns running. NOT seen on an iPad.

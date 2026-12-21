@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import RcanaCard from "./RcanaCard";
 import { RCANA_CARD_BACK } from "../game/rcana/cardFace.js";
 
@@ -53,6 +53,24 @@ export default function RcanaFlipCard({
     onFlip?.(next);
   }, [flipped, controlled, onFlip]);
 
+  // THE FRONT KEEPS ITS SHAPE WHILE THE CARD TURNS (2026-12-21; Michelle, on a tablet: "it flashes backside, frontside, and then settles on the
+  // backside"). The front used to stop being interactive on the very frame the turn began, and an interactive RcanaCard3 has its own perspective,
+  // a rotated, will-change inner plane and (on a tablet) the device's tilt; dropping all of that at once re-made the face's layers under a
+  // flipper already in motion, and a touch browser showed the wrong side for a frame or two while it did. Now the front changes only once the
+  // turn is over (the flipper's 620ms, and a little), in either direction; it takes no pointer while turned, so it still does not lean unseen.
+  const [frontLive, setFrontLive] = useState(!flipped);
+  useEffect(() => { const t = setTimeout(() => setFrontLive(!flipped), 680); return () => clearTimeout(t); }, [flipped]);
+
+  // THE TURN, MADE SAFE FOR WEBKIT (2026-12-21; still flashing back, front, back in Chrome on an iPad, which is WebKit). Two things, since
+  // which of two faults it is cannot be told from here. (1) The turn is a keyframe animation with both ends written out, not a transition: a
+  // transition whose layer is re-made as it starts can show its end value for a frame (the back) before it runs from the start (the front).
+  // (2) Which face shows is no longer left to backface-visibility alone: each face is switched with `visibility` at the moment the card is
+  // edge-on (271ms into the 620ms, where this easing passes 90 degrees), so the far side cannot show early or leak through.
+  // `turn` is unset until the card has first been turned, so a card that opens on either side simply stands there.
+  const stoodAt = useRef(flipped), hasTurned = useRef(false);
+  if (flipped !== stoodAt.current) hasTurned.current = true;
+  const turn = hasTurned.current ? (flipped ? "back" : "front") : undefined;
+
   const backRef = useRef(null);
   const foilMask = backFoil === true ? RCANA_BACK_GOLD_MASK : backFoil || null;
   const lean = (e) => {
@@ -88,6 +106,7 @@ export default function RcanaFlipCard({
       <div
         className="rcf-flipper"
         data-flipped={flipped || undefined}
+        data-turn={turn}
         data-clickable={flipOnClick || undefined}
         role={flipOnClick ? "button" : undefined}
         tabIndex={flipOnClick ? 0 : undefined}
@@ -96,9 +115,9 @@ export default function RcanaFlipCard({
         onClick={flipOnClick ? toggle : undefined}
         onKeyDown={onKeyDown}
       >
-        <div className="rcf-face rcf-face--front" aria-hidden={flipped || undefined}>
-          {/* A turned card is not tilting under a pointer nobody can see it follow. */}
-          <Front {...cardProps} interactive={interactive && !flipped} />
+        <div className="rcf-face rcf-face--front" aria-hidden={flipped || undefined} style={flipped ? { pointerEvents: "none" } : undefined}>
+          {/* A turned card is not tilting under a pointer nobody can see it follow: it takes no pointer once turned, and stops being live when the turn is done. */}
+          <Front {...cardProps} interactive={interactive && frontLive} />
         </div>
         <div
           ref={backRef}
@@ -140,6 +159,18 @@ const RCF_STYLES = `
   outline: none;
 }
 .rcf-flipper[data-flipped] { transform: rotateY(180deg); }
+/* Once it has been turned, each turn is an animation with both ends given (see THE TURN, above). */
+.rcf-flipper[data-turn] { transition: none; }
+.rcf-flipper[data-turn="back"] { animation: rcf-to-back 620ms cubic-bezier(.55,.05,.3,1) both; }
+.rcf-flipper[data-turn="front"] { animation: rcf-to-front 620ms cubic-bezier(.55,.05,.3,1) both; }
+@keyframes rcf-to-back { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes rcf-to-front { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+/* The face away from you is not drawn at all; the two change places when the card is edge-on. */
+.rcf-face--back { visibility: hidden; }
+.rcf-flipper[data-flipped] .rcf-face--back { visibility: visible; }
+.rcf-flipper[data-flipped] .rcf-face--front { visibility: hidden; }
+.rcf-flipper[data-turn] .rcf-face { transition: visibility 0s linear 271ms; }
+.rcf-flipper[data-turn] .rcf-face--back[data-foil] { transition: transform var(--ease, 500ms) ease-out, visibility 0s linear 271ms; }
 .rcf-flipper[data-clickable] { cursor: pointer; }
 .rcf-flipper:focus-visible {
   box-shadow: 0 0 0 2px rgba(241, 215, 122, .7);
@@ -201,5 +232,7 @@ const RCF_STYLES = `
 }
 @media (prefers-reduced-motion: reduce) {
   .rcf-flipper { transition: none; }
+  .rcf-flipper[data-turn] { animation-duration: 1ms; }
+  .rcf-flipper[data-turn] .rcf-face, .rcf-flipper[data-turn] .rcf-face--back[data-foil] { transition-delay: 0s; }
 }
 `;
