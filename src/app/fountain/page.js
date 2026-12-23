@@ -353,11 +353,12 @@ export default function FountainPage() {
     }
   }, []);
 
-  // Loading timeout fallback (increased to 10 seconds for model loading)
+  // Loading timeout fallback. Longer than the iframe's own 30 second limit for the model, so the
+  // loader never lifts on a half-built scene (it used to show the water before the fountain).
   useEffect(() => {
     loadingTimeoutRef.current = setTimeout(() => {
       setIsLoading(false);
-    }, 10000);
+    }, 35000);
     return () => {
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
@@ -890,12 +891,12 @@ export default function FountainPage() {
         title="Take a snapshot"
         style={{
           position: "fixed",
-          // Mobile: bottom-left — shutter-button territory, under the thumb
-          // (site navigation is the in-scene signs, no corner menu). Desktop:
-          // still tucked under the music player (48px tall, anchored at
+          // Mobile: top-right, which is free there (the music player is desktop-only),
+          // leaving the bottom edge to the coin pocket and the button bar. Desktop:
+          // tucked under the music player (48px tall, anchored at
           // top:1rem) with an 8px gap.
           ...(isMobileView
-            ? { bottom: "calc(1rem + env(safe-area-inset-bottom))", left: "1rem" }
+            ? { top: "calc(1rem + env(safe-area-inset-top, 0px))", right: "1rem" }
             : { top: "calc(var(--fountain-edge) + env(safe-area-inset-top, 0px) + var(--fountain-control) + var(--fountain-gap))", right: "var(--fountain-edge)" }),
           width: isMobileView ? "44px" : "var(--fountain-control)",
           height: isMobileView ? "44px" : "var(--fountain-control)",

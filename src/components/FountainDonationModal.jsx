@@ -312,26 +312,33 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           box-sizing: border-box;
           color: rgba(255, 255, 255, 0.92);
           font: 500 16.5px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
-          text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
+          text-shadow: 0 1px 2px rgba(24, 4, 48, 0.95), 0 0 4px rgba(24, 4, 48, 0.7), 0 0 10px rgba(24, 4, 48, 0.8);
           text-align: left;
           border-radius: 18px;
         }
         .fdm-card p { text-align: inherit; margin: 0; }
+        /* On the frame, not in the scrolling card, so it is always in reach. Same as .cg-close in public/fountain.html */
         .fdm-close {
           position: absolute;
-          top: 10px;
-          right: 10px;
-          width: 30px;
-          height: 30px;
+          z-index: 2;
+          top: 8px;
+          right: 8px;
+          width: 40px;
+          height: 40px;
+          display: grid;
+          place-items: center;
+          padding: 0;
+          border: 1.5px solid rgba(255, 246, 232, 0.55);
           border-radius: 50%;
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          background: rgba(0, 0, 0, 0.25);
-          color: rgba(255, 255, 255, 0.8);
-          font-size: 15px;
-          line-height: 1;
+          background: rgba(24, 4, 48, 0.55);
+          color: #fff6e8;
           cursor: pointer;
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
+          transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .fdm-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .fdm-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+        .fdm-close:hover, .fdm-close:active { background: rgba(24, 4, 48, 0.85); border-color: #fff6e8; }
         .fdm-coin {
           position: absolute;
           z-index: 1;
@@ -411,7 +418,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
         .fdm-gold { color: #ffe14d; }
         .fdm-sky { color: #a5e3ff; }
         .fdm-rose { color: #ffb3e6; }
-        .fdm-label small { margin-left: 4px; color: rgba(255, 255, 255, 0.92); font: 500 15px/1 'Crimson Pro', Georgia, 'Times New Roman', serif; text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75); }
+        .fdm-label small { margin-left: 4px; color: rgba(255, 255, 255, 0.92); font: 500 15px/1 'Crimson Pro', Georgia, 'Times New Roman', serif; text-shadow: 0 1px 2px rgba(24, 4, 48, 0.95), 0 0 4px rgba(24, 4, 48, 0.7), 0 0 10px rgba(24, 4, 48, 0.8); }
         /* The amount field is the one big element: a wide gold-rimmed well with
            the currency choice living inside it. */
         .fdm-amount {
@@ -630,7 +637,10 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
       `}</style>
 
       <div className="fdm-backdrop" onClick={onClose}>
-        <div className="fdm-frame rainbow-frame">
+        <div className="fdm-frame rainbow-frame" role="dialog" aria-modal="true" aria-labelledby="fdm-title">
+        <button type="button" className="fdm-close" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
         <button
           type="button"
           className="fdm-coin"
@@ -641,13 +651,8 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
         </button>
         <div
           className="fdm-card"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="fdm-title"
           onClick={(e) => e.stopPropagation()}
         >
-          <button type="button" className="fdm-close" onClick={onClose} aria-label="Close">✕</button>
-
           <h2 id="fdm-title" className="fdm-title">Toss a coin</h2>
           <p className="fdm-sub">A golden coin for the fountain.</p>
 

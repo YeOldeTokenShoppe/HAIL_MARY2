@@ -213,7 +213,8 @@
 			--rf-speed: 6s;
 			--rf-glow: 0.6;
 			--rf-tint: 0.06; /* THE KNOB: strength of the violet. 0 = clear glass, 0.9 = nearly solid */
-			--rf-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
+			--glass-white: rgba(255, 255, 255, 0.12); /* milkiness of the glass. Higher is whiter, but the white text fades into it */
+			--rf-fill: linear-gradient(var(--glass-white), var(--glass-white)), linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
 			--rf-frost: blur(16px) saturate(150%) brightness(0.72); /* brightness keeps white text readable over bright clouds */
 			--rf-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.1); /* drop shadow + glass edge */
 			--rf-purple: oklch(60% 0.37 294.7);
@@ -313,6 +314,29 @@
 			45% { transform: translateY(-46px) rotateX(620deg); }
 			to { transform: translateY(0) rotateX(1080deg); }
 		}
+		/* Same as .fdm-close in src/components/FountainDonationModal.jsx */
+		#info .cg-close {
+			position: absolute;
+			z-index: 2;
+			top: 8px;
+			right: 8px;
+			width: 40px;
+			height: 40px;
+			display: grid;
+			place-items: center;
+			padding: 0;
+			border: 1.5px solid rgba(255, 246, 232, 0.55);
+			border-radius: 50%;
+			background: rgba(24, 4, 48, 0.55);
+			color: #fff6e8;
+			cursor: pointer;
+			touch-action: manipulation;
+			-webkit-tap-highlight-color: transparent;
+			transition: background 0.15s ease, border-color 0.15s ease;
+		}
+		#info .cg-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+		#info .cg-close:hover, #info .cg-close:active { background: rgba(24, 4, 48, 0.85); border-color: #fff6e8; }
+		#info .cg-close:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
 		#info .cg-title {
 			margin: 28px 0 14px;
 			font: 700 46px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
@@ -354,7 +378,7 @@
 			margin: 0;
 			color: #fff;
 			font: 500 16.5px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
-			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
+			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.95), 0 0 4px rgba(24, 4, 48, 0.7), 0 0 10px rgba(24, 4, 48, 0.8);
 			text-align: left !important; /* a phone rule centres everything in .info-box */
 			text-wrap: pretty;
 		}
@@ -386,7 +410,7 @@
 			text-align: center;
 			color: #fff;
 			font: 500 17px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
-			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
+			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.95), 0 0 4px rgba(24, 4, 48, 0.7), 0 0 10px rgba(24, 4, 48, 0.8);
 			animation: gold-note-in 0.35s ease-out both;
 		}
 		.gold-note strong {
@@ -430,6 +454,67 @@
 		}
 		@keyframes gold-countdown { to { transform: scaleX(0); } }
 		@media (prefers-reduced-motion: reduce) { .gold-note { animation: none; } }
+
+		/* Today's blessing: the card's other face (#info[data-view]), and the sealed-letter button beside the coin */
+		#info .cg-guide { display: contents; } /* its children lay out in .info-content, so .cg-steps can still scroll */
+		#info .cg-blessing { display: none; text-align: center; }
+		#info[data-view="blessing"] .cg-guide,
+		#info[data-view="blessing"] .coin-cam-btn:not(.cg-swap) { display: none; }
+		#info[data-view="blessing"] .cg-blessing { display: block; min-height: 0; overflow-y: auto; }
+		#info .cg-for {
+			margin: 30px 0 10px;
+			color: #fff;
+			font: 500 17px/1.2 'Crimson Pro', Georgia, serif;
+			text-align: center !important;
+			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.95), 0 0 9px rgba(24, 4, 48, 0.8);
+		}
+		#info .cg-line {
+			margin: 0 0 18px;
+			padding: 4px 2px;
+			color: #fff3d6;
+			font: 700 32px/1.14 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+			text-align: center !important;
+			text-wrap: balance;
+			text-shadow: 0 2px 3px rgba(24, 4, 48, 0.85), 0 0 14px rgba(24, 4, 48, 0.6);
+			animation: cg-line-in 1.1s ease-out 0.75s both; /* the coin lands first, then she speaks */
+		}
+		#info .cg-line::first-letter { color: #ffe14d; font-size: 1.45em; line-height: 0.8; }
+		@keyframes cg-line-in { from { opacity: 0; filter: blur(6px); } }
+		#coinTag {
+			position: fixed;
+			left: 0;
+			top: 0;
+			z-index: 900;
+			--rf-radius: 50%;
+			--rf-width: 2.5px;
+			--rf-glow: 0.4;
+			display: grid;
+			place-items: center;
+			width: 54px;
+			height: 54px;
+			padding: 0;
+			border: 0;
+			cursor: pointer;
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+		}
+		#coinTag:not(.visible) { pointer-events: none; } /* fading out: the tap belongs to the toss */
+		#coinTag.visible { opacity: 1; visibility: visible; transition: opacity 0.5s ease; }
+		#coinTag svg {
+			width: 34px;
+			height: 34px;
+			filter: drop-shadow(0 2px 3px rgba(24, 4, 48, 0.6));
+			animation: coin-tag-nudge 6.5s ease-in-out 2s infinite;
+		}
+		#coinTag:hover svg { animation: none; scale: 1.1; }
+		@keyframes coin-tag-nudge { /* a small shake every so often, like a note asking to be opened */
+			0%, 9%, 100% { rotate: 0deg; }
+			2%, 6% { rotate: -9deg; }
+			4%, 8% { rotate: 7deg; }
+		}
+		#coinTag:focus-visible { outline: 2px solid #ffe93d; outline-offset: 4px; }
+		@media (prefers-reduced-motion: reduce) { #info .cg-line, #coinTag svg { animation: none; } }
 
 		/* "Support the site": pastel shimmer button to match the panel's rainbow rim. A masked
 		   rainbow glow whips round it when the panel opens, on hover and on keyboard focus; touch
@@ -1209,11 +1294,14 @@
 				✨ Instructions ✨
 			</div>
 			<button type="button" class="cg-coin" aria-label="Flip the coin"><img src="/GoldCoin.png" alt="" draggable="false"></button>
+			<button type="button" class="cg-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 			<!-- Content -->
 			<div class="info-content" style="
 				color: rgba(255, 255, 255, 0.95);
 				text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 			">
+				<div class="cg-blessing" aria-live="polite"><p class="cg-for"></p><p class="cg-line"></p></div>
+				<div class="cg-guide">
 				<h2 class="cg-title">Coin Guide</h2>
 				<dl class="cg-steps">
 					<dt class="cg-take">Take</dt>
@@ -1225,6 +1313,7 @@
 					<dt class="cg-seek">Seek</dt>
 					<dd>Tap a sparkling coin to see who gave it. You might find a surprise or two.</dd>
 				</dl>
+				</div>
 				<!-- <section class="info-section">
 					<strong class="info-section-title">Verify Wallets (Base)</strong>
 					<div class="wallet-links" aria-label="Wallet verification links">
@@ -2343,6 +2432,7 @@
 			// which would NOT align with Rapier's Y-axis cylinder collider.
 			const rapierCoinGeo = new THREE.CylinderGeometry(RAPIER_COIN_RADIUS, RAPIER_COIN_RADIUS, COIN_THICKNESS, 32);
 			let RAPIER = null, rapierWorld = null, rapierReady = false, rapierCollidersBuilt = false;
+			let waterHeld = false; // the water waits, unseen, for the model (see animate)
 			let fountainModelReady = false; // set true only AFTER the model is scaled/positioned + added to the scene
 			let rapierEvents = null;        // collision-event queue → plink SFX on dry impacts
 			const rapierGrassColliders = new Set(); // grass collider handles → soft rustle SFX, not a plink
@@ -2401,11 +2491,15 @@
 				if (!parts.length) return;
 				const fixed = rapierWorld.createRigidBody(RAPIER.RigidBodyDesc.fixed());
 				let built = 0, tris = 0;
-				const v = new THREE.Vector3();
+				const v = new THREE.Vector3(), box = new THREE.Box3();
+				const COIN_REACH = 60; // no coin can land further out than this: skip far dunes, mountains and clouds
 				for (const mesh of parts) {
 					const geo = mesh.geometry, pos = geo.attributes.position;
 					if (!pos) continue;
 					mesh.updateWorldMatrix(true, false);
+					if (!geo.boundingBox) geo.computeBoundingBox();
+					box.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld);
+					if (box.distanceToPoint(v.set(0, 0, 0)) > COIN_REACH) continue;
 					const verts = new Float32Array(pos.count * 3);
 					for (let i = 0; i < pos.count; i++) {
 						v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
@@ -3552,7 +3646,7 @@ const mark = goldLanded.marker;
 			let infoHubParticles = null; // subtle gold-ember shader emitter rising off the coin
 			let infoHubBeam = null;      // conic volumetric light shaft up from the coin's rim
 			let infoHubHalo = null;      // camera-facing beacon glow + expanding ping rings (distance visibility)
-			let rainbowBeam = null;      // EXPERIMENT (/fountain?rainbow): prism-style rainbow beam out of goldCoin1
+			let rainbowBeam = null;      // prism-style rainbow beam out of goldCoin1
 			let infoHubRingsMuting = false; // once the coin's been clicked, fade the halo's ping rings out (persisted in localStorage)
 			// Second model coin (goldCoin2): a glowing, tappable coin that fires the coin-stream
 			// shower (goldCoin1 opens the info panel; this one rains coins from the hands).
@@ -3686,6 +3780,34 @@ const mark = goldLanded.marker;
 			// (Was the flat frontal { 0, 1, 4.4 } looking at the origin.)
 			window.introCamEnd    = { x: -2.77, y: 0.53, z: 4.79 };
 			window.introCamLookAt = { x: -0.33, y: 0.53, z: -0.07 };
+			// Phones held upright get their own resting view: further back and a little higher, so Our Lady,
+			// the coin and its rainbow all fit a tall frame, with the basin clear of the buttons below.
+			// It fits itself to the screen's shape. Tune live: change window.phoneView, then fitHomeView(), goHomeView().
+			window.phoneView = {
+				from: { x: -0.36, z: 1 },     // side the camera stands on (x/z direction from the look-at point)
+				look: { x: 0.2, z: 0 },       // what sits mid-frame, left to right
+				width: 3.35,                  // world units that must fit across the screen (up = further away)
+				eyeY: 1.0,                    // camera height
+				clear: 122,                   // px kept free under the basin for the button bar and the coin pocket
+			};
+			const signsAsButtons = window.matchMedia('(max-width: 600px)'); // the sign post becomes buttons here
+			const _wideHome = { end: window.introCamEnd, look: window.introCamLookAt };
+			function fitHomeView() {
+				const W = window.innerWidth, H = window.innerHeight, aspect = W / H;
+				if (!signsAsButtons.matches || aspect > 0.8) {
+					window.introCamEnd = _wideHome.end;
+					window.introCamLookAt = _wideHome.look;
+					return;
+				}
+				const v = window.phoneView, half = Math.tan(THREE.MathUtils.degToRad(45 / 2));
+				const dist = v.width / (2 * half * aspect), n = Math.hypot(v.from.x, v.from.z);
+				// Tilt so the front step of the basin (y -0.95, ~1.9 out from the centre) lands `clear` px above the edge.
+				const down = Math.atan((v.eyeY + 0.95) / (dist - 1.9)) - Math.atan(half * (1 - 2 * v.clear / H));
+				window.introCamEnd = { x: v.look.x + v.from.x / n * dist, y: v.eyeY, z: v.look.z + v.from.z / n * dist };
+				window.introCamLookAt = { x: v.look.x, y: v.eyeY - Math.tan(down) * dist, z: v.look.z };
+			}
+			window.fitHomeView = fitHomeView;
+			fitHomeView();
 			window.introOrbitEnabled = false; // master switch for the post-intro auto-orbit (attract mode) — off: camera stays where the fly-in / user leaves it
 			window.introOrbitIdleMs = 10000;  // resume the slow auto-orbit after this many ms of no interaction
 			window.introOrbitSpeed = 1.0;     // target auto-orbit speed (~60s/rev); the resume eases up to this
@@ -4449,15 +4571,15 @@ const mark = goldLanded.marker;
 				
 				// Target positions for the camera animation (matching the default setup)
 				const startPos = { x: 0, y: 0, z: 18 };
-				const endPos = window.introCamEnd;        // resting camera pose (tunable, see window.introCamEnd)
 				const startLookAt = { x: 0, y: 3, z: 0 };
-				const endLookAt = window.introCamLookAt;  // resting look-at target
 				
 				// Animation duration in milliseconds
 				const duration = 4000;
 				const startTime = Date.now();
 				
 				function animateCamera() {
+					// Read every frame: a phone's toolbar can change the screen's height mid-flight.
+					const endPos = window.introCamEnd, endLookAt = window.introCamLookAt;
 					const elapsed = Date.now() - startTime;
 					const progress = Math.min(elapsed / duration, 1);
 					
@@ -5791,7 +5913,9 @@ const mark = goldLanded.marker;
 				
 				loader.load(
 					// Resource URL - REPLACE WITH YOUR FILE PATH
-					'/models/mission4.glb',
+					// Models are cached for a year by URL (next.config.mjs): change this date with every re-export,
+					// or returning visitors keep the old model.
+					'/models/mission4.glb?v=20261222',
 					// Called when the resource is loaded
 					function ( gltf ) {
 						clearTimeout(modelLoadTimeout);
@@ -5880,6 +6004,7 @@ const mark = goldLanded.marker;
                 
                 // Store model reference for collision detection
                 window.fountainModel = fountainModel;
+                capTextureSizes(fountainModel, 1024);
 
                 // --- House-party windows ---
                 // Window1-6 light up (emissive) when music plays. Clone each material so the
@@ -6155,10 +6280,11 @@ const mark = goldLanded.marker;
 						// the traverse above, before any of those transforms.)
 						window.__i80?.drape(); // grade the road into the model's own terrain
 						seatOilRigs();
+						mergeGroundForDrawing(fountainModel); // after the road: it draws with the ground's cut material
 						buildInfoHubParticles();
 						buildInfoHubBeam();
 						buildInfoHubHalo();
-						if (new URLSearchParams(window.location.search).has('rainbow')) buildRainbowBeam();
+						buildRainbowBeam(); // dark until there's a blessing or news to announce (updateBlessingCoin)
 
 						// --- Statue + plaque click-to-zoom targets (Statue01..10, Plaque01..10) ---
 						// Tap a statue or its plaque to dolly in on it (shared close-up tween / Back pill /
@@ -6379,8 +6505,10 @@ const mark = goldLanded.marker;
 				setTimeout(() => {
 					if (!hasCheckedModelLoading) {
 						// Force all assets as loaded if still waiting
+						// Not the model: it has its own 30 second limit. Lifting the loader without it showed
+						// the water (made in code, so always ready first) hanging in an empty scene.
 						Object.keys(assetsToLoad).forEach(key => {
-							if (!assetsToLoad[key]) {
+							if (!assetsToLoad[key] && key !== 'fountainModel') {
 								console.warn(`[Fountain] Asset ${key} not loaded, forcing as complete`);
 								assetsToLoad[key] = true;
 							}
@@ -6690,6 +6818,7 @@ const mark = goldLanded.marker;
 						const original = src.userData.uncutMaterial || src.material;
 						roadBed = new THREE.Mesh(bed, original);
 						roadBed.name = 'I80RoadBed';
+						window.__i80.bed = roadBed;
 						roadBed.receiveShadow = true;
 						scene.add(roadBed);
 						const cut = new Map(); // one cut copy per ground material
@@ -6903,7 +7032,7 @@ const mark = goldLanded.marker;
 						depart(board, href) {
 							if (missionSign.departing) return;
 							missionSign.departing = true;
-							board.material.emissiveIntensity = 0.45; // the board lights: "got it"
+							if (board) board.material.emissiveIntensity = 0.45; // the board lights: "got it"
 							renderer.domElement.style.cursor = 'progress';
 							const veil = document.createElement('div');
 							veil.id = 'signDepartVeil';
@@ -6922,7 +7051,7 @@ const mark = goldLanded.marker;
 								missionSign.departing = false;
 								renderer.setAnimationLoop(animate);
 								renderer.domElement.style.cursor = '';
-								board.material.emissiveIntensity = 0;
+								if (board) board.material.emissiveIntensity = 0;
 								veil.remove();
 							}, 5000);
 						},
@@ -6975,7 +7104,7 @@ const mark = goldLanded.marker;
 							const s = missionSign.sign;
 							if (!s || !missionSign.fadeMats.length) return;
 							const { fullDeg, goneDeg, ease } = missionSign.fade;
-							const target = 1 - THREE.MathUtils.smoothstep(missionSign.viewAngle(), fullDeg, goneDeg);
+							const target = signsAsButtons.matches ? 0 : 1 - THREE.MathUtils.smoothstep(missionSign.viewAngle(), fullDeg, goneDeg);
 							const op = missionSign.opacity += (target - missionSign.opacity) * (1 - Math.exp(-ease * dt));
 							const shown = op > 0.01;
 							s.visible = shown;                      // also drops its shadow when gone
@@ -7027,7 +7156,8 @@ const mark = goldLanded.marker;
 					// Bump ?v= on every re-export: /models is served immutable, so browsers keep the old file otherwise.
 					// Use a date stamp, never a counter: a value reused from an earlier session (v=1, v=2…) is
 					// still in the browser cache and serves THAT old export.
-					missionSignLoader.load('/models/mission_sign2.glb?v=20261205a', (gltf) => {
+					// Phones show the boards as buttons (#signBoards), so they never download this 2.9 MB model.
+					const loadMissionSign = () => missionSignLoader.load('/models/mission_sign2.glb?v=20261205a', (gltf) => {
 						gltf.scene.traverse((node) => {
 							if (!node.isMesh) return;
 							// The lettering decals are alpha-blended planes parented to their board.
@@ -7141,6 +7271,9 @@ const mark = goldLanded.marker;
 						// routes (Next does so only in production) — a tap then lands at once.
 						if (window.parent !== window) window.parent.postMessage({ type: 'fountainLinks', hrefs: [...new Set(Object.values(missionSign.links))] }, window.location.origin);
 					}, undefined, (error) => console.warn('[Fountain] mission sign failed to load:', error));
+					if (!signsAsButtons.matches) loadMissionSign();
+					else signsAsButtons.addEventListener('change', loadMissionSign, { once: true }); // turned sideways
+					initSignBoards(missionSign);
 				}
 
 				// No fog - let the ground shader handle the horizon blend
@@ -7333,14 +7466,22 @@ const mark = goldLanded.marker;
 				waterReflector.onBeforeRender = function ( r, s, c, g, m, grp ) {
 					const N = Math.max( 1, Math.round( window.reflectEveryN ?? ( isMobileDevice ? 3 : 1 ) ) );
 					if ( ( _reflectFrame++ % N ) !== 0 ) return;   // skip the mirror render this frame
+					// The mirror looks up from the surface, so the water itself is never in it.
+					// Nor is the desert floor or the road, which lie below it.
+					const hidden = isMobileDevice ? [ waterMesh, window.groundMerged, window.__i80?.road, window.__i80?.bed ].filter( o => o && o.visible ) : [];
+					hidden.forEach( o => { o.visible = false; } );
 					_reflectOBR.call( this, r, s, c, g, m, grp );
+					hidden.forEach( o => { o.visible = true; } );
 				};
 				scene.add( waterReflector );
 			}
 
 			function initWater() {
 
-				const geometry = new THREE.PlaneGeometry( BOUNDS, BOUNDS, WIDTH - 1, WIDTH - 1 );
+				// Phones: a 128 grid. The ripples are still simulated at full WIDTH; at one point per
+				// simulated cell the pool alone was over half the triangles in every frame.
+				const WATER_GRID = isMobileDevice ? 128 : WIDTH - 1;
+				const geometry = new THREE.PlaneGeometry( BOUNDS, BOUNDS, WATER_GRID, WATER_GRID );
 
 				// --- NEW: Load Alpha Mask Texture ---
 				const textureLoader = new THREE.TextureLoader();
@@ -7395,6 +7536,7 @@ const mark = goldLanded.marker;
 					// --- END NEW ---
 				} );
 
+				material.forceSinglePass = isMobileDevice; // see-through + two-sided is otherwise drawn twice
 				waterMesh = new THREE.Mesh( geometry, material );
 				waterMesh.rotation.x = - Math.PI * 0.5;
 				waterMesh.position.y = -0.5; // Lower the water mesh by 0.2 units
@@ -7755,6 +7897,15 @@ const mark = goldLanded.marker;
 
 				renderer.setSize( window.innerWidth, window.innerHeight );
 
+				// Still at the resting view? Then follow it to its new fit (a phone's toolbar sliding away).
+				const _h = window.introCamEnd, atHome = controls && controls.enabled && !camGlide.active
+					&& camera.position.distanceTo( new THREE.Vector3( _h.x, _h.y, _h.z ) ) < 0.02;
+				fitHomeView();
+				if ( atHome && signsAsButtons.matches && window.introCamEnd !== _h ) {
+					camera.position.copy( window.introCamEnd );
+					controls.target.copy( window.introCamLookAt );
+					controls.update();
+				}
 				window.__missionSign?.place(); // keep the sign post at its spot in the frame
 
 			}
@@ -8321,8 +8472,8 @@ const mark = goldLanded.marker;
                 window.infoHubBeam = infoHubBeam;   // live tuning: .material.uniforms.uOpacity/uColor, .scale.y, etc.
             }
 
-            // EXPERIMENT — load /fountain?rainbow. A prism-style rainbow beam out of goldCoin1,
-            // around the gold shaft (tick it off in the panel). Without the flag none of this runs.
+            // The rainbow beam out of goldCoin1: a prism-style shaft that means "there's something here for
+            // you" (see Today's blessing below). /fountain?rainbow keeps it on, with a tuning panel.
             // Shader extracted from pmndrs/examples "nextjs-prism" (MIT, (c) 2024 Poimandres), by
             // @shuding_; spectrum by Alan Zucconi, iridescence by Julia Poo (shadertoy ltKcWh).
             // It is ONE flat wedge that swivels around its own axis to face the camera. That happens in
@@ -8448,6 +8599,7 @@ const mark = goldLanded.marker;
                 scene.add(rainbowBeam);
                 window.rainbowBeam = rainbowBeam;
 
+                if (!RAINBOW_PANEL) return; // the panel, and an always-on beam, only with /fountain?rainbow
                 const gui = new GUI({ title: 'Rainbow beam (?rainbow)' });
                 Object.assign(gui.domElement.style, { position: 'fixed', left: '8px', right: 'auto', top: '8px', zIndex: '10001' });
                 gui.add(R, 'elevation', 0, 90, 1);
@@ -8480,6 +8632,7 @@ const mark = goldLanded.marker;
 
             function updateRainbowBeam() {
                 const R = window.rainbow, u = rainbowBeam.material.uniforms, now = performance.now() / 1000;
+                rainbowBeam.visible = beamLevel + beamFlash > 0.004;
                 const dt = Math.min(now - (rainbowBeam.userData.last ?? now), 0.1); // real time, so it runs the same at 60 and 120 Hz
                 rainbowBeam.userData.last = now;
                 u.uTime.value = (u.uTime.value + dt * R.speed) % 700; // the pattern repeats exactly every 700
@@ -8490,8 +8643,8 @@ const mark = goldLanded.marker;
                 u.uStart.value = R.startWidth * rainbowBeam.userData.coinDia / R.length;
                 u.uEnd.value = R.spread;
                 u.uFade.value = R.fade;
-                u.uIntensity.value = R.intensity;
-                u.uSolid.value = R.solid;
+                u.uIntensity.value = R.intensity * (beamLevel + beamFlash);
+                u.uSolid.value = R.solid * Math.min(1, beamLevel);
                 u.uGlobules.value = R.globules;
                 u.uScatter.value = R.scatter;
                 if (infoHubBeam) infoHubBeam.visible = R.goldShaft;
@@ -8568,6 +8721,7 @@ const mark = goldLanded.marker;
             }
 
             function updateInfoHubCoin(dt) {
+                updateBlessingCoin(dt);
                 if (rainbowBeam) updateRainbowBeam();
                 if (infoHubParticles) infoHubParticles.material.uniforms.uTime.value += dt;
                 if (infoHubBeam) infoHubBeam.material.uniforms.uTime.value += dt;
@@ -8579,11 +8733,282 @@ const mark = goldLanded.marker;
                         if (u.value > 0.0) u.value = Math.max(0.0, u.value - dt * 1.6); // ~0.6s fade
                     }
                 }
-                // Coin holds a STEADY glow now — no pulse/breathing. Its emissiveIntensity
-                // (0.7) + bloom and its base scale (set in buildInfoHubCoin) are left
-                // untouched; the rim embers are the only animated element. (infoHubPulse
-                // is no longer used.)
+                // The coin's glow is steady; its hops and lift are in updateBlessingCoin.
             }
+
+            // === Keep the built-in landscape light enough for phones =======================
+            // All done to the loaded copy, so it carries over to every re-export from Blender.
+
+            // Colour atlases exported at 4096px cost ~90 MB of graphics memory each, for flat swatches.
+            // Anything bigger than `max` is scaled down before it ever reaches the graphics card.
+            function capTextureSizes(root, max) {
+                const done = new Set();
+                root.traverse(n => {
+                    for (const m of n.isMesh ? [].concat(n.material) : []) {
+                        for (const key in m) {
+                            const src = m[key] && m[key].isTexture && m[key].source, img = src && src.data;
+                            if (!img || done.has(src)) continue;
+                            done.add(src);
+                            const w = img.naturalWidth || img.width || 0, h = img.naturalHeight || img.height || 0;
+                            if (Math.max(w, h) <= max) continue;
+                            const k = max / Math.max(w, h), c = document.createElement('canvas');
+                            c.width = Math.round(w * k); c.height = Math.round(h * k);
+                            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                            src.data = c;
+                            m[key].needsUpdate = true;
+                            if (typeof img.close === 'function') img.close(); // free the full-size decode
+                            console.log(`[Fountain] texture ${m[key].name || key}: ${w}px -> ${c.width}px`);
+                        }
+                    }
+                });
+            }
+
+            // The terrain ("Ground") arrives as hundreds of pieces, each drawn on its own, again for the
+            // water's reflection and again for shadows. Draw it as one mesh per material instead. The
+            // pieces stay in the scene, unseen, for everything that measures the ground (road, rigs, taps).
+            function mergeGroundForDrawing(model) {
+                const ground = model.getObjectByName('Ground');
+                if (!ground) return;
+                ground.updateWorldMatrix(true, true);
+                const groups = new Map();
+                ground.traverse(n => {
+                    if (!n.isMesh || n.isSkinnedMesh || n.isInstancedMesh || Array.isArray(n.material) || !n.visible) return;
+                    if (!n.geometry.attributes.normal) return;
+                    if (!groups.has(n.material)) groups.set(n.material, []);
+                    groups.get(n.material).push(n);
+                });
+                const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+                for (const [material, meshes] of groups) {
+                    if (meshes.length < 2) continue;
+                    let nv = 0, ni = 0;
+                    for (const m of meshes) { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+                    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni);
+                    let ov = 0, oi = 0;
+                    for (const m of meshes) {
+                        const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, T = g.attributes.uv, n = P.count;
+                        nm.getNormalMatrix(m.matrixWorld);
+                        for (let i = 0; i < n; i++) {
+                            v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).toArray(pos, (ov + i) * 3);
+                            v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(nor, (ov + i) * 3);
+                            if (T) { uv[(ov + i) * 2] = T.getX(i); uv[(ov + i) * 2 + 1] = T.getY(i); }
+                        }
+                        const count = g.index ? g.index.count : n, flip = m.matrixWorld.determinant() < 0; // mirrored pieces wind the other way
+                        for (let i = 0; i < count; i += 3) for (let c = 0; c < 3; c++) {
+                            const k = i + (flip ? 2 - c : c);
+                            idx[oi++] = ov + (g.index ? g.index.getX(k) : k);
+                        }
+                        ov += n;
+                        m.visible = false;
+                        m.userData.drawnMerged = true;
+                    }
+                    const geo = new THREE.BufferGeometry();
+                    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+                    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+                    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+                    const merged = new THREE.Mesh(geo, material);
+                    merged.name = 'GroundMerged';
+                    merged.receiveShadow = true;  // it catches shadows, but has nothing to cast them on
+                    merged.raycast = () => {};    // the pieces answer for it
+                    scene.add(merged);
+                    if (!window.groundMerged || nv > window.groundMerged.geometry.attributes.position.count) window.groundMerged = merged;
+                    console.log(`[Fountain] ground: ${meshes.length} pieces drawn as 1`);
+                }
+            }
+
+            // === Sign boards as buttons (phones) ==========================================
+            // A docked bar: each square has its board's colours and the emblem from its lettering. They lead wherever
+            // missionSign.links says, so a route is only ever changed in one place.
+            let signBoardsEl = null, signBoardsReady = false;
+            function initSignBoards(missionSign) {
+                signBoardsEl = document.getElementById('signBoards');
+                if (!signBoardsEl) return;
+                const hrefs = [];
+                signBoardsEl.querySelectorAll('a[data-sign]').forEach(a => {
+                    const href = missionSign.links[a.dataset.sign];
+                    if (!href) { a.remove(); return; }
+                    a.href = href;
+                    hrefs.push(href);
+                    a.addEventListener('click', e => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        a.classList.add('going');
+                        setTimeout(() => a.classList.remove('going'), 5000);
+                        missionSign.depart(null, href);
+                    });
+                });
+                ['pointerdown', 'pointerup'].forEach(t => signBoardsEl.addEventListener(t, e => e.stopPropagation())); // never a toss
+                if (signsAsButtons.matches && window.parent !== window) {
+                    window.parent.postMessage({ type: 'fountainLinks', hrefs: [...new Set(hrefs)] }, window.location.origin);
+                }
+            }
+            function updateSignBoards() {
+                if (!signBoardsEl) return;
+                if (!signBoardsReady) signBoardsReady = !!(controls && controls.enabled); // the fly-in is over
+                const info = document.getElementById('info');
+                const show = signBoardsReady && signsAsButtons.matches && !closeupActive && !entranceTrip
+                    && !(info && info.style.display === 'block');
+                if (show !== signBoardsEl.classList.contains('visible')) {
+                    signBoardsEl.classList.toggle('visible', show);
+                    signBoardsEl.inert = !show;
+                }
+            }
+            // === End sign boards ==========================================================
+
+            // === Today's blessing =====================================================
+            // Gives the glowing coin something to offer. While a visitor hasn't had today's blessing
+            // (or an unseen news item), the rainbow beam shines from goldCoin1, the coin hops now and
+            // then, and a tag beside it says what it's for. Tapping gives the blessing and puts the
+            // beam out until tomorrow. The words live in public/fountain-blessings.json.
+            // Preview any time with /fountain?blessing (ignores what's been seen).
+            const BLESSING_KEY = 'rl80_blessing_seen';
+            const BLESSING_PREVIEW = new URLSearchParams(window.location.search).has('blessing');
+            const RAINBOW_PANEL = new URLSearchParams(window.location.search).has('rainbow'); // tuning: beam always on
+            const CALM_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let blessingData = null;           // null until loaded; if it never loads the coin just opens the guide
+            let blessingSeen = {};             // { day, news }
+            let blessingTaken = false;         // had it during this page view (for ?blessing)
+            let coinTagEl = null;
+            let beamLevel = 0, beamFlash = 0, beamLit = false;
+            let coinHover = false, coinLift = 0;
+            const coinHop = { start: 0, next: 0, y: null, quat: null };
+            try { blessingSeen = JSON.parse(localStorage.getItem(BLESSING_KEY) || '{}') || {}; } catch (e) {}
+            fetch('/fountain-blessings.json', { cache: 'no-cache' })
+                .then(r => r.ok ? r.json() : null)
+                .then(d => { if (d && Array.isArray(d.blessings) && d.blessings.length) blessingData = d; })
+                .catch(() => {});
+
+            function blessingDay() {
+                const d = new Date();
+                return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); // the visitor's own day
+            }
+            function unseenNews() {
+                const n = blessingData && blessingData.news;
+                return n && n.id && n.text && (blessingSeen.news !== n.id || BLESSING_PREVIEW) ? n : null;
+            }
+            function blessingWaiting() {
+                if (!blessingData || blessingTaken) return false;
+                return BLESSING_PREVIEW || !!unseenNews() || blessingSeen.day !== blessingDay();
+            }
+            // Fill the card's blessing face, marking it seen when it was waiting. Returns true if it was.
+            function takeBlessing() {
+                if (!blessingData) return false;
+                const waiting = blessingWaiting(), news = waiting ? unseenNews() : null, now = new Date();
+                const days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+                const list = blessingData.blessings, info = document.getElementById('info');
+                info.querySelector('.cg-for').textContent = news ? 'News from the fountain'
+                    : 'A blessing for ' + now.toLocaleDateString('en-US', { weekday: 'long' });
+                info.querySelector('.cg-line').textContent = news ? news.text : list[days % list.length];
+                if (waiting) {
+                    blessingTaken = true;
+                    // News stands in for the blessing on this visit; the day's own blessing still waits for the next.
+                    if (news) blessingSeen.news = news.id; else blessingSeen.day = blessingDay();
+                    try { localStorage.setItem(BLESSING_KEY, JSON.stringify(blessingSeen)); } catch (e) {}
+                    beamFlash = 0.8; // one bright breath, then out (see updateBlessingCoin)
+                }
+                return waiting;
+            }
+            function setInfoView(view) {
+                const info = document.getElementById('info'), swap = info.querySelector('.cg-swap');
+                info.dataset.view = view;
+                if (swap) {
+                    swap.hidden = !blessingData;
+                    swap.textContent = view === 'blessing' ? 'How coins work' : 'Blessing';
+                }
+            }
+            function hitsInfoHub(ndc) {
+                if (!infoHubCoin) return false;
+                raycaster.setFromCamera(ndc, camera);
+                return raycaster.intersectObjects(infoHubHit ? [infoHubCoin, infoHubHit] : [infoHubCoin], false).length > 0;
+            }
+
+            const _tagPos = new THREE.Vector3(), _hopQuat = new THREE.Quaternion(), _hopAxis = new THREE.Vector3(1, 0, 0);
+            function updateBlessingCoin(dt) {
+                if (!infoHubCoin) return;
+                const now = performance.now();
+                const waiting = !!window.handCoinReady && blessingWaiting();
+
+                // Beam: lights with a flash once the opening camera move is done, fades after the tap
+                const lit = waiting || RAINBOW_PANEL;
+                if (lit && !beamLit) beamFlash = Math.max(beamFlash, 1);
+                beamLit = lit;
+                beamLevel += ((lit ? 1 : 0) - beamLevel) * (1 - Math.exp(-dt * (lit ? 3 : 1.6)));
+                beamFlash *= Math.exp(-dt * 2.2);
+
+                // Coin: a hop and a flip every few seconds while it has something to give; lifts under the mouse
+                if (coinHop.y === null) { coinHop.y = infoHubCoin.position.y; coinHop.quat = infoHubCoin.quaternion.clone(); }
+                const size = 0.0763; // the coin's diameter in the model's units
+                if (waiting && !CALM_MOTION) {
+                    if (!coinHop.next) coinHop.next = now + 1800;
+                    if (now > coinHop.next) { coinHop.start = now; coinHop.next = now + 6500; }
+                }
+                let hop = 0, turn = 0;
+                if (coinHop.start) {
+                    const t = (now - coinHop.start) / 900;
+                    if (t >= 1) {
+                        coinHop.start = 0;
+                        if (typeof window.playCoinPlink === 'function') window.playCoinPlink(0.18, infoHubCoin.getWorldPosition(_tagPos)); // silent while sound is off
+                    } else {
+                        hop = 4 * t * (1 - t) * size * 2.4;
+                        turn = Math.PI * 2 * t;
+                    }
+                }
+                coinLift += ((coinHover ? 1 : 0) - coinLift) * (1 - Math.exp(-dt * 9));
+                infoHubCoin.position.y = coinHop.y + hop + coinLift * size * 0.7;
+                infoHubCoin.quaternion.copy(coinHop.quat).premultiply(_hopQuat.setFromAxisAngle(_hopAxis, turn + coinLift * 0.45));
+
+                updateSignBoards();
+                updateCoinTag(waiting);
+            }
+
+            // The sealed letter beside the coin: "there's a message for you". A real button with a spoken
+            // name and a hover tooltip, so the words are there for whoever needs them.
+            const COIN_TAG_SYMBOL = 'heart'; // or 'heart': a flaming sacred heart
+            const COIN_TAG_ICONS = {
+                letter: `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffe14d" stroke-width="1.9" stroke-linecap="round"><path d="M20 2.2v4.6M10.6 4.4l2.1 3.9M29.4 4.4l-2.1 3.9"/></g><rect x="4.5" y="12" width="31" height="22" rx="3" fill="#fff6e3"/><path d="M5.4 32.8 16.6 22.4M34.6 32.8 23.4 22.4" stroke="#d9b98f" stroke-width="1.5" stroke-linecap="round"/><path d="M5.2 13.6 18 24.2a3.2 3.2 0 0 0 4 0L34.8 13.6A3 3 0 0 0 32.5 12h-25a3 3 0 0 0-2.3 1.6z" fill="#ffe3ba" stroke="#d9b98f" stroke-width="1.3" stroke-linejoin="round"/><path d="M20 30.2c-4.3-2.9-6.3-5.1-6.3-7.6a3.3 3.3 0 0 1 6.3-1.5 3.3 3.3 0 0 1 6.3 1.5c0 2.5-2 4.7-6.3 7.6z" fill="#ff2d8e" stroke="#fff6e3" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+                heart: `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffe14d" stroke-width="1.9" stroke-linecap="round"><path d="M4 21.5H1.8M38.2 21.5H36M7.2 11.4 5.4 10M32.8 11.4l1.8-1.4M8.4 31.6l-1.7 1.5M31.6 31.6l1.7 1.5M20 38.6v-1.4"/></g><path d="M20 13.5c-3.4-2.6-3-5.6-.6-8 .2 1.6 1 2.2 1.8 2.6.3-2.4-.4-4.2-1.2-5.9 4.6 2.2 6.4 7.6 0 11.3z" fill="#ffc21f"/><path d="M20 34.4C11.600 28.800 7.600 24.600 7.600 19.700A6.500 6.500 0 0 1 20 16.700a6.500 6.500 0 0 1 12.400 3c0 4.900-4 9.100-12.400 14.700z" fill="#ff2d8e" stroke="#fff6e3" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+            };
+            function updateCoinTag(waiting) {
+                if (!coinTagEl) {
+                    if (!waiting) return;
+                    coinTagEl = document.createElement('button');
+                    coinTagEl.type = 'button';
+                    coinTagEl.id = 'coinTag';
+                    coinTagEl.className = 'rainbow-frame';
+                    coinTagEl.innerHTML = COIN_TAG_ICONS[COIN_TAG_SYMBOL];
+                    coinTagEl.title = unseenNews() ? 'News from the fountain' : 'Receive a blessing';
+                    coinTagEl.setAttribute('aria-label', coinTagEl.title);
+                    ['pointerdown', 'pointerup'].forEach(t => coinTagEl.addEventListener(t, e => e.stopPropagation())); // never a toss
+                    coinTagEl.addEventListener('click', activateInfoHub);
+                    document.body.appendChild(coinTagEl);
+                }
+                const info = document.getElementById('info');
+                let show = waiting && !coinArmed && !goldLanded && !closeupActive && !entranceTrip && !cameraFollowActive
+                    && cameraPhase === 'none' && !(info && info.style.display === 'block');
+                if (show) {
+                    infoHubHalo ? _tagPos.copy(infoHubHalo.position) : infoHubCoin.getWorldPosition(_tagPos);
+                    const far = _tagPos.distanceTo(camera.position);
+                    _tagPos.project(camera);
+                    const W = window.innerWidth, H = window.innerHeight;
+                    const x = (_tagPos.x * 0.5 + 0.5) * W, y = (-_tagPos.y * 0.5 + 0.5) * H;
+                    const inView = _tagPos.z < 1 && far < 25 && x > 0 && x < W && y > 40 && y < H - 60;
+                    const w = coinTagEl.offsetWidth, h = coinTagEl.offsetHeight;
+                    // On a phone the opening view leaves the coin off to the side: the offer waits above the coin
+                    // pocket instead, and a tap there gives the blessing just the same.
+                    const docked = !inView && W <= 768;
+                    show = inView || docked;
+                    if (docked) {
+                        const pocket = document.getElementById('coinPocket'), top = pocket ? pocket.getBoundingClientRect().top : H - 80;
+                        coinTagEl.style.transform = `translate(${((W - w) / 2).toFixed(1)}px, ${(top - h - 18).toFixed(1)}px)`;
+                    } else if (inView) {
+                        const gap = 18 + Math.min(40, 26 / Math.max(far, 0.5));           // clear of the coin's glow
+                        const left = x - gap - w > 10 ? x - gap - w : Math.min(x + gap, W - w - 10); // left of the coin if there's room
+                        coinTagEl.style.transform = `translate(${left.toFixed(1)}px, ${(y - h / 2).toFixed(1)}px)`;
+                    }
+                }
+                coinTagEl.classList.toggle('visible', show);
+            }
+            // === End today's blessing ==================================================
 
             // === Coin-stream bursts (two, one per statue hand) =========================
             // A vanilla port of the React <CoinStream> component, run as TWO emitters so a
@@ -9217,10 +9642,12 @@ const mark = goldLanded.marker;
             // Tap -> open the info hub. Returns true when the coin (or its hit-proxy)
             // was hit so the caller skips the toss.
             function tryClickInfoHub(ndc) {
-                if (!infoHubCoin) return false;
-                raycaster.setFromCamera(ndc, camera);
-                const targets = infoHubHit ? [infoHubCoin, infoHubHit] : [infoHubCoin];
-                if (!raycaster.intersectObjects(targets, false).length) return false;
+                if (!hitsInfoHub(ndc)) return false;
+                activateInfoHub();
+                return true;
+            }
+            // The coin's action, from a tap on it or on its tag.
+            function activateInfoHub() {
                 // On phone/tablet, tapping the coin also switches the ambience ON. Unlike a
                 // toss, a coin tap doesn't otherwise kick the loop on, so do it explicitly —
                 // this runs inside the tap gesture, so iOS honors the audio unlock.
@@ -9235,7 +9662,6 @@ const mark = goldLanded.marker;
                     try { localStorage.setItem('fountainInfoCoinClicked', '1'); } catch (e) {}
                 }
                 openInfoHub();
-                return true;
             }
 
             // Tap goldCoin2 -> fire the coin-stream shower. Returns true when the coin (or its
@@ -9288,6 +9714,11 @@ const mark = goldLanded.marker;
                 const sound = document.getElementById('waterSoundToggle');
                 if (cam) toggles.appendChild(cam);     // moved from the control strip, listeners intact
                 if (sound) toggles.appendChild(sound); // moved from the control strip, listeners intact
+                const swap = document.createElement('button'); // turns the card between the guide and the blessing
+                swap.type = 'button';
+                swap.className = 'coin-cam-btn active cg-swap';
+                swap.addEventListener('click', function () { setInfoView(info.dataset.view === 'blessing' ? 'guide' : 'blessing'); });
+                toggles.appendChild(swap);
                 row.appendChild(toggles);
                 content.appendChild(row);
 
@@ -9296,8 +9727,13 @@ const mark = goldLanded.marker;
                 // it — so the socials would be unreachable. Revisit once the mobile
                 // scroll/close behavior is fixed; the prototype lives in git history.)
 
-                // No close button — clicking outside the panel dismisses it (see the
-                // document click-outside handler), and the glowing coin reopens it.
+                // Closes with its corner button, or a click outside the panel (see the
+                // document click-outside handler). The glowing coin reopens it.
+                const closeBtn = info.querySelector('.cg-close');
+                if (closeBtn) closeBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (info.style.display === 'block' && typeof toggleInstructions === 'function') toggleInstructions();
+                });
                 // The coin on top: tap to flip it, with a clink as it lands.
                 const flipCoin = info.querySelector('.cg-coin');
                 if (flipCoin) flipCoin.addEventListener('click', function () {
@@ -9315,6 +9751,7 @@ const mark = goldLanded.marker;
                 augmentInfoPanel();
                 const info = document.getElementById('info');
                 if (!info) return;
+                if (info.style.display !== 'block') setInfoView(takeBlessing() ? 'blessing' : 'guide'); // first tap of the day: the blessing
                 // The coin tap opens on pointerup; the browser then fires a trailing
                 // click on the canvas that the document "click-outside-to-close"
                 // handler would read as an outside click and shut the panel instantly.
@@ -10267,7 +10704,8 @@ const mark = goldLanded.marker;
                 if (window.fountainModel) {
                     const hits = raycaster.intersectObject(window.fountainModel, true);
                     for (let i = 0; i < hits.length; i++) {
-                        if (!hits[i].object.isMesh || !isVisibleInTree(hits[i].object)) continue;
+                        const o = hits[i].object;
+                        if (!o.isMesh || !(isVisibleInTree(o) || o.userData.drawnMerged)) continue;
                         out.copy(hits[i].point);
                         best = hits[i].distance;
                         break;
@@ -11184,7 +11622,8 @@ const mark = goldLanded.marker;
 				if (event.pointerType === 'mouse') {
                     window.__missionSign?.hover(mousedown ? null : mouseCoords);
                     if (!window.__missionSign?.departing) {
-                        dom.style.cursor = !mousedown && (window.__missionSign?.hovered || hitsEntranceDoor(mouseCoords)) ? 'pointer' : '';
+                        coinHover = !mousedown && !coinArmed && hitsInfoHub(mouseCoords);
+                        dom.style.cursor = !mousedown && (coinHover || window.__missionSign?.hovered || hitsEntranceDoor(mouseCoords)) ? 'pointer' : '';
                     }
                 }
 			}
@@ -12690,6 +13129,15 @@ const mark = goldLanded.marker;
 					}
 				}
 
+				// No water without its fountain: hold it back until the model is in the scene.
+				if (!fountainModelReady) {
+					for (const m of [..._waterMeshes, waterReflector, splashParticleSystem]) if (m) m.visible = false;
+					waterHeld = true;
+				} else if (waterHeld) {
+					for (const m of [..._waterMeshes, splashParticleSystem]) if (m) m.visible = true; // the mirror re-gates itself above
+					waterHeld = false;
+				}
+
 				// Render with bloom
 				if (composer) {
 					composer.render();
@@ -13221,6 +13669,61 @@ const mark = goldLanded.marker;
 		<!-- Coin pocket: the coin's home when it isn't in your hand. Tap it to pick
 		     a coin up (then tap the scene to toss), tap again or press Esc to put it
 		     back, long-press to keep a coin in hand after every toss. -->
+		<!-- Phones: the sign post's boards as a docked button bar (see initSignBoards) -->
+		<nav id="signBoards" aria-label="Around the mission" inert>
+			<a data-sign="Sign_1" href="/" style="--board: #b9b2aa; --ink: #0c3a45"><img src="/images/fountain-boards/sanctuary.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Sanctuary</span></a>
+			<a data-sign="Sign_2" href="/" style="--board: #76282c; --ink: #ffe9c2"><img src="/images/fountain-boards/hail-mary.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Hail Mary</span></a>
+			<a data-sign="Sign_3" href="/" style="--board: #2a466a; --ink: #ffe9c2"><img src="/images/fountain-boards/card-game.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Card Game</span></a>
+			<a data-sign="Sign_4" href="/" style="--board: #e8c99c; --ink: #0c3a45"><img src="/images/fountain-boards/liminal-terminal.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Terminal</span></a>
+		</nav>
+		<style>
+			#signBoards { display: none; }
+			@media (max-width: 600px) {
+				#signBoards {
+					position: fixed;
+					left: 0;
+					right: 0;
+					bottom: 0;
+					z-index: 1400;
+					display: flex;
+					justify-content: center;
+					gap: 8px;
+					padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+					background: rgba(24, 6, 38, 0.82);
+					border-top: 1px solid rgba(255, 233, 194, 0.22);
+					transform: translateY(100%);
+					visibility: hidden;
+					transition: transform 0.35s ease, visibility 0s linear 0.35s;
+				}
+				#signBoards.visible { transform: none; visibility: visible; transition: transform 0.35s ease; }
+				#signBoards a {
+					flex: 0 1 68px;
+					aspect-ratio: 1;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					gap: 3px;
+					border-radius: 9px;
+					background: var(--board);
+					box-shadow: inset 0 0 0 1.5px rgba(255, 233, 194, 0.28), inset 0 -4px 0 rgba(20, 4, 30, 0.22);
+					color: var(--ink);
+					text-decoration: none;
+					touch-action: manipulation;
+					-webkit-tap-highlight-color: transparent;
+					-webkit-touch-callout: none;
+					user-select: none;
+					-webkit-user-select: none;
+					transition: scale 0.12s ease, filter 0.12s ease;
+				}
+				#signBoards img { display: block; width: 38px; height: 38px; pointer-events: none; }
+				#signBoards span { font: 600 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
+				#signBoards a:active, #signBoards a.going { scale: 0.94; filter: brightness(1.25); }
+				#signBoards a:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+			}
+			@media (max-width: 600px) and (prefers-reduced-motion: reduce) { #signBoards, #signBoards.visible { transition: none; } }
+		</style>
+
 		<div id="coinPocket" class="coin-pocket">
 			<!-- 2026-12-19: Home — glides the camera back to the fly-in's resting view -->
 			<button type="button" id="coinPocketHome" class="coin-pocket-cam coin-pocket-home"
@@ -13387,6 +13890,7 @@ const mark = goldLanded.marker;
 				.coin-pocket {
 					bottom: calc(22px + env(safe-area-inset-bottom, 0px));
 				}
+				@media (max-width: 600px) { .coin-pocket { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } } /* above the button bar */
 				.coin-pocket-hint {
 					font-size: 11px;
 				}

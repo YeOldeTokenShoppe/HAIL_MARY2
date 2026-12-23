@@ -1,6 +1,6 @@
 /* Frosted-glass panel in a spinning rainbow border + soft glow, matching the fountain's rainbow beam.
    Put `rainbow-frame` on a wrapper that does NOT scroll (scrolling would clip the glow) and let the
-   content inside it scroll. Tune with --rf-width / --rf-radius / --rf-speed / --rf-glow / --rf-fill (tint) / --rf-frost.
+   content inside it scroll. Tune with --rf-width / --rf-radius / --rf-speed / --rf-glow / --glass-white / --rf-tint / --rf-frost.
    An ancestor with its own backdrop-filter, filter or opacity stops the glass seeing the page behind it.
    The Coin Guide panel in public/fountain.html carries its own copy: keep the two in step. */
 @property --rf-angle {
@@ -19,7 +19,8 @@
   --rf-speed: 6s;
   --rf-glow: 0.6;
   --rf-tint: 0.06; /* THE KNOB: strength of the violet. 0 = clear glass, 0.9 = nearly solid */
-  --rf-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
+  --glass-white: rgba(255, 255, 255, 0.12); /* milkiness of the glass. Higher is whiter, but the white text fades into it */
+  --rf-fill: linear-gradient(var(--glass-white), var(--glass-white)), linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
   --rf-frost: blur(16px) saturate(150%) brightness(0.72); /* brightness keeps white text readable over bright clouds */
   --rf-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.1); /* drop shadow + glass edge */
   --rf-purple: oklch(60% 0.37 294.7);
