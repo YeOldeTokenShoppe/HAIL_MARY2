@@ -14,6 +14,7 @@
 		</script>
 		<style>
 			@import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap');
+			@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600&display=swap');
 			/* Monochrome line-art emoji for the engraved plaques (see drawPlaqueCanvas).
 			   Its own @import so a failure here can't take the blackletter down with it. */
 			@import url('https://fonts.googleapis.com/css2?family=Noto+Emoji&display=swap');
@@ -171,18 +172,359 @@
 		/* Force unified styling for info box */
 		#info.pumpkin-modal {
 			padding: 18px 18px 16px !important;
-			/* Synthwave × old-world fusion: a deep twilight indigo→violet→wine glass
-			   (synthwave sunset, kept dark enough for white text) wrapped in the
-			   page's gold border (the old-world anchor), with a magenta+violet neon
-			   glow that picks up the fountain's neon. */
-			background:
-				linear-gradient(155deg, rgba(34, 20, 52, 0.93) 0%, rgba(52, 20, 58, 0.93) 52%, rgba(44, 16, 40, 0.94) 100%) !important;
-			border: 1.5px solid rgba(212, 175, 55, 0.6) !important; /* gold border (old-world anchor) */
+			/* Twilight-plum frosted glass in a spinning rainbow rim that ties it to the coin's
+			   rainbow beam: fill, frost and rim all come from .rainbow-frame below. */
+			background: var(--rf-fill) !important;
+			border: 0 !important;
 			border-radius: 18px !important;
-			box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), 0 0 46px rgba(224, 64, 158, 0.26), 0 0 90px rgba(130, 60, 210, 0.16) !important;
-			backdrop-filter: blur(15px) !important;
-			-webkit-backdrop-filter: blur(15px) !important;
+			box-shadow: var(--rf-shadow) !important;
+			-webkit-backdrop-filter: blur(16px) saturate(150%) brightness(0.72) !important; /* = --rf-frost; older Safari ignores a variable here */
+			backdrop-filter: var(--rf-frost) !important;
+			/* The panel itself mustn't scroll (that would clip the glow and the coin): .cg-steps does. */
+			--panel-max: 80vh;
+			max-height: none !important;
+			overflow: visible !important;
 			text-align: left !important;
+		}
+
+		#info.pumpkin-modal > .info-content {
+			display: flex;
+			flex-direction: column;
+			max-height: calc(var(--panel-max) - 34px); /* .cg-steps scrolls if it has to */
+		}
+		@media (max-width: 768px) { #info.pumpkin-modal { --panel-max: 70vh; } }
+		@media (max-width: 480px) and (max-height: 700px) { #info.pumpkin-modal { --panel-max: 74vh; } }
+
+		/* Frosted glass, spinning rainbow border + soft glow. Copy of src/components/RainbowFrame.css (the
+		   donation modal uses that one): keep the two in step. */
+		@property --rf-angle {
+			syntax: "<angle>";
+			inherits: false;
+			initial-value: 0deg;
+		}
+
+		@keyframes rf-spin {
+			to { --rf-angle: 360deg; }
+		}
+
+		.rainbow-frame {
+			--rf-width: 4px;
+			--rf-radius: 18px;
+			--rf-speed: 6s;
+			--rf-glow: 0.6;
+			--rf-tint: 0.06; /* THE KNOB: strength of the violet. 0 = clear glass, 0.9 = nearly solid */
+			--rf-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
+			--rf-frost: blur(16px) saturate(150%) brightness(0.72); /* brightness keeps white text readable over bright clouds */
+			--rf-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.1); /* drop shadow + glass edge */
+			--rf-purple: oklch(60% 0.37 294.7);
+			--rf-orange: oklch(76% 0.2 58);
+			--rf-yellow: oklch(93% 0.21 106);
+			--rf-blue: oklch(70% 0.2 240);
+			isolation: isolate;
+			border-radius: var(--rf-radius);
+			background: var(--rf-fill);
+			box-shadow: var(--rf-shadow);
+			-webkit-backdrop-filter: blur(16px) saturate(150%) brightness(0.72); /* = --rf-frost, spelled out: older Safari ignores a variable here */
+			backdrop-filter: var(--rf-frost);
+		}
+
+		.rainbow-frame::before,
+		.rainbow-frame::after {
+			content: "";
+			position: absolute;
+			inset: calc(-1 * var(--rf-width));
+			border-radius: calc(var(--rf-radius) + var(--rf-width));
+			pointer-events: none;
+			animation: rf-spin var(--rf-speed) linear infinite;
+		}
+
+		/* The rim. The panel is see-through, so this is a hollow ring: the mask removes everything inside the border. */
+		.rainbow-frame::before {
+			z-index: -1;
+			padding: var(--rf-width);
+			background: conic-gradient(in oklch from var(--rf-angle), var(--rf-purple), var(--rf-orange), var(--rf-yellow), var(--rf-blue), var(--rf-purple));
+			-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+		}
+
+		/* The glow around it, hollow for the same reason. The padding is room for the blur to spread. */
+		.rainbow-frame::after {
+			--rf-room: 90px;
+			z-index: -2;
+			inset: calc(-1 * var(--rf-width) - var(--rf-room));
+			padding: var(--rf-room);
+			border-radius: calc(var(--rf-radius) + var(--rf-width) + var(--rf-room));
+			background: conic-gradient(in oklch from var(--rf-angle), var(--rf-purple), var(--rf-orange), var(--rf-yellow), var(--rf-blue), var(--rf-purple)) content-box;
+			-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+			filter: blur(32px);
+			opacity: var(--rf-glow);
+		}
+
+		/* Re-blurring every frame is costly on phones: the border keeps turning, the glow holds still */
+		@media (max-width: 768px), (pointer: coarse) {
+			.rainbow-frame::after { animation: none; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.rainbow-frame::before,
+			.rainbow-frame::after { animation: none; }
+		}
+
+		/* Coin Guide: laid out like the rubrics of a prayer book. Four short commands in RL80
+		   Blackletter, plain serif instructions beside them, and the coin breaking the frame on top. */
+		@font-face {
+			font-family: 'RL80 Blackletter';
+			src: url('/fonts/RL80Blackletter-Bold.ttf') format('truetype');
+			font-weight: 700;
+			font-display: swap;
+		}
+		#info .cg-coin {
+			position: absolute;
+			top: -46px;
+			left: 50%;
+			width: 88px;
+			height: 88px;
+			margin-left: -44px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			cursor: pointer;
+			perspective: 420px;
+			filter: drop-shadow(0 8px 12px rgba(20, 4, 40, 0.55)) drop-shadow(0 0 16px rgba(255, 210, 60, 0.45));
+		}
+		#info .cg-coin img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			animation: cg-flip 1.1s cubic-bezier(0.25, 0.7, 0.3, 1) 0.15s both; /* one flip as the panel opens */
+		}
+		#info .cg-coin.again img { animation: cg-flip-again 0.9s cubic-bezier(0.25, 0.7, 0.3, 1) both; }
+		#info .cg-coin:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+		@keyframes cg-flip {
+			from { transform: translateY(0) rotateX(0); }
+			45% { transform: translateY(-34px) rotateX(620deg); }
+			to { transform: translateY(0) rotateX(1080deg); }
+		}
+		@keyframes cg-flip-again { /* a second name, so each tap can restart it */
+			from { transform: translateY(0) rotateX(0); }
+			45% { transform: translateY(-46px) rotateX(620deg); }
+			to { transform: translateY(0) rotateX(1080deg); }
+		}
+		#info .cg-title {
+			margin: 28px 0 14px;
+			font: 700 46px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+			letter-spacing: 0;
+			text-align: center;
+			color: transparent;
+			background: linear-gradient(100deg, #ffe9c9 0%, #fff6e8 22%, #ffc4ec 38%, #c9b6ff 50%, #a9e4ff 60%, #fff3b0 74%, #ffe9c9 100%) 0 0 / 260% 100%;
+			-webkit-background-clip: text;
+			background-clip: text;
+			text-shadow: none;
+			filter: drop-shadow(0 2px 3px rgba(24, 4, 48, 0.75)) drop-shadow(0 0 14px rgba(24, 4, 48, 0.5));
+			animation: cg-foil 2.2s ease-out 0.3s both; /* light crosses the foil once */
+		}
+		@keyframes cg-foil {
+			from { background-position: 100% 0; }
+			to { background-position: 22% 0; }
+		}
+		#info .cg-steps {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			gap: 13px 16px;
+			align-items: start;
+			margin: 0;
+			min-height: 0;
+			overflow-y: auto; /* on short screens only this part scrolls: the coin and button stay put */
+			overscroll-behavior: contain;
+		}
+		#info .cg-steps dt {
+			margin: 0;
+			font: 700 31px/0.95 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+			text-shadow: 0 2px 3px rgba(24, 4, 48, 0.8), 0 0 14px rgba(24, 4, 48, 0.55);
+		}
+		/* The beam's colours, in order. Give is gold because that coin is. */
+		#info .cg-take { color: #a5e3ff; }
+		#info .cg-toss { color: #ffb3e6; }
+		#info .cg-give { color: #ffe14d; }
+		#info .cg-seek { color: #b9f5c4; }
+		#info .cg-steps dd {
+			margin: 0;
+			color: #fff;
+			font: 500 16.5px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
+			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
+			text-align: left !important; /* a phone rule centres everything in .info-box */
+			text-wrap: pretty;
+		}
+		#info .coin-cam-btn { font: 600 13.5px/1 'Crimson Pro', Georgia, serif; letter-spacing: 0; text-transform: none; padding: 6px 12px; }
+		#info .coin-cam-btn:not(.active) { opacity: 1; color: rgba(255, 255, 255, 0.9); background: rgba(24, 4, 48, 0.4); }
+		@media (max-width: 768px) {
+			#info .cg-title { font-size: 42px; margin-bottom: 12px; }
+			#info .cg-steps { gap: 11px 14px; }
+			#info .cg-steps dt { font-size: 29px; }
+			#info .cg-steps dd { font-size: 16px; line-height: 1.24; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			#info .cg-coin img, #info .cg-coin.again img, #info .cg-title { animation: none; }
+			#info .cg-title { background-position: 22% 0; }
+		}
+
+		/* Paid-coin messages: "your coin is ready / came back" and the keep-or-toss-again choice.
+		   Same glass, rim and lettering as the Coin Guide. */
+		.gold-note {
+			position: fixed !important;
+			left: 0;
+			right: 0;
+			z-index: 10001;
+			width: max-content;
+			max-width: min(340px, calc(100vw - 40px));
+			margin: 0 auto;
+			padding: 16px 22px 17px;
+			box-sizing: border-box;
+			text-align: center;
+			color: #fff;
+			font: 500 17px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
+			text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
+			animation: gold-note-in 0.35s ease-out both;
+		}
+		.gold-note strong {
+			display: block;
+			margin-bottom: 4px;
+			color: #ffe14d;
+			font: 700 30px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+			text-shadow: 0 2px 3px rgba(24, 4, 48, 0.8), 0 0 14px rgba(24, 4, 48, 0.55);
+		}
+		@keyframes gold-note-in { from { opacity: 0; translate: 0 10px; } }
+		#goldCoinReadyMessage { top: 34%; pointer-events: none; }
+		#goldCoinChoice { top: max(76px, 11vh); } /* high up, so the pool and the coin they're judging stay in view */
+		#goldCoinChoice .gold-note-row { display: flex; gap: 10px; margin-top: 13px; }
+		#goldCoinChoice button {
+			position: relative;
+			flex: 1 1 0;
+			overflow: hidden;
+			min-height: 46px;
+			padding: 10px 16px;
+			border: 1px solid rgba(255, 225, 77, 0.6);
+			border-radius: 12px;
+			background: rgba(24, 4, 48, 0.55);
+			color: #ffe97a;
+			font: 600 17px/1.1 'Crimson Pro', Georgia, serif;
+			white-space: nowrap;
+			cursor: pointer;
+		}
+		#goldCoinChoice .gold-again { border-color: transparent; background: linear-gradient(135deg, #ffe770, #ffbf1f); color: #3a2400; text-shadow: none; }
+		#goldCoinChoice button:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+		/* The line running out along "Leave it there": that's what happens if they do nothing */
+		#goldCoinChoice .gold-keep::after {
+			content: "";
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			height: 3px;
+			background: #ffe14d;
+			transform-origin: left;
+			animation: gold-countdown var(--gold-wait, 20s) linear both;
+		}
+		@keyframes gold-countdown { to { transform: scaleX(0); } }
+		@media (prefers-reduced-motion: reduce) { .gold-note { animation: none; } }
+
+		/* "Support the site": pastel shimmer button to match the panel's rainbow rim. A masked
+		   rainbow glow whips round it when the panel opens, on hover and on keyboard focus; touch
+		   screens have no hover, so there it repeats every few seconds. */
+		@property --sb-angle {
+			syntax: "<angle>";
+			inherits: false;
+			initial-value: 33deg;
+		}
+		@keyframes sb-turn { to { --sb-angle: 393deg; } }
+		@keyframes sb-shine {
+			0%, 100% { opacity: 0; }
+			15%, 55% { opacity: 1; }
+		}
+		@keyframes sb-shine-idle { /* same flash, then a rest */
+			0%, 24%, 100% { opacity: 0; }
+			4%, 14% { opacity: 1; }
+		}
+		@keyframes sb-text {
+			from { background-position: 100% center; }
+			to { background-position: -100% center; }
+		}
+		#infoHubDonate {
+			--sb-spring: linear(0, 0.01 0.9%, 0.156, 0.789 11.1%, 1.015 14.2%, 1.199, 1.231, 1.214 24.6%, 1.057 32.6%, 0.984, 0.946 44.1%, 0.998 57.2%, 1.012 68.3%, 1);
+			position: relative;
+			isolation: isolate;
+			display: block;
+			width: 100%;
+			padding: 13px 18px;
+			border: 0;
+			border-radius: 12px;
+			background: none;
+			color: #2a1040;
+			font: 600 18px/1.1 'Crimson Pro', Georgia, serif;
+			letter-spacing: 0.2px;
+			cursor: pointer;
+			transition: scale 0.9s var(--sb-spring);
+		}
+		#infoHubDonate .sb-face,
+		#infoHubDonate .sb-glow {
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			pointer-events: none;
+		}
+		#infoHubDonate .sb-face {
+			z-index: -1;
+			background: linear-gradient(315deg, #ffc4ec -10%, #efdbfd 50%, #ffedd6 110%);
+			box-shadow: 0 2px 6px rgba(20, 4, 40, 0.5), inset 0 -10px 20px -10px rgba(255, 255, 255, 0.9);
+		}
+		#infoHubDonate .sb-glow {
+			z-index: -2;
+			inset: -18px;
+			opacity: 0;
+			-webkit-mask-image: conic-gradient(from var(--sb-angle), transparent 0 14%, #000 32% 38%, transparent 50% 64%, #000 82% 88%, transparent);
+			mask-image: conic-gradient(from var(--sb-angle), transparent 0 14%, #000 32% 38%, transparent 50% 64%, #000 82% 88%, transparent);
+			animation: sb-turn 1s linear infinite, sb-shine 1.6s ease-in 0.5s 1 both;
+		}
+		#infoHubDonate .sb-glow::before,
+		#infoHubDonate .sb-glow::after {
+			content: "";
+			position: absolute;
+			inset: 15px;
+			border-radius: 15px;
+			background: linear-gradient(90deg, #00a2ff, #8b3dff, #ff1fb4, #ff8a1f, #ffe21f, #2be37a);
+		}
+		#infoHubDonate .sb-glow::before { inset: 11px; filter: blur(7px); }  /* halo */
+		#infoHubDonate .sb-glow::after { filter: brightness(1.25); }         /* crisp rim */
+		#infoHubDonate .sb-text {
+			color: transparent;
+			background: linear-gradient(120deg, transparent 30%, #a51cff 42%, #ff1f9c 50%, transparent 54%) no-repeat 100% center / 300% 100%, #2a1040;
+			-webkit-background-clip: text;
+			background-clip: text;
+			text-shadow: none;
+			animation: sb-text 0.8s ease-in 0.5s 1 both;
+		}
+		@media (hover: hover) {
+			#infoHubDonate:hover { scale: 1.03; }
+			#infoHubDonate:hover .sb-glow { opacity: 1; animation: sb-turn 1.4s linear infinite; }
+			#infoHubDonate:hover .sb-text { animation: sb-text-hover 0.8s ease-in 1 both; }
+		}
+		@keyframes sb-text-hover { /* a second name, so hovering restarts the sweep */
+			from { background-position: 100% center; }
+			to { background-position: -100% center; }
+		}
+		#infoHubDonate:focus-visible .sb-glow { opacity: 1; animation: sb-turn 1.4s linear infinite; }
+		#infoHubDonate:focus-visible { outline: 2px solid #ffe93d; outline-offset: 3px; }
+		#infoHubDonate:active { scale: 0.98; transition-duration: 0.2s; }
+		@media (hover: none) {
+			#infoHubDonate .sb-glow { animation: sb-turn 1s linear infinite, sb-shine-idle 6s ease-in 0.5s infinite both; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			#infoHubDonate { transition: none; }
+			#infoHubDonate .sb-glow, #infoHubDonate:hover .sb-glow, #infoHubDonate:focus-visible .sb-glow,
+			#infoHubDonate .sb-text, #infoHubDonate:hover .sb-text { animation: none; }
 		}
 
 		/* Hide the invisible title that's taking up space */
@@ -835,7 +1177,7 @@
 		<!-- Donation Toast Notifications Container -->
 		<div id="donationToastContainer"></div>
 
-		<div id="info" class="info-box pumpkin-modal" style="
+		<div id="info" class="info-box pumpkin-modal rainbow-frame" style="
 			position: absolute;
 			right: 30px;
 			top: 50%;
@@ -866,24 +1208,23 @@
 			">
 				✨ Instructions ✨
 			</div>
+			<button type="button" class="cg-coin" aria-label="Flip the coin"><img src="/GoldCoin.png" alt="" draggable="false"></button>
 			<!-- Content -->
 			<div class="info-content" style="
 				color: rgba(255, 255, 255, 0.95);
 				text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 			">
-				<h2 class="info-panel-heading">Coin Guide</h2>
-				<section class="info-section">
-					<strong class="info-section-title">Tossing Coins</strong>
-					<ul class="info-list">
-						<li>Pick up a coin from the pocket at the bottom, then tap where you want it to fly. Empty-handed taps just look around.</li>
-						<li>Virtual coins are free and unlimited.</li>
-				
-						<li>Tap <strong>Support the site</strong> below to send a real USDC/ETH contribution, then toss your golden coin.</li>
-						<li>Donated coins stay in the fountain.</li>
-								<li>Tap a sparkling coin to view donation details.</li>
-										<li>Look around. You might find a surprise or two.</li>
-					</ul>
-				</section>
+				<h2 class="cg-title">Coin Guide</h2>
+				<dl class="cg-steps">
+					<dt class="cg-take">Take</dt>
+					<dd>Pick up a coin from the pocket at the bottom. They’re free, and they never run out.</dd>
+					<dt class="cg-toss">Toss</dt>
+					<dd>Tap where you want it to fly. If your hand is empty, a tap just looks around.</dd>
+					<dt class="cg-give">Give</dt>
+					<dd>Support the site by card or crypto and toss a golden coin. If it lands badly, toss it again.</dd>
+					<dt class="cg-seek">Seek</dt>
+					<dd>Tap a sparkling coin to see who gave it. You might find a surprise or two.</dd>
+				</dl>
 				<!-- <section class="info-section">
 					<strong class="info-section-title">Verify Wallets (Base)</strong>
 					<div class="wallet-links" aria-label="Wallet verification links">
@@ -2083,7 +2424,9 @@
 				}
 				// Plaza/ground slab so coins that miss the fountain rest on the ground instead of
 				// falling forever. Top face at the visible ground mesh (y = -0.958).
-				const GROUND_Y = -0.958;
+				// With terrain built into the model (a node named "Ground", already a collider above) this is
+				// only a safety net far below it; otherwise coins would hover wherever the terrain dips.
+				const GROUND_Y = window.fountainModel.getObjectByName('Ground') ? -8 : -0.958;
 				rapierWorld.createCollider(
 					RAPIER.ColliderDesc.cuboid(50, 0.1, 50).setTranslation(0, GROUND_Y - 0.1, 0).setFriction(0.9).setRestitution(0.1),
 					fixed
@@ -2243,14 +2586,16 @@
 			}
 
 			// Freeze a settled dynamic coin, persist it if it's a real water coin, drop its body.
+			// Returns the save promise (new Firestore id) when it persisted the coin.
 			function freezeRapierCoin(rc) {
+				let saved = null;
 				const p = rc.body.translation(), r = rc.body.rotation();
 				freezeRapierCoinAt(p, r, rc.scale || 1);
 				// Persist only REAL (non-free) coins that settled IN the water (same rule as before).
 				if (!rc.saved && !rc.isLocal && rc.inWater && typeof coinsCollection !== 'undefined' && coinsCollection) {
 					rc.saved = true;
 					_frozenEuler.setFromQuaternion(_frozenQuat.set(r.x, r.y, r.z, r.w));
-					saveCoinToFirestore({
+					saved = saveCoinToFirestore({
 						position: { x: p.x, y: p.y, z: p.z },
 						rotation: { x: _frozenEuler.x, y: _frozenEuler.y, z: _frozenEuler.z },
 						isInUpperBowl: !!rc.inUpper,
@@ -2269,6 +2614,7 @@
 				rapierWorld.removeRigidBody(rc.body);
 				scene.remove(rc.mesh);
 				if (rc.mesh.material && rc.mesh.material !== baseCoinMaterial) rc.mesh.material.dispose();
+				return saved;
 			}
 
 			// Freeze a coin loaded from Firestore (rotation stored as an Euler {rx,ry,rz}).
@@ -2368,7 +2714,8 @@
 				for (let i = rapierCoins.length - 1; i >= 0; i--) {
 					const rc = rapierCoins[i];
 					const p = rc.body.translation();
-					if (p.y < -10) { rapierWorld.removeRigidBody(rc.body); scene.remove(rc.mesh); rapierCoins.splice(i, 1); continue; }
+					const paid = !!rc.mesh.userData.donation;
+					if (p.y < -10 && !paid) { rapierWorld.removeRigidBody(rc.body); scene.remove(rc.mesh); rapierCoins.splice(i, 1); continue; }
 					const r = rc.body.rotation();
 					rc.mesh.position.set(p.x, p.y, p.z);
 					rc.mesh.quaternion.set(r.x, r.y, r.z, r.w);
@@ -2384,6 +2731,7 @@
 						rc.mesh.userData.underwater = rc.inWater;
 					}
 					updateRapierCoinWater(rc, p);
+					if (paid) { updateGoldCoin(rc, p); continue; } // misses return to the hand; landings ask first
 					if (rc.body.isSleeping()) {
 						// Freeze it → static collider + instance, drop the dynamic body (perf).
 						// freezeRapierCoin also PERSISTS real water coins to Firestore; the realtime
@@ -3014,6 +3362,164 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			// ({charity, amount, currency, wish}) and cleared by the toss;
 			// null means the free token coin.
 			let heldGoldCoin = null;
+
+			// ===== Paid coins: nobody loses one to a bad toss =====
+			// goldPurse holds every paid coin that isn't in the fountain yet, mirrored to
+			// localStorage, so a reload or closed tab can't lose it either: it's back in hand on
+			// the next visit. A coin leaves the purse once it's saved to the fountain.
+			//   misses the water    -> straight back to the hand, as many tries as it takes
+			//   lands in the water  -> "Toss again / Leave it there"; nothing is saved until then
+			const GOLD_PURSE_KEY = 'rl80_gold_purse';
+			const GOLD_CHOICE_MS = 20000; // no answer = leave it there
+			const GOLD_LOST_STEPS = 900;  // dry and still not settled after this many physics steps (15s at 60fps) = a miss
+			const goldPurse = loadGoldPurse();
+			let goldLanded = null;        // { rc, gold, timer, marker }: paid coin at rest in the water, waiting for the choice
+
+			function makeGoldCoin(d) {
+				const text = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+				d = d || {};
+				return {
+					charity: text(d.charity) || 'donation',
+					amount: d.amount || null,
+					currency: text(d.currency) || 'USDC',
+					wish: text(d.wish),
+					txHash: typeof d.txHash === 'string' ? d.txHash.toLowerCase() : null,
+					donorName: text(d.donorName),
+				};
+			}
+			function loadGoldPurse() {
+				try {
+					const saved = JSON.parse(localStorage.getItem('rl80_gold_purse') || '[]');
+					return Array.isArray(saved) ? saved.map(makeGoldCoin) : [];
+				} catch (e) { return []; }
+			}
+			function saveGoldPurse() {
+				try { localStorage.setItem(GOLD_PURSE_KEY, JSON.stringify(goldPurse.map(makeGoldCoin))); } catch (e) {}
+			}
+			function addGoldCoin(d) {
+				const gold = makeGoldCoin(d);
+				if (gold.txHash && goldPurse.some(g => g.txHash === gold.txHash)) return; // already have this one
+				goldPurse.push(gold);
+				saveGoldPurse();
+			}
+			// Put the next paid coin in hand, unless one is already in hand, in the air or waiting
+			// on its choice. Returns true if a coin was handed over.
+			function armNextGoldCoin(message) {
+				if (heldGoldCoin || goldLanded) return false;
+				if (rapierCoins.some(rc => rc.mesh.userData.donation) || coins.some(c => c.userData.donation && !c.userData.firestoreId)) return false;
+				const gold = goldPurse.find(g => !g.done);
+				if (!gold) return false;
+				heldGoldCoin = gold;
+				selectedCharity = gold.charity;
+				updateCoinChip();
+				setCoinArmed(true); // the offering goes straight into the hand
+				showGoldCoinReadyMessage(message);
+				return true;
+			}
+			// In the fountain for good. `saved` resolves to the new Firestore id; if the save failed
+			// the coin stays in the stored purse, so the next visit offers it again.
+			function retireGoldCoin(gold, saved) {
+				gold.done = true;
+				Promise.resolve(saved).then(id => {
+					const i = goldPurse.indexOf(gold);
+					if (!id || i < 0) return;
+					goldPurse.splice(i, 1);
+					saveGoldPurse();
+				});
+			}
+
+			// Take a paid coin out of the scene and put it back in the hand.
+			function returnGoldCoin(rc, message) {
+				const i = rapierCoins.indexOf(rc);
+				if (i >= 0) rapierCoins.splice(i, 1);
+				rapierWorld.removeRigidBody(rc.body);
+				scene.remove(rc.mesh);
+				rc.mesh.material.dispose();
+				rc.mesh.userData.stopped = true; // lets the coin cam ease back if it was following
+				if (inFlightCoin === rc.mesh) inFlightCoin = null;
+				rc.mesh.userData.donation = null;
+				armNextGoldCoin(message);
+			}
+			const GOLD_MISSED = `<strong>It missed the water</strong>Your coin is back. Try again.`;
+
+			// Called every frame for each paid coin in the Rapier world. Returns true once it has
+			// been taken out of the list (the caller must not touch it again).
+			function updateGoldCoin(rc, p) {
+				if (goldLanded && goldLanded.rc === rc) {
+const mark = goldLanded.marker;
+					if (mark) {
+						mark.position.set(p.x, p.y, p.z);
+						mark.quaternion.copy(camera.quaternion);
+						mark.material.uniforms.uTime.value += 1 / 60;
+					}
+					return false;
+				}
+				rc.goldDrySteps = rc.inWater ? 0 : (rc.goldDrySteps || 0) + 1; // steps, not seconds: a slow device slows the coin too
+				const settled = rc.body.isSleeping();
+				const lost = p.y < -10 || rc.goldDrySteps > GOLD_LOST_STEPS;
+				if (!settled && !lost) return false;
+				if (lost || !rc.inWater) { returnGoldCoin(rc, GOLD_MISSED); return true; }
+				offerGoldRetoss(rc);
+				return false;
+			}
+			function offerGoldRetoss(rc) {
+				rc.mesh.userData.stopped = true;
+				rc.mesh.userData.underwater = true;
+				goldLanded = { rc, gold: rc.mesh.userData.donation, timer: setTimeout(keepGoldCoin, GOLD_CHOICE_MS), marker: null };
+				// A sunken coin is a speck from the plaza: mark it with the rim coin's glow + ping rings.
+				if (infoHubHalo) {
+					const mark = goldLanded.marker = new THREE.Mesh(infoHubHalo.geometry, infoHubHalo.material.clone());
+					mark.material.uniforms.uRings.value = 1;
+					mark.material.uniforms.uOpacity.value = 1;
+					mark.scale.setScalar(0.4 / (infoHubHalo.geometry.parameters.width || 0.4)); // world units: independent of the model's coin size
+					mark.renderOrder = 100;
+					mark.frustumCulled = false;
+					scene.add(mark);
+				}
+				const el = document.createElement('div');
+				el.id = 'goldCoinChoice';
+				el.className = 'gold-note rainbow-frame';
+				el.setAttribute('role', 'dialog');
+				el.setAttribute('aria-label', 'Your coin landed');
+				el.style.setProperty('--gold-wait', GOLD_CHOICE_MS + 'ms');
+				el.innerHTML = `<strong>It’s in the water</strong>Happy with where your coin landed?
+					<div class="gold-note-row"><button type="button" class="gold-again">Toss again</button><button type="button" class="gold-keep">Leave it there</button></div>`;
+				['pointerdown', 'pointerup', 'click'].forEach(t => el.addEventListener(t, e => e.stopPropagation())); // never a tap on the scene
+				el.querySelector('.gold-again').addEventListener('click', retossGoldCoin);
+				el.querySelector('.gold-keep').addEventListener('click', keepGoldCoin);
+				document.body.appendChild(el);
+			}
+			function endGoldChoice() {
+				const landed = goldLanded;
+				goldLanded = null;
+				if (landed) {
+					clearTimeout(landed.timer);
+					if (landed.marker) { scene.remove(landed.marker); landed.marker.material.dispose(); }
+				}
+				const el = document.getElementById('goldCoinChoice');
+				if (el) el.remove();
+				return landed;
+			}
+			function retossGoldCoin() {
+				const landed = endGoldChoice();
+				if (landed) returnGoldCoin(landed.rc, `<strong>One more time</strong>Tap the water to toss your coin.`);
+			}
+			function keepGoldCoin() {
+				const landed = endGoldChoice();
+				if (!landed) return;
+				const { rc, gold } = landed;
+				const i = rapierCoins.indexOf(rc);
+				if (i < 0) return;
+				rapierCoins.splice(i, 1);
+				rc.inWater = true;
+				retireGoldCoin(gold, freezeRapierCoin(rc));
+				triggerCelebration(gold.charity);
+				showGoldSplashCredit(gold);
+				// Bought more than one? The next goes in hand once the thank-you has played.
+				setTimeout(() => armNextGoldCoin(), celebrationConfig.duration);
+			}
+			// ===== End paid coins =====
+
 			// Pick-up model (2026-09-27): the hand is EMPTY by default, so taps are
 			// free to orbit and inspect the scene. Tapping the coin pocket
 			// (#coinPocket) puts a coin in hand; the next tap on the scene throws it
@@ -3046,6 +3552,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			let infoHubParticles = null; // subtle gold-ember shader emitter rising off the coin
 			let infoHubBeam = null;      // conic volumetric light shaft up from the coin's rim
 			let infoHubHalo = null;      // camera-facing beacon glow + expanding ping rings (distance visibility)
+			let rainbowBeam = null;      // EXPERIMENT (/fountain?rainbow): prism-style rainbow beam out of goldCoin1
 			let infoHubRingsMuting = false; // once the coin's been clicked, fade the halo's ping rings out (persisted in localStorage)
 			// Second model coin (goldCoin2): a glowing, tappable coin that fires the coin-stream
 			// shower (goldCoin1 opens the info panel; this one rains coins from the hands).
@@ -3866,6 +4373,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			
 			function showUIElementsAfterIntro() {
 				window.handCoinReady = true; // camera has arrived & UI is showing — the hand coin can appear now
+				// A paid coin left over from an earlier visit (reloaded or closed before it landed)
+				armNextGoldCoin(`<strong>Your coin is waiting</strong>Tap the water to toss it in.`);
 				// Show mobile collection counter
 				const mobileCounter = document.getElementById('mobileCollectionCounter');
 				if (mobileCounter) {
@@ -4114,38 +4623,15 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 
 				const msg = document.createElement('div');
 				msg.id = 'goldCoinReadyMessage';
-				msg.style.cssText = `
-					position: fixed;
-					top: 40%;
-					left: 50%;
-					transform: translateX(-50%);
-					z-index: 10001;
-					pointer-events: none;
-					background: rgba(20, 20, 30, 0.35);
-					max-width: 20rem;
-					border: 2px solid rgba(255, 215, 0, 0.4);
-					color: #FFD700;
-					padding: 0.875rem 1.5rem;
-					border-radius: 16px;
-					font-family: 'Orbitron', monospace;
-					font-weight: 600;
-					font-size: 0.9rem;
-					text-align: center;
-					text-transform: uppercase;
-					letter-spacing: 1px;
-					box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 215, 0, 0.2);
-					backdrop-filter: blur(10px);
-					-webkit-backdrop-filter: blur(10px);
-					animation: fadeIn 0.3s ease-out;
-				`;
-
-				msg.innerHTML = innerHTML || `Your coin is ready<br><span style="font-size: 0.75rem; opacity: 0.85;">tap the water to cast your offering</span>`;
+				msg.className = 'gold-note rainbow-frame';
+				msg.setAttribute('role', 'status');
+				msg.innerHTML = innerHTML || `<strong>Your coin is ready</strong>Tap the water to toss it in.`;
 
 				document.body.appendChild(msg);
 			}
 
 			function showCoinMissedMessage() {
-				showGoldCoinReadyMessage(`💧 Missed the water!<br><span style="font-size: 0.75rem; opacity: 0.85;">your coin is back — tap to try again</span>`);
+				showGoldCoinReadyMessage(GOLD_MISSED);
 			}
 
 			function hideGoldCoinReadyMessage() {
@@ -4382,19 +4868,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						// Donation done — put a golden coin in the user's hand.
 						// The next water tap throws it (see onPointerUp).
 						if (event.data.type === 'donationComplete') {
-							const d = event.data.donation || {};
-							heldGoldCoin = {
-								charity: d.charity || 'donation',
-								amount: d.amount || null,
-								currency: d.currency || 'USDC',
-								wish: typeof d.wish === 'string' && d.wish.trim() ? d.wish.trim() : null,
-								txHash: typeof d.txHash === 'string' ? d.txHash.toLowerCase() : null,
-								donorName: typeof d.donorName === 'string' && d.donorName.trim() ? d.donorName.trim() : null,
-							};
-							selectedCharity = heldGoldCoin.charity;
-							updateCoinChip();
-							setCoinArmed(true); // the offering goes straight into the hand
-							showGoldCoinReadyMessage();
+							addGoldCoin(event.data.donation);
+							armNextGoldCoin(); // straight into the hand (or next in line)
 						}
 						// Parent page wants a snapshot of the scene (for the Polaroid). Flag it; the
 						// grab happens at the end of the next render so the WebGL drawing buffer still
@@ -5316,7 +5791,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				
 				loader.load(
 					// Resource URL - REPLACE WITH YOUR FILE PATH
-					'/models/mission3.glb',
+					'/models/mission4.glb',
 					// Called when the resource is loaded
 					function ( gltf ) {
 						clearTimeout(modelLoadTimeout);
@@ -5678,9 +6153,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						// (-0.5 Y), scaled (0.8) and added to the scene — so it anchors to the
 						// coin's FINAL world position + size. (buildInfoHubCoin already ran during
 						// the traverse above, before any of those transforms.)
+						window.__i80?.drape(); // grade the road into the model's own terrain
+						seatOilRigs();
 						buildInfoHubParticles();
 						buildInfoHubBeam();
 						buildInfoHubHalo();
+						if (new URLSearchParams(window.location.search).has('rainbow')) buildRainbowBeam();
 
 						// --- Statue + plaque click-to-zoom targets (Statue01..10, Plaque01..10) ---
 						// Tap a statue or its plaque to dolly in on it (shared close-up tween / Back pill /
@@ -5912,6 +6390,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				}, 10000); // 10 seconds fallback
 
 				// Add infinite ground with gradient fade
+				// 2026-12-22: OFF while trying the ground built into mission4.glb. To bring it back, delete
+				// the two PROCEDURAL GROUND lines. Coins land on the model's ground.
+				/* PROCEDURAL GROUND (off)
 				const groundGeometry = new THREE.PlaneGeometry(500, 500, 50, 50);
 				
 				// Create custom shader material for gradient fade
@@ -5970,6 +6451,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				groundMesh.position.y = -0.958; // Plaza sits at the fountain's base (measured min.y ≈ -1.07). Was -2, which left a ~0.93u gap so the fountain read as hovering once a coin fell to the ground.
 				groundMesh.receiveShadow = true;
 				scene.add(groundMesh);
+				PROCEDURAL GROUND (end) */
 
 				// --- Synthwave I-80 road + sign (ported from PalmTreeDrive / the /i80 page) ---
 				// A flat neon grid highway runs north past the east palm, from behind the
@@ -5984,21 +6466,26 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				// centreline under the synthwave sun sprite (createBackSun). The slope is
 				// derived from the sun's position, so moving the sun moves the road with it.
 				// Live-tune: window.__i80.bend.start.value / .length.value / .slope.value
-				const ROAD_SUN = { x: -20, z: 195 };  // keep in sync with backSun.position
+				const ROAD_SUN = { x: -90, z: 880 };  // keep in sync with backSun.position
 				const ROAD_BEND = { start: 80, length: 100 };
 				ROAD_BEND.slope = (ROAD_SUN.x - ROAD_X) /
 					(0.9 * ROAD_BEND.length + (ROAD_SUN.z - ROAD_BEND.start - ROAD_BEND.length));
-				// The plane is wide enough for the bent strip; everything outside it is transparent.
-				const roadGeometry = new THREE.PlaneGeometry(150, 600, 1, 1);
-				roadGeometry.rotateX(-Math.PI / 2);
-				roadGeometry.translate(ROAD_X - 50, ROAD_Y, 20); // z = -280 through z = +320
+				// A strip along the bent centreline, z = -280 through +320. It starts flat; drapeRoad()
+				// grades it into the model's own terrain once that has loaded. The shader draws the lanes
+				// from world x/z only, so bending the strip up and down never distorts them.
+				const ROAD_HALF = 8, ROAD_COLS = 16, ROAD_ROWS = 400;
+				const roadGeometry = new THREE.PlaneGeometry(1, 1, ROAD_COLS, ROAD_ROWS);
+				const roadCentreAt = (z) => { // same curve as roadCentre() in the shader below
+					const start = roadMaterial.uniforms.uBendStart.value, len = roadMaterial.uniforms.uBendLength.value;
+					const u = Math.min(Math.max((z - start) / len, 0), 1);
+					return ROAD_X + roadMaterial.uniforms.uBendSlope.value * (0.5 * len * u * u + Math.max(z - start - len, 0));
+				};
 				const roadMaterial = new THREE.ShaderMaterial({
 					uniforms: {
 						uCenterX: { value: ROAD_X },
-						// Radial fade from the origin. The sun sits ~196 out, so the road is
-						// still half-lit as it passes under the disc and dissolves beyond it.
-						uFadeStart: { value: 150.0 },
-						uFadeEnd: { value: 250.0 },
+						// Radial fade from the origin: the road dissolves into the desert before the strip ends.
+						uFadeStart: { value: 200.0 },
+						uFadeEnd: { value: 278.0 },
 						uBendStart: { value: ROAD_BEND.start },
 						uBendLength: { value: ROAD_BEND.length },
 						uBendSlope: { value: ROAD_BEND.slope },
@@ -6072,6 +6559,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				});
 				const roadMesh = new THREE.Mesh(roadGeometry, roadMaterial);
 				roadMesh.name = 'I80Road';
+				roadMesh.frustumCulled = false;
 				roadMesh.renderOrder = 1; // after the (transparent) ground plane, before water/coins (99)
 				scene.add(roadMesh);
 				window.__i80 = { road: roadMesh, ROAD_X, ROAD_Y, bend: {
@@ -6079,6 +6567,148 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					length: roadMaterial.uniforms.uBendLength,
 					slope: roadMaterial.uniforms.uBendSlope,
 				} }; // console tuning handle
+
+				// Grade the road into the terrain built into the model (anything under a node named "Ground"),
+				// the way a real one is built: smooth its height along the route, keep it level from side to
+				// side, cut the bumpy ground away beneath it, and bank the shoulders to meet the terrain.
+				// The model itself isn't changed. With no such ground the road stays flat at the old plaza height.
+				// Live-tune, then re-run:  window.__i80.grade.smooth = 40; window.__i80.drape()
+				const GRADE = window.__i80.grade = {
+					smooth: 24,     // how far bumps are averaged along the road, world units (0 = follow every bump)
+					flat: 8,        // level this far each side of the centre line
+					shoulder: 3,    // then this wide a bank down (or up) to the terrain
+				};
+				const ROAD_LIFT = 0.04;            // paint above the roadbed
+				const _groundRay = new THREE.Raycaster();
+				const _roadCut = { value: 0 };     // half-width of the slot cut in the ground (0 = none)
+				let _groundMeshes = [];
+				let roadBed = null;
+				let _roadHeights = null;           // graded height per row
+				const groundHeightAt = (x, z) => {
+					_groundRay.ray.origin.set(x, 200, z);
+					_groundRay.ray.direction.set(0, -1, 0);
+					const hit = _groundRay.intersectObjects(_groundMeshes, false)[0];
+					return hit ? hit.point.y : null;
+				};
+				// The ground's own material, minus everything under the road.
+				const cutGround = (mat) => {
+					const m = mat.clone();
+					m.onBeforeCompile = (shader) => {
+						Object.assign(shader.uniforms, {
+							uRoadCut: _roadCut, uRoadX: roadMaterial.uniforms.uCenterX, uRoadStart: roadMaterial.uniforms.uBendStart,
+							uRoadLen: roadMaterial.uniforms.uBendLength, uRoadSlope: roadMaterial.uniforms.uBendSlope,
+						});
+						shader.vertexShader = shader.vertexShader
+							.replace('#include <common>', '#include <common>\nvarying vec2 vRoadXZ;')
+							.replace('#include <project_vertex>', '#include <project_vertex>\nvRoadXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+						shader.fragmentShader = shader.fragmentShader
+							.replace('#include <common>', `#include <common>
+								varying vec2 vRoadXZ;
+								uniform float uRoadCut, uRoadX, uRoadStart, uRoadLen, uRoadSlope;`)
+							.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+								if ( uRoadCut > 0.0 && vRoadXZ.y > -280.0 && vRoadXZ.y < 320.0 ) {
+									float ru = clamp( ( vRoadXZ.y - uRoadStart ) / uRoadLen, 0.0, 1.0 ); // same curve as roadCentre()
+									float rc = uRoadX + uRoadSlope * ( 0.5 * uRoadLen * ru * ru + max( vRoadXZ.y - uRoadStart - uRoadLen, 0.0 ) );
+									if ( abs( vRoadXZ.x - rc ) < uRoadCut ) discard;
+								}`);
+					};
+					m.customProgramCacheKey = () => 'ground-road-cut';
+					return m;
+				};
+				const drapeRoad = window.__i80.drape = () => {
+					const ground = window.fountainModel && window.fountainModel.getObjectByName('Ground');
+					_groundMeshes = [];
+					if (ground) {
+						ground.updateWorldMatrix(true, true);
+						ground.traverse(n => { if (n.isMesh) _groundMeshes.push(n); });
+					}
+					const graded = _groundMeshes.length > 0;
+					const rowZ = r => -280 + 600 * r / ROAD_ROWS;
+					const outer = GRADE.flat + GRADE.shoulder;
+
+					// Terrain along both edges and across the road, one row at a time
+					let raw = [], edgeL = [], edgeR = [], last = ROAD_Y - ROAD_LIFT;
+					for (let r = 0; r <= ROAD_ROWS && graded; r++) {
+						const z = rowZ(r), cx = roadCentreAt(z);
+						const at = dx => { const y = groundHeightAt(cx + dx, z); return y === null ? last : y; }; // a gap carries the last height across
+						const L = at(-outer), R = at(outer), mid = (at(-GRADE.flat) + at(-GRADE.flat / 2) + at(0) + at(GRADE.flat / 2) + at(GRADE.flat)) / 5;
+						raw.push(last = mid); edgeL.push(L); edgeR.push(R);
+					}
+					// Smooth along the road (Gaussian), easing back to the raw terrain at the two far ends
+					const sigma = GRADE.smooth * ROAD_ROWS / 600, reach = Math.ceil(sigma * 2.5);
+					_roadHeights = graded ? raw.map((y, r) => {
+						if (sigma < 0.01) return y;
+						let sum = 0, weight = 0;
+						for (let k = Math.max(0, r - reach); k <= Math.min(ROAD_ROWS, r + reach); k++) {
+							const w = Math.exp(-0.5 * ((k - r) / sigma) ** 2);
+							sum += raw[k] * w; weight += w;
+						}
+						return THREE.MathUtils.lerp(y, sum / weight, Math.min(1, Math.min(r, ROAD_ROWS - r) / 20));
+					}) : null;
+
+					// The painted strip: level from side to side
+					const pos = roadGeometry.attributes.position;
+					for (let r = 0, k = 0; r <= ROAD_ROWS; r++) {
+						const z = rowZ(r), cx = roadCentreAt(z), y = graded ? _roadHeights[r] + ROAD_LIFT : ROAD_Y;
+						for (let c = 0; c <= ROAD_COLS; c++, k++) pos.setXYZ(k, cx + ROAD_HALF * (2 * c / ROAD_COLS - 1), y, z);
+					}
+					pos.needsUpdate = true;
+
+					// The roadbed: level middle + banked shoulders, in the ground's own material
+					if (roadBed) { scene.remove(roadBed); roadBed.geometry.dispose(); roadBed = null; }
+					_roadCut.value = graded ? outer - 0.4 : 0; // the bed overlaps the ground's cut edge a little
+					if (graded) {
+						const bank = [1, 0.75, 0.5, 0.25];     // steps from the terrain edge in to the level part
+						const cols = [-1, ...bank.map(t => -t), 0, 0, ...bank.map(t => t).reverse(), 1]; // first + last: a hidden skirt that seals the seam
+						const n = cols.length, verts = [], index = [], skirt = [], uvs = [];
+						const src = _groundMeshes[0], hitUv = (() => { // the ground's colour swatch in its texture
+							_groundRay.ray.origin.set(roadCentreAt(0), 200, 0); _groundRay.ray.direction.set(0, -1, 0);
+							const h = _groundRay.intersectObjects(_groundMeshes, false)[0];
+							return h && h.uv ? h.uv : new THREE.Vector2();
+						})();
+						for (let r = 0; r <= ROAD_ROWS; r++) {
+							const z = rowZ(r), cx = roadCentreAt(z), y = _roadHeights[r];
+							cols.forEach((t, c) => {
+								const side = c < n / 2 ? -1 : 1, a = Math.abs(t), edge = side < 0 ? edgeL[r] : edgeR[r];
+								verts.push(cx + side * (GRADE.flat + a * GRADE.shoulder), THREE.MathUtils.lerp(y, edge + 0.015, a * a * (3 - 2 * a)) - (c === 0 || c === n - 1 ? 0.5 : 0), z);
+								uvs.push(hitUv.x, hitUv.y);
+								if (r < ROAD_ROWS && c < n - 1) { const k = r * n + c; (c === 0 || c === n - 2 ? skirt : index).push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+							});
+						}
+						const bed = new THREE.BufferGeometry();
+						bed.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+						bed.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+						bed.setIndex(index);
+						bed.computeVertexNormals();             // shade the visible surface only...
+						const nor = bed.attributes.normal;
+						for (let r = 0; r <= ROAD_ROWS; r++) {  // ...the skirt borrows its neighbour's, so no ridge line shows
+							const k = r * n;
+							nor.setXYZ(k, nor.getX(k + 1), nor.getY(k + 1), nor.getZ(k + 1));
+							nor.setXYZ(k + n - 1, nor.getX(k + n - 2), nor.getY(k + n - 2), nor.getZ(k + n - 2));
+						}
+						bed.setIndex(index.concat(skirt));
+						const original = src.userData.uncutMaterial || src.material;
+						roadBed = new THREE.Mesh(bed, original);
+						roadBed.name = 'I80RoadBed';
+						roadBed.receiveShadow = true;
+						scene.add(roadBed);
+						const cut = new Map(); // one cut copy per ground material
+						_groundMeshes.forEach(m => {
+							if (m.userData.uncutMaterial) return; // already done on an earlier run
+							m.userData.uncutMaterial = m.material;
+							if (!cut.has(m.material)) cut.set(m.material, cutGround(m.material));
+							m.material = cut.get(m.material);
+						});
+					}
+					standRoadSign();
+				};
+				function standRoadSign() {
+					const sign = window.__i80.sign;
+					if (!sign) return;
+					const r = Math.round((sign.position.z + 280) / 600 * ROAD_ROWS);
+					sign.position.y = _roadHeights ? _roadHeights[Math.min(Math.max(r, 0), ROAD_ROWS)] : -0.958;
+				}
+				drapeRoad(); // flat for now; again when the model arrives
 
 				// The sign is Draco-compressed; its own loader keeps it off the intro's
 				// asset gate so a slow fetch never delays the fly-in.
@@ -6101,6 +6731,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						sign.scale.setScalar(2.0);
 						scene.add(sign);
 						window.__i80.sign = sign;
+						standRoadSign(); // on the graded road, if the terrain is already here
 					}, undefined, (error) => console.warn('[Fountain] I-80 sign failed to load:', error));
 				}
 
@@ -7690,6 +8321,182 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 window.infoHubBeam = infoHubBeam;   // live tuning: .material.uniforms.uOpacity/uColor, .scale.y, etc.
             }
 
+            // EXPERIMENT — load /fountain?rainbow. A prism-style rainbow beam out of goldCoin1,
+            // around the gold shaft (tick it off in the panel). Without the flag none of this runs.
+            // Shader extracted from pmndrs/examples "nextjs-prism" (MIT, (c) 2024 Poimandres), by
+            // @shuding_; spectrum by Alan Zucconi, iridescence by Julia Poo (shadertoy ltKcWh).
+            // It is ONE flat wedge that swivels around its own axis to face the camera. That happens in
+            // the vertex shader, so it's also right in the water-reflection and refraction passes.
+            // Live tuning: the panel, or window.rainbow.* in the console.
+            function buildRainbowBeam() {
+                if (!infoHubCoin || rainbowBeam || !scene) return;
+
+                const R = window.rainbow = {
+                    elevation: 90,     // degrees above the horizon (90 = straight up)
+                    heading: -100,     // compass direction in degrees (0 = +X, 90 = +Z); no effect at 90 elevation
+                    sweep: 0,          // degrees it sways side to side (0 = still)
+                    length: 10,         // world units
+                    spread: 0.055,     // width at the far end, relative to length
+                    startWidth: 0.95,  // width at the coin, in coin diameters (0 = a point)
+                    intensity: 0.8,    // higher = more bloom
+                    solid: 0.65,       // 0 = pure light, 1 = hides what's behind it (keeps colours rich in daylight)
+                    fade: 0.75,        // 0-1: where along the beam the fade-out begins
+                    globules: 4.6,     // how many light globules fit along the beam; double the length, double this, to keep their size
+                    scatter: 0,        // how irregularly they space, stretch and overlap (0 = the source: evenly spaced)
+                    speed: 1,          // drift of the colour pattern
+                    goldShaft: true,   // show the original gold light shaft as well
+                };
+
+                infoHubCoin.geometry.computeBoundingBox();
+                const size = infoHubCoin.geometry.boundingBox.getSize(new THREE.Vector3());
+                const ws = infoHubCoin.getWorldScale(new THREE.Vector3());
+                const coinDia = Math.max(size.x, size.y, size.z) * Math.max(ws.x, ws.y, ws.z);
+
+                const geo = new THREE.PlaneGeometry(1, 1);
+                geo.translate(0.5, 0, 0); // x: 0..1 along the beam, y: -0.5..0.5 across it
+
+                const mat = new THREE.ShaderMaterial({
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: true,
+                    side: THREE.DoubleSide,
+                    toneMapped: false,
+                    // Adds its light, after dimming what's behind it by `solid` (premultiplied alpha).
+                    // Pure additive (solid 0) washes out to white over the sunlit walls.
+                    blending: THREE.CustomBlending,
+                    blendSrc: THREE.OneFactor,
+                    blendDst: THREE.OneMinusSrcAlphaFactor,
+                    blendSrcAlpha: THREE.ZeroFactor, // leave the canvas's own alpha alone
+                    blendDstAlpha: THREE.OneFactor,
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uDir: { value: new THREE.Vector3(0, 1, 0) },
+                        uLength: { value: 1 },
+                        uStart: { value: 0 },
+                        uEnd: { value: 0.5 },
+                        uFade: { value: 0 },
+                        uIntensity: { value: 1 },
+                        uSolid: { value: 0 },
+                        uGlobules: { value: 1 },
+                        uScatter: { value: 0 },
+                    },
+                    vertexShader: `
+                        uniform vec3 uDir;
+                        uniform float uLength, uStart, uEnd;
+                        varying vec2 vBeam;   // x: across, y: along (0 = coin, 1 = far end)
+                        varying float vFacing;
+                        void main() {
+                            vec3 origin = modelMatrix[3].xyz;
+                            vec3 side = cross(uDir, normalize(cameraPosition - origin));
+                            float sideLen = length(side);
+                            vFacing = smoothstep(0.08, 0.4, sideLen); // a flat wedge has no end-on view: fade it out
+                            side /= max(sideLen, 1e-4);
+                            vBeam = vec2(position.y * max(uStart, uEnd) * 1.15, position.x);
+                            vec3 world = origin + (uDir * vBeam.y + side * vBeam.x) * uLength;
+                            gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+                        }`,
+                    fragmentShader: `
+                        uniform float uTime, uStart, uEnd, uFade, uIntensity, uSolid, uGlobules, uScatter;
+                        varying vec2 vBeam;
+                        varying float vFacing;
+
+                        vec3 hue2rgb(float hue, float ratio, vec3 drift) {
+                            return smoothstep(vec3(0.0), vec3(1.0), abs(mod(hue + vec3(0.0, 1.0, 2.0) * ratio + drift, 1.0) * 2.0 - 1.0));
+                        }
+                        // Thin-film interference: the only part that moves. Dark film = bright blob.
+                        vec3 iridescence(float angle, float thickness, vec3 drift) {
+                            float NxV = cos(angle);
+                            float f = (1.0 - NxV) * (1.0 - NxV);
+                            float dp = (NxV - 1.0) * 0.5;
+                            float phase = thickness / 2.8;
+                            vec3 hue = mix(hue2rgb(thickness * 2.4 + dp, phase, drift), hue2rgb(thickness * 3.2 + 0.1 + dp, phase, drift), f);
+                            vec3 film = hue * 0.05064 + vec3(0.9639, 0.78252, 0.18723) * 0.0107;
+                            return (film * 3.0 + pow(f, 12.0)) * vec3(0.49639, 0.78252, 0.8723);
+                        }
+                        vec3 bump3y(vec3 x, vec3 yoffset) { return clamp(1.0 - x * x - yoffset, 0.0, 1.0); }
+                        // Wavelength in nm (400-700) to RGB
+                        vec3 spectrum(float w) {
+                            float x = clamp((w - 400.0) / 300.0, 0.0, 1.0);
+                            return bump3y(vec3(3.54585104, 2.93225262, 2.41593945) * (x - vec3(0.69549072, 0.49228336, 0.27699880)), vec3(0.02312639, 0.15225084, 0.52607955))
+                                 + bump3y(vec3(3.90307140, 3.21182957, 3.96587128) * (x - vec3(0.11748627, 0.86755042, 0.66077860)), vec3(0.84897130, 0.88445281, 0.73949448));
+                        }
+                        void main() {
+                            float width = max(mix(uStart, uEnd, vBeam.y), 1e-4);
+                            float w = (vBeam.x / width + 0.5) * 300.0 + 400.0;
+                            vec3 c = spectrum(w);
+                            float edge = smoothstep(0.0, 0.5, c.r + c.g + c.b) * smoothstep(385.0, 400.0, w);
+                            float falloff = 1.0 - smoothstep(uFade, 1.0, vBeam.y);
+                            // Red, green and blue each get their own globules. Left alone they march in step, so let
+                            // each colour wander separately. Rates are whole turns per 700 units: the loop stays seamless.
+                            float t = uTime * 6.2831853 / 700.0;
+                            vec3 drift = uScatter * (
+                                0.30 * sin(vBeam.y * vec3(4.1, 5.3, 3.3) + t * vec3(23.0, -31.0, 41.0) + vec3(0.3, 2.1, 4.4)) +
+                                0.16 * sin(vBeam.y * vec3(7.9, 6.7, 9.1) + t * vec3(-53.0, 67.0, -47.0) + vec3(0.6, 4.2, 8.8)
+                                         + vBeam.x / width * vec3(1.9, -2.3, 1.1)));
+                            vec3 film = iridescence(vBeam.x * 1.570795, (1.0 - vBeam.y) * uGlobules + uTime / 10.0, drift);
+                            float mask = falloff * edge * vFacing;
+                            gl_FragColor = vec4(c / film / 20.0 * mask * uIntensity, mask * uSolid * min(max(c.r, max(c.g, c.b)), 1.0));
+                        }`,
+                });
+
+                rainbowBeam = new THREE.Mesh(geo, mat);
+                infoHubCoin.getWorldPosition(rainbowBeam.position);
+                rainbowBeam.userData.coinDia = coinDia;
+                rainbowBeam.renderOrder = 2;       // same slot as the gold shaft: before coin (3) + embers (4)
+                rainbowBeam.frustumCulled = false; // the vertex shader moves it, so its bounds are wrong
+                rainbowBeam.raycast = () => {};    // light can't be tapped
+                scene.add(rainbowBeam);
+                window.rainbowBeam = rainbowBeam;
+
+                const gui = new GUI({ title: 'Rainbow beam (?rainbow)' });
+                Object.assign(gui.domElement.style, { position: 'fixed', left: '8px', right: 'auto', top: '8px', zIndex: '10001' });
+                gui.add(R, 'elevation', 0, 90, 1);
+                gui.add(R, 'heading', -180, 180, 1);
+                gui.add(R, 'sweep', 0, 60, 1);
+                // Globules and spread are relative to the length, so a longer beam would stretch them. The
+                // slider rescales both to keep each globule's size and the beam's width as they are.
+                let lastLength = R.length;
+                gui.add(R, 'length', 0.3, 30, 0.1).onChange(v => {
+                    R.globules *= v / lastLength;
+                    R.spread *= lastLength / v;
+                    lastLength = v;
+                });
+                gui.add(R, 'spread', 0.005, 1.5, 0.005).listen();
+                gui.add(R, 'startWidth', 0, 2, 0.05).name('width at coin');
+                gui.add(R, 'intensity', 0, 4, 0.05);
+                gui.add(R, 'solid', 0, 1, 0.05);
+                gui.add(R, 'fade', 0, 0.95, 0.05).name('fade begins');
+                gui.add(R, 'globules', 0.1, 20, 0.1).listen();
+                gui.add(R, 'scatter', 0, 1.5, 0.05);
+                gui.add(R, 'speed', 0, 6, 0.1);
+                gui.add(R, 'goldShaft').name('gold shaft too');
+                gui.add({ copy() {
+                    const json = JSON.stringify(R, null, 2);
+                    console.log('[rainbow]', json);
+                    navigator.clipboard?.writeText(json).catch(() => {});
+                } }, 'copy').name('copy settings');
+                if (window.innerWidth <= 768) gui.close();
+            }
+
+            function updateRainbowBeam() {
+                const R = window.rainbow, u = rainbowBeam.material.uniforms, now = performance.now() / 1000;
+                const dt = Math.min(now - (rainbowBeam.userData.last ?? now), 0.1); // real time, so it runs the same at 60 and 120 Hz
+                rainbowBeam.userData.last = now;
+                u.uTime.value = (u.uTime.value + dt * R.speed) % 700; // the pattern repeats exactly every 700
+                const el = R.elevation * Math.PI / 180;
+                const az = (R.heading + Math.sin(now * 0.5) * R.sweep) * Math.PI / 180;
+                u.uDir.value.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+                u.uLength.value = R.length;
+                u.uStart.value = R.startWidth * rainbowBeam.userData.coinDia / R.length;
+                u.uEnd.value = R.spread;
+                u.uFade.value = R.fade;
+                u.uIntensity.value = R.intensity;
+                u.uSolid.value = R.solid;
+                u.uGlobules.value = R.globules;
+                u.uScatter.value = R.scatter;
+                if (infoHubBeam) infoHubBeam.visible = R.goldShaft;
+            }
+
             // A "beacon" for distance visibility: a camera-facing additive quad centred on
             // the coin that draws (a) a soft central glow halo and (b) slow rings pinging
             // outward — so even when the coin shrinks to a few pixels across the plaza,
@@ -7761,6 +8568,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
             }
 
             function updateInfoHubCoin(dt) {
+                if (rainbowBeam) updateRainbowBeam();
                 if (infoHubParticles) infoHubParticles.material.uniforms.uTime.value += dt;
                 if (infoHubBeam) infoHubBeam.material.uniforms.uTime.value += dt;
                 if (infoHubHalo) {
@@ -8464,11 +9272,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                 const donate = document.createElement('button');
                 donate.type = 'button';
                 donate.id = 'infoHubDonate';
-                donate.innerHTML = '<span aria-hidden="true">\uD83D\uDD6F\uFE0F</span> Support the site';
-                donate.style.cssText = 'display:block;width:100%;padding:12px 18px;border-radius:12px;border:none;'
-                    + 'cursor:pointer;background:linear-gradient(135deg,#ffd700,#ffb700);color:#3a2c00;'
-                    + 'font-weight:800;font-size:14px;letter-spacing:0.2px;text-transform:none;'
-                    + 'box-shadow:0 6px 18px rgba(255,183,0,0.25);';
+                // Looks: the #infoHubDonate block in the stylesheet at the top of this file.
+                donate.innerHTML = '<span class="sb-glow" aria-hidden="true"></span><span class="sb-face" aria-hidden="true"></span>'
+                    + '<span aria-hidden="true">\uD83D\uDD6F\uFE0F</span> <span class="sb-text">Support the site</span>';
                 donate.addEventListener('click', function () {
                     // Close the panel, then open the parent's real donation modal
                     // (wallet + amount, single recipient: the site wallet).
@@ -8492,6 +9298,15 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 
                 // No close button — clicking outside the panel dismisses it (see the
                 // document click-outside handler), and the glowing coin reopens it.
+                // The coin on top: tap to flip it, with a clink as it lands.
+                const flipCoin = info.querySelector('.cg-coin');
+                if (flipCoin) flipCoin.addEventListener('click', function () {
+                    flipCoin.classList.remove('again');
+                    void flipCoin.offsetWidth; // restart the animation
+                    flipCoin.classList.add('again');
+                    setTimeout(function () { if (typeof window.playCoinPlink === 'function') window.playCoinPlink(0.8); }, 620);
+                });
+
                 info.dataset.hubAugmented = '1';
             }
             
@@ -10058,7 +10873,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                         // Trigger celebration VFX for real donations!
                         triggerCelebration(coin.userData.charity);
                         // One-time credit toast, only now that it's actually in the fountain.
-                        if (coin.userData.donation) showGoldSplashCredit(coin.userData.donation);
+                        if (coin.userData.donation) { retireGoldCoin(coin.userData.donation, id); showGoldSplashCredit(coin.userData.donation); }
                         // Add to instanced mesh but KEEP as invisible collision obstacle
                         addStaticCoinToInstances(coin.position.clone(), coin.rotation.clone(), id, coin.userData.txHash, coin.userData.charity);
                         coin.visible = false; // instanced mesh shows it now
@@ -10530,8 +11345,12 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				const mat = new THREE.SpriteMaterial({ map: makeSynthwaveSunTexture(),
 					blending: THREE.NormalBlending, depthWrite: false, transparent: true, toneMapped: false });
 				backSun = new THREE.Sprite(mat);
-				backSun.position.set(-20, 13, 195);   // low, far out on the +Z back horizon, to the right (matches the scene's light direction)
-				backSun.scale.set(78, 78, 1);
+				// Low on the +Z back horizon, to the right (matches the scene's light direction), and beyond
+				// the edge of the model's terrain so hills and ground pass in front of it. Moved out from
+				// (-20, 13, 195) at size 78 along the same line, scaled to look the same size in the sky.
+				// Must stay inside the camera's far plane (1000).
+				backSun.position.set(-90, 55, 880);
+				backSun.scale.set(352, 352, 1);
 				// Render BEFORE the transparent water curtain/pool (renderOrder 0) so the
 				// curtain blends over it and the sun shows through. depthTest stays on, so the
 				// opaque pillar/ground still correctly occlude it. (Was 2 — that drew the sun
@@ -10549,7 +11368,29 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			// hazier row by row with distance (atmospheric perspective against the peach sky).
 			// Console (select the fountain.html frame first — /fountain embeds it in an iframe):
 			// oilRigs.position.set(x, y, z) moves the field; oilRigs.scale.setScalar(k) resizes it.
-			const OIL_RIG_GRID = { rows: 5, cols: 5, spacing: 7, height: 2.6 };
+			// 2026-12-22: true to scale with the mission (its door is 1.83 tall, its palms ~6): a pumpjack is
+			// ~9 (a big one, about 12 m). Moved out along the same bearing, from (70, 65) at height 2.6.
+			const OIL_RIG_GRID = { rows: 5, cols: 5, spacing: 24, height: 9 };
+			const OIL_RIG_FIELD = { x: 200, z: 186 };
+			let oilRigParts = []; // every sprite with its height above the ground under it (see seatOilRigs)
+			// Stand each rig on the terrain built into the model ("Ground"). Runs when the model arrives and
+			// when the silhouettes do, whichever is last. After moving the field by hand: seatOilRigs()
+			window.seatOilRigs = seatOilRigs;
+			function seatOilRigs() {
+				const ground = window.fountainModel && window.fountainModel.getObjectByName('Ground');
+				if (!ground || !window.oilRigs || !oilRigParts.length) return;
+				const meshes = [];
+				ground.updateWorldMatrix(true, true);
+				ground.traverse(n => { if (n.isMesh) meshes.push(n); });
+				window.oilRigs.updateWorldMatrix(true, false);
+				const ray = new THREE.Raycaster(), p = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
+				for (const { sprite, lift } of oilRigParts) {
+					window.oilRigs.localToWorld(p.set(sprite.position.x, 0, sprite.position.z));
+					ray.set(p.setY(300), down);
+					const hit = ray.intersectObjects(meshes, false)[0];
+					if (hit) sprite.position.y = window.oilRigs.worldToLocal(p.setY(hit.point.y - 0.1)).y + lift; // sunk a touch, so slopes show no gap
+				}
+			}
 			// Pumping motion. The silhouette is split in code into a still frame and a walking
 			// beam (beam + horsehead + counterweight end), and the beam sprite rocks about the
 			// saddle bearing on top of the A-frame. Pixel coords are in the 100x101 source image.
@@ -10564,7 +11405,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			window.oilRigPump = { amp: 0.07, period: 3.4 }; // radians of rock either way, seconds per stroke
 			function createOilRigs() {
 				const group = new THREE.Group();
-				group.position.set(70, 0.158, 65); // ground level (see groundMesh), ~95 units out, between the palms and the signpost from the resting view
+				group.position.set(OIL_RIG_FIELD.x, -0.958, OIL_RIG_FIELD.z); // ~270 units out, beyond the road; seatOilRigs() sets each rig's height
 				scene.add(group);
 				window.oilRigs = group;
 
@@ -10601,6 +11442,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					const beamTex = layerTexture(beamData);
 					const pivotV = 1 - (OIL_RIG_PIVOT_PX.y + 0.5) / H; // pivot height as a fraction (sprite UV v)
 					oilRigBeams = [];
+					oilRigParts = [];
 					const aspect = c.width / c.height;
 
 					const near = new THREE.Color(0x3e2c40);  // dusky plum silhouette
@@ -10618,9 +11460,9 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						sprite.scale.set(h * aspect, h, 1);
 						sprite.renderOrder = -1;           // like the back sun: drawn before the water curtain
 						group.add(sprite);
-						// Haze by distance from the plaza: ~80 units → crisp, ~120+ → mostly haze.
+						// Haze by distance from the plaza: nearest row crisp, farthest mostly haze.
 						sprite.getWorldPosition(_wp);
-						const k = THREE.MathUtils.clamp((Math.hypot(_wp.x, _wp.z) - 80) / 50, 0, 0.75);
+						const k = THREE.MathUtils.clamp((Math.hypot(_wp.x, _wp.z) - 215) / 150, 0, 0.75);
 						mat.color.copy(near).lerp(haze, k);
 
 						// Walking beam: same size and tint, anchored AT the pivot (a sprite rotates
@@ -10633,9 +11475,11 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 						beam.scale.copy(sprite.scale);
 						beam.renderOrder = -1;
 						group.add(beam);
+						oilRigParts.push({ sprite, lift: 0 }, { sprite: beam, lift: pivotV * h });
 						// Deterministic per-rig phase so the field pumps out of step, like real wells.
 						oilRigBeams.push({ mat: beamMat, phase: ((row * 7 + col * 3) % 11) / 11 * Math.PI * 2 });
 					}
+					seatOilRigs();
 				};
 				img.onerror = function () { console.warn('[Fountain] oil rig silhouette failed to load'); };
 				img.src = '/oilRigSilhouette.webp';
@@ -11611,7 +12455,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
                                         // Trigger celebration VFX for real donations!
                                         triggerCelebration(coin.userData.charity);
                                         // One-time credit toast, only now that it's actually in the fountain.
-                                        if (coin.userData.donation) showGoldSplashCredit(coin.userData.donation);
+                                        if (coin.userData.donation) { retireGoldCoin(coin.userData.donation, id); showGoldSplashCredit(coin.userData.donation); }
 
                                         // Add to instanced mesh but KEEP as invisible collision obstacle
                                         addStaticCoinToInstances(nextPosition.clone(), coin.rotation.clone(), id, coin.userData.txHash, coin.userData.charity);

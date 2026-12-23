@@ -1,0 +1,80 @@
+/* Frosted-glass panel in a spinning rainbow border + soft glow, matching the fountain's rainbow beam.
+   Put `rainbow-frame` on a wrapper that does NOT scroll (scrolling would clip the glow) and let the
+   content inside it scroll. Tune with --rf-width / --rf-radius / --rf-speed / --rf-glow / --rf-fill (tint) / --rf-frost.
+   An ancestor with its own backdrop-filter, filter or opacity stops the glass seeing the page behind it.
+   The Coin Guide panel in public/fountain.html carries its own copy: keep the two in step. */
+@property --rf-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes rf-spin {
+  to { --rf-angle: 360deg; }
+}
+
+.rainbow-frame {
+  --rf-width: 4px;
+  --rf-radius: 18px;
+  --rf-speed: 6s;
+  --rf-glow: 0.6;
+  --rf-tint: 0.06; /* THE KNOB: strength of the violet. 0 = clear glass, 0.9 = nearly solid */
+  --rf-fill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%), linear-gradient(155deg, rgba(58, 30, 120, var(--rf-tint)) 0%, rgba(74, 22, 104, var(--rf-tint)) 52%, rgba(52, 14, 72, calc(var(--rf-tint) + 0.1)) 100%);
+  --rf-frost: blur(16px) saturate(150%) brightness(0.72); /* brightness keeps white text readable over bright clouds */
+  --rf-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.1); /* drop shadow + glass edge */
+  --rf-purple: oklch(60% 0.37 294.7);
+  --rf-orange: oklch(76% 0.2 58);
+  --rf-yellow: oklch(93% 0.21 106);
+  --rf-blue: oklch(70% 0.2 240);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--rf-radius);
+  background: var(--rf-fill);
+  box-shadow: var(--rf-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(150%) brightness(0.72); /* = --rf-frost, spelled out: older Safari ignores a variable here */
+  backdrop-filter: var(--rf-frost);
+}
+
+.rainbow-frame::before,
+.rainbow-frame::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--rf-width));
+  border-radius: calc(var(--rf-radius) + var(--rf-width));
+  pointer-events: none;
+  animation: rf-spin var(--rf-speed) linear infinite;
+}
+
+/* The rim. The panel is see-through, so this is a hollow ring: the mask removes everything inside the border. */
+.rainbow-frame::before {
+  z-index: -1;
+  padding: var(--rf-width);
+  background: conic-gradient(in oklch from var(--rf-angle), var(--rf-purple), var(--rf-orange), var(--rf-yellow), var(--rf-blue), var(--rf-purple));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* The glow around it, hollow for the same reason. The padding is room for the blur to spread. */
+.rainbow-frame::after {
+  --rf-room: 90px;
+  z-index: -2;
+  inset: calc(-1 * var(--rf-width) - var(--rf-room));
+  padding: var(--rf-room);
+  border-radius: calc(var(--rf-radius) + var(--rf-width) + var(--rf-room));
+  background: conic-gradient(in oklch from var(--rf-angle), var(--rf-purple), var(--rf-orange), var(--rf-yellow), var(--rf-blue), var(--rf-purple)) content-box;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: blur(32px);
+  opacity: var(--rf-glow);
+}
+
+/* Re-blurring every frame is costly on phones: the border keeps turning, the glow holds still */
+@media (max-width: 768px), (pointer: coarse) {
+  .rainbow-frame::after { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-frame::before,
+  .rainbow-frame::after { animation: none; }
+}

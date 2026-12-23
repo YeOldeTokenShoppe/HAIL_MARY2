@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useWalletAuth } from './WalletAuthProvider';
 import { DEV_WALLET, USDC_ADDRESS } from '@/lib/contracts';
+import './RainbowFrame.css';
 
 // The fountain gives to ONE recipient: the site wallet (rl80.eth). The
 // charity options were retired 2026-09-27. 'DEV' is the recipient key the
@@ -36,6 +37,9 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
   // needed; /api/fountain-checkout); 'crypto' is the direct USDC/ETH send below.
   const [payMethod, setPayMethod] = useState('card');
   const [isCardRedirecting, setIsCardRedirecting] = useState(false);
+  // Each bump remounts the coin's <img>, which replays its flip.
+  const [flips, setFlips] = useState(0);
+  const flipCoin = () => setFlips((n) => n + 1);
 
   const {
     walletAddress,
@@ -95,9 +99,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
       setTxHash(null);
       setPendingDonation(null);
       setIsCardRedirecting(false);
-      // A connected wallet most likely wants the on-chain coin; everyone else
-      // starts on card.
-      setPayMethod(isWalletConnected ? 'crypto' : 'card');
+      setPayMethod('card');
       setStep('amount'); // single recipient — no select step
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -265,10 +267,16 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
   return (
     <>
       <style jsx>{`
-        /* Same visual system as the fountain's Coin Guide panel: twilight-plum
-           glass, gold rim, lemon-gold accents, neon magenta/violet glow. The
-           title is the site's blackletter (Grenze Gotisch, loaded in layout.js);
-           everything else is the Coin Guide's system sans. */
+        /* Same look as the fountain's Coin Guide (public/fountain.html, .cg-*): clear frosted glass
+           in a spinning rainbow rim (RainbowFrame.css), the gold coin breaking the frame on top,
+           headings in RL80 Blackletter, everything you read or type in Crimson Pro (layout.js).
+           The dark text-shadows are what keep words readable on glass this clear. */
+        @font-face {
+          font-family: 'RL80 Blackletter';
+          src: url('/fonts/RL80Blackletter-Bold.ttf') format('truetype');
+          font-weight: 700;
+          font-display: swap;
+        }
         .fdm-backdrop {
           position: fixed;
           inset: 0;
@@ -277,27 +285,36 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           align-items: center;
           justify-content: center;
           padding: 16px;
-          background: radial-gradient(120% 120% at 50% 40%, rgba(40, 18, 52, 0.55) 0%, rgba(20, 8, 28, 0.78) 100%);
-          backdrop-filter: blur(10px) saturate(120%);
-          -webkit-backdrop-filter: blur(10px) saturate(120%);
+        }
+        /* The dimmed page. Its blur lives on a pseudo-element, not on .fdm-backdrop itself:
+           a parent with backdrop-filter would stop the glass panel seeing the page. */
+        .fdm-backdrop::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(120% 120% at 50% 40%, rgba(40, 18, 52, 0.3) 0%, rgba(20, 8, 28, 0.62) 100%);
+          backdrop-filter: blur(3px);
+          -webkit-backdrop-filter: blur(3px);
+        }
+        /* Holds the rainbow rim; the card inside does the scrolling. */
+        .fdm-frame {
+          width: 100%;
+          max-width: 400px;
+          margin-top: 40px; /* room for the coin */
         }
         .fdm-card {
           position: relative;
           width: 100%;
-          max-width: 400px;
-          max-height: calc(100vh - 32px);
+          max-height: calc(100vh - 76px);
+          max-height: calc(100dvh - 76px);
           overflow-y: auto;
-          padding: 26px 24px 22px;
+          padding: 50px 24px 20px;
           box-sizing: border-box;
           color: rgba(255, 255, 255, 0.92);
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-          font-size: 14px;
-          line-height: 1.4;
+          font: 500 16.5px/1.3 'Crimson Pro', Georgia, 'Times New Roman', serif;
+          text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75);
           text-align: left;
-          background: linear-gradient(155deg, rgba(34, 20, 52, 0.94) 0%, rgba(52, 20, 58, 0.94) 52%, rgba(44, 16, 40, 0.95) 100%);
-          border: 1.5px solid rgba(212, 175, 55, 0.6);
           border-radius: 18px;
-          box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), 0 0 46px rgba(224, 64, 158, 0.26), 0 0 90px rgba(130, 60, 210, 0.16);
         }
         .fdm-card p { text-align: inherit; margin: 0; }
         .fdm-close {
@@ -315,20 +332,52 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           cursor: pointer;
         }
         .fdm-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .fdm-coin {
+          position: absolute;
+          z-index: 1;
+          top: -46px;
+          left: 50%;
+          width: 88px;
+          height: 88px;
+          margin-left: -44px;
+          padding: 0;
+          border: 0;
+          border-radius: 50%;
+          background: none;
+          cursor: pointer;
+          perspective: 420px;
+          filter: drop-shadow(0 8px 12px rgba(20, 4, 40, 0.55)) drop-shadow(0 0 16px rgba(255, 210, 60, 0.45));
+        }
+        .fdm-coin img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          animation: fdmFlip 1s cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
+        }
+        @keyframes fdmFlip {
+          from { transform: translateY(0) rotateX(0); }
+          45% { transform: translateY(-34px) rotateX(620deg); }
+          to { transform: translateY(0) rotateX(1080deg); }
+        }
+        @keyframes fdmFoil {
+          from { background-position: 100% 0; }
+        }
         .fdm-title {
           margin: 0;
-          color: #ffe93d;
-          font-family: 'Grenze Gotisch', 'UnifrakturMaguntia', Georgia, serif;
-          font-weight: 600;
-          font-size: 40px;
-          line-height: 1;
+          font: 700 46px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
           text-align: center;
-          text-shadow: 0 2px 10px rgba(42, 25, 91, 0.6), 0 0 22px rgba(255, 233, 61, 0.25);
+          color: transparent;
+          background: linear-gradient(100deg, #ffe9c9 0%, #fff6e8 22%, #ffc4ec 38%, #c9b6ff 50%, #a9e4ff 60%, #fff3b0 74%, #ffe9c9 100%) 22% 0 / 260% 100%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          text-shadow: none;
+          filter: drop-shadow(0 2px 3px rgba(24, 4, 48, 0.75)) drop-shadow(0 0 14px rgba(24, 4, 48, 0.5));
+          animation: fdmFoil 2.2s ease-out 0.3s backwards;
         }
         .fdm-card .fdm-sub {
-          margin: 8px 0 0;
-          color: rgba(255, 255, 255, 0.7);
-          font-size: 13px;
+          margin: 6px 0 0;
+          color: #fff;
+          font-size: 17px;
           text-align: center;
         }
         .fdm-section { margin-top: 18px; }
@@ -342,24 +391,35 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .fdm-recipient-icon { font-size: 22px; line-height: 1; }
-        .fdm-recipient-name { color: #ffe93d; font-weight: 800; font-size: 14px; line-height: 1.15; }
-        .fdm-recipient-desc { color: rgba(255, 255, 255, 0.68); font-size: 12px; margin-top: 2px; }
+        .fdm-recipient-name {
+          color: #ffe14d;
+          font: 700 22px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+          text-shadow: 0 2px 3px rgba(24, 4, 48, 0.8), 0 0 14px rgba(24, 4, 48, 0.55);
+        }
+        .fdm-recipient-desc {
+          color: rgba(255, 255, 255, 0.92);
+          font-size: 15px;
+          margin-top: 3px;
+        }
         .fdm-label {
           display: block;
           margin: 0 0 6px;
-          color: rgba(255, 255, 255, 0.8);
-          font-size: 12px;
-          font-weight: 700;
+          font: 700 26px/1 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
+          text-shadow: 0 2px 3px rgba(24, 4, 48, 0.8), 0 0 14px rgba(24, 4, 48, 0.55);
         }
-        .fdm-label small { font-weight: 500; color: rgba(255, 255, 255, 0.55); }
+        /* The Coin Guide's command colours. Amount is gold because the coin is. */
+        .fdm-gold { color: #ffe14d; }
+        .fdm-sky { color: #a5e3ff; }
+        .fdm-rose { color: #ffb3e6; }
+        .fdm-label small { margin-left: 4px; color: rgba(255, 255, 255, 0.92); font: 500 15px/1 'Crimson Pro', Georgia, 'Times New Roman', serif; text-shadow: 0 1px 2px rgba(24, 4, 48, 0.9), 0 0 9px rgba(24, 4, 48, 0.75); }
         /* The amount field is the one big element: a wide gold-rimmed well with
            the currency choice living inside it. */
         .fdm-amount {
           display: flex;
           align-items: stretch;
           border-radius: 14px;
-          border: 1.5px solid rgba(212, 175, 55, 0.45);
-          background: rgba(0, 0, 0, 0.28);
+          border: 1.5px solid rgba(255, 225, 77, 0.6);
+          background: rgba(24, 4, 48, 0.55);
           overflow: hidden;
           transition: border-color 0.15s, box-shadow 0.15s;
         }
@@ -375,15 +435,15 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           background: transparent;
           color: #fff;
           font: inherit;
-          font-size: 30px;
-          font-weight: 700;
+          font-size: 34px;
+          font-weight: 600;
           font-variant-numeric: tabular-nums;
           outline: none;
           -moz-appearance: textfield;
         }
         .fdm-amount input::-webkit-outer-spin-button,
         .fdm-amount input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .fdm-amount input::placeholder { color: rgba(255, 255, 255, 0.28); }
+        .fdm-amount input::placeholder { color: rgba(255, 255, 255, 0.5); }
         .fdm-currency {
           display: flex;
           flex-direction: column;
@@ -396,12 +456,13 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
         .fdm-currency button {
           padding: 5px 10px;
           border-radius: 8px;
+          text-shadow: none;
           border: 1px solid transparent;
           background: transparent;
-          color: rgba(255, 255, 255, 0.55);
+          color: rgba(255, 255, 255, 0.78);
           font: inherit;
-          font-size: 12px;
-          font-weight: 800;
+          font-size: 15px;
+          font-weight: 600;
           cursor: pointer;
         }
         .fdm-currency button[aria-pressed='true'] {
@@ -414,29 +475,31 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           align-self: center;
           padding: 5px 10px;
           border-radius: 8px;
+          text-shadow: none;
           color: #3a2c00;
           background: linear-gradient(135deg, #ffd700, #ffb700);
-          font-size: 12px;
-          font-weight: 800;
+          font-size: 15px;
+          font-weight: 600;
         }
         .fdm-chip {
           flex: 1;
           padding: 8px 0;
           border-radius: 999px;
-          border: 1px solid rgba(212, 175, 55, 0.45);
-          background: rgba(255, 215, 0, 0.06);
-          color: #ffe93d;
+          border: 1px solid rgba(255, 225, 77, 0.6);
+          background: rgba(24, 4, 48, 0.5);
+          color: #ffe97a;
           font: inherit;
-          font-size: 13px;
-          font-weight: 700;
+          font-size: 17px;
+          font-weight: 600;
           font-variant-numeric: tabular-nums;
           cursor: pointer;
         }
-        .fdm-chip:hover, .fdm-chip[aria-pressed='true'] { background: rgba(255, 215, 0, 0.16); border-color: #ffe93d; }
+        .fdm-chip:hover { border-color: #ffe14d; background: rgba(70, 40, 30, 0.7); }
+        .fdm-chip[aria-pressed='true'] { color: #3a2400; border-color: #fff0a0; background: linear-gradient(135deg, #ffe770, #ffbf1f); text-shadow: none; }
         .fdm-balance {
           margin-top: 8px;
-          color: rgba(255, 255, 255, 0.55);
-          font-size: 12px;
+          color: rgba(255, 255, 255, 0.92);
+          font-size: 15px;
           text-align: right;
           font-variant-numeric: tabular-nums;
         }
@@ -445,23 +508,23 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           box-sizing: border-box;
           padding: 10px 12px;
           border-radius: 10px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: rgba(0, 0, 0, 0.25);
+          border: 1px solid rgba(255, 255, 255, 0.32);
+          background: rgba(24, 4, 48, 0.55);
           color: #fff;
           font: inherit;
-          font-size: 14px;
+          font-size: 17px;
           outline: none;
         }
         .fdm-input:focus { border-color: #ffe93d; box-shadow: 0 0 0 3px rgba(255, 233, 61, 0.15); }
-        .fdm-input::placeholder { color: rgba(255, 255, 255, 0.35); }
+        .fdm-input::placeholder { color: rgba(255, 255, 255, 0.72); }
         .fdm-error {
           margin-top: 12px;
           padding: 9px 12px;
           border-radius: 10px;
-          background: rgba(255, 96, 96, 0.12);
+          background: rgba(84, 6, 24, 0.72);
           border: 1px solid rgba(255, 138, 128, 0.4);
-          color: #ffb3ab;
-          font-size: 13px;
+          color: #ffd0ca;
+          font-size: 15px;
         }
         .fdm-primary {
           display: block;
@@ -470,21 +533,21 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           padding: 13px 16px;
           border: 0;
           border-radius: 12px;
-          background: linear-gradient(135deg, #ffd700, #ffb700);
-          color: #3a2c00;
+          background: linear-gradient(135deg, #ffe770, #ffbf1f);
+          color: #3a2400;
           font: inherit;
-          font-size: 15px;
-          font-weight: 800;
-          letter-spacing: 0.2px;
+          font-size: 19px;
+          font-weight: 600;
+          text-shadow: none;
           cursor: pointer;
           box-shadow: 0 6px 18px rgba(255, 183, 0, 0.25);
           transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
         }
         .fdm-primary:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 8px 24px rgba(255, 183, 0, 0.35); }
         .fdm-primary:active:not(:disabled) { transform: translateY(1px); }
-        .fdm-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .fdm-primary:disabled { background: rgba(24, 4, 48, 0.5); color: rgba(255, 233, 150, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 225, 77, 0.35); cursor: not-allowed; }
         .fdm-primary:focus-visible, .fdm-chip:focus-visible, .fdm-close:focus-visible,
-        .fdm-ghost:focus-visible, .fdm-currency button:focus-visible {
+        .fdm-ghost:focus-visible, .fdm-coin:focus-visible, .fdm-currency button:focus-visible {
           outline: 2px solid #ffe93d;
           outline-offset: 2px;
         }
@@ -493,9 +556,9 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           border-radius: 10px;
           border: 1px solid rgba(255, 255, 255, 0.22);
           background: transparent;
-          color: rgba(255, 255, 255, 0.85);
+          color: rgba(255, 255, 255, 0.92);
           font: inherit;
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 600;
           cursor: pointer;
         }
@@ -506,9 +569,9 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           padding: 0;
           border: 0;
           background: none;
-          color: rgba(255, 255, 255, 0.6);
+          color: rgba(255, 255, 255, 0.92);
           font: inherit;
-          font-size: 13px;
+          font-size: 15px;
           cursor: pointer;
         }
         .fdm-back:hover { color: #ffe93d; }
@@ -518,33 +581,31 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           gap: 8px 16px;
           padding: 12px 14px;
           border-radius: 12px;
-          background: rgba(0, 0, 0, 0.25);
+          background: rgba(24, 4, 48, 0.5);
           border: 1px solid rgba(255, 255, 255, 0.1);
-          font-size: 13px;
+          font-size: 16.5px;
         }
-        .fdm-summary dt { color: rgba(255, 255, 255, 0.6); margin: 0; }
+        .fdm-summary dt { color: rgba(255, 255, 255, 0.85); margin: 0; }
         .fdm-summary dd { margin: 0; text-align: right; color: #fff; overflow-wrap: anywhere; }
         .fdm-summary dd.gold { color: #ffe93d; font-weight: 800; font-variant-numeric: tabular-nums; }
         .fdm-summary dd.addr { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
-        .fdm-note { margin-top: 12px; color: rgba(255, 255, 255, 0.62); font-size: 12px; }
+        .fdm-card .fdm-note { margin-top: 12px; color: rgba(255, 255, 255, 0.92); font-size: 15px; }
         .fdm-center { text-align: center; }
         .fdm-center p { text-align: center; }
         .fdm-heading {
           margin: 0 0 8px;
-          color: #ffe93d;
-          font-family: 'Grenze Gotisch', 'UnifrakturMaguntia', Georgia, serif;
-          font-weight: 600;
-          font-size: 28px;
-          line-height: 1.05;
+          color: #ffe14d;
+          font: 700 32px/1.05 'RL80 Blackletter', 'UnifrakturMaguntia', Georgia, serif;
           text-align: center;
+          text-shadow: 0 2px 3px rgba(24, 4, 48, 0.8), 0 0 14px rgba(24, 4, 48, 0.55);
         }
         .fdm-link { color: #ffe93d; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-        .fdm-foot {
+        .fdm-card .fdm-foot {
           margin-top: 18px;
           padding-top: 12px;
           border-top: 1px solid rgba(255, 255, 255, 0.14);
-          color: rgba(255, 255, 255, 0.55);
-          font-size: 11.5px;
+          color: rgba(255, 255, 255, 0.92);
+          font-size: 15px;
           line-height: 1.35;
         }
         .fdm-spinner {
@@ -558,17 +619,26 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
         }
         @keyframes fdmSpin { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) {
-          .fdm-spinner { animation: none; }
+          .fdm-spinner, .fdm-coin img, .fdm-title { animation: none; }
           .fdm-primary { transition: none; }
         }
         @media (max-width: 420px) {
-          .fdm-card { padding: 22px 18px 18px; }
-          .fdm-title { font-size: 34px; }
-          .fdm-amount input { font-size: 26px; }
+          .fdm-card { padding: 46px 18px 16px; }
+          .fdm-title { font-size: 42px; }
+          .fdm-label { font-size: 24px; }
         }
       `}</style>
 
       <div className="fdm-backdrop" onClick={onClose}>
+        <div className="fdm-frame rainbow-frame">
+        <button
+          type="button"
+          className="fdm-coin"
+          onClick={(e) => { e.stopPropagation(); flipCoin(); }}
+          aria-label="Flip the coin"
+        >
+          <img key={flips} src="/GoldCoin.png" alt="" draggable="false" />
+        </button>
         <div
           className="fdm-card"
           role="dialog"
@@ -603,7 +673,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
           {payMethod === 'card' && step === 'amount' && (
             <div>
               <div className="fdm-section">
-                <label className="fdm-label" htmlFor="fdm-card-amount">Amount</label>
+                <label className="fdm-label fdm-gold" htmlFor="fdm-card-amount">Amount</label>
                 <div className="fdm-amount">
                   <input
                     id="fdm-card-amount"
@@ -627,7 +697,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                       type="button"
                       className="fdm-chip"
                       aria-pressed={amount === v}
-                      onClick={() => { setAmount(v); setError(null); }}
+                      onClick={() => { setAmount(v); setError(null); flipCoin(); }}
                     >
                       ${v}
                     </button>
@@ -636,7 +706,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
               </div>
 
               <div className="fdm-section">
-                <label className="fdm-label" htmlFor="fdm-card-name">
+                <label className="fdm-label fdm-sky" htmlFor="fdm-card-name">
                   Your name <small>(optional, shown on your coin)</small>
                 </label>
                 <input
@@ -650,7 +720,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                 />
               </div>
               <div className="fdm-section" style={{ marginTop: 12 }}>
-                <label className="fdm-label" htmlFor="fdm-card-wish">
+                <label className="fdm-label fdm-rose" htmlFor="fdm-card-wish">
                   A wish <small>(optional, shown publicly)</small>
                 </label>
                 <input
@@ -660,7 +730,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                   value={wish}
                   onChange={(e) => setWish(e.target.value)}
                   maxLength={80}
-                  placeholder="Carried into the fountain by your golden coin"
+                  placeholder="Carried in by your golden coin"
                 />
               </div>
 
@@ -707,7 +777,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
               </div>
 
               <div className="fdm-section">
-                <label className="fdm-label" htmlFor="fdm-amount">Amount</label>
+                <label className="fdm-label fdm-gold" htmlFor="fdm-amount">Amount</label>
                 <div className="fdm-amount">
                   <input
                     id="fdm-amount"
@@ -739,7 +809,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                       type="button"
                       className="fdm-chip"
                       aria-pressed={amount === v}
-                      onClick={() => { setAmount(v); setError(null); }}
+                      onClick={() => { setAmount(v); setError(null); flipCoin(); }}
                     >
                       {v} {payCurrency}
                     </button>
@@ -779,7 +849,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
               </p>
 
               <div className="fdm-section">
-                <label className="fdm-label" htmlFor="fdm-name">
+                <label className="fdm-label fdm-sky" htmlFor="fdm-name">
                   Your name <small>(optional, shown on your coin)</small>
                 </label>
                 <input
@@ -793,7 +863,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                 />
               </div>
               <div className="fdm-section" style={{ marginTop: 12 }}>
-                <label className="fdm-label" htmlFor="fdm-wish">
+                <label className="fdm-label fdm-rose" htmlFor="fdm-wish">
                   A wish <small>(optional, shown publicly)</small>
                 </label>
                 <input
@@ -803,7 +873,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                   value={wish}
                   onChange={(e) => setWish(e.target.value)}
                   maxLength={80}
-                  placeholder="Carried into the fountain by your golden coin"
+                  placeholder="Carried in by your golden coin"
                 />
               </div>
 
@@ -872,6 +942,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
               Sent directly to {recipient.ens} on Base. Every transaction is public and verifiable.
             </p>
           )}
+        </div>
         </div>
       </div>
     </>

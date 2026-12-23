@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>three.js webgpu - radial blur</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+		<style>
+			html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+			canvas { display: block; }
+			#info {
+				position: absolute; top: 0; left: 0; padding: 12px 16px;
+				color: #fff; font: 13px/1.4 system-ui, -apple-system, sans-serif;
+				pointer-events: none; z-index: 1;
+			}
+			#info a { color: #ff0; pointer-events: auto; text-decoration: none; }
+			#info .title { font-size: 15px; font-weight: 600; }
+			#info small { opacity: 0.7; }
+		</style>
+	</head>
+
+	<body>
+
+		<div id="info">
+			<div class="title"><a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> &middot; Radial Blur</div>
+			<small>Radial Blur for faked light shafts.</small>
+		</div>
+
+		<!-- Pinned to the three version in package.json (0.185.0). -->
+		<script type="importmap">
+			{
+				"imports": {
+					"three": "https://unpkg.com/three@0.185.0/build/three.webgpu.js",
+					"three/webgpu": "https://unpkg.com/three@0.185.0/build/three.webgpu.js",
+					"three/tsl": "https://unpkg.com/three@0.185.0/build/three.tsl.js",
+					"three/addons/": "https://unpkg.com/three@0.185.0/examples/jsm/"
+				}
+			}
+		</script>
+
+		<script type="module">
+
+			import * as THREE from 'three/webgpu';
+			import { float, int, pass, uniform, mix, screenUV, smoothstep, color, lights } from 'three/tsl';
+			import { radialBlur } from 'three/addons/tsl/display/radialBlur.js';
+			import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+			import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+			import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+			import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+			import { Inspector } from 'three/addons/inspector/Inspector.js';
+
+			const params = {
+				enabled: true,
+				animated: true,
+				diamonds: false,
+				background: 'stars'
+			};
+
+			let camera, scene, renderer, timer, group, controls;
+			let renderPipeline;
+
+			init();
+
+			async function init() {
+
+				camera = new THREE.PerspectiveCamera( 45, window.innerWidth / window.innerHeight, 0.1, 200 );
+				camera.position.z = 50;
+
+				scene = new THREE.Scene();
+				scene.background = new THREE.Color( 0x000000 );
+
+				// Gradient backdrop: transmission refracts whatever is rendered behind a stone,
+				// so a colored background gives dispersion something to split.
+				const gradTop = uniform( color( 0x2a0a4a ) );
+				const gradBottom = uniform( color( 0x003a44 ) );
+				const gradientNode = mix( gradBottom, gradTop, smoothstep( 0, 1, screenUV.y.oneMinus() ) );
+
+				// Starfield: sharp bright points on black. Dispersion only shows where bright
+				// meets dark, so these give the stones edges to split into color. Equirect
+				// (world-space) so the refractions shift as the diamonds turn.
+				const starTexture = makeStarfieldTexture();
+				const blackBackground = scene.background;
+
+				function applyBackground( mode ) {
+
+					scene.backgroundNode = mode === 'gradient' ? gradientNode : null;
+					scene.background = mode === 'stars' ? starTexture : blackBackground;
+
+				}
+
+				applyBackground( params.background );
+
+				// Diamond model + an HDR for the facets to reflect/refract. The background
+				// stays black so the radial blur only streaks the bright glints.
+				const dracoLoader = new DRACOLoader().setDecoderPath( '/draco/' );
+				const gemLoader = new GLTFLoader().setDRACOLoader( dracoLoader );
+
+				const [ gltf, envMap, gemGltf, greenGemGltf, blueGemGltf, redGemGltf, chestGltf ] = await Promise.all( [
+					new GLTFLoader().loadAsync( '/models/dflat.glb' ),
+					new HDRLoader().loadAsync( '/hdr/aerodynamics_workshop_1k.hdr' ),
+					gemLoader.loadAsync( '/models/gem_purple.glb' ),
+					gemLoader.loadAsync( '/models/gem_green.glb' ),
+					gemLoader.loadAsync( '/models/gem_blue.glb' ),
+					gemLoader.loadAsync( '/models/gem_red.glb' ),
+					gemLoader.loadAsync( '/models/treasure_chest.glb' )
+				] );
+				envMap.mapping = THREE.EquirectangularReflectionMapping;
+				scene.environment = envMap;
+				scene.environmentIntensity = 1.5;
+
+				let diamondGeometry;
+				gltf.scene.traverse( ( o ) => { if ( o.isMesh && ! diamondGeometry ) diamondGeometry = o.geometry; } );
+
+				timer = new THREE.Timer();
+
+				//
+
+				const hemiLight = new THREE.HemisphereLight( 0xffffff, 0x8d8d8d );
+				hemiLight.position.set( 0, 1000, 0 );
+				scene.add( hemiLight );
+
+				const pointLight = new THREE.PointLight( 0xffffff, 1000 );
+				pointLight.position.set( 0, 0, 0 );
+				scene.add( pointLight );
+
+				//
+
+				group = new THREE.Group();
+
+				const geometry = new THREE.TetrahedronGeometry();
+				const material = new THREE.MeshStandardMaterial( { flatShading: true } );
+
+				// The original 100 slots carry the blue -> violet hue sweep; RUBY_COUNT extra
+				// slots, placed the same way, hold the rubies.
+				const BASE_COUNT = 100;
+				const RUBY_COUNT = 20;
+				const mesh = new THREE.InstancedMesh( geometry, material, BASE_COUNT + RUBY_COUNT );
+
+				// Same transforms, diamond cut. MeshRefractionMaterial (drei) is WebGL-only GLSL,
+				// so this uses the physical node material's transmission + dispersion instead.
+				const diamondMaterial = new THREE.MeshPhysicalNodeMaterial( {
+					color: 0xffffff,
+					metalness: 0,
+					roughness: 0,
+					transmission: 1,
+					thickness: 1.5,
+					ior: 2.42,
+					dispersion: 5,
+					specularIntensity: 1
+				} );
+				const diamonds = new THREE.InstancedMesh( diamondGeometry, diamondMaterial, mesh.count );
+				const dummy = new THREE.Object3D();
+				const col = new THREE.Color();
+				const center = new THREE.Vector2();
+				const matrices = [];
+
+				for ( let i = 0; i < mesh.count; i ++ ) {
+
+					dummy.position.x = Math.random() * 50 - 25;
+					dummy.position.y = Math.random() * 50 - 25;
+					dummy.position.z = Math.random() * 50 - 25;
+
+					center.set( dummy.position.x, dummy.position.y );
+
+					// keep stones out of the middle (8 units, so the chest stays visible)
+
+					if ( center.length() < 8 ) {
+
+						center.normalize().multiplyScalar( 8 );
+						dummy.position.x = center.x;
+						dummy.position.y = center.y;
+
+					}
+
+					dummy.scale.setScalar( Math.random() * 2 + 1 );
+
+					dummy.rotation.x = Math.random() * Math.PI;
+					dummy.rotation.y = Math.random() * Math.PI;
+					dummy.rotation.z = Math.random() * Math.PI;
+
+					dummy.updateMatrix();
+					mesh.setMatrixAt( i, dummy.matrix );
+					diamonds.setMatrixAt( i, dummy.matrix );
+					matrices.push( dummy.matrix.clone() );
+
+					col.setHSL( 0.55 + ( i / BASE_COUNT ) * 0.15, 1, 0.2 );
+
+					mesh.setColorAt( i, col );
+
+					// same hue sweep, but pale so the stones read as ice-blue glass
+					col.setHSL( 0.55 + ( i / BASE_COUNT ) * 0.15, 1, 0.85 );
+					diamonds.setColorAt( i, col );
+
+				}
+
+				// Purple pyramids become amethysts, teal ones emeralds, blue ones sapphires, and
+				// the extra slots rubies. Hue runs 0.55
+				// (teal/cyan) -> 0.70 (violet) with the index.
+				const PURPLE_HUE = 0.65; // at or above: purple
+				const TEAL_HUE = 0.58; // below: teal
+				const hueAt = ( i ) => 0.55 + ( i / BASE_COUNT ) * 0.15;
+				const purpleSlots = [], tealSlots = [], blueSlots = [], rubySlots = [];
+				for ( let i = 0; i < mesh.count; i ++ ) {
+
+					if ( i >= BASE_COUNT ) rubySlots.push( i );
+					else if ( hueAt( i ) >= PURPLE_HUE ) purpleSlots.push( i );
+					else if ( hueAt( i ) < TEAL_HUE ) tealSlots.push( i );
+					else blueSlots.push( i ); // everything in between
+
+				}
+
+				// The jewel: clear glass that deepens toward `tone` with thickness (attenuation),
+				// sharp specular facets, a lacquer-like clearcoat, a whisper of iridescence for
+				// color play on the faces, a little dispersion for fire, and a faint inner glow
+				// so the radial blur gets colored light to streak.
+				function makeJewelMaterial( tone, glow ) {
+
+					return new THREE.MeshPhysicalNodeMaterial( {
+						color: 0xffffff,
+						metalness: 0,
+						roughness: 0.02,
+						transmission: 1,
+						thickness: 1.6,
+						ior: 1.76,
+						dispersion: 2.5,
+						attenuationColor: new THREE.Color( tone ),
+						attenuationDistance: 0.9,
+						specularIntensity: 1,
+						specularColor: new THREE.Color( 0xffffff ),
+						clearcoat: 1,
+						clearcoatRoughness: 0,
+						iridescence: 0.35,
+						iridescenceIOR: 1.6,
+						iridescenceThicknessRange: [ 250, 600 ],
+						emissive: new THREE.Color( glow ),
+						emissiveIntensity: 0.35,
+						side: THREE.DoubleSide
+					} );
+
+				}
+
+				// Bake the model's node transform into the geometry, then center it and scale it
+				// to the tetrahedron's size (radius 1, about 2 units across before instance scale).
+				function makeJewelGeometry( jewelGltf ) {
+
+					let geometry;
+					jewelGltf.scene.updateMatrixWorld( true );
+					jewelGltf.scene.traverse( ( o ) => {
+
+						if ( o.isMesh && ! geometry ) geometry = o.geometry.clone().applyMatrix4( o.matrixWorld );
+
+					} );
+					geometry.computeBoundingBox();
+					const size = geometry.boundingBox.getSize( new THREE.Vector3() );
+					const mid = geometry.boundingBox.getCenter( new THREE.Vector3() );
+					geometry.translate( - mid.x, - mid.y, - mid.z );
+					geometry.scale( ...Array( 3 ).fill( 2 / Math.max( size.x, size.y, size.z ) ) );
+					return geometry;
+
+				}
+
+				const hidden = new THREE.Matrix4().makeScale( 0, 0, 0 );
+
+				// Instance a jewel into the given pyramid slots; hueMin..hueMax is the per-stone
+				// tint range, which multiplies the transmitted light.
+				function makeJewels( jewelGltf, material, slots, hueMin, hueMax ) {
+
+					const jewels = new THREE.InstancedMesh( makeJewelGeometry( jewelGltf ), material, slots.length );
+
+					slots.forEach( ( slot, j ) => {
+
+						jewels.setMatrixAt( j, matrices[ slot ] );
+						mesh.setMatrixAt( slot, hidden );
+						diamonds.setMatrixAt( slot, hidden );
+
+						col.setHSL( hueMin + Math.random() * ( hueMax - hueMin ), 0.9, 0.78 + Math.random() * 0.1 );
+						jewels.setColorAt( j, col );
+
+					} );
+
+					group.add( jewels );
+					return jewels;
+
+				}
+
+				const amethystMaterial = makeJewelMaterial( 0x7b2cff, 0x5a12b0 );
+				const emeraldMaterial = makeJewelMaterial( 0x0fc46a, 0x0a7a40 );
+				const sapphireMaterial = makeJewelMaterial( 0x1f4dff, 0x0b2a9a );
+				const rubyMaterial = makeJewelMaterial( 0xff1a3c, 0x9a0a22 );
+
+				makeJewels( gemGltf, amethystMaterial, purpleSlots, 0.74, 0.82 ); // violet -> orchid
+				makeJewels( greenGemGltf, emeraldMaterial, tealSlots, 0.36, 0.44 ); // green -> sea green
+				makeJewels( blueGemGltf, sapphireMaterial, blueSlots, 0.58, 0.65 ); // cornflower -> royal blue
+				makeJewels( redGemGltf, rubyMaterial, rubySlots, - 0.05, 0.0 ); // rose -> crimson (hue wraps; kept off orange)
+
+				// One set of gem sliders drives both stones.
+				const jewelMaterials = [ amethystMaterial, emeraldMaterial, sapphireMaterial, rubyMaterial ];
+				const jewelControls = {};
+				for ( const key of [ 'ior', 'dispersion', 'attenuationDistance', 'iridescence', 'emissiveIntensity' ] ) {
+
+					Object.defineProperty( jewelControls, key, {
+						get: () => amethystMaterial[ key ],
+						set: ( v ) => jewelMaterials.forEach( ( m ) => { m[ key ] = v; } ),
+						enumerable: true
+					} );
+
+				}
+
+				mesh.visible = ! params.diamonds;
+				diamonds.visible = params.diamonds;
+
+				group.add( mesh, diamonds );
+				scene.add( group );
+
+				// Treasure chest at the center, in the stone-free zone. It stays still while the
+				// stones turn around it, and sits low so its open mouth is at the origin.
+				// The point light sits right there too, and at that range it would blow the chest
+				// out (and the radial blur would smear that over the whole frame), so the chest
+				// is lit only by the hemisphere light and the HDR. A gold glow in the mouth
+				// stands in for the treasure light instead.
+				const CHEST_SIZE = 18;
+				const chest = chestGltf.scene;
+				const chestLights = lights( [ hemiLight ] );
+				chest.traverse( ( o ) => {
+
+					if ( ! o.isMesh ) return;
+					const m = o.material;
+					o.material = new THREE.MeshStandardNodeMaterial( {
+						map: m.map,
+						emissiveMap: m.emissiveMap,
+						emissive: m.emissive,
+						emissiveIntensity: 0.25,
+						roughness: m.roughness,
+						metalness: m.metalness,
+						side: m.side
+					} );
+					o.material.lightsNode = chestLights;
+
+				} );
+
+				const chestBox = new THREE.Box3().setFromObject( chest );
+				const chestDims = chestBox.getSize( new THREE.Vector3() );
+				const chestMid = chestBox.getCenter( new THREE.Vector3() );
+				const chestFit = new THREE.Group();
+				chest.position.sub( chestMid );
+				chestFit.add( chest );
+				chestFit.scale.setScalar( CHEST_SIZE / Math.max( chestDims.x, chestDims.y, chestDims.z ) );
+				chestFit.position.y = - 0.25 * chestDims.y * chestFit.scale.y;
+				scene.add( chestFit );
+
+				const glowColor = uniform( color( 0xffc24a ) );
+				const glowStrength = uniform( 1.5 );
+				const glowMaterial = new THREE.MeshBasicNodeMaterial();
+				glowMaterial.colorNode = glowColor.mul( glowStrength );
+				const chestGlow = new THREE.Mesh( new THREE.SphereGeometry( 1.1, 24, 16 ), glowMaterial );
+				chestGlow.scale.set( 1.6, 0.5, 1 );
+				scene.add( chestGlow );
+
+				renderer = new THREE.WebGPURenderer();
+				renderer.setPixelRatio( window.devicePixelRatio );
+				renderer.setSize( window.innerWidth, window.innerHeight );
+				renderer.setAnimationLoop( animate );
+				renderer.inspector = new Inspector();
+				renderer.toneMapping = THREE.NeutralToneMapping;
+				document.body.appendChild( renderer.domElement );
+
+				// Orbit around the origin, where the point light sits: the radial blur streaks
+				// from screen center, so keeping the light there keeps the shafts lined up.
+				controls = new OrbitControls( camera, renderer.domElement );
+				controls.target.set( 0, 0, 0 );
+				controls.enableDamping = true;
+				controls.minDistance = 5;
+				controls.maxDistance = 120;
+				controls.enablePan = false;
+
+				// post processing
+
+				renderPipeline = new THREE.RenderPipeline( renderer );
+
+				const scenePass = pass( scene, camera );
+
+				const weightUniform = uniform( float( 0.9 ) );
+				const decayUniform = uniform( float( 0.95 ) );
+				const exposureUniform = uniform( int( 5 ) );
+				const countUniform = uniform( int( 32 ) );
+
+				const blurPass = radialBlur( scenePass, { weight: weightUniform, decay: decayUniform, count: countUniform, exposure: exposureUniform } );
+
+				renderPipeline.outputNode = blurPass;
+
+				//
+
+				window.addEventListener( 'resize', onWindowResize );
+
+				//
+
+				const gui = renderer.inspector.createParameters( 'Settings' );
+				gui.add( weightUniform, 'value', 0, 1 ).name( 'weight' );
+				gui.add( decayUniform, 'value', 0, 1 ).name( 'decay' );
+				gui.add( countUniform, 'value', 16, 64, 1 ).name( 'sample count' );
+				gui.add( exposureUniform, 'value', 1, 10 ).name( 'exposure' );
+				gui.add( params, 'enabled' ).onChange( ( value ) => {
+
+					renderPipeline.outputNode = value === true ? blurPass : scenePass;
+					renderPipeline.needsUpdate = true;
+
+				} );
+				gui.add( params, 'animated' );
+				gui.add( params, 'diamonds' ).onChange( ( value ) => {
+
+					diamonds.visible = value;
+					mesh.visible = ! value;
+
+				} );
+				gui.add( params, 'background', [ 'stars', 'gradient', 'black' ] ).onChange( applyBackground );
+				gui.add( diamondMaterial, 'ior', 1, 3 ).name( 'diamond ior' );
+				gui.add( diamondMaterial, 'dispersion', 0, 10 ).name( 'diamond dispersion' );
+				gui.add( scene, 'environmentIntensity', 0, 4 ).name( 'env intensity' );
+				gui.add( glowStrength, 'value', 0, 8 ).name( 'chest glow' );
+				gui.add( jewelControls, 'ior', 1, 2.5 ).name( 'gem ior' );
+				gui.add( jewelControls, 'dispersion', 0, 10 ).name( 'gem dispersion' );
+				gui.add( jewelControls, 'attenuationDistance', 0.1, 5 ).name( 'gem depth' );
+				gui.add( jewelControls, 'iridescence', 0, 1 ).name( 'gem iridescence' );
+				gui.add( jewelControls, 'emissiveIntensity', 0, 2 ).name( 'gem glow' );
+
+			}
+
+			function makeStarfieldTexture() {
+
+				const w = 4096, h = 2048;
+				const canvas = document.createElement( 'canvas' );
+				canvas.width = w;
+				canvas.height = h;
+				const ctx = canvas.getContext( '2d' );
+
+				ctx.fillStyle = '#000';
+				ctx.fillRect( 0, 0, w, h );
+
+				const tints = [ '#ffffff', '#ffffff', '#ffffff', '#cfe0ff', '#ffe7c4', '#ffd0d0', '#c8f4ff' ];
+
+				// faint dust
+				for ( let i = 0; i < 6000; i ++ ) {
+
+					ctx.fillStyle = `rgba(255,255,255,${ 0.15 + Math.random() * 0.35 })`;
+					ctx.fillRect( Math.random() * w, Math.random() * h, 1.5, 1.5 );
+
+				}
+
+				// crisp stars
+				for ( let i = 0; i < 1800; i ++ ) {
+
+					ctx.fillStyle = tints[ Math.floor( Math.random() * tints.length ) ];
+					ctx.beginPath();
+					ctx.arc( Math.random() * w, Math.random() * h, 0.8 + Math.random() * 1.6, 0, Math.PI * 2 );
+					ctx.fill();
+
+				}
+
+				// a few bright stars with a soft halo and a sharp core
+				for ( let i = 0; i < 90; i ++ ) {
+
+					const x = Math.random() * w, y = Math.random() * h, r = 3 + Math.random() * 5;
+					const g = ctx.createRadialGradient( x, y, 0, x, y, r * 4 );
+					g.addColorStop( 0, 'rgba(255,255,255,0.9)' );
+					g.addColorStop( 0.25, 'rgba(200,220,255,0.25)' );
+					g.addColorStop( 1, 'rgba(0,0,0,0)' );
+					ctx.fillStyle = g;
+					ctx.fillRect( x - r * 4, y - r * 4, r * 8, r * 8 );
+					ctx.fillStyle = '#fff';
+					ctx.beginPath();
+					ctx.arc( x, y, r * 0.5, 0, Math.PI * 2 );
+					ctx.fill();
+
+				}
+
+				const texture = new THREE.CanvasTexture( canvas );
+				texture.mapping = THREE.EquirectangularReflectionMapping;
+				texture.colorSpace = THREE.SRGBColorSpace;
+				texture.anisotropy = 8;
+				return texture;
+
+			}
+
+			function onWindowResize() {
+
+				camera.aspect = window.innerWidth / window.innerHeight;
+				camera.updateProjectionMatrix();
+
+				renderer.setSize( window.innerWidth, window.innerHeight );
+
+			}
+
+			//
+
+			function animate() {
+
+				timer.update();
+				const delta = timer.getDelta();
+
+				if ( params.animated === true ) {
+
+					group.rotation.y += delta * 0.1;
+
+				}
+
+				controls.update();
+
+				renderPipeline.render();
+
+			}
+
+		</script>
+
+	</body>
+</html>
