@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo, forwardRef, useImperativeHandle } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick }, ref) => {
+const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick, phoneScene = false }, ref) => {
   const iframeRef = useRef(null);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -11,9 +11,12 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick 
   // In production, bump this ?v= when fountain.html changes. In development, use a
   // unique query per page load so every reload fetches the latest file (computed
   // once per mount so the iframe doesn't reload on every re-render).
-  const [frameBase] = useState(() => process.env.NODE_ENV === 'development'
-    ? `/fountain.html?dev=${Date.now()}`
-    : '/fountain.html?v=20261222-phone4');
+  // Phones get the slimmed-down scene (public/fountain-mobile.html); same rule for its ?v=.
+  const [frameBase] = useState(() => {
+    const file = phoneScene ? '/fountain-mobile.html' : '/fountain.html';
+    if (process.env.NODE_ENV === 'development') return `${file}?dev=${Date.now()}`;
+    return `${file}?v=${phoneScene ? '20261224' : '20261224'}`;
+  });
   const frameSrc = useMemo(() => {
     const flags = ['lights', 'fx', 'perf', 'coins', 'rainbow', 'blessing'].filter((flag) => searchParams.has(flag));
     if (searchParams.get('from') === 'mission-interior') flags.push('from=mission-interior');

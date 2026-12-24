@@ -2641,7 +2641,10 @@
 			// only coins in flight or still settling.
 			const FROZEN_CAP = 700;
 			let rapierFrozenMesh = null, rapierFrozenBody = null, rapierFrozenCount = 0;
-			let rapierPendingLoad = null; // coins fetched from Firestore, frozen on the first ready frame
+			let keptSlots = 0; // slots of the saved pile: free coins recycle the ones after these, never these
+			let rapierPendingLoad = null; // saved coins from /api/fountain-coins, frozen on the first ready frame
+			const frozenGifts = []; // per slot: who left it, for permanent coins only
+			const GIFT_TINT = new THREE.Color(7, 5, 2), PLAIN_TINT = new THREE.Color(1, 1, 1); // permanent coins glow through the water
 			const rapierFrozenColliders = []; // per instance slot, for ring-buffer cleanup past the cap
 			const _frozenDummy = new THREE.Object3D();
 			const _frozenQuat = new THREE.Quaternion(), _frozenEuler = new THREE.Euler();
@@ -2653,22 +2656,26 @@
 				rapierFrozenMesh.frustumCulled = false;
 				rapierFrozenMesh.renderOrder = 98;
 				rapierFrozenMesh.count = 0;
+				rapierFrozenMesh.setColorAt(0, PLAIN_TINT); // before the first draw, so the shader is built with colours
 				scene.add(rapierFrozenMesh);
 				rapierFrozenBody = rapierWorld.createRigidBody(RAPIER.RigidBodyDesc.fixed());
 			}
 
 			// Core freeze: write a render instance + a static collider at a world transform.
 			// q is a quaternion {x,y,z,w}. Shared by settle-freeze and the Firestore load.
-			function freezeRapierCoinAt(p, q, s) {
+			function freezeRapierCoinAt(p, q, s, gift = null) {
 				buildRapierFrozen();
 				if (!rapierFrozenMesh) return;
-				const idx = rapierFrozenCount % FROZEN_CAP;
+				const idx = rapierFrozenCount < FROZEN_CAP ? rapierFrozenCount : keptSlots + (rapierFrozenCount - keptSlots) % (FROZEN_CAP - keptSlots);
 				_frozenDummy.position.set(p.x, p.y, p.z);
 				_frozenDummy.quaternion.set(q.x, q.y, q.z, q.w);
 				_frozenDummy.scale.setScalar(s);
 				_frozenDummy.updateMatrix();
 				rapierFrozenMesh.setMatrixAt(idx, _frozenDummy.matrix);
 				rapierFrozenMesh.instanceMatrix.needsUpdate = true;
+				frozenGifts[idx] = gift;
+				rapierFrozenMesh.setColorAt(idx, gift ? GIFT_TINT : PLAIN_TINT);
+				rapierFrozenMesh.instanceColor.needsUpdate = true;
 				rapierFrozenMesh.count = Math.min(rapierFrozenCount + 1, FROZEN_CAP);
 				if (rapierFrozenColliders[idx]) { try { rapierWorld.removeCollider(rapierFrozenColliders[idx], false); } catch (e) {} }
 				let cd = RAPIER.ColliderDesc.cylinder(RAPIER_P.colliderHalfHeight * s, RAPIER_COIN_RADIUS * s)
@@ -2680,23 +2687,23 @@
 			}
 
 			// Freeze a settled dynamic coin, persist it if it's a real water coin, drop its body.
-			// Returns the save promise (new Firestore id) when it persisted the coin.
+			// Returns the save promise (true once stored) when it persisted the coin.
 			function freezeRapierCoin(rc) {
 				let saved = null;
 				const p = rc.body.translation(), r = rc.body.rotation();
-				freezeRapierCoinAt(p, r, rc.scale || 1);
-				// Persist only REAL (non-free) coins that settled IN the water (same rule as before).
-				if (!rc.saved && !rc.isLocal && rc.inWater && typeof coinsCollection !== 'undefined' && coinsCollection) {
+				const gold = rc.inWater ? rc.mesh.userData.donation : null;
+				freezeRapierCoinAt(p, r, rc.scale || 1, gold && giftOf(gold));
+				// Only paid coins are kept: their place goes on the donation's own record.
+				if (gold && !rc.saved) {
 					rc.saved = true;
 					_frozenEuler.setFromQuaternion(_frozenQuat.set(r.x, r.y, r.z, r.w));
-					saved = saveCoinToFirestore({
+					gold.place = {
 						position: { x: p.x, y: p.y, z: p.z },
 						rotation: { x: _frozenEuler.x, y: _frozenEuler.y, z: _frozenEuler.z },
-						isInUpperBowl: !!rc.inUpper,
-						charity: rc.mesh.userData.charity || null,
-						txHash: rc.mesh.userData.txHash || null,
 						scale: rc.scale || 1,
-					});
+					};
+					saveGoldPurse();
+					saved = savePlacedCoin(gold);
 				}
 				// If the coin-cam was chasing this coin, mark it stopped so updateCameraFollow
 				// eases back and releases (the mesh is about to leave the scene).
@@ -2711,10 +2718,10 @@
 				return saved;
 			}
 
-			// Freeze a coin loaded from Firestore (rotation stored as an Euler {rx,ry,rz}).
+			// Freeze a saved coin (rotation stored as an Euler {rx,ry,rz}).
 			function freezeRapierCoinFromData(d) {
 				_frozenQuat.setFromEuler(_frozenEuler.set(d.rx || 0, d.ry || 0, d.rz || 0));
-				freezeRapierCoinAt({ x: d.x, y: d.y, z: d.z }, _frozenQuat, d.scale || 1);
+				freezeRapierCoinAt({ x: d.x, y: d.y, z: d.z }, _frozenQuat, d.scale || 1, d.gift || {});
 			}
 
 			function clearRapierFrozen() {
@@ -2775,6 +2782,7 @@
 					for (const d of rapierPendingLoad) freezeRapierCoinFromData(d);
 					console.log('[rapier] loaded ' + rapierPendingLoad.length + ' saved coins into the pile');
 					rapierPendingLoad = null;
+					keptSlots = rapierFrozenCount;
 				}
 				drainRapierStream(); // release any staggered hand-shower coins that are now due
 				if (rapierWorld.gravity.y !== RAPIER_P.gravity) rapierWorld.gravity.y = RAPIER_P.gravity;
@@ -3294,11 +3302,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					await loadCollectedTotal();
 
 					// Set up real-time listeners
-					setupRealtimeCoinCounter();
 					setupRealtimeDonationCounter();
-					
-					// Load existing coins
-					loadSavedCoins();
 					
 				} catch (error) {
 					console.error("Error initializing Firebase:", error);
@@ -3337,77 +3341,43 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				}
 			}
 			
-			// Function to load saved coins from Firestore
+			// Permanent coins: /api/fountain-coins keeps each paid coin's place on its donation record. The phone
+			// scene (fountain-mobile.html) shares the same coins and the same purse in localStorage.
 			async function loadSavedCoins() {
-				if (!coinsCollection || !db) {
-					console.warn("Firestore not initialized, cannot load coins");
-					return;
-				}
-				
+				let saved = [];
 				try {
-					// Get total count more efficiently with a limited query
-					// For performance, we'll estimate if there are many coins
-					const countSnapshot = await coinsCollection.limit(1000).get();
-					totalCoinCount = countSnapshot.size;
-					if (countSnapshot.size === 1000) {
-						// If we hit the limit, show 1000+
-						totalCoinCount = "1000+";
-					}
-					updateCoinCounter();
-					
-					// Check if we need to reset the fountain on load
-					if (totalCoinCount >= RESET_THRESHOLD && !isResetting) {
-						await archiveAndResetFountain();
-						return; // Don't load coins since we're resetting
-					}
-					
-					// Then load the most recent coins for display
-					const snapshot = await coinsCollection
-						.orderBy('timestamp', 'desc')
-						.limit(COINS_TO_LOAD)
-						.get();
-					
-					// Clear existing static coin data
-					staticCoinData = [];
-
-					// RAPIER mode: load the saved pile as FROZEN Rapier coins (static collider +
-					// instanced render) so new coins pile on it. Defer the actual freeze to the first
-					// ready frame (stepRapierCoins drains rapierPendingLoad) since the world may still
-					// be loading. The old instanced-mesh path is used only when the flag is off.
-					if (RAPIER_MODE) {
-						const pend = [];
-						snapshot.forEach((doc) => {
-							const data = doc.data();
-							if (data.position) pend.push({
-								x: data.position.x, y: data.position.y, z: data.position.z,
-								rx: (data.rotation && data.rotation.x) || 0, ry: (data.rotation && data.rotation.y) || 0, rz: (data.rotation && data.rotation.z) || 0,
-								scale: data.scale || 1,
-							});
-						});
-						rapierPendingLoad = pend;
-					} else {
-						snapshot.forEach((doc) => {
-							const data = doc.data();
-							if (data.position) {
-								staticCoinData.push({
-									position: new THREE.Vector3(data.position.x, data.position.y, data.position.z),
-									rotation: new THREE.Euler(data.rotation.x || 0, data.rotation.y || 0, data.rotation.z || 0),
-									underwater: data.position.y < -0.4,
-									id: doc.id,
-									txHash: data.txHash || null,
-									charity: data.charity || null
-								});
-							}
-						});
-
-						// Create instanced mesh for all static coins
-						createStaticCoinInstances();
-					}
-
+					const res = await fetch('/api/fountain-coins');
+					if (res.ok) saved = (await res.json()).coins || [];
 				} catch (error) {
 					console.error("Error loading saved coins: ", error);
 				}
+				// Placed on an earlier visit, but the save never went through: show it and try again.
+				for (const gold of goldPurse.filter(g => g.place)) {
+					const { position: p, rotation: r, scale } = gold.place;
+					saved.push({ ...p, rx: r.x, ry: r.y, rz: r.z, scale, gift: giftOf(gold) });
+					retireGoldCoin(gold, savePlacedCoin(gold));
+				}
+				rapierPendingLoad = saved; // stepRapierCoins puts them in the pile once the world is ready
+				totalCoinCount = saved.length;
+				updateCoinCounter();
 			}
+			// Tries for a couple of minutes: an on-chain gift is recorded only once it confirms.
+			async function savePlacedCoin(gold) {
+				for (let wait = 2000; wait < 100000; wait *= 2) {
+					try {
+						const res = await fetch('/api/fountain-coins', {
+							method: 'POST', headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ key: gold.txHash, ...gold.place }),
+						});
+						if (res.ok) return true;
+						if (!(await res.json().catch(() => ({}))).retryable && res.status < 500) break;
+					} catch (e) { /* offline: try again */ }
+					await new Promise(r => setTimeout(r, wait));
+				}
+				console.warn('[fountain] coin not saved yet; it will be tried again on the next visit');
+				return false;
+			}
+			function giftOf({ donorName, wish, amount, currency, givenAt }) { return { donorName, wish, amount, currency, givenAt }; }
 			
 			// Function to add a new static coin to the instanced mesh
 			function addStaticCoinToInstances(position, rotation, firestoreId, txHash, charity) {
@@ -3479,6 +3449,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 					wish: text(d.wish),
 					txHash: typeof d.txHash === 'string' ? d.txHash.toLowerCase() : null,
 					donorName: text(d.donorName),
+					place: d.place || null, // chosen, but the save hasn't gone through yet
+					givenAt: d.givenAt || Date.now(),
 				};
 			}
 			function loadGoldPurse() {
@@ -3501,7 +3473,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 			function armNextGoldCoin(message) {
 				if (heldGoldCoin || goldLanded) return false;
 				if (rapierCoins.some(rc => rc.mesh.userData.donation) || coins.some(c => c.userData.donation && !c.userData.firestoreId)) return false;
-				const gold = goldPurse.find(g => !g.done);
+				const gold = goldPurse.find(g => !g.done && !g.place);
 				if (!gold) return false;
 				heldGoldCoin = gold;
 				selectedCharity = gold.charity;
@@ -3510,8 +3482,8 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 				showGoldCoinReadyMessage(message);
 				return true;
 			}
-			// In the fountain for good. `saved` resolves to the new Firestore id; if the save failed
-			// the coin stays in the stored purse, so the next visit offers it again.
+			// In the fountain for good. `saved` resolves to true once stored; if that failed the coin
+			// stays in the purse with its place, and the next visit tries again (loadSavedCoins).
 			function retireGoldCoin(gold, saved) {
 				gold.done = true;
 				Promise.resolve(saved).then(id => {
@@ -5079,6 +5051,7 @@ const mark = goldLanded.marker;
 				
 				// Initialize Firebase after scene is created
 				initializeFirebase();
+				loadSavedCoins();
 
 				// Create Venice sunset directional light
 				// 2026-12-19: re-aimed from the back (+Z) horizon, in line with the backSun sprite
@@ -8149,6 +8122,7 @@ const mark = goldLanded.marker;
                     const donorName = donation.donorName || donation.userName ||
                         (donation.donor ? `${donation.donor.slice(0, 6)}...${donation.donor.slice(-4)}` : null);
                     if (donorName) rows.push(`<div class="coin-card-name">${escapeHtml(donorName)}</div>`);
+                    if (donation.wish) rows.push(`<div class="coin-card-meta">“${escapeHtml(donation.wish)}”</div>`);
                     // Recipient
                     if (charityName) rows.push(`<div class="coin-card-meta">${charityEmoji} ${escapeHtml(charityName)}</div>`);
                     // Amount
@@ -8185,7 +8159,8 @@ const mark = goldLanded.marker;
                 const el = ensureCoinInfoCard();
                 el.dataset.txhash = coinData.txHash || '';
                 positionCoinCard(el, coinData.position);
-                const cached = coinData.txHash ? findCachedDonation(coinData.txHash) : null;
+                const cached = coinData.gift ? { ...coinData.gift, donorName: coinData.gift.donorName || 'Anonymous', charity: 'DEV', timestamp: coinData.gift.givenAt }
+                    : coinData.txHash ? findCachedDonation(coinData.txHash) : null;
                 renderCoinCard(el, coinData, cached);
                 el.classList.add('visible');
                 if (coinInfoCardTimer) clearTimeout(coinInfoCardTimer);
@@ -9763,14 +9738,34 @@ const mark = goldLanded.marker;
                 }
             }
             
+            // The permanent coin nearest a tap, or null. Coins are a few pixels wide, so a near miss counts (reach, in px);
+            // one hidden behind stone doesn't.
+            function giftCoinAt(ndc, reach) {
+                if (!rapierFrozenMesh) return null;
+                const w = renderer.domElement.clientWidth / 2, h = renderer.domElement.clientHeight / 2;
+                const at = new THREE.Vector3(), m = new THREE.Matrix4(), near = [];
+                for (let i = 0; i < rapierFrozenMesh.count; i++) {
+                    if (!frozenGifts[i]) continue;
+                    rapierFrozenMesh.getMatrixAt(i, m);
+                    const pos = new THREE.Vector3().setFromMatrixPosition(m);
+                    at.copy(pos).project(camera);
+                    const px = Math.hypot((at.x - ndc.x) * w, (at.y - ndc.y) * h);
+                    if (at.z < 1 && px <= reach) near.push({ px, pos, gift: frozenGifts[i] });
+                }
+                near.sort((a, b) => a.px - b.px);
+                const ray = new THREE.Raycaster();
+                return near.find(c => {
+                    const dir = c.pos.clone().sub(camera.position), dist = dir.length();
+                    ray.set(camera.position, dir.normalize());
+                    ray.far = dist - 0.05;
+                    return !ray.intersectObject(window.fountainModel, true).some(x => x.object.visible && x.object.userData.isFountainPart);
+                }) || null;
+            }
+            // Empty-handed taps only: with a coin in hand, a tap on the pool is a toss.
             function tryInspectCoin(ndc) {
-                if (!staticCoinInstancedMesh || !staticCoinData.length) return false;
-                raycaster.setFromCamera(ndc, camera);
-                const hits = raycaster.intersectObject(staticCoinInstancedMesh, false);
-                if (!hits.length || hits[0].instanceId == null) return false;
-                const data = staticCoinData[hits[0].instanceId];
-                if (!data || !data.charity) return false; // only donation coins are clickable
-                showCoinInfoCard(data);
+                const found = coinArmed ? null : giftCoinAt(ndc, 16);
+                if (!found) return false;
+                showCoinInfoCard({ position: found.pos, gift: found.gift });
                 return true;
             }
 

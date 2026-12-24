@@ -63,6 +63,15 @@ export default function FountainPage() {
   const [snapshotPending, setSnapshotPending] = useState(false);
   const snapCanvasRef = useRef(null);
   const loadingTimeoutRef = useRef(null);
+  // Phones (upright or sideways) get the slimmed-down scene. Decided once, so turning
+  // the phone doesn't reload it. Coming back from paying for a statue needs the full
+  // scene: only it has the statues. ?full forces it too.
+  const [phoneScene] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (['statue_session', 'full'].some((p) => params.has(p))) return false;
+    return window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)').matches;
+  });
 
   
   // Check if mobile - run immediately on mount
@@ -452,6 +461,7 @@ export default function FountainPage() {
         onFullyLoaded={handleFountainReady}
         onDonateClick={() => setShowDonationModal(true)}
         onPatronClick={handlePatronClick}
+        phoneScene={phoneScene}
       />
 
       {/* UI Overlay - Our Lady of Perpetual Profit Logo (Desktop) / RL80 (Mobile) */}
@@ -539,12 +549,8 @@ export default function FountainPage() {
           and announced to screen readers. The glow on hover/focus is what tells
           you it's a door at all — a corner wordmark over a 3D scene otherwise
           reads as pure branding. */}
-        <div style={{
-          position: "fixed",
-          top: "20px",
-          left: "20px",
+        <div className={controls.logo} style={{
           borderRadius: "8px",
-          padding: "10px",
           pointerEvents: "auto",
           opacity: fontLoaded ? 1 : 0,
           transition: "opacity 0.3s ease-in-out",

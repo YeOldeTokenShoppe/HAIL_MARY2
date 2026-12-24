@@ -1,0 +1,3727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<!-- The phone version of /fountain: just the fountain, its water and the coins. /fountain loads this in its
+	     iframe on phones (see FountainFrame.jsx) and draws the RL80 logo and the camera button over it; opened
+	     directly, it runs without them. The water shaders, curtains, caustics, splashes and coin physics are
+	     copied from fountain.html (2026-12-23), so a change there has to be copied here too. Left out: the
+	     mission, patron statues, sign post, road and oil rigs. Paid coins are kept for good (see "Permanent coins").
+	     ?perf shows frame time and draw calls. After editing, change the date in FountainFrame.jsx. -->
+	<title>Liquid80 Fountain</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="robots" content="noindex">
+	<meta name="theme-color" content="#0a0a6b">
+	<link rel="preload" href="/models/fountain_only.glb?v=202612231619" as="fetch" crossorigin>
+	<link rel="preload" href="/hdr/blouberg_sunrise_2_512.hdr" as="fetch" crossorigin>
+	<style>
+		html, body { height: 100%; margin: 0; overflow: hidden; background: #14062b; overscroll-behavior: none; }
+		body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+		button { font: inherit; }
+		/* Fills a phone, or the /fountain page. Opened directly on a computer, it sits in a phone-sized frame. */
+		#stage { position: fixed; inset: 0; margin: auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+		#stage canvas { display: block; }
+		@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+			html:not(.embedded) #stage { width: 402px; height: min(874px, calc(100% - 32px)); border-radius: 36px; }
+		}
+		#loader { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 16px; background: #14062b; color: #ffe2c2; font-size: 14px; text-align: center; transition: opacity 0.5s ease; }
+		#loader.hidden { opacity: 0; pointer-events: none; }
+		#loader .hand-coin-face { width: 56px; height: 56px; }
+		#loader .hand-coin-text { font-size: 18px; }
+
+		.coin-pocket {
+		    position: fixed;
+		    left: 50%;
+		    bottom: max(18px, env(safe-area-inset-bottom, 0px));
+		    transform: translateX(-50%);
+		    z-index: 1500;
+		    opacity: 0;
+		    pointer-events: none;
+		    transition: opacity 0.4s ease;
+		}
+		.coin-pocket.ready {
+		    opacity: 1;
+		    pointer-events: auto;
+		}
+		.coin-pocket {
+		    display: flex;
+		    align-items: stretch;
+		    gap: 6px;
+		}
+		/* Coin-cam toggle: a small round button beside the pick-up pill */
+		.coin-pocket-cam {
+		    width: 44px;
+		    border-radius: 100px;
+		    border: 1px solid rgba(255, 255, 255, 0.18);
+		    background: rgba(255, 255, 255, 0.07);
+		    backdrop-filter: blur(10px);
+		    -webkit-backdrop-filter: blur(10px);
+		    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25);
+		    color: rgba(255, 255, 255, 0.85);
+		    font-size: 16px;
+		    line-height: 1;
+		    cursor: pointer;
+		    opacity: 0.55;
+		    filter: grayscale(1);
+		    touch-action: manipulation;
+		    transition: opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+		}
+		.coin-pocket-cam:hover {
+		    opacity: 0.85;
+		}
+		.coin-pocket-cam.active {
+		    opacity: 1;
+		    filter: none;
+		    border-color: rgba(255, 215, 0, 0.6);
+		    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25), 0 0 14px rgba(255, 215, 0, 0.35);
+		}
+		/* 2026-12-19: Home shares the cam button's round shell but is never "off" */
+		.coin-pocket-home {
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    opacity: 0.85;
+		    filter: none;
+		    color: #ffe2c2;
+		    font-size: 19px;
+		}
+		.coin-pocket-home:hover { opacity: 1; }
+		.coin-pocket-btn {
+		    display: flex;
+		    align-items: center;
+		    gap: 10px;
+		    padding: 5px 15px 5px 5px;
+		    background: rgba(255, 255, 255, 0.07);
+		    border: 1px solid rgba(255, 255, 255, 0.18);
+		    border-radius: 100px;
+		    backdrop-filter: blur(10px);
+		    -webkit-backdrop-filter: blur(10px);
+		    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25);
+		    color: rgba(255, 255, 255, 0.85);
+		    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+		    cursor: pointer;
+		    touch-action: manipulation;
+		    -webkit-user-select: none;
+		    user-select: none;
+		    -webkit-touch-callout: none;
+		    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+		}
+		.coin-pocket-btn:hover {
+		    border-color: rgba(255, 255, 255, 0.4);
+		    background: rgba(255, 255, 255, 0.11);
+		}
+		.coin-pocket-slot {
+		    width: 38px;
+		    height: 38px;
+		    border-radius: 50%;
+		    border: 1.5px dashed rgba(255, 255, 255, 0.35);
+		    box-sizing: border-box;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    transition: border-color 0.25s ease;
+		}
+		.coin-pocket-coin {
+		    width: 28px;
+		    height: 28px;
+		    transition: transform 0.25s ease, opacity 0.25s ease;
+		}
+		/* In hand or in the air: the slot is empty */
+		.coin-pocket.armed .coin-pocket-coin,
+		.coin-pocket.flying .coin-pocket-coin {
+		    transform: translateY(-14px) scale(0.5);
+		    opacity: 0;
+		}
+		.coin-pocket.armed .coin-pocket-btn {
+		    border-color: rgba(130, 200, 255, 0.6);
+		    box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25), 0 0 18px rgba(120, 180, 255, 0.35);
+		}
+		.coin-pocket.sticky .coin-pocket-slot {
+		    border-style: solid;
+		    border-color: rgba(130, 200, 255, 0.85);
+		}
+		.coin-pocket.gold .hand-coin-face {
+		    background: radial-gradient(circle at 35% 28%, #fffbe0 0%, #ffe066 28%, #ffc400 58%, #9a6b00 100%);
+		    border-color: rgba(255, 215, 0, 0.95);
+		    box-shadow: 0 0 0 1.5px rgba(255, 245, 200, 0.6) inset, 0 0 14px rgba(255, 215, 0, 0.75);
+		}
+		.coin-pocket.gold .coin-pocket-btn {
+		    border-color: rgba(255, 215, 0, 0.6);
+		}
+		.coin-pocket-hint {
+		    font-size: 12px;
+		    font-weight: 600;
+		    letter-spacing: 0.3px;
+		    white-space: nowrap;
+		}
+		.coin-pocket.pulse .coin-pocket-btn {
+		    animation: chipNudge 0.4s ease;
+		}
+		.coin-pocket { position: absolute; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+		.coin-pocket-btn, .coin-pocket-cam { background: rgba(40, 14, 58, 0.72); backdrop-filter: none; -webkit-backdrop-filter: none; } /* a blur over a moving canvas is costly on phones */
+		.coin-pocket-btn:hover { background: rgba(40, 14, 58, 0.72); }
+		.coin-pocket-btn { min-width: 172px; }
+		.coin-pocket-cam { display: grid; place-items: center; padding: 0; color: #ffe2c2; opacity: 0.85; filter: none; }
+		.coin-pocket-cam.active { border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25); }
+		.coin-pocket-cam svg { width: 19px; height: 19px; }
+		.coin-pocket button:focus-visible, #guide button:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+
+		/* The held coin rides with the pointer over the scene, so the
+		   toss visibly leaves your hand instead of materializing mid-air.
+		   Centered on the cursor (offset above the finger on touch). */
+		#handCoin {
+		    position: fixed;
+		    left: -17px;
+		    top: -17px;
+		    width: 34px;
+		    height: 34px;
+		    pointer-events: none;
+		    z-index: 4000;
+		    display: none;
+		    will-change: transform;
+		    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.45));
+		}
+
+		#handCoin.visible {
+		    display: block;
+		}
+
+		.hand-coin-face {
+		    position: relative;
+		    width: 100%;
+		    height: 100%;
+		    border-radius: 50%;
+		    /* Plain gold coin: clean minted disc with a soft edge highlight. */
+		    background: radial-gradient(circle at 35% 28%, #fdf3c0 0%, #f0d268 26%, #d4a82e 60%, #8a6610 100%);
+		    box-shadow: 0 0 0 1.5px rgba(255, 240, 180, 0.55) inset;
+		    border: 1.5px solid rgba(90, 66, 10, 0.9);
+		    box-sizing: border-box;
+		    display: flex;
+		    align-items: center;
+		    justify-content: center;
+		    animation: handCoinWobble 2.4s ease-in-out infinite;
+		}
+
+		.hand-coin-text {
+		    position: relative;
+		    z-index: 1;
+		    font-family: 'Orbitron', monospace;
+		    font-size: 11px;
+		    font-weight: 700;
+		    line-height: 1;
+		    color: #6e4f0a;
+		    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+		}
+
+		/* Y-wobble instead of a full spin so the "80" never mirrors */
+		@keyframes handCoinWobble {
+		    0%, 100% { transform: rotateY(-28deg) rotateZ(-4deg); }
+		    50% { transform: rotateY(28deg) rotateZ(4deg); }
+		}
+
+		@media (prefers-reduced-motion: reduce) { .hand-coin-face { animation: none; } }
+		@keyframes chipNudge {
+		    0%, 100% { transform: translateX(0); }
+		    25% { transform: translateX(-5px); }
+		    75% { transform: translateX(5px); }
+		}
+
+		/* The sign boards bar, copied from fountain.html */
+		#signBoards {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 3;
+			display: flex;
+			justify-content: center;
+			gap: 8px;
+			padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+			background: rgba(24, 6, 38, 0.82);
+			border-top: 1px solid rgba(255, 233, 194, 0.22);
+			transform: translateY(100%);
+			visibility: hidden;
+			transition: transform 0.35s ease, visibility 0s linear 0.35s;
+		}
+		#signBoards.visible { transform: none; visibility: visible; transition: transform 0.35s ease; }
+		#signBoards a {
+			flex: 0 1 68px;
+			aspect-ratio: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 3px;
+			border-radius: 9px;
+			background: var(--board);
+			box-shadow: inset 0 0 0 1.5px rgba(255, 233, 194, 0.28), inset 0 -4px 0 rgba(20, 4, 30, 0.22);
+			color: var(--ink);
+			text-decoration: none;
+			touch-action: manipulation;
+			-webkit-tap-highlight-color: transparent;
+			-webkit-touch-callout: none;
+			user-select: none;
+			-webkit-user-select: none;
+			transition: scale 0.12s ease, filter 0.12s ease;
+		}
+		#signBoards img { display: block; width: 38px; height: 38px; pointer-events: none; }
+		#signBoards span { font: 600 11px/1 Inter, system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
+		#signBoards a:active, #signBoards a.going { scale: 0.94; filter: brightness(1.25); }
+		#signBoards a:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+		@media (prefers-reduced-motion: reduce) { #signBoards, #signBoards.visible { transition: none; } }
+
+
+		/* Supporting the site: the button, and the messages about the coin it buys. */
+		.gold-note button:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
+		@font-face { font-family: 'RL80 Blackletter'; src: url('/fonts/RL80Blackletter-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+		.gold-note { position: absolute; left: 50%; top: min(200px, 29%); z-index: 4; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 32px); padding: 14px 20px 16px; border-radius: 14px; background: rgba(40, 14, 58, 0.94); color: #ffe9d2; font-size: 15px; line-height: 1.4; text-align: center; animation: goldNoteIn 0.35s ease-out both; }
+		.gold-note strong { display: block; margin-bottom: 4px; color: #ffe14d; font: 700 28px/1.05 'RL80 Blackletter', Georgia, serif; }
+		.gold-note small { display: block; margin-top: 6px; color: #ffe97a; font-size: 13px; }
+		.gold-note.gift { overflow-wrap: anywhere; }
+		.gold-note.quiet { pointer-events: none; }
+		.gold-note .row { display: flex; gap: 10px; margin-top: 12px; }
+		.gold-note button { position: relative; flex: 1 1 auto; overflow: hidden; min-height: 46px; padding: 8px 12px; border: 1px solid rgba(255, 225, 77, 0.6); border-radius: 12px; background: none; color: #ffe97a; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+		.gold-note .again { border-color: transparent; background: #ffcf3a; color: #3a2400; }
+		/* The line running out along "Leave it there": that's what happens if they do nothing */
+		.gold-note .keep::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffe14d; transform-origin: left; animation: goldCountdown 20s linear both; }
+		@keyframes goldNoteIn { from { opacity: 0; translate: 0 10px; } }
+		@keyframes goldCountdown { to { transform: scaleX(0); } }
+		#handCoin.gold { left: -20px; top: -20px; width: 40px; height: 40px; }
+		#handCoin.gold .hand-coin-face { background: radial-gradient(circle at 35% 28%, #fffbe0 0%, #ffe066 28%, #ffc400 58%, #9a6b00 100%); border-color: rgba(255, 215, 0, 0.95); box-shadow: 0 0 0 1.5px rgba(255, 245, 200, 0.6) inset, 0 0 14px rgba(255, 215, 0, 0.75), 0 0 30px rgba(255, 215, 0, 0.4); }
+		.confetti { position: absolute; top: -20px; z-index: 4; pointer-events: none; animation: confettiFall 3s linear both; }
+		@keyframes confettiFall { to { transform: translateY(105vh) rotate(720deg); } }
+		@media (prefers-reduced-motion: reduce) { .gold-note { animation: none; } }
+
+		#guide { position: absolute; left: 50%; bottom: calc(162px + env(safe-area-inset-bottom, 0px)); z-index: 4; transform: translateX(-50%); box-sizing: border-box; width: min(330px, calc(100% - 32px)); padding: 16px 18px; border-radius: 14px; background: #280e3a; color: #ffe9d2; font-size: 15px; line-height: 1.45; }
+		#guide[hidden] { display: none; }
+		#guide p { margin: 0 0 8px; }
+		#guide button { min-height: 44px; margin: 4px 0 -8px -12px; padding: 0 12px; border: 0; background: none; color: #ffd24a; font-weight: 600; cursor: pointer; }
+		.embedded #perf { margin-top: 84px; } /* below the RL80 logo */
+		#perf { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; z-index: 6; padding: 4px 8px; background: rgba(0, 0, 0, 0.65); color: #9ff; font: 12px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none; }
+
+		@media (max-height: 500px) and (orientation: landscape) { /* phone held sideways: keep the buttons off the basin */
+			#signBoards { display: none; }
+			.gold-note { top: 12px; }
+			#guide { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+			.coin-pocket { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: auto; right: calc(16px + env(safe-area-inset-right, 0px)); transform: none; }
+		}
+	</style>
+</head>
+<body>
+	<main id="stage" aria-label="Fountain">
+		<div id="loader" role="status"><div class="hand-coin-face" aria-hidden="true"><span class="hand-coin-text">80</span></div><span id="loaderText">Filling the fountain…</span></div>
+
+		<div id="guide" role="dialog" aria-label="How to toss a coin" hidden>
+			<p>Pick up a coin below, then tap where you want it to land.</p>
+			<p>Hold the coin button to keep tossing. The high coin has a surprise.</p>
+			<p>With empty hands, tap the water to look in, then tap a bright coin to see who left it.</p>
+			<button type="button" id="guideClose">Close</button>
+			<button type="button" id="guideSupport" hidden>Support the site</button>
+		</div>
+
+		<nav id="signBoards" aria-label="Around the mission" inert>
+			<a data-sign="Sign_1" href="/" style="--board: #b9b2aa; --ink: #0c3a45"><img src="/images/fountain-boards/sanctuary.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Sanctuary</span></a>
+			<a data-sign="Sign_2" href="/hailmary" style="--board: #76282c; --ink: #ffe9c2"><img src="/images/fountain-boards/hail-mary.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Hail Mary</span></a>
+			<a data-sign="Sign_3" href="/tcg" style="--board: #2a466a; --ink: #ffe9c2"><img src="/images/fountain-boards/card-game.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Card Game</span></a>
+			<a data-sign="Sign_4" href="/trade" style="--board: #e8c99c; --ink: #0c3a45"><img src="/images/fountain-boards/liminal-terminal.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Terminal</span></a>
+		</nav>
+
+		<div id="coinPocket" class="coin-pocket">
+			<button type="button" id="coinPocketHome" class="coin-pocket-cam" aria-label="Back to the starting view">
+				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>
+			</button>
+			<button type="button" id="coinPocketBtn" class="coin-pocket-btn" aria-pressed="false">
+				<span class="coin-pocket-slot" aria-hidden="true"><span class="coin-pocket-coin"><span class="hand-coin-face"><span class="hand-coin-text">80</span></span></span></span>
+				<span class="coin-pocket-hint" id="coinPocketHint">Pick up a coin</span>
+			</button>
+			<button type="button" id="waterSoundToggle" class="coin-pocket-cam" aria-pressed="false" aria-label="Water sound"><span id="waterSoundIcon" aria-hidden="true" style="display:flex"></span></button>
+		</div>
+	</main>
+
+	<script>if (window.parent !== window) document.documentElement.classList.add('embedded');</script>
+	<script type="importmap">
+		{
+			"imports": {
+				"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+				"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+				"@dimforge/rapier3d-compat": "/vendor/rapier3d-compat/rapier.mjs"
+			}
+		}
+	</script>
+	<script type="module">
+		import * as THREE from 'three';
+		import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+		import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+		import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+		import { GPUComputationRenderer } from 'three/addons/misc/GPUComputationRenderer.js';
+		import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
+		import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+		import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+		// ===== Settings =====
+		// /models is cached for a year by URL: change this date with every re-export.
+		const MODEL_URL = '/models/fountain_only.glb?v=202612231619';
+		const isMobileDevice = true;       // the copied code picks its phone settings from this
+		const REFRACTION_ENABLED = false;  // desktop-only extra scene pass
+		const CALM_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const STEP = 1 / 60;               // coins and ripples advance in fixed steps, so 120Hz phones don't run them double speed
+
+		const stage = document.getElementById('stage');
+		const stageW = () => stage.clientWidth, stageH = () => stage.clientHeight;
+		const WIDTH = 256;                 // ripple simulation size
+		const BOUNDS = 2.65, BOUNDS_HALF = BOUNDS * 0.5;
+		const WATER_SURFACE_Y = -0.5;
+		const PLAZA_Y = -0.958;
+		const gravity = 0.03;
+		const coinSplashDuration = 75;
+		const maxSplashParticles = 100;
+		const CAUSTIC_RES = 512, CAUSTIC_SPAN = BOUNDS * 1.3, CAUSTIC_RGB = false;
+		const causticFloorDepth = 0.28, causticSlopeGain = 0.55, floorCausticOnStrength = 0.2;
+		window.splashDropScale = 2.2;
+		window.splashDropSize = 0.025;
+		window.splashDropLaunch = 1.0;
+		window.splashDropOpacity = 0.35;
+
+		// Framing: fits itself to the screen's shape. Tune live: change window.phoneView, then goHomeView().
+		window.phoneView = {
+			from: { x: -0.36, z: 1 },  // side the camera stands on
+			look: { x: 0.05, z: 0 },   // what sits mid-frame, left to right
+			width: 2.2,               // world units that must fit across the screen (up = further away)
+			eyeY: 0.7,                 // camera height
+			clear: 20,                // px kept free under the basin
+		};
+		const _wideHome = { end: { x: -2.77, y: 0.53, z: 4.79 }, look: { x: -0.33, y: 0.53, z: -0.07 } }; // phone held sideways
+
+		// ===== State =====
+		let camera, scene, renderer, controls, composer, sun;
+		let waterMesh, upperWaterMesh, topBowlWaterMesh, meshRay, upperMeshRay;
+		let gpuCompute, heightmapVariable, tmpHeightmap = null, splashParticleSystem;
+		let causticRT = null, causticMat = null, causticScene = null, causticCam = null;
+		let coinSplashTimeout = null, mousedown = false, fountainModelReady = false;
+		let coinArmed = false, coinSticky = false, handCoinReady = false, inFlightCoin = null, inFlightTossedAt = 0;
+		let handCoinEl = null, tapStart = null, showerCoin = null, guideCoin = null, glide = null;
+		const pointersDown = new Set();
+		const floorCausticMats = [], causticChannelMats = [];
+		const _causLightDir = new THREE.Vector3(0, 1, 0), _causUp = new THREE.Vector3(0, 1, 0), _causShift = new THREE.Vector2();
+		const mouseCoords = new THREE.Vector2(), aimedCoords = new THREE.Vector2();
+		const raycaster = new THREE.Raycaster();
+		const simplex = new SimplexNoise();
+		const assetsToLoad = {};
+		function checkAllAssetsLoaded() {} // the copied loaders report here; this page only waits for the model
+
+		// ===== Coins: look =====
+		const baseCoinMaterial = new THREE.MeshStandardMaterial({
+		    color: 0xcebb43,
+		    metalness: 0.0,  // High metalness for shine
+		    roughness: 1, // Very low roughness for maximum shine
+		    // emissive: 0xdfd86f, // Yellow emissive glow
+		    // emissiveIntensity: 0.05, // Strong glow effect
+		    transparent: false,
+		    opacity: 0.9,
+		    depthWrite: true, // Don't write to depth buffer
+		    depthTest: true, // Skip depth testing entirely
+		    side: THREE.DoubleSide // Render both sides
+		});
+		// const coinGeometry = new THREE.CylinderGeometry(0.02, 0.02, 0.002, 16); // Small cylinder for coin
+		const coinGeometry = new THREE.CylinderGeometry(0.03, 0.03, 0.005 * 2, 32); // Round coin (32 radial segments)
+		coinGeometry.rotateX(Math.PI / 2); // Lay the coin flat
+
+		// Define coin dimensions for use in physics - MUST match geometry!
+		const COIN_RADIUS = 0.02; // Match the actual geometry radius (0.03 = ~25% smaller circumference than the old 0.04)
+		const COIN_THICKNESS = 0.002 * 2; // Match the actual geometry thickness
+
+
+		// ===== Coins: rigid-body physics (Rapier) =====
+		const RAPIER_COIN_RADIUS = 0.03; // == CylinderGeometry radius (NOT COIN_RADIUS 0.02)
+		const RAPIER_P = { // window.rapierP for live console tuning
+		    lengthUnit: 0.05, colliderHalfHeight: 0.0019, contactSkin: 0.0007,
+		    // NB: linearDamping is AIR DRAG here — high values (the drop-tuned 1.55) bleed a
+		    // thrown coin's horizontal speed mid-flight so it lands short. 0 = arcs carry to
+		    // the tap exactly; the slow-sink damping returns IN THE WATER (Stage 2).
+		    friction: 2.50, restitution: 0.4, linearDamping: 0, angularDamping: 1.35,
+		    density: 2.5, ccd: true,
+		    numSolverIterations: 12, numAdditionalFrictionIterations: 6, numInternalPgsIterations: 2,
+		    gravity: -1, timestep: 1 / 60, substeps: 4,
+		    // Stage 2: applied when a coin crosses below the waterline (slow-sink + buoyancy).
+		    waterLinearDamping: 11.0, waterAngularDamping: 0.0, waterGravityScale: 0.35,
+		    tossSpin: 10, // launch tumble (rad/s) so coins hit the water at varied angles, not dead-flat
+		    freeze: true, // Stage 3: settled coins become static collider + instanced render, dynamic body dropped (perf)
+		    streamVelScale: 0.5, // hand-shower launch speed vs the old slow-mo stream (Rapier gravity is gentler)
+		};
+		if (typeof window !== 'undefined') window.rapierP = RAPIER_P;
+		// Fresh axis-Y coin geometry: the scene's coinGeometry is pre-rotated X+90°,
+		// which would NOT align with Rapier's Y-axis cylinder collider.
+		const rapierCoinGeo = new THREE.CylinderGeometry(RAPIER_COIN_RADIUS, RAPIER_COIN_RADIUS, COIN_THICKNESS, 32);
+		let RAPIER = null, rapierWorld = null, rapierReady = false, rapierCollidersBuilt = false;
+		let rapierEvents = null;        // collision-event queue → plink SFX on dry impacts
+		const rapierGrassColliders = new Set(); // grass collider handles → soft rustle SFX, not a plink
+		const rapierCoins = []; // { body, mesh, colliderHandle, inWater, splashed, counted }
+		// Stage 2 water volumes — bounds mirror the scene's water meshes. lowerLevel is read
+		// at runtime from window.WATER_SURFACE_Y (that const is declared later in the file).
+		const RAPIER_WATER = { upperLevel: 0.42, upperCx: 0.05, upperCz: -0.01, upperR2: 0.3 * 0.3 };
+		// Collision groups (memberships<<16 | filter): the hand-SHOWER coins spawn right at
+		// the statue's hands, so they ignore the statue/pedestal to avoid jamming in its mesh.
+		// Tossed coins keep default groups and still bounce off the statue.
+		const RAPIER_GROUP_STATUE = (0x0002 << 16) | 0xFFFF;    // statue/pedestal: own bit, collide with all
+		const RAPIER_GROUP_NO_STATUE = (0x0001 << 16) | 0xFFFD; // shower coins: collide with all EXCEPT statue bit
+
+
+		async function initRapier() {
+		            try {
+		        const mod = await import('@dimforge/rapier3d-compat');
+		        RAPIER = mod.default || mod;
+		        await RAPIER.init();
+		    } catch (e) { console.error('[rapier] failed to load', e); return; }
+		    rapierWorld = new RAPIER.World({ x: 0, y: RAPIER_P.gravity, z: 0 });
+		    rapierWorld.timestep = RAPIER_P.timestep;
+		    const ip = rapierWorld.integrationParameters;
+		    ip.numSolverIterations = RAPIER_P.numSolverIterations;
+		    ip.numAdditionalFrictionIterations = RAPIER_P.numAdditionalFrictionIterations;
+		    ip.numInternalPgsIterations = RAPIER_P.numInternalPgsIterations;
+		    if ('lengthUnit' in ip) ip.lengthUnit = RAPIER_P.lengthUnit;
+		    else console.warn('[rapier] lengthUnit unsupported — coins may intermesh at this scale');
+		    // autoDrain=FALSE: we step() multiple substeps before draining, so the queue must
+		    // accumulate across them and NOT self-clear each step (autoDrain=true dropped the
+		    // first contact when it landed in an early substep → no plink on a coin's first hit).
+		    rapierEvents = new RAPIER.EventQueue(false);
+		    rapierReady = true;
+		        maybeBuildFountainColliders();
+		    }
+
+		function maybeBuildFountainColliders() {
+		    // Needs BOTH the world ready AND the model fully transformed — building from
+		    // the model before its 0.8 scale / y=-0.5 shift puts colliders off the visible mesh.
+		    if (!rapierReady || rapierCollidersBuilt || !fountainModelReady || !window.fountainModel) return;
+		    const parts = [];
+		    window.fountainModel.traverse(n => {
+		        if (!(n.isMesh && n.userData.isFountainPart && n.geometry)) return;
+		        // Skip meshes that MOVE — a static trimesh from their load pose becomes a
+		        // phantom collider. goldCoin1/2 (info-hub + shower anchors) float in mid-air;
+		        // the DrinkingMouth animates. Those would catch coins on nothing-visible.
+		        const nm = (n.name || '').toLowerCase();
+		        if (nm.includes('coin') || nm.includes('gold') || nm.includes('mouth')) return;
+		        parts.push(n);
+		    });
+		    if (!parts.length) return;
+		    const fixed = rapierWorld.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+		    let built = 0, tris = 0;
+		    const v = new THREE.Vector3(), box = new THREE.Box3();
+		    const COIN_REACH = 60; // no coin can land further out than this: skip far dunes, mountains and clouds
+		    for (const mesh of parts) {
+		        const geo = mesh.geometry, pos = geo.attributes.position;
+		        if (!pos) continue;
+		        mesh.updateWorldMatrix(true, false);
+		        if (!geo.boundingBox) geo.computeBoundingBox();
+		        box.copy(geo.boundingBox).applyMatrix4(mesh.matrixWorld);
+		        if (box.distanceToPoint(v.set(0, 0, 0)) > COIN_REACH) continue;
+		        const verts = new Float32Array(pos.count * 3);
+		        for (let i = 0; i < pos.count; i++) {
+		            v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+		            verts[i * 3] = v.x; verts[i * 3 + 1] = v.y; verts[i * 3 + 2] = v.z;
+		        }
+		        let idx;
+		        if (geo.index) idx = (geo.index.array instanceof Uint32Array) ? geo.index.array : new Uint32Array(geo.index.array);
+		        else { idx = new Uint32Array(pos.count); for (let i = 0; i < pos.count; i++) idx[i] = i; }
+		        try {
+		            let tdesc = RAPIER.ColliderDesc.trimesh(verts, idx).setFriction(0.85).setRestitution(0.15);
+		            if (mesh.userData.isStatue || mesh.userData.isPedestal) tdesc = tdesc.setCollisionGroups(RAPIER_GROUP_STATUE);
+		            const col = rapierWorld.createCollider(tdesc, fixed);
+		            if (mesh.userData.isGrass) rapierGrassColliders.add(col.handle); // → soft rustle, not plink
+		            built++; tris += idx.length / 3;
+		        } catch (e) { console.warn('[rapier] trimesh failed:', mesh.name, e); }
+		    }
+		    // Plaza/ground slab so coins that miss the fountain rest on the ground instead of
+		    // falling forever. Top face at the visible ground mesh (y = -0.958).
+		    // With terrain built into the model (a node named "Ground", already a collider above) this is
+		    // only a safety net far below it; otherwise coins would hover wherever the terrain dips.
+		    const GROUND_Y = window.fountainModel.getObjectByName('Ground') ? -8 : -0.958;
+		    rapierWorld.createCollider(
+		        RAPIER.ColliderDesc.cuboid(50, 0.1, 50).setTranslation(0, GROUND_Y - 0.1, 0).setFriction(0.9).setRestitution(0.1),
+		        fixed
+		    );
+		    rapierCollidersBuilt = true;
+		    console.log(`[rapier] built ${built} fountain colliders (${tris | 0} tris) + ground`);
+		}
+
+		function rapierSpawnCoin(startPosition, vel, isLocalCoin, opts) {
+		    if (!rapierReady || !rapierWorld) return null;
+		    opts = opts || {};
+		    const mat = baseCoinMaterial.clone();
+		    if (!isLocalCoin) { mat.emissive = new THREE.Color('#FFB300'); mat.emissiveIntensity = 0.55; }
+		    const scl = opts.scale != null ? opts.scale : (isLocalCoin ? 1 : 0.7);
+		    // Optional grow-in: the mesh starts at `growFrom` and scales up to `scl` over the
+		    // fall (shower coins pour small from the hands, hit the water at full size). The
+		    // COLLIDER is always full-size `scl`, so the resting/frozen pile is uniform.
+		    const startScl = opts.growFrom != null ? opts.growFrom : scl;
+		    const mesh = new THREE.Mesh(rapierCoinGeo, mat);
+		    mesh.scale.setScalar(startScl);
+		    mesh.position.set(startPosition.x, startPosition.y, startPosition.z);
+		    mesh.renderOrder = 99;
+		    // Stamp metadata used at freeze time to decide persistence (same rule as the old
+		    // path: only real, non-local coins that land in water are saved). txHash/donation
+		    // are stamped onto mesh.userData by tossHeldCoin AFTER this returns.
+		    mesh.userData.isLocalCoin = isLocalCoin;
+		    mesh.userData.charity = isLocalCoin ? null : (typeof selectedCharity !== 'undefined' ? selectedCharity : null);
+		    // The coin-cam (updateCameraFollow) reads these on the followed coin — keep them
+		    // present + synced or it derefs undefined velocity and freezes the render loop.
+		    mesh.userData.velocity = new THREE.Vector3(vel.x, vel.y, vel.z);
+		    mesh.userData.underwater = false;
+		    mesh.userData.stopped = false;
+		    scene.add(mesh);
+
+		    // Random launch tilt + a flip-style tumble so coins hit the water at varied angles
+		    // instead of dead-flat. Spin is biased to a horizontal axis (a coin flip); the air
+		    // angularDamping bleeds it over the arc so each lands at a different tilt.
+		    const _tiltA = Math.random() * Math.PI * 2, _tiltMag = Math.random() * 0.6; // up to ~34°
+		    const _q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.cos(_tiltA) * _tiltMag, Math.random() * Math.PI * 2, Math.sin(_tiltA) * _tiltMag));
+		    const _spin = RAPIER_P.tossSpin * (0.5 + Math.random() * 0.5), _flipA = Math.random() * Math.PI * 2;
+		    const body = rapierWorld.createRigidBody(
+		        RAPIER.RigidBodyDesc.dynamic()
+		            .setTranslation(startPosition.x, startPosition.y, startPosition.z)
+		            .setRotation({ x: _q0.x, y: _q0.y, z: _q0.z, w: _q0.w })
+		            .setLinvel(vel.x, vel.y, vel.z)
+		            .setAngvel({ x: Math.cos(_flipA) * _spin, y: (Math.random() * 2 - 1) * _spin * 0.2, z: Math.sin(_flipA) * _spin })
+		            .setLinearDamping(RAPIER_P.linearDamping)
+		            .setAngularDamping(RAPIER_P.angularDamping)
+		            .setCcdEnabled(RAPIER_P.ccd)
+		    );
+		    const cd = RAPIER.ColliderDesc.cylinder(RAPIER_P.colliderHalfHeight * scl, RAPIER_COIN_RADIUS * scl)
+		        .setFriction(RAPIER_P.friction).setRestitution(RAPIER_P.restitution).setDensity(RAPIER_P.density)
+		        .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS); // so dry impacts fire a plink
+		    if (typeof cd.setContactSkin === 'function') cd.setContactSkin(RAPIER_P.contactSkin);
+		    if (opts.noStatue) cd.setCollisionGroups(RAPIER_GROUP_NO_STATUE); // shower coins pour past the statue
+		    const collider = rapierWorld.createCollider(cd, body);
+
+		    rapierCoins.push({ body, mesh, colliderHandle: collider.handle, scale: scl, growStart: startScl, growT: 0, isLocal: !!isLocalCoin, inWater: false, inUpper: false, splashed: false, saved: false });
+		    return { mesh, body };
+		}
+
+		function rapierTossCoin(startPosition, initialVelocity, isLocalCoin) {
+		    const r = rapierSpawnCoin(startPosition, initialVelocity, isLocalCoin);
+		    if (!r) { console.warn('[rapier] toss ignored — world not ready yet'); return null; }
+		        return r.mesh;
+		}
+
+		// The coin shower from the statue's hands
+		const COIN_STREAM = {
+		    count: 10,         // active instances per hand
+		    spread: 1.4,      // horizontal launch speed — coins spray radially outward
+		    lift: 0,          // vertical launch speed (apex ≈ lift²/(2·|gravity|))
+		    gravity: -0.3,    // continuous fall
+		    timeScale: 0.4,   // slow-mo for the WHOLE flight (1 = current speed; lower = slower, same arc/sink/tumble shape)
+		    duration: 7.0,    // safety cutoff: how long a burst's instances live before forced-settle
+		    stagger: 1.1,     // release window — coins leave over this many seconds
+		    scale: 0.5,       // instance scale: 1.0 == a free (local) tossed coin's size
+		    spin: 8.9,        // base tumble speed (rad/s); per-coin ×0.6–1.3 — constant fixed-axis spin
+		    sink: 0.15,       // terminal underwater sink speed (u/s) — the gentle drift after the entry slows
+		    sinkResist: 4.2,  // water resistance: how fast the entry speed eases to terminal (higher = stops sooner)
+		    restDepth: 0.28,  // how far below the surface coins come to rest (basin floor ≈ 0.28; tune to the visible floor)
+		    floorDrop: 2.5,   // hide a coin once it falls this far below the launch point (if it never hit water)
+		    // Per-hand launch origins (WORLD space), eyeballed onto the statue's hands
+		    // with the ?coins panel ("show hand markers" → drag → "copy config").
+		    hands: [
+		        { name: 'Left hand',  x: -0.15, y: 1.00, z: 0.15 },
+		        { name: 'Right hand', x:  0.2, y: 1.0, z: 0.15 },
+		    ],
+		};
+		const rapierStreamQueue = [];
+		function rapierTriggerStream() {
+		    if (!rapierReady) return;
+		    const now = performance.now();
+		    const hands = COIN_STREAM.hands || [];
+		    const n = COIN_STREAM.count, vScale = (RAPIER_P.streamVelScale ?? 0.5);
+		    for (let s = 0; s < hands.length; s++) {
+		        const h = hands[s];
+		        for (let i = 0; i < n; i++) {
+		            // POUR, don't spray: Rapier coins collide, so the old upward `lift` made
+		            // ~18 coins hang at the hand at once and jam. Launch outward + DOWNWARD from
+		            // a spread-out ring so each leaves the source immediately and fans into the pool.
+		            const ang = Math.random() * Math.PI * 2, rad = 0.4 + Math.random() * 0.6;
+		            const out = COIN_STREAM.spread * rad * vScale;          // radial speed
+		            const jr = 0.05 + Math.random() * 0.06;                 // spawn-ring radius (avoids birth overlap)
+		            rapierStreamQueue.push({
+		                at: now + (i / n) * COIN_STREAM.stagger * 1000, // stagger is in seconds
+		                ox: h.x + Math.cos(ang) * jr, oy: h.y + (Math.random() - 0.5) * 0.04, oz: h.z + Math.sin(ang) * jr,
+		                vx: Math.cos(ang) * out,
+		                vy: -(0.1 + Math.random() * 0.3),                   // downward — no upward hang at the source
+		                vz: Math.sin(ang) * out,
+		            });
+		        }
+		    }
+		}
+
+		function drainRapierStream() {
+		    if (!rapierStreamQueue.length) return;
+		    const now = performance.now();
+		    for (let i = rapierStreamQueue.length - 1; i >= 0; i--) {
+		        const q = rapierStreamQueue[i];
+		        if (q.at > now) continue;
+		        rapierStreamQueue.splice(i, 1);
+		        rapierSpawnCoin({ x: q.ox, y: q.oy, z: q.oz }, { x: q.vx, y: q.vy, z: q.vz }, true, { noStatue: true, scale: 1, growFrom: COIN_STREAM.scale });
+		    }
+		}
+
+		// Settled coins become one instanced mesh with static colliders
+		const FROZEN_CAP = 700;
+		let rapierFrozenMesh = null, rapierFrozenBody = null, rapierFrozenCount = 0;
+		const frozenGifts = []; // per slot: who left it, for permanent coins only
+		const GIFT_TINT = new THREE.Color(7, 5, 2), PLAIN_TINT = new THREE.Color(1, 1, 1); // permanent coins glow through the water
+		const rapierFrozenColliders = []; // per instance slot, for ring-buffer cleanup past the cap
+		const _frozenDummy = new THREE.Object3D();
+		const _frozenQuat = new THREE.Quaternion(), _frozenEuler = new THREE.Euler();
+
+
+		function buildRapierFrozen() {
+		    if (rapierFrozenMesh || typeof scene === 'undefined' || !scene) return;
+		    rapierFrozenMesh = new THREE.InstancedMesh(rapierCoinGeo, baseCoinMaterial.clone(), FROZEN_CAP);
+		    rapierFrozenMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+		    rapierFrozenMesh.frustumCulled = false;
+		    rapierFrozenMesh.renderOrder = 98;
+		    rapierFrozenMesh.count = 0;
+		    rapierFrozenMesh.setColorAt(0, PLAIN_TINT); // before the first draw, so the shader is built with colours
+		    scene.add(rapierFrozenMesh);
+		    rapierFrozenBody = rapierWorld.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+		}
+
+		function freezeRapierCoinAt(p, q, s, gift = null) {
+		    buildRapierFrozen();
+		    if (!rapierFrozenMesh) return;
+		    const idx = rapierFrozenCount < FROZEN_CAP ? rapierFrozenCount : keptSlots + (rapierFrozenCount - keptSlots) % (FROZEN_CAP - keptSlots);
+		    _frozenDummy.position.set(p.x, p.y, p.z);
+		    _frozenDummy.quaternion.set(q.x, q.y, q.z, q.w);
+		    _frozenDummy.scale.setScalar(s);
+		    _frozenDummy.updateMatrix();
+		    rapierFrozenMesh.setMatrixAt(idx, _frozenDummy.matrix);
+		    rapierFrozenMesh.instanceMatrix.needsUpdate = true;
+		    frozenGifts[idx] = gift;
+		    rapierFrozenMesh.setColorAt(idx, gift ? GIFT_TINT : PLAIN_TINT);
+		    rapierFrozenMesh.instanceColor.needsUpdate = true;
+		    rapierFrozenMesh.count = Math.min(rapierFrozenCount + 1, FROZEN_CAP);
+		    if (rapierFrozenColliders[idx]) { try { rapierWorld.removeCollider(rapierFrozenColliders[idx], false); } catch (e) {} }
+		    let cd = RAPIER.ColliderDesc.cylinder(RAPIER_P.colliderHalfHeight * s, RAPIER_COIN_RADIUS * s)
+		        .setTranslation(p.x, p.y, p.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
+		        .setFriction(RAPIER_P.friction).setRestitution(RAPIER_P.restitution);
+		    if (typeof cd.setContactSkin === 'function') cd = cd.setContactSkin(RAPIER_P.contactSkin);
+		    rapierFrozenColliders[idx] = rapierWorld.createCollider(cd, rapierFrozenBody);
+		    rapierFrozenCount++;
+		}
+
+		function freezeRapierCoin(rc, gift) {
+		        const p = rc.body.translation(), r = rc.body.rotation();
+		    freezeRapierCoinAt(p, r, rc.scale || 1, gift);
+		    rapierWorld.removeRigidBody(rc.body);
+		    scene.remove(rc.mesh);
+		    if (rc.mesh.material && rc.mesh.material !== baseCoinMaterial) rc.mesh.material.dispose();
+		    }
+
+		function rapierCoinByCollider(handle) {
+		    for (let i = 0; i < rapierCoins.length; i++) if (rapierCoins[i].colliderHandle === handle) return rapierCoins[i];
+		    return null;
+		}
+
+		function updateRapierCoinWater(rc, p) {
+		    const lowerLevel = (window.WATER_SURFACE_Y ?? -0.5);
+		    const inLower = p.y < lowerLevel && isWithinFountainWater(p);
+		    const dxu = p.x - RAPIER_WATER.upperCx, dzu = p.z - RAPIER_WATER.upperCz;
+		    const inUpper = p.y < RAPIER_WATER.upperLevel && p.y > 0.2 && (dxu * dxu + dzu * dzu) < RAPIER_WATER.upperR2;
+		    const inWater = inLower || inUpper;
+
+		    if (inWater && !rc.inWater) {
+		        rc.inWater = true;
+		        rc.inUpper = inUpper; // remembered for the isInUpperBowl save field
+		        const level = inUpper ? RAPIER_WATER.upperLevel : lowerLevel;
+		        // Splash SFX once per coin.
+		        if (!rc.splashed) { rc.splashed = true; if (window.playCoinSplash) window.playCoinSplash(p); }
+		        // Surface ripple: poke the shared water heightmap at the impact point.
+		        if (heightmapVariable && heightmapVariable.material) {
+		            heightmapVariable.material.uniforms['mousePos'].value.set(p.x, p.z);
+		            if (coinSplashTimeout) clearTimeout(coinSplashTimeout);
+		            coinSplashTimeout = setTimeout(() => {
+		                if (heightmapVariable && heightmapVariable.material) heightmapVariable.material.uniforms['mousePos'].value.set(10000, 10000);
+		                coinSplashTimeout = null;
+		            }, coinSplashDuration);
+		        }
+		        // Droplet spray, bigger for a faster (higher-tossed) impact.
+		        const _t = Math.min(1.5, (rc.speed || 0) * 2.2);
+		        emitDroplets(p.x, level, p.z, Math.round(4 + _t * 9), 0.5 + _t * 0.8);
+		        // Switch to underwater drag so it sinks slowly and settles (Rapier has no fluids).
+		        rc.body.setLinearDamping(RAPIER_P.waterLinearDamping);
+		        rc.body.setAngularDamping(RAPIER_P.waterAngularDamping);
+		        rc.body.setGravityScale(RAPIER_P.waterGravityScale, true);
+		    } else if (!inWater && rc.inWater) {
+		        // Left the water (a near-surface bounce) — restore air behaviour.
+		        rc.inWater = false;
+		        rc.body.setLinearDamping(RAPIER_P.linearDamping);
+		        rc.body.setAngularDamping(RAPIER_P.angularDamping);
+		        rc.body.setGravityScale(1, true);
+		    }
+		}
+
+		function stepRapierCoins() {
+		    if (!rapierReady || !rapierWorld) return;
+		    if (savedCoins && rapierCollidersBuilt) placeSavedCoins();
+		    drainRapierStream(); // release any staggered hand-shower coins that are now due
+		    if (rapierWorld.gravity.y !== RAPIER_P.gravity) rapierWorld.gravity.y = RAPIER_P.gravity;
+		    // Cache each coin's pre-step speed for plink intensity (impact ≈ speed before contact).
+		    for (const rc of rapierCoins) { const v = rc.body.linvel(); rc.speed = Math.hypot(v.x, v.y, v.z); }
+		    // Substep so a fast-falling coin can't tunnel through the thin trimesh bowl in
+		    // one 1/60 slice: smaller dt → CCD + discrete contacts catch every impact.
+		    const n = Math.max(1, RAPIER_P.substeps | 0);
+		    rapierWorld.timestep = RAPIER_P.timestep / n;
+		    for (let s = 0; s < n; s++) rapierWorld.step(rapierEvents);
+
+		    // Plink on dry impacts (coin↔stone or coin↔coin above the waterline).
+		    if (rapierEvents) rapierEvents.drainCollisionEvents((h1, h2, started) => {
+		        if (!started) return;
+		        const rcA = rapierCoinByCollider(h1), rcB = rapierCoinByCollider(h2);
+		        const rc = rcA || rcB;
+		        if (!rc || rc.inWater) return;                 // underwater entry already played a splash
+		        const now = performance.now();
+		        if (now - (rc.lastPlink || 0) < 60) return;    // cooldown so skitter doesn't machine-gun
+		        rc.lastPlink = now;
+		        const otherHandle = rcA ? h2 : h1;             // the surface the coin struck
+		        const intensity = Math.min(1, (rc.speed || 0) * 1.5);
+		        const hitPos = rc.body.translation();          // where the coin is → where the sound comes from
+		        if (rapierGrassColliders.has(otherHandle)) {
+		            if (window.playCoinSoft) window.playCoinSoft(Math.min(1, 0.4 + intensity), hitPos); // grass → soft rustle
+		        } else if (window.playCoinPlink) {
+		            window.playCoinPlink(intensity, hitPos);                                            // stone/coin → plink
+		        }
+		    });
+
+		    for (let i = rapierCoins.length - 1; i >= 0; i--) {
+		        const rc = rapierCoins[i];
+		        const p = rc.body.translation();
+		        if (p.y < -10 && !rc.gold) { rapierWorld.removeRigidBody(rc.body); scene.remove(rc.mesh); rapierCoins.splice(i, 1); continue; }
+		        const r = rc.body.rotation();
+		        rc.mesh.position.set(p.x, p.y, p.z);
+		        rc.mesh.quaternion.set(r.x, r.y, r.z, r.w);
+		        if (rc.growStart < rc.scale) { // grow the visual up to full size over ~0.5s of the fall
+		            rc.growT += 1 / 60;
+		            const gp = Math.min(rc.growT / 0.5, 1);
+		            rc.mesh.scale.setScalar(rc.growStart + (rc.scale - rc.growStart) * gp);
+		            if (gp >= 1) rc.growStart = rc.scale; // reached full size — stop animating
+		        }
+		        updateRapierCoinWater(rc, p);
+		        if (rc.gold) { updateGoldCoin(rc, p); continue; } // misses return to the hand; landings ask first
+		        if (rc.body.isSleeping()) {
+		            // Freeze it → static collider + instance, drop the dynamic body (perf).
+		            if (RAPIER_P.freeze !== false) { freezeRapierCoin(rc); rapierCoins.splice(i, 1); continue; }
+		        }
+		    }
+		    }
+
+		// ===== Water: falling curtains =====
+		const fallingWaterTime = { value: 0.0 };
+		const curtainMeshes = [];             // filled when the GLB callback builds the two curtains
+		let curtainRefract = 0.25;            // 0 = classic tinted sheet, 1 = full see-through refraction (desktop)
+		let curtainSpec    = 0.2;             // sun glint strength on the sheet
+		let curtainOpacity = 0.65;            // overall sheet opacity multiplier
+		let curtainSplash  = 2.8;             // droplets leaping where the curtains land (0 = none)
+		let curtainMist    = 1.85;            // soft mist sprites on the main landing ring (0 = none)
+		window.curtainRefract = curtainRefract;   // live tuning (Water FX panel)
+		window.curtainSpec    = curtainSpec;
+		window.curtainOpacity = curtainOpacity;
+		window.curtainSplash  = curtainSplash;
+		window.curtainMist    = curtainMist;
+		// How far each curtain bells outward by its foot (vertex shader), and therefore
+		// the ring where it actually lands: the pool ripples, foam churn, splash mist and
+		// leaping droplets are all centred on these rings.
+		const CURTAIN_LIP = 0.07, SPILL_LIP = 0.035;
+		const CURTAIN_FOOT = { x: 0.052, z: -0.01, r: 0.32 + CURTAIN_LIP, y: WATER_SURFACE_Y };   // main column → main pool
+		const _curtainSunDir = new THREE.Vector3( 0, 1, 0 );
+		function makeCurtainUniforms( o ) {
+		    return {
+		        iTime:        fallingWaterTime,
+		        uCenter:      { value: new THREE.Vector2( o.cx, o.cz ) },
+		        uTopY:        { value: o.topY },      // rim the water spills from
+		        uHeight:      { value: o.height },    // geometric drop of the cylinder
+		        uRadius:      { value: o.radius },
+		        uPoolY:       { value: o.poolY },     // surface it lands on (foam band there, cut below)
+		        uLip:         { value: o.lip },       // how far the bell flares outward by the foot
+		        uStreaks:     { value: o.streaks },   // integer streak count around the circumference
+		        uRefract:     { value: null },
+		        uRefractDepth:{ value: null },
+		        uRefrOn:      { value: 0.0 },
+		        uRefrAmt:     { value: 0.045 },
+		        uSunDir:      { value: _curtainSunDir },
+		        uSunColor:    { value: new THREE.Color( 1.0, 0.62, 0.35 ) },
+		        uSpec:        { value: 1.0 },
+		        uOpacity:     { value: 1.0 }
+		    };
+		}
+
+		// --- Top-bowl spill (third water shader) -------------------------------
+		// A decorative water curtain spilling from the small raised central bowl
+		// (at the statue's base) down into the larger coin bowl, reusing the
+		// falling-water shader. Also defines a no-coin-landing zone over that
+		// small bowl so coins can't pile on its narrow rim. All values are
+		// tunable — edit and reload the page.
+		const TOP_BOWL_SPILL = {
+		    centerX: 0.055,      // XZ centre of the small top bowl (≈ coin-bowl centre)
+		    centerZ: -0.01,
+		    radius:  0.16,      // curtain radius — the small bowl's rim (your "diameter"/2)
+		    topY:    0.62,      // height the water spills FROM (the small bowl rim)
+		    height:  0.22,      // how far the curtain falls (down to the coin-bowl water ≈0.42)
+		    noCoinRadius: 0.16, // coins cannot rest within this radius of the centre
+		    waterY:  0.613,      // height of the small bowl's own water surface (just below its rim)
+		    // Central exclusion column: in flight, a coin inside noCoinRadius within
+		    // this height band is deflected OUT into the surrounding bowl, so it
+		    // can't fall through the small bowl or penetrate the statue/spout.
+		    excludeYLow:  0.42, // bottom of the core (the coin-bowl water surface)
+		    excludeYHigh: 1.00, // top of the band (covers the small bowl + statue base;
+		                        // raise if coins still clip the statue higher up)
+		    // Splash where the curtain meets the coin-bowl water (particle ring at its
+		    // foot). chance = per-frame emit probability, count = max particles/emit.
+		    splash: { chance: 0.5, count: 3, size: 0.4, speed: 0.06, up: 0.01, spread: 0.05 },
+		};
+
+
+		const effectController = {
+		    mouseSize: 0.08,
+		    mouseDeep: 0.003,
+		    viscosity: 0.9,
+		    speed: 5,
+		    // ducksEnabled: ducksEnabled,
+		    wireframe: false,
+		    shadow: false,
+		};
+
+		const fallingWaterVertexShader = `
+		uniform vec2 uCenter;
+		uniform float uTopY, uHeight, uLip;
+		varying vec2 vUv;
+		varying vec3 vWorldPosition; // Pass world position to fragment shader
+		varying vec3 vWorldNormal;   // World-space normal for lighting / fresnel
+		varying vec4 vClip;          // clip position → screen uv for the refraction sample
+
+		void main() {
+		vUv = uv;
+		vec3 p = position;   // cylinder is pre-translated into world space
+		vec2 radial = p.xz - uCenter;
+		radial /= max( length( radial ), 1e-4 );
+		float drop = clamp( ( uTopY - p.y ) / uHeight, 0.0, 1.0 );
+		// Spill parabola: water leaves the rim moving outward and gravity bends it
+		// down, so the sheet bells out toward the foot instead of hanging straight.
+		p.xz += radial * uLip * sqrt( drop );
+		// surface of revolution r(y): normal tilts up the flare
+		float tilt = min( uLip * 0.5 / ( uHeight * sqrt( max( drop, 0.02 ) ) ), 1.5 );
+		vec3 n = normalize( vec3( radial.x, tilt, radial.y ) );
+		vec4 worldPosition = modelMatrix * vec4( p, 1.0 );
+		vWorldPosition = worldPosition.xyz;
+		vWorldNormal = normalize( mat3( modelMatrix ) * n );
+		gl_Position = projectionMatrix * viewMatrix * worldPosition;
+		vClip = gl_Position;
+		}
+		`;
+
+		const fallingWaterFragmentShader = `
+		uniform float iTime;
+		uniform vec2 uCenter;
+		uniform float uTopY, uHeight, uRadius, uPoolY, uStreaks;
+		uniform float uRefrOn, uRefrAmt, uSpec, uOpacity;
+		uniform vec3 uSunDir, uSunColor;
+		uniform sampler2D uRefract;       // scene rendered with the water + curtains hidden
+		uniform sampler2D uRefractDepth;  // its depth: never bend something in FRONT of the sheet
+
+		varying vec2 vUv;
+		varying vec3 vWorldPosition;
+		varying vec3 vWorldNormal;
+		varying vec4 vClip;
+
+		float hash( vec2 p ) {
+		return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453123);
+		}
+
+		float vnoise( vec2 p ) {
+		vec2 i = floor(p);
+		vec2 f = fract(p);
+		vec2 u = f * f * (3.0 - 2.0 * f);
+		return mix(mix(hash(i),                   hash(i + vec2(1.0, 0.0)), u.x),
+		       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+		}
+
+		// --- Smooth voronoi, adapted from Danil's water-splash shader (MIT,
+		//     after iq https://www.shadertoy.com/view/ldB3zc). 3x3 footprint
+		//     (vs the original 5x5) keeps it cheap enough for the column sheet. ---
+		vec2 hash22( vec2 p ) {
+		vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+		p3 += dot(p3, p3.yzx + 33.33);
+		return fract((p3.xx + p3.yz) * p3.zy);
+		}
+		vec2 voronoi( vec2 x, float w, float t ) {
+		vec2 n = floor(x);
+		vec2 f = fract(x);
+		vec2 m = vec2(8.0, 0.0);
+		for (int j = -1; j <= 1; j++)
+		for (int i = -1; i <= 1; i++) {
+		vec2 g = vec2(float(i), float(j));
+		vec2 o = hash22(n + g);
+		o = 0.5 + 0.5 * sin(t + 6.2831 * o);
+		float d = length(g - f + o);
+		float h = smoothstep(0.0, 1.0, 0.5 + 0.5 * (m.x - d) / w);
+		m.x = mix(m.x, d, h) - h * (1.0 - h) * w / (1.0 + 3.0 * w);
+		m.y = mix(m.y, 0.75, h) - h * (1.0 - h) * w / (1.0 + 3.0 * w);
+		}
+		return m;
+		}
+
+		void main() {
+		vec3 P = vWorldPosition;
+		float drop = clamp( ( uTopY - P.y ) / uHeight, 0.0, 1.0 );   // 0 at the rim, 1 at the foot
+
+		// --- Gravity: a feature that left the rim has fallen 0.5*g*t^2, so its age is
+		//     sqrt(2*drop/g). Sampling the streak field by release time (now - age)
+		//     makes features accelerate and stretch on the way down. g in scene units.
+		float age  = sqrt( ( drop * uHeight + 0.04 ) * 2.0 / 5.0 );
+		float fall = ( iTime - age ) * 2.6;
+
+		vec2 d = P.xz - uCenter;
+		float ang = atan( d.y, d.x );
+
+		// Noise sampled in world space around the column (no UV-wrap seam)
+		float n1 = vnoise(vec2(P.x * 9.0 + P.z * 3.0, fall));
+		float n2 = vnoise(vec2(P.z * 14.0 - P.x * 5.0, fall * 1.6 + 7.3));
+
+		// Vertical streaks (integer count wraps cleanly), wobbled by the falling noise
+		float streak = sin( ang * uStreaks + n1 * 5.0 ) * 0.5 + 0.5;
+		float pattern = streak * 0.55 + n1 * 0.45 + n2 * 0.45;
+
+		// Voronoi "churn": animated cells tumbling DOWN the sheet
+		vec2 vor = voronoi(vec2(P.x * 13.0 + P.z * 5.0, fall * 0.7), 0.5, iTime * 0.6);
+		float foam = smoothstep(0.22, 0.02, vor.x);   // bright crests where cells clump
+		pattern = pattern * (0.7 + 0.4 * vor.y) + foam * 0.45;
+
+		// --- Break-up: as the sheet speeds up it thins into ropes and drops, so the
+		//     coverage threshold rises with the drop (gaps show the real scene behind)
+		float breakup = smoothstep( 0.35, 1.0, drop );
+		float cover = smoothstep( 0.25 + 0.35 * breakup, 1.0 + 0.15 * breakup, pattern );
+		cover = max( cover, foam * 0.5 );
+
+		// --- Foot: white churn where the sheet meets the pool, then cut just below it
+		float abovePool = P.y - uPoolY;
+		float foot = 1.0 - smoothstep( 0.0, 0.07, abovePool );
+		float churn = 0.55 + 0.45 * vnoise( vec2( ang * uRadius * 40.0, iTime * 3.0 + P.y * 24.0 ) );
+		foam  = max( foam, foot * churn * 0.7 );
+		cover = max( cover, foot * churn * 0.8 );
+
+		// --- Ripple normal from the streak field (cheap finite differences), used
+		//     for the sun glints and to bend the refraction sample
+		vec3 V  = normalize( cameraPosition - P );
+		vec3 Ng = normalize( vWorldNormal );
+		if ( dot( Ng, V ) < 0.0 ) Ng = -Ng;                 // double-sided sheet: face the viewer
+		float e = 0.02;
+		float gx = vnoise(vec2((P.x + e) * 9.0 + P.z * 3.0, fall)) - vnoise(vec2((P.x - e) * 9.0 + P.z * 3.0, fall));
+		float gy = vnoise(vec2(P.x * 9.0 + P.z * 3.0, fall + 0.25)) - vnoise(vec2(P.x * 9.0 + P.z * 3.0, fall - 0.25));
+		vec3 T = normalize( cross( vec3( 0.0, 1.0, 0.0 ), Ng ) );  // around the circumference
+		vec3 N = normalize( Ng + T * gx * 3.0 + vec3( 0.0, gy * 1.5, 0.0 ) );
+
+		// --- Lighting: sun glints on the ripples + a sky rim at grazing angles
+		vec3 L = normalize( uSunDir );
+		vec3 H = normalize( V + L );
+		float nh = max( dot( N, H ), 0.0 );
+		float spec = ( pow( nh, 90.0 ) * 0.9 + pow( nh, 14.0 ) * 0.08 ) * uSpec;
+		float fres = pow( 1.0 - max( dot( N, V ), 0.0 ), 3.0 );
+
+		vec3 tint = vec3( 0.6, 0.8, 0.95 );
+		vec3 foamCol = vec3( 0.93, 0.98, 1.0 );
+
+		// --- Classic tinted sheet (mobile / refraction off)
+		vec3 flatCol = mix( tint, foamCol, foam * 0.6 );
+		float flatA  = max( 0.42 * cover, foam * 0.22 );
+		flatA = min( flatA + fres * 0.25, 0.7 );
+		flatCol += fres * vec3( 0.35, 0.25, 0.12 );
+
+		// --- See-through sheet: the scene behind, bent by the ripples and tinted by
+		//     how much water is here; the gaps are fully transparent (real background)
+		vec2 suv = vClip.xy / vClip.w * 0.5 + 0.5;
+		vec3 nv  = mat3( viewMatrix ) * ( N - Ng );          // bend from the ripples only, not the sheet's own curve
+		vec2 ouv = clamp( suv + nv.xy * uRefrAmt * ( 0.5 + cover ), 0.002, 0.998 );
+		if ( texture2D( uRefractDepth, ouv ).x < gl_FragCoord.z ) ouv = suv;   // bent onto foreground → straighten
+		vec3 behind = texture2D( uRefract, ouv ).rgb;
+		vec3 seeCol = mix( behind, behind * tint * 1.08, 0.55 * cover );
+		seeCol = mix( seeCol, foamCol, foam * 0.55 );
+		float seeA = clamp( cover * 0.85 + foam * 0.25 + fres * 0.15, 0.0, 0.95 );
+
+		vec3 col = mix( flatCol, seeCol, uRefrOn );
+		float alpha = mix( flatA, seeA, uRefrOn );
+		col += uSunColor * spec * ( 0.4 + 0.6 * cover );
+		col += vec3( 0.55, 0.62, 0.72 ) * fres * 0.2;
+
+		alpha *= smoothstep( 0.0, 0.05, drop );                    // ease off the rim
+		alpha *= smoothstep( -0.04, 0.0, abovePool );              // gone once under the pool surface
+		alpha *= uOpacity;
+
+		if ( alpha < 0.02 ) discard;
+
+		gl_FragColor = vec4( col, alpha );
+		#include <tonemapping_fragment>
+		#include <colorspace_fragment>
+		}
+		`;
+
+		function buildCurtains() {
+			const fallRadius = 0.32, fallHeight = 0.94, fallSegments = 64;
+			const fallingWaterGeometry = new THREE.CylinderGeometry(fallRadius, fallRadius, fallHeight, fallSegments, 1, true); // Open ended cylinder
+			// Position it: Center X/Z, Y position depends on where the water should start falling from
+			// Example: If bowl bottom is at y=2.9, center the cylinder below it
+			const bowlExitY = 0.4; // Adjusted to match new water level (-0.5 offset)
+			fallingWaterGeometry.translate(0.052, bowlExitY - fallHeight / 2, -0.01); // Center it vertically
+
+			const fallingWaterMaterial = new THREE.ShaderMaterial({
+			    uniforms: makeCurtainUniforms({
+			        cx: 0.052, cz: -0.01, topY: bowlExitY, height: fallHeight, radius: fallRadius,
+			        poolY: WATER_SURFACE_Y,           // lands on the main pool
+			        lip: CURTAIN_LIP,                 // bell flare by the foot
+			        streaks: Math.round(fallRadius * 56)   // ≈18: same streak density per unit of rim as the small spill
+			    }),
+			    vertexShader: fallingWaterVertexShader,
+			    fragmentShader: fallingWaterFragmentShader,
+			    transparent: true, // Needed for alpha
+			    side: THREE.DoubleSide,// Render inside and outside
+
+			    // depthWrite kept ON: the curtain writes depth so the pool water sorts
+			    // correctly behind it. The far backSun shows through via renderOrder instead
+			    // (sun draws BEFORE this curtain — see createBackSun).
+			});
+
+			const fallingWaterMesh = new THREE.Mesh(fallingWaterGeometry, fallingWaterMaterial);
+			// Ensure it doesn't cast shadows itself, but might receive them
+			fallingWaterMesh.castShadow = false;
+			fallingWaterMesh.receiveShadow = true; // Or false if preferred
+
+			scene.add(fallingWaterMesh);
+			curtainMeshes.push(fallingWaterMesh);
+
+			// --- Third water shader: spill from the small raised top bowl into
+			// the coin bowl. Same look as the main curtain (shares its shader +
+			// animated time); geometry/placement come from TOP_BOWL_SPILL above.
+			// Not marked isFountainPart, so coins fall straight through it. ---
+			const topSpillGeometry = new THREE.CylinderGeometry(
+			    TOP_BOWL_SPILL.radius, TOP_BOWL_SPILL.radius, TOP_BOWL_SPILL.height, fallSegments, 1, true);
+			topSpillGeometry.translate(
+			    TOP_BOWL_SPILL.centerX, TOP_BOWL_SPILL.topY - TOP_BOWL_SPILL.height / 2, TOP_BOWL_SPILL.centerZ);
+			const topSpillMaterial = new THREE.ShaderMaterial({
+			    uniforms: makeCurtainUniforms({
+			        cx: TOP_BOWL_SPILL.centerX, cz: TOP_BOWL_SPILL.centerZ, topY: TOP_BOWL_SPILL.topY,
+			        height: TOP_BOWL_SPILL.height, radius: TOP_BOWL_SPILL.radius,
+			        poolY: TOP_BOWL_SPILL.excludeYLow,   // the coin-bowl water surface it lands on
+			        lip: SPILL_LIP,
+			        streaks: Math.round(TOP_BOWL_SPILL.radius * 56)
+			    }),
+			    vertexShader: fallingWaterVertexShader,
+			    fragmentShader: fallingWaterFragmentShader,
+			    transparent: true,
+			    side: THREE.DoubleSide,
+			});
+			const topBowlSpillMesh = new THREE.Mesh(topSpillGeometry, topSpillMaterial);
+			topBowlSpillMesh.castShadow = false;
+			topBowlSpillMesh.receiveShadow = true;
+			scene.add(topBowlSpillMesh);
+			curtainMeshes.push(topBowlSpillMesh);
+		}
+
+		// ===== Water: droplets and mist =====
+		const DROP_MAX = 420;   // coin splashes + the continuous curtain-foot droplets
+		const _dropPos  = new Float32Array(DROP_MAX * 3);
+		const _dropVel  = new Float32Array(DROP_MAX * 3);
+		const _dropLife = new Float32Array(DROP_MAX);
+		const _dropY0   = new Float32Array(DROP_MAX);   // launch surface Y (so each parks at its own pool)
+		let _dropHead = 0, dropletPoints = null;
+
+		function initDroplets() {
+		    for (let i = 0; i < DROP_MAX; i++) _dropPos[i * 3 + 1] = -999;   // park all
+		    const geo = new THREE.BufferGeometry();
+		    geo.setAttribute('position', new THREE.BufferAttribute(_dropPos, 3));
+		    // round droplet sprite: bright core fading to a soft blue-white rim
+		    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+		    const cx = cv.getContext('2d');
+		    const grad = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+		    grad.addColorStop(0.0, 'rgba(255,255,255,1)');
+		    grad.addColorStop(0.35, 'rgba(226,242,255,0.85)');
+		    grad.addColorStop(1.0, 'rgba(200,230,255,0)');
+		    cx.fillStyle = grad; cx.beginPath(); cx.arc(32, 32, 32, 0, 7); cx.fill();
+		    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+		    const mat = new THREE.PointsMaterial({
+		        size: 0.045, map: tex, transparent: true, depthWrite: false,
+		        blending: THREE.AdditiveBlending, sizeAttenuation: true, opacity: 0.95
+		    });
+		    dropletPoints = new THREE.Points(geo, mat);
+		    dropletPoints.frustumCulled = false;
+		    dropletPoints.renderOrder = 6;
+		    scene.add(dropletPoints);
+		}
+
+		function emitDroplets(x, y, z, count, power, scale) {
+		    if (!dropletPoints) return;
+		    power = power == null ? 1 : power;
+		    count = Math.round(count * (scale ?? window.splashDropScale ?? 1));
+		    for (let n = 0; n < count; n++) {
+		        const i = _dropHead; _dropHead = (_dropHead + 1) % DROP_MAX;
+		        const a = Math.random() * Math.PI * 2, r = Math.random();
+		        const launch = (window.splashDropLaunch ?? 1.0);   // overall height/strength knob
+		        const out = r * 0.28 * (0.6 + power) * launch;
+		        _dropVel[i * 3]     = Math.cos(a) * out;                              // outward
+		        _dropVel[i * 3 + 1] = (0.30 + Math.random() * 0.32) * (0.7 + power * 0.35) * launch;    // up (calmer arc)
+		        _dropVel[i * 3 + 2] = Math.sin(a) * out;
+		        _dropPos[i * 3]     = x;
+		        _dropPos[i * 3 + 1] = y + 0.02;
+		        _dropPos[i * 3 + 2] = z;
+		        _dropY0[i]          = y;
+		        _dropLife[i]        = 0.4 + Math.random() * 0.45;
+		    }
+		}
+
+		function emitFootDroplets(cx, cz, r, y, rate, power) {
+		    let n = Math.floor(rate); if (Math.random() < rate - n) n++;
+		    for (let i = 0; i < n; i++) {
+		        const a = Math.random() * Math.PI * 2, rr = r + (Math.random() - 0.5) * 0.05;
+		        emitDroplets(cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr, 1, power, 1);
+		    }
+		}
+
+		function updateDroplets(dt) {
+		    if (!dropletPoints) return;
+		    dropletPoints.material.size = (window.splashDropSize ?? 0.025);
+		    dropletPoints.material.opacity = (window.splashDropOpacity ?? 0.35);
+		    let any = false;
+		    for (let i = 0; i < DROP_MAX; i++) {
+		        if (_dropLife[i] <= 0) continue;
+		        any = true;
+		        _dropLife[i] -= dt;
+		        _dropVel[i * 3 + 1] -= 3.0 * dt;                  // gravity (fountain scale)
+		        _dropPos[i * 3]     += _dropVel[i * 3]     * dt;
+		        _dropPos[i * 3 + 1] += _dropVel[i * 3 + 1] * dt;
+		        _dropPos[i * 3 + 2] += _dropVel[i * 3 + 2] * dt;
+		        // park when spent, or once it falls back through its own launch surface
+		        if (_dropLife[i] <= 0 || (_dropVel[i * 3 + 1] < 0.0 && _dropPos[i * 3 + 1] < _dropY0[i] - 0.01)) {
+		            _dropLife[i] = 0; _dropPos[i * 3 + 1] = -999;
+		        }
+		    }
+		    if (any) dropletPoints.geometry.attributes.position.needsUpdate = true;
+		}
+
+		function initSplashParticleSystem() {
+		    // Create particle geometry
+		    const particleGeometry = new THREE.BufferGeometry();
+		    const particleCount = maxSplashParticles;
+
+		    const positions = new Float32Array(particleCount * 3);
+		    const velocities = new Float32Array(particleCount * 3);
+		    const lifetimes = new Float32Array(particleCount);
+		    const sizes = new Float32Array(particleCount);
+
+		    // Initialize all particles as inactive
+		    for (let i = 0; i < particleCount; i++) {
+		        positions[i * 3] = 0;
+		        positions[i * 3 + 1] = -0.42; // Hide below scene
+		        positions[i * 3 + 2] = 0;
+		        velocities[i * 3] = 0;
+		        velocities[i * 3 + 1] = 0;
+		        velocities[i * 3 + 2] = 0;
+		        lifetimes[i] = 0;
+		        sizes[i] = 0;
+		    }
+
+		    particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+		    particleGeometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
+		    particleGeometry.setAttribute('lifetime', new THREE.BufferAttribute(lifetimes, 1));
+		    particleGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+		    // Create particle material with custom shader
+		    const particleMaterial = new THREE.ShaderMaterial({
+		        uniforms: {
+		            color: { value: new THREE.Color(0xffffff) },
+		            opacity: { value: 0.3 },
+		            // Soft round mist puff drawn in code (the old /images/cloud.png had alpha that
+		            // was denser at its corners than its centre, so every sprite read as a square).
+		            pointTexture: { value: (() => {
+		                const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+		                const cx = cv.getContext('2d');
+		                const grad = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+		                grad.addColorStop(0.0, 'rgba(255,255,255,0.9)');
+		                grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
+		                grad.addColorStop(1.0, 'rgba(255,255,255,0)');
+		                cx.fillStyle = grad; cx.fillRect(0, 0, 64, 64);
+		                const tex = new THREE.CanvasTexture(cv);
+		                assetsToLoad.cloudTexture = true;   // nothing to download any more
+		                checkAllAssetsLoaded();
+		                return tex;
+		            })() }
+		        },
+		        vertexShader: `
+		            attribute float size;
+		            attribute float lifetime;
+		            varying float vLifetime;
+
+		            void main() {
+		                vLifetime = lifetime;
+		                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+		                gl_PointSize = size * (300.0 / -mvPosition.z);
+		                gl_Position = projectionMatrix * mvPosition;
+		            }
+		        `,
+		        fragmentShader: `
+		            uniform vec3 color;
+		            uniform float opacity;
+		            uniform sampler2D pointTexture;
+		            varying float vLifetime;
+
+		            void main() {
+		                if (vLifetime <= 0.0) discard;
+
+		vec2 uv = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y);
+		vec4 textureColor = texture2D(pointTexture, uv);
+
+		// Fade out based on lifetime
+		float alpha = opacity * vLifetime * textureColor.a;
+
+		// Discard pixels that are too transparent
+		if (alpha < 0.01) discard;
+
+		gl_FragColor = vec4(color, alpha);
+		            }
+		        `,
+		        blending: THREE.NormalBlending,
+		depthWrite: false,   // soft sprites must not carve holes in the curtain / pool drawn after them
+		depthTest: true,
+		transparent: true,
+		opacity: 0.1,
+		alphaTest: 0.1
+		    });
+
+		    splashParticleSystem = new THREE.Points(particleGeometry, particleMaterial);
+		    splashParticleSystem.renderOrder = 1;   // after the curtains (0) so they blend over the sheet, not clip against it
+		    scene.add(splashParticleSystem);
+		}
+
+		function emitSplashParticles(centerX, centerZ, radius, particleCount = 20, opts = {}) {
+		    const positions = splashParticleSystem.geometry.attributes.position.array;
+		    const velocities = splashParticleSystem.geometry.attributes.velocity.array;
+		    const lifetimes = splashParticleSystem.geometry.attributes.lifetime.array;
+		    const sizes = splashParticleSystem.geometry.attributes.size.array;
+
+		    // Surface level + tuning (defaults preserve the original lower-pool splash).
+		    const yLevel    = opts.y      !== undefined ? opts.y      : -0.489;
+		    const spread    = opts.spread !== undefined ? opts.spread : 0.41;
+		    const baseSpeed = opts.speed  !== undefined ? opts.speed  : 0.2;
+		    const upVel     = opts.up     !== undefined ? opts.up     : 0;
+		    const pSize     = opts.size   !== undefined ? opts.size   : 1.5;
+
+		    let particlesEmitted = 0;
+
+		    // Find inactive particles and activate them
+		    for (let i = 0; i < maxSplashParticles && particlesEmitted < particleCount; i++) {
+		        if (lifetimes[i] <= 0) {
+		            // Generate position on the ring
+		            const angle = Math.random() * Math.PI * 2;
+		            const r = radius + (Math.random() - 0.5) * spread; // Some variation in radius
+
+		            positions[i * 3] = centerX + Math.cos(angle) * r;
+		            positions[i * 3 + 1] = yLevel; // Water surface level
+		            positions[i * 3 + 2] = centerZ + Math.sin(angle) * r;
+
+		            // Generate upward and outward velocity
+		            const speed = baseSpeed + Math.random() * 0.002;
+		            const upwardBias = 0.05 + Math.random() * 0.02;
+
+		            velocities[i * 3] = Math.cos(angle) * speed * (1 - upwardBias);
+		            velocities[i * 3 + 1] = speed * upwardBias * 0.008 + upVel;
+		            velocities[i * 3 + 2] = Math.sin(angle) * speed * (1 - upwardBias);
+
+		            lifetimes[i] = 1.0;
+		            sizes[i] = pSize;
+
+		            particlesEmitted++;
+		        }
+		    }
+
+		    // Mark attributes as needing update
+		    splashParticleSystem.geometry.attributes.position.needsUpdate = true;
+		    splashParticleSystem.geometry.attributes.velocity.needsUpdate = true;
+		    splashParticleSystem.geometry.attributes.lifetime.needsUpdate = true;
+		    splashParticleSystem.geometry.attributes.size.needsUpdate = true;
+		}
+
+		function updateSplashParticles(deltaTime) {
+		    const positions = splashParticleSystem.geometry.attributes.position.array;
+		    const velocities = splashParticleSystem.geometry.attributes.velocity.array;
+		    const lifetimes = splashParticleSystem.geometry.attributes.lifetime.array;
+
+		    for (let i = 0; i < maxSplashParticles; i++) {
+		        if (lifetimes[i] > 0) {
+		            // Update position
+		            positions[i * 3] += velocities[i * 3] * deltaTime;
+		            positions[i * 3 + 1] += velocities[i * 3 + 1] * deltaTime;
+		            positions[i * 3 + 2] += velocities[i * 3 + 2] * deltaTime;
+
+		            // Apply gravity
+		            velocities[i * 3 + 1] -= gravity * deltaTime * 0.5;
+
+		            // Apply air resistance
+		            velocities[i * 3] *= 0.98;
+		            velocities[i * 3 + 1] *= 0.98;
+		            velocities[i * 3 + 2] *= 0.98;
+
+		            // Update lifetime
+		            lifetimes[i] -= deltaTime * 2.0; // Particles live for ~0.5 seconds
+
+		            // Hide particle if it falls below water
+		            if (positions[i * 3 + 1] < -0.5) {
+		                lifetimes[i] = 0;
+		            }
+		        }
+		    }
+
+		    // Mark attributes as needing update
+		    splashParticleSystem.geometry.attributes.position.needsUpdate = true;
+		    splashParticleSystem.geometry.attributes.velocity.needsUpdate = true;
+		    splashParticleSystem.geometry.attributes.lifetime.needsUpdate = true;
+		}
+
+		// ===== Water: light on the basin floor =====
+		function patchFloorCaustics( mesh ) {
+		    if ( ! mesh.material ) return;
+		    // Clone so caustics never bleed onto any other mesh sharing this material.
+		    // Handle single- and multi-material (array) meshes alike.
+		    const isArr = Array.isArray( mesh.material );
+		    const mats = ( isArr ? mesh.material : [ mesh.material ] ).map( ( m ) => m.clone() );
+		    mesh.material = isArr ? mats : mats[ 0 ];
+		    mats.forEach( ( mat ) => {
+		    mat.onBeforeCompile = ( shader ) => {
+		        shader.uniforms.uCausticMap   = { value: causticRT ? causticRT.texture : null };
+		        shader.uniforms.uCausBounds   = { value: BOUNDS };
+		        shader.uniforms.uCausSpan     = { value: CAUSTIC_SPAN };
+		        shader.uniforms.uCausShift    = { value: _causShift };   // where flat-water light lands, relative to the surface point
+		        shader.uniforms.uCausStrength = { value: floorCausticOnStrength };   // brightness knob (eased toward the live value each frame)
+
+		        // world position → for the light-map lookup
+		        shader.vertexShader = 'varying vec3 vCausWorld;\n' + shader.vertexShader;
+		        shader.vertexShader = shader.vertexShader.replace(
+		            '#include <begin_vertex>',
+		            '#include <begin_vertex>\n\tvCausWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;'
+		        );
+
+		        shader.fragmentShader = `
+		            varying vec3 vCausWorld;
+		            uniform sampler2D uCausticMap;
+		            uniform vec2 uCausShift;
+		            uniform float uCausBounds, uCausSpan, uCausStrength;
+		            float causEdge( vec2 q ){
+		                return smoothstep( 0.0, 0.06, q.x ) * smoothstep( 1.0, 0.94, q.x )
+		                     * smoothstep( 0.0, 0.06, q.y ) * smoothstep( 1.0, 0.94, q.y );
+		            }
+		        ` + shader.fragmentShader;
+
+		        shader.fragmentShader = shader.fragmentShader.replace(
+		            '#include <opaque_fragment>',
+		            `#include <opaque_fragment>
+		            {
+		                // world XZ → heightmap UV (matches the water plane's own mapping:
+		                // plane is at world-origin XZ, rotated -90° about X, sized BOUNDS).
+		                vec2 huv = vec2( vCausWorld.x / uCausBounds + 0.5, - vCausWorld.z / uCausBounds + 0.5 );
+		                float mask = causEdge( huv );
+		                if ( mask > 0.0 ) {
+		                    // the light map is rendered in the same world frame over CAUSTIC_SPAN
+		                    vec2 cuv = vec2( vCausWorld.x / uCausSpan + 0.5, - vCausWorld.z / uCausSpan + 0.5 );
+		                    vec3 ca = texture2D( uCausticMap, cuv ).rgb;   // ≈1 on average: >1 focused, <1 spread out (per colour)
+		                    // only floor that some surface patch actually lights carries the map;
+		                    // the strip outside the sun-shifted pool footprint stays neutral
+		                    vec2 src = vCausWorld.xz - uCausShift;
+		                    float cov = causEdge( vec2( src.x / uCausBounds + 0.5, - src.y / uCausBounds + 0.5 ) );
+		                    ca = mix( vec3( 1.0 ), ca, cov );
+		                    float k = mask * uCausStrength;
+		                    gl_FragColor.rgb *= 1.0 + ( ca - 1.0 ) * 0.35 * k;             // dark lanes between the bands
+		                    gl_FragColor.rgb += vec3( 0.45, 0.72, 0.82 ) * ca * 0.25 * k;  // the transmitted light itself
+		                }
+		            }`
+		        );
+		        mat.userData.causticShader = shader;
+		    };
+		    mat.needsUpdate = true;
+		    floorCausticMats.push( mat );
+		    } );
+		}
+
+		function setupFloorCaustics() {
+		    causticRT = new THREE.WebGLRenderTarget( CAUSTIC_RES, CAUSTIC_RES, {
+		        type: THREE.HalfFloatType,
+		        format: THREE.RGBAFormat,
+		        minFilter: THREE.LinearFilter,
+		        magFilter: THREE.LinearFilter,
+		        wrapS: THREE.ClampToEdgeWrapping,
+		        wrapT: THREE.ClampToEdgeWrapping,
+		        depthBuffer: false,
+		        stencilBuffer: false
+		    } );
+		    causticMat = new THREE.ShaderMaterial( {
+		        side: THREE.DoubleSide,          // projected triangles may flip winding
+		        depthTest: false,
+		        depthWrite: false,
+		        blending: THREE.AdditiveBlending,
+		        extensions: { derivatives: true },
+		        defines: { WIDTH: WIDTH.toFixed( 1 ), BOUNDS: BOUNDS.toFixed( 1 ) },
+		        uniforms: {
+		            heightmap:  { value: null },
+		            uLightDir:  { value: _causLightDir },
+		            uWaterY:    { value: WATER_SURFACE_Y },
+		            uFloorY:    { value: WATER_SURFACE_Y - causticFloorDepth },
+		            uSpanHalf:  { value: CAUSTIC_SPAN * 0.5 },
+		            uSlopeGain: { value: causticSlopeGain },
+		            uTime:      { value: 0 },
+		            uAmbient:   { value: 0 },
+		            uIor:       { value: 1.333 },
+		            uDisp:      { value: 1.0 },                // 2026-12-21: per-channel bend scale (see the RGB copies below)
+		            uChannel:   { value: new THREE.Vector3( 1, 1, 1 ) }
+		        },
+		        vertexShader: /* glsl */`
+		            uniform sampler2D heightmap;
+		            uniform vec3 uLightDir;
+		            uniform float uWaterY, uFloorY, uSpanHalf, uSlopeGain;
+		            uniform float uTime, uAmbient, uIor, uDisp;
+		            varying vec3 vOld; varying vec3 vNew;
+		            // 2026-12-21: a gentle background swell for the light map only (after the
+		            // sum-of-waves in three.js webgpu_demo_hall), so the whole basin floor carries a
+		            // soft moving net of light, not just the ring where the curtain's ripples reach.
+		            // Returns the surface slope d h / d(x, z); uAmbient scales it.
+		            vec2 ambientSlope( vec2 xz ) {
+		                vec2 s = vec2( 0.0 );
+		                for ( int i = 0; i < 7; i++ ) {
+		                    float fi = float( i );
+		                    float ang = fi * 2.4;
+		                    float k = 18.0 * pow( 2.5, fi / 6.0 );         // wavelengths ~0.35 down to ~0.14 (matches the ring's fine net)
+		                    vec2 kv = vec2( cos( ang ), sin( ang ) ) * k;
+		                    float speed = sqrt( 9.8 * k ) * 0.12;            // short waves run a bit faster
+		                    s += normalize( kv ) * cos( dot( xz, kv ) - uTime * speed + fi * fi );
+		                }
+		                return s * ( uAmbient / sqrt( 7.0 ) );
+		            }
+		            void main() {
+		                // plane local (x, y) → world (x, -y); local z (height) → world y
+		                float h  = texture2D( heightmap, uv ).x;
+		                vec2 cs  = vec2( 1.0 / WIDTH );
+		                float hl = texture2D( heightmap, uv - vec2( cs.x, 0.0 ) ).x;
+		                float hr = texture2D( heightmap, uv + vec2( cs.x, 0.0 ) ).x;
+		                float hd = texture2D( heightmap, uv - vec2( 0.0, cs.y ) ).x;
+		                float hu = texture2D( heightmap, uv + vec2( 0.0, cs.y ) ).x;
+		                // same slope scaling the water surface's own vertex normal uses
+		                vec2 slope = vec2( hr - hl, -( hu - hd ) ) * ( WIDTH / BOUNDS ) * uSlopeGain;   // d h / d(x, z)
+		                if ( uAmbient > 0.0 ) slope += ambientSlope( vec2( position.x, - position.y ) );
+		                vec3 N = normalize( vec3( - slope.x, 1.0, - slope.y ) );
+		                vec3 L = normalize( uLightDir );
+		                vec3 flatR = refract( - L, vec3( 0.0, 1.0, 0.0 ), 1.0 / uIor );   // sun through flat water
+		                vec3 R = refract( - L, N, 1.0 / uIor );                           // sun through THIS patch
+		                if ( R.y > -0.05 ) R = flatR;
+		                vec3 s0 = vec3( position.x, uWaterY, - position.y );
+		                vec3 p  = vec3( position.x, uWaterY + h, - position.y );
+		                vOld = s0 + flatR * ( ( uFloorY - s0.y ) / flatR.y );   // where it would land, flat
+		                vNew = p  + R     * ( ( uFloorY - p.y ) / R.y );        // where it actually lands
+		                // Dispersion: each colour bends by its own amount. Physically ~±5% for a
+		                // demo-like IOR spread, but the basin is only ~0.28 deep, so that's a
+		                // sub-pixel fringe here; uDisp exaggerates it (red < 1 < blue).
+		                vNew = vOld + ( vNew - vOld ) * uDisp;
+		                gl_Position = vec4( vNew.x / uSpanHalf, - vNew.z / uSpanHalf, 0.0, 1.0 );   // floor space → light map
+		            }`,
+		        fragmentShader: /* glsl */`
+		            precision highp float;
+		            uniform vec3 uChannel;   // which colour(s) this pass carries
+		            varying vec3 vOld; varying vec3 vNew;
+		            void main() {
+		                float oldA = length( dFdx( vOld ) ) * length( dFdy( vOld ) );
+		                float newA = length( dFdx( vNew ) ) * length( dFdy( vNew ) );
+		                float it = oldA / max( newA, 1e-6 );   // light concentrates where the patch shrank
+		                gl_FragColor = vec4( uChannel * clamp( it, 0.0, 4.0 ), 1.0 );
+		            }`
+		    } );
+		    causticScene = new THREE.Scene();
+		    causticCam = new THREE.OrthographicCamera( -1, 1, 1, -1, 0, 1 );
+		    const seg = isMobileDevice ? 128 : 220;
+		    const causticGeo = new THREE.PlaneGeometry( BOUNDS, BOUNDS, seg, seg );
+		    // 2026-12-21: rainbow-edged caustics (after three.js webgpu_demo_hall). Desktop draws the
+		    // light map three times, one colour each, with blue bending slightly more than red, so
+		    // the bright lines pick up faint colour fringes. Each copy shares causticMat's uniform
+		    // objects (so the per-frame updates reach all three) but has its own uIor + uChannel.
+		    // Phones keep the single white pass. Spread: window.causticDispersion (0 = white).
+		    if ( CAUSTIC_RGB ) {
+		        [ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, 1 ] ].forEach( ( ch, i ) => {
+		            const m = causticMat.clone();
+		            m.uniforms = Object.assign( {}, causticMat.uniforms, {
+		                uIor: { value: 1.333 },
+		                uDisp: { value: 1.0 },
+		                uChannel: { value: new THREE.Vector3( ...ch ) },
+		            } );
+		            m.userData.channelIndex = i;   // 0 red .. 2 blue
+		            causticChannelMats.push( m );
+		            const mesh = new THREE.Mesh( causticGeo, m );
+		            mesh.frustumCulled = false;   // gl_Position is set directly; skip the bounds test
+		            causticScene.add( mesh );
+		        } );
+		    } else {
+		        const mesh = new THREE.Mesh( causticGeo, causticMat );
+		        mesh.frustumCulled = false;   // gl_Position is set directly; skip the bounds test
+		        causticScene.add( mesh );
+		    }
+		    // floor materials compiled before this ran get the map on their next bind (render loop)
+		}
+
+		const _causColor = new THREE.Color();
+		function renderFloorCaustics( heightTex ) {
+		    if ( ! causticMat || ! sun ) return;
+		    _causLightDir.copy( sun.position ).sub( sun.target.position ).normalize();
+		    // 2026-12-21: how much the sun's slant shifts the caustics across the floor.
+		    // 1 = physical (the low back-horizon sun throws them ~0.3 toward the mission,
+		    // off-centre from the falling water); 0 = straight down, centred under the ripples.
+		    const slant = window.causticSunSlant ?? 0;
+		    if ( slant < 1 ) _causLightDir.lerp( _causUp, 1 - Math.max( slant, 0 ) ).normalize();
+		    const depth = ( window.causticFloorDepth ?? causticFloorDepth );
+		    causticMat.uniforms.heightmap.value = heightTex;
+		    causticMat.uniforms.uFloorY.value = WATER_SURFACE_Y - depth;
+		    causticMat.uniforms.uSlopeGain.value = ( window.causticSlopeGain ?? causticSlopeGain );
+		    causticMat.uniforms.uTime.value = performance.now() / 1000;
+		    causticMat.uniforms.uAmbient.value = ( window.causticAmbient ?? 0.3 );   // 2026-12-21: background swell (0 = ring only)
+		    // 2026-12-21: rainbow edges — each colour's bend is scaled by 1 -/+ this (red less, blue more)
+		    const disp = window.causticDispersion ?? 0.3;
+		    for ( const m of causticChannelMats ) m.uniforms.uDisp.value = 1 + ( m.userData.channelIndex - 1 ) * disp;
+		    // flat-water refracted sun ray (Snell, air → water), then its floor offset
+		    const L = _causLightDir, eta = 1.0 / 1.333, cosI = L.y;
+		    const k = 1.0 - eta * eta * ( 1.0 - cosI * cosI );
+		    const ty = -eta * L.y + ( eta * cosI - Math.sqrt( Math.max( k, 0 ) ) );   // refract(-L, up).y
+		    const tx = -eta * L.x, tz = -eta * L.z;
+		    _causShift.set( tx * ( - depth / ty ), tz * ( - depth / ty ) );
+		    const prevRT = renderer.getRenderTarget();
+		    const prevA = renderer.getClearAlpha();
+		    renderer.getClearColor( _causColor );
+		    renderer.setClearColor( 0x000000, 0 );
+		    renderer.setRenderTarget( causticRT );   // autoClear wipes it to black each pass
+		    renderer.render( causticScene, causticCam );
+		    renderer.setRenderTarget( prevRT );
+		    renderer.setClearColor( _causColor, prevA );
+		}
+
+		// ===== Water: surface shader and ripple simulation =====
+		class WaterMaterial extends THREE.MeshStandardMaterial {
+
+		    constructor( parameters ) {
+
+		        super();
+
+		        this.defines = {
+
+		            'STANDARD': '',
+		            'USE_UV': '',
+		            'WIDTH': WIDTH.toFixed( 1 ),
+		            'BOUNDS': BOUNDS.toFixed( 1 ),
+
+		        };
+
+		        this.extra = {};
+
+		        this.addParameter( 'heightmap', null );
+		        this.addParameter( 'waterTime', 0 );
+		        this.addParameter( 'uCalm', 0 ); // 1 = drop the concentric bullseye foam rings
+		        this.addParameter( 'uFootR', CURTAIN_FOOT.r ); // radius of the ring where the curtain lands (foam churn centre)
+
+		        // Refraction: GLSL compiled in only on desktop; the render() pre-pass
+		        // feeds these each frame (uRefractMix 0 = no-op, even when compiled in).
+		        if ( REFRACTION_ENABLED ) this.defines.USE_REFRACTION = '';
+		        this.addParameter( 'uRefract', null );
+		        this.addParameter( 'uRefractRes', new THREE.Vector2( 1, 1 ) );
+		        this.addParameter( 'uRefractBend', 1.0 );          // 0 = straight through, 1 = full Snell bending
+		        this.addParameter( 'uProj', new THREE.Matrix4() );  // camera projection (fragment re-projects the floor hit)
+		        this.addParameter( 'uSurfaceY', WATER_SURFACE_Y );  // this pool's surface height (world)
+		        this.addParameter( 'uFloorDepth', 0.28 );           // its floor, below the surface
+		        this.addParameter( 'uRefractMix', 0.0 );
+		        this.addParameter( 'uRefractDepth', null );   // under-water scene depth → reject foreground (statue/pedestal)
+		        // 2026-12-21: depth absorption (fed each frame from window.waterAbsorb* in render())
+		        this.addParameter( 'uAbsorb', 1.0 );
+		        this.addParameter( 'uAbsorbCoef', new THREE.Vector3( 2.2, 0.55, 0.4 ) );
+		        this.addParameter( 'uDeepColor', new THREE.Color( 0x0b4650 ) );
+		        this.addParameter( 'uAbsorbOpacity', 0.6 );
+		        this.addParameter( 'uAbsorbDepthOn', 0.0 );
+
+		        this.setValues( parameters );
+
+		    }
+
+		    addParameter( name, value ) {
+
+		        this.extra[ name ] = value;
+		        Object.defineProperty( this, name, {
+		            get: () => ( this.extra[ name ] ),
+		            set: ( v ) => {
+
+		                this.extra[ name ] = v;
+		                if ( this.userData.shader ) this.userData.shader.uniforms[ name ].value = this.extra[ name ];
+
+		            }
+		        } );
+
+		    }
+
+		    onBeforeCompile( shader ) {
+
+		        for ( const name in this.extra ) {
+
+		            shader.uniforms[ name ] = { value: this.extra[ name ] };
+
+		        }
+
+		        shader.vertexShader = shader.vertexShader.replace( '#include <common>', shaderChange.common );
+		        //shader.vertexShader = 'uniform sampler2D heightmap;\n' + shader.vertexShader;
+		        shader.vertexShader = shader.vertexShader.replace( '#include <beginnormal_vertex>', shaderChange.beginnormal_vertex );
+		        shader.vertexShader = shader.vertexShader.replace( '#include <begin_vertex>', shaderChange.begin_vertex );
+
+		        shader.fragmentShader = shader.fragmentShader.replace( '#include <common>', shaderChange.common_frag );
+		        shader.fragmentShader = shader.fragmentShader.replace( '#include <normal_fragment_maps>', shaderChange.normal_fragment_maps );
+		        shader.fragmentShader = shader.fragmentShader.replace( '#include <opaque_fragment>', shaderChange.opaque_fragment );
+
+		        // Declare the calm flag in both stages (kept here so the GLSL
+		        // template chunks stay untouched).
+		        shader.vertexShader   = 'uniform float uCalm;\n' + shader.vertexShader;
+		        shader.fragmentShader = 'uniform float uCalm;\n' + shader.fragmentShader;
+
+		        this.userData.shader = shader;
+
+		    }
+
+		}
+
+		const shaderChange = {
+
+		    heightmap_frag: /* glsl */`
+		    #include <common>
+
+		    uniform vec2 mousePos;
+		    uniform float mouseSize;
+		    uniform float viscosity;
+		    uniform float deep;
+		    uniform float time;
+		    uniform vec2 fallingWaterCenter;
+		    uniform float fallingWaterSize;
+		    uniform float fallingWaterDeep;
+		    uniform float fallingWaterRing;   // radius of the ring where the curtain lands (0 = point source)
+		    uniform float fallingWaterTurb;   // churning turbulence strength on that ring
+
+		    // Simple pseudo-random function (hash)
+		    float hash(vec2 p) {
+		        // Simple 2D hash function
+		        return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453123);
+		    }
+
+		    // Basic procedural noise using hash
+		    float noise(vec2 p) {
+		        vec2 i = floor(p);
+		        vec2 f = fract(p);
+		        // Smooth interpolation (smoothstep can be used too)
+		        vec2 u = f * f * (3.0 - 2.0 * f);
+		        // Mix corners
+		        return mix(mix(hash(i + vec2(0.0, 0.0)),
+		                       hash(i + vec2(1.0, 0.0)), u.x),
+		                   mix(hash(i + vec2(0.0, 1.0)),
+		                       hash(i + vec2(1.0, 1.0)), u.x), u.y);
+		    }
+
+		    void main()	{
+		        vec2 cellSize = 1.0 / resolution.xy;
+		        vec2 uv = gl_FragCoord.xy * cellSize;
+
+		        vec4 heightmapValue = texture2D( heightmap, uv );
+
+		        // Get neighbours
+		        vec4 north = texture2D( heightmap, uv + vec2( 0.0, cellSize.y ) );
+		        vec4 south = texture2D( heightmap, uv + vec2( 0.0, - cellSize.y ) );
+		        vec4 east = texture2D( heightmap, uv + vec2( cellSize.x, 0.0 ) );
+		        vec4 west = texture2D( heightmap, uv + vec2( - cellSize.x, 0.0 ) );
+
+		        // Calculate base new height using simulation equation
+		        float newHeight = ( ( north.x + south.x + east.x + west.x ) * 0.5 - heightmapValue.y ) * viscosity;
+
+		        // --- ADD CONTINUOUS PROCEDURAL NOISE TO PREVENT FLATTENING ---
+		        float noiseFrequency = 8.0;   // Controls the scale of the noise pattern
+		        float noiseSpeed = 0.2;       // Controls how fast the noise pattern evolves
+		        float noiseStrength = 0.0008; // <<< VERY IMPORTANT: TUNE THIS CAREFULLY! Start small.
+
+		        // Calculate noise based on UV coordinates and time
+		        float noiseVal = noise(uv * noiseFrequency + vec2(time * noiseSpeed));
+
+		        // Add the noise (scaled to [-1, 1] range) to the height calculation
+		        // This continuously perturbs the surface away from perfect flatness
+		        newHeight += (noiseVal * 2.0 - 1.0) * noiseStrength;
+		        // --- END NOISE ---
+
+		        // --- Mouse/Coin influence ---
+		        // Apply the user/coin interaction force
+		        vec2 mouseInfluencePos = vec2(mousePos.x, -mousePos.y); // Use the flipped coord for calculation
+		        float mousePhase = clamp( length( ( uv - vec2( 0.5 ) ) * BOUNDS - mouseInfluencePos ) * PI / mouseSize, 0.0, PI );
+		        newHeight -= ( cos( mousePhase ) + 1.0 ) * deep; // Subtract influence
+
+		        // --- Falling water continuous splash ---
+		        vec2 worldPos = (uv - vec2(0.5)) * BOUNDS;
+		float distToCenter = length(worldPos - fallingWaterCenter);
+		// The curtain lands on a ring around the pedestal, so everything radiates from
+		// the distance to that RING (both inward and outward), not from the centre.
+		float distToFoot = abs(distToCenter - fallingWaterRing);
+
+		// Create expanding ripples from the landing ring
+		float rippleSpeed = 4.0; // How fast ripples expand
+		float rippleFrequency = 15.0; // How many ripples
+		float rippleDecay = 2.0; // How quickly ripples fade with distance
+
+		// Create outward moving ripples
+		float ripplePhase = distToFoot * rippleFrequency - time * rippleSpeed;
+		float rippleAmplitude = exp(-distToFoot * rippleDecay) * fallingWaterDeep;
+
+		// Single clean ripple pattern
+		float ripple = sin(ripplePhase) * rippleAmplitude;
+
+		// Only apply ripples within a certain distance of the ring
+		float maxRadius = 0.7; // Maximum ripple distance
+		ripple *= smoothstep(maxRadius, 0.0, distToFoot);
+
+		// Churning turbulence right where the water hits: fast, fine noise in a narrow band
+		float footBand = smoothstep(0.10, 0.0, distToFoot);
+		float turb = (noise(worldPos * 38.0 + vec2(time * 2.7, -time * 3.1)) - 0.5) * fallingWaterTurb * footBand;
+
+		newHeight += ripple + turb;
+		        // --- END falling water splash ---
+
+		        // Update height history
+		        heightmapValue.y = heightmapValue.x;
+		        heightmapValue.x = newHeight;
+
+		        gl_FragColor = heightmapValue;
+		    }
+		    `,
+		    // FOR MATERIAL
+		    common: /* glsl */`				#include <common>
+		    uniform sampler2D heightmap;
+		    `,
+		    beginnormal_vertex: /* glsl */`
+		    vec2 cellSize = vec2( 1.0 / WIDTH, 1.0 / WIDTH );
+		    vec3 objectNormal = vec3(
+		    ( texture2D( heightmap, uv + vec2( - cellSize.x, 0 ) ).x - texture2D( heightmap, uv + vec2( cellSize.x, 0 ) ).x ) * WIDTH / BOUNDS,
+		    ( texture2D( heightmap, uv + vec2( 0, - cellSize.y ) ).x - texture2D( heightmap, uv + vec2( 0, cellSize.y ) ).x ) * WIDTH / BOUNDS,
+		    1.0 );
+		    #ifdef USE_TANGENT
+		        vec3 objectTangent = vec3( tangent.xyz );
+		    #endif
+		    `,
+		    begin_vertex: /* glsl */`
+		    float heightValue = texture2D( heightmap, uv ).x;
+		    vec3 transformed = vec3( position.x, position.y, heightValue );
+		    #ifdef USE_ALPHAHASH
+		        vPosition = vec3( position );
+		    #endif
+		    `,
+		    common_frag: /* glsl */`				#include <common>
+		    uniform float waterTime;
+		    uniform float uFootR;            // ring where the falling curtain lands
+		    uniform sampler2D heightmap;     // live wave height — drives depth tint, crest glow & caustic focus
+		    #ifdef USE_REFRACTION
+		    uniform sampler2D uRefract;      // scene rendered with the water hidden (the "under-water" view)
+		    uniform sampler2D uRefractDepth; // its depth — to reject foreground geometry (statue/pedestal)
+		    uniform vec2 uRefractRes;        // refractRT pixel size (for screen-space sampling)
+		    uniform float uRefractBend;      // 0 = straight through, 1 = full Snell bending
+		    uniform float uRefractMix;       // 0..1 blend toward the refracted view
+		    #endif
+		    uniform float uSurfaceY;         // this pool's surface height (world)
+		    uniform float uFloorDepth;       // its floor, below the surface
+		    uniform mat4  uProj;             // camera projection (re-projects the refracted floor hit to the screen)
+		    // view-space direction → world (viewMatrix is rigid, so its transpose is its inverse)
+		    vec3 refrViewToWorld( vec3 d ){ return vec3( dot( viewMatrix[ 0 ].xyz, d ), dot( viewMatrix[ 1 ].xyz, d ), dot( viewMatrix[ 2 ].xyz, d ) ); }
+		    // 2026-12-21: depth absorption (after three.js webgpu_demo_hall's water): light is
+		    // absorbed along the path the view ray travels through the water, red first.
+		    uniform float uAbsorb;           // 0 = off, 1 = full
+		    uniform vec3  uAbsorbCoef;       // per-channel absorption per world unit (r, g, b)
+		    uniform vec3  uDeepColor;        // colour the water scatters back where it's thick
+		    uniform float uAbsorbOpacity;    // how much thick water hides what's beneath
+		    uniform float uAbsorbDepthOn;    // 1 = the under-water depth pass is fresh this frame
+
+		    // --- value-noise FBM (ported from water.js) for organic micro-ripple normals ---
+		    float vhash21( vec2 p ){ return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+		    float vnoise2( vec2 p ){
+		        vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+		        float a = vhash21( i ), b = vhash21( i + vec2( 1, 0 ) ), c = vhash21( i + vec2( 0, 1 ) ), d = vhash21( i + vec2( 1, 1 ) );
+		        return mix( mix( a, b, f.x ), mix( c, d, f.x ), f.y );
+		    }
+		    float fbm2( vec2 p ){ float s = 0.0, a = 0.5; for ( int i = 0; i < 4; i++ ){ s += a * vnoise2( p ); p *= 2.02; a *= 0.5; } return s; }
+
+		    // --- classic TDM caustic (ported from water.js dish floor) — the fine dancing net of light ---
+		    float caustic( vec2 uv ){
+		        vec2 p = mod( uv * 6.28318, 6.28318 ) - 250.0;
+		        vec2 i = p; float c = 1.0; float inten = 0.005;
+		        for ( int n = 0; n < 5; n++ ){
+		            float t = waterTime * 0.55 * ( 1.0 - ( 3.5 / float( n + 1 ) ) );
+		            i = p + vec2( cos( t - i.x ) + sin( t + i.y ), sin( t - i.y ) + cos( t + i.x ) );
+		            c += 1.0 / length( vec2( p.x / ( sin( i.x + t ) / inten ), p.y / ( cos( i.y + t ) / inten ) ) );
+		        }
+		        c /= 5.0; c = 1.17 - pow( c, 1.4 );
+		        return pow( abs( c ), 8.0 );
+		    }
+
+		    vec2 hash22( vec2 p ) {
+		        vec3 p3 = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) );
+		        p3 += dot( p3, p3.yzx + 33.33 );
+		        return fract( ( p3.xx + p3.yz ) * p3.zy );
+		    }
+		    vec2 voronoi( vec2 x, float w, float t ) {
+		        vec2 n = floor( x ); vec2 f = fract( x );
+		        vec2 m = vec2( 8.0, 0.0 );
+		        for ( int j = -1; j <= 1; j++ )
+		        for ( int i = -1; i <= 1; i++ ) {
+		            vec2 g = vec2( float( i ), float( j ) );
+		            vec2 o = hash22( n + g );
+		            o = 0.5 + 0.5 * sin( t + 6.2831 * o );
+		            float d = length( g - f + o );
+		            float h = smoothstep( 0.0, 1.0, 0.5 + 0.5 * ( m.x - d ) / w );
+		            m.x = mix( m.x, d, h ) - h * ( 1.0 - h ) * w / ( 1.0 + 3.0 * w );
+		            m.y = mix( m.y, 0.75, h ) - h * ( 1.0 - h ) * w / ( 1.0 + 3.0 * w );
+		        }
+		        return m;
+		    }
+		    `,
+		    // Fine ripple sparkle: high-frequency normal wobble at a scale the
+		    // heightmap grid can't resolve. Runs after normal_fragment_maps so it
+		    // feeds the env-map reflection and sun specular.
+		    normal_fragment_maps: /* glsl */`
+		    #include <normal_fragment_maps>
+		    {
+		        vec2 sp = vUv * 55.0;
+		        float st = waterTime;
+		        float sparkle1 = sin( sp.x * 1.7 + sp.y * 0.8 + st * 2.6 ) + sin( ( sp.x + sp.y ) * 1.13 - st * 3.4 );
+		        float sparkle2 = sin( sp.x * 0.6 - sp.y * 1.9 + st * 2.1 ) + sin( ( sp.x - sp.y ) * 1.47 + st * 2.9 );
+		        normal = normalize( normal + vec3( sparkle1, sparkle2, 0.0 ) * 0.02 );
+		    }
+		    // FBM micro-ripple: organic, slowly-scrolling normal detail at a scale the
+		    // heightmap grid can't resolve (ported from water.js). Tune the 0.06 strength.
+		    {
+		        vec2 fuv = vUv * 9.0;
+		        vec2 fscroll = vec2( waterTime * 0.04, waterTime * 0.025 );
+		        float nx = fbm2( fuv - fscroll ) - 0.5;
+		        float nz = fbm2( fuv + vec2( 19.0 ) - fscroll ) - 0.5;
+		        normal = normalize( normal + vec3( nx, nz, 0.0 ) * 0.06 );
+		    }
+		    `,
+		    // Fresnel-driven transparency: see-through from above, mirror-like at
+		    // grazing angles. Scales the existing alpha (opacity x alphaMap) so the
+		    // octagon/circle masks keep working; runs after alphatest_fragment so
+		    // the cutout is unaffected.
+		    opaque_fragment: /* glsl */`
+		    {
+		        float fresnelNV = saturate( dot( normalize( normal ), normalize( vViewPosition ) ) );
+		        float fresnelW = pow( 1.0 - fresnelNV, 3.0 );
+		        diffuseColor.a = clamp( diffuseColor.a * mix( 0.62, 1.3, fresnelW ), 0.0, 1.0 );
+
+		        // Beer-Lambert depth tint (water.js): wave troughs read deeper/teal and a
+		        // touch more opaque; crests stay clear. Centred at rest (wh≈0) so flat
+		        // water is untouched. Knobs: -wh*18.0 (selectivity), 0.5 / 0.2 (strength).
+		        float wh = texture2D( heightmap, vUv ).x;
+		        float depthT = clamp( -wh * 18.0, 0.0, 1.0 );
+		        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.03, 0.18, 0.25 ), depthT * 0.5 );
+		        diffuseColor.a = clamp( diffuseColor.a * ( 1.0 + depthT * 0.2 ), 0.0, 1.0 );
+		    }
+		    #include <opaque_fragment>
+		    #ifdef USE_REFRACTION
+		    // Snell refraction (after Evan Wallace's WebGL Water): bend the view ray at the
+		    // surface by the shaded normal, follow it down to this pool's floor plane and
+		    // sample the under-water render (scene drawn with the water hidden) where that
+		    // hit lands on screen. The floor and coins lens and slide with real parallax.
+		    // Both sample points come from the camera projection (not gl_FragCoord), so the
+		    // lookup is right whatever size the refraction target is.
+		    {
+		        vec3 _W  = cameraPosition + refrViewToWorld( - vViewPosition );   // fragment, world
+		        vec3 _Vw = refrViewToWorld( normalize( vViewPosition ) );          // toward the camera
+		        vec3 _Nw = refrViewToWorld( normalize( normal ) );                 // shaded normal (sparkle + FBM)
+		        vec3 _T  = refract( - _Vw, _Nw, 1.0 / 1.333 );
+		        _T.y = min( _T.y, -0.08 );                                         // never let the ray skim the surface
+		        float _tHit = ( ( uSurfaceY - uFloorDepth ) - _W.y ) / _T.y;      // distance travelled through the water
+		        vec4 _c0 = uProj * vec4( - vViewPosition, 1.0 );                   // this fragment on screen
+		        vec4 _c1 = uProj * viewMatrix * vec4( _W + _T * _tHit, 1.0 );      // the refracted floor hit on screen
+		        vec2 _baseUv = clamp( _c0.xy / _c0.w * 0.5 + 0.5, 0.002, 0.998 );
+		        vec2 _offUv  = clamp( mix( _baseUv, _c1.xy / _c1.w * 0.5 + 0.5, uRefractBend ), 0.002, 0.998 );
+		        // Depth reject (kills the upright statue smear): window-space depth is
+		        // monotonic with distance, so a sample whose scene depth is SMALLER than
+		        // this water fragment's is geometry IN FRONT of the surface (the statue/
+		        // pedestal piercing it) — never refract onto that.
+		        if ( texture2D( uRefractDepth, _offUv ).x < gl_FragCoord.z ) _offUv = _baseUv;   // bent onto foreground → straighten
+		        float _valid = ( texture2D( uRefractDepth, _baseUv ).x >= gl_FragCoord.z ) ? 1.0 : 0.0; // foreground over the water itself → no refraction
+		        vec3 _refr = texture2D( uRefract, _offUv ).rgb;
+		        gl_FragColor.rgb = mix( gl_FragColor.rgb, _refr, uRefractMix * _valid );
+		    }
+		    #endif
+		    // 2026-12-21: Depth absorption (Beer-Lambert along the view ray, after the three.js
+		    // "demo hall" water). Shallow views straight down stay clear; looking across the
+		    // basin or into deeper water turns teal and hides the floor. The path runs from the
+		    // surface to the pool floor plane along the (flat-surface) refracted view ray; on
+		    // desktop the under-water depth pass shortens it where something stands nearer
+		    // (pedestal, coins). Before the caustics/foam so those stay bright on top.
+		    if ( uAbsorb > 0.0 ) {
+		        vec3 _aW = cameraPosition + refrViewToWorld( - vViewPosition );            // fragment, world
+		        vec3 _aD = normalize( _aW - cameraPosition );
+		        vec3 _aT = refract( _aD, vec3( 0.0, 1.0, 0.0 ), 1.0 / 1.333 );
+		        _aT.y = min( _aT.y, -0.08 );
+		        float _path = max( ( ( uSurfaceY - uFloorDepth ) - _aW.y ) / _aT.y, 0.0 );
+		        if ( uAbsorbDepthOn > 0.5 ) {
+		            vec4 _ac = uProj * vec4( - vViewPosition, 1.0 );
+		            vec2 _auv = clamp( _ac.xy / _ac.w * 0.5 + 0.5, 0.002, 0.998 );
+		            #ifdef USE_REFRACTION
+		            float _ad = texture2D( uRefractDepth, _auv ).x;
+		            if ( _ad >= gl_FragCoord.z && _ad < 1.0 ) {
+		                float _ndc = _ad * 2.0 - 1.0;
+		                float _vz  = uProj[ 3 ][ 2 ] / ( _ndc + uProj[ 2 ][ 2 ] );         // = -viewZ of the scene point (positive)
+		                float _fd  = length( vViewPosition );
+		                float _sceneDist = _fd * _vz / max( vViewPosition.z, 1e-4 );
+		                _path = min( _path, max( _sceneDist - _fd, 0.0 ) );
+		            }
+		            #endif
+		        }
+		        vec3 _tr = exp( - uAbsorbCoef * _path );
+		        float _thick = 1.0 - _tr.g;
+		        vec3 _absorbed = gl_FragColor.rgb * _tr + uDeepColor * _thick;
+		        gl_FragColor.rgb = mix( gl_FragColor.rgb, _absorbed, uAbsorb );
+		        gl_FragColor.a = mix( gl_FragColor.a, 1.0, clamp( _thick * uAbsorbOpacity, 0.0, 1.0 ) * uAbsorb );
+		    }
+		    // Wave-driven caustics + crest sub-surface glow (both ported from water.js).
+		    // The caustic net is focused by the real wave curvature (laplacian of the
+		    // heightmap), so bright bands travel WITH the ripples; the crest term gives
+		    // peaks an aqua back-light. Pure ADD of transmitted light — no floor mesh
+		    // needed, so it works on all three water surfaces. Strength knobs inline.
+		    {
+		        float tx = 1.0 / WIDTH;
+		        float h0 = texture2D( heightmap, vUv ).x;
+		        float lap = texture2D( heightmap, vUv + vec2( tx, 0.0 ) ).x
+		                  + texture2D( heightmap, vUv - vec2( tx, 0.0 ) ).x
+		                  + texture2D( heightmap, vUv + vec2( 0.0, tx ) ).x
+		                  + texture2D( heightmap, vUv - vec2( 0.0, tx ) ).x - 4.0 * h0;
+		        float focus = clamp( 1.0 + lap * 120.0, 0.4, 2.2 );
+		        float ca = caustic( vUv * 6.0 ) * focus;
+		        gl_FragColor.rgb += vec3( 0.40, 0.66, 0.78 ) * ca * ( 0.35 * ( 1.0 - uCalm ) );
+
+		        float crest = smoothstep( 0.004, 0.025, h0 );
+		        gl_FragColor.rgb += vec3( 0.0, 0.22, 0.18 ) * crest * 0.4;
+		    }
+		    // --- Surface foam: expanding concentric rings + churning voronoi where the
+		    //     falling-water column lands (adapted from the water-splash shader, MIT). ---
+		    {
+		        vec2 wp = ( vUv - 0.5 ) * BOUNDS;
+		        vec2 dd = wp - vec2( 0.052, -0.01 );          // curtain centre (matches heightmap)
+		        float r = length( dd );
+		        float ang = atan( dd.y, dd.x );
+		        // The curtain lands on a RING (uFootR): rings ripple out from it both ways and
+		        // the churn is a band along it, not a blob at the centre under the pedestal.
+		        float rf = abs( r - uFootR );
+		        float radial = smoothstep( 0.6, 0.0, rf );    // strong at the landing ring, gone by the rim
+		        vec2 vor = voronoi( dd * 11.0, 0.5, waterTime * 0.9 );
+		        // Break the perfect circles: wobble each ring radius by angle + voronoi turbulence,
+		        // so they read as irregular surface waves rather than a clean bullseye.
+		        float wob = sin( ang * 5.0 + waterTime * 1.3 ) * 0.5 + sin( ang * 9.0 - waterTime * 0.7 ) * 0.3;
+		        float rr = abs( r + wob * 0.05 + ( vor.y - 0.45 ) * 0.10 - uFootR );
+		        float rings = 0.5 + 0.5 * sin( rr * 22.0 - waterTime * 3.2 );
+		        rings = smoothstep( 0.5, 0.92, rings );
+		        float churn = smoothstep( 0.45, 0.0, vor.x ) * smoothstep( 0.16, 0.0, rf );
+		        float foam = clamp( rings * radial * 0.6 + churn * 0.7, 0.0, 1.0 ) * ( 1.0 - uCalm );
+		        gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 0.95, 0.99, 1.0 ), foam * 0.8 );
+		    }
+		    `,
+		};
+
+		function fillTexture( texture ) {
+
+		    const waterMaxHeight = 0.1;
+
+		    function noise( x, y ) {
+
+		        let multR = waterMaxHeight;
+		        let mult = 0.025;
+		        let r = 0;
+		        for ( let i = 0; i < 15; i ++ ) {
+
+		            r += multR * simplex.noise( x * mult, y * mult );
+		            multR *= 0.53 + 0.025 * i;
+		            mult *= 1.25;
+
+		        }
+
+		        return r;
+
+		    }
+
+		    const pixels = texture.image.data;
+
+		    let p = 0;
+		    for ( let j = 0; j < WIDTH; j ++ ) {
+
+		        for ( let i = 0; i < WIDTH; i ++ ) {
+
+		            const x = i * 128 / WIDTH;
+		            const y = j * 128 / WIDTH;
+
+		            pixels[ p + 0 ] = noise( x, y );
+		            pixels[ p + 1 ] = pixels[ p + 0 ];
+		            pixels[ p + 2 ] = 0;
+		            pixels[ p + 3 ] = 1;
+
+		            p += 4;
+
+		        }
+
+		    }
+
+		}
+
+		function initWater() {
+
+		    // Phones: a 128 grid. The ripples are still simulated at full WIDTH; at one point per
+		    // simulated cell the pool alone was over half the triangles in every frame.
+		    const WATER_GRID = isMobileDevice ? 128 : WIDTH - 1;
+		    const geometry = new THREE.PlaneGeometry( BOUNDS, BOUNDS, WATER_GRID, WATER_GRID );
+
+		    // --- NEW: Load Alpha Mask Texture ---
+		    const textureLoader = new THREE.TextureLoader();
+		    // IMPORTANT: Replace 'path/to/your/fountain_mask.png' with the actual path
+		    const alphaMaskTexture = textureLoader.load('/images/octagon.png',
+		        (texture) => {
+		            assetsToLoad.alphaMask = true;
+		            checkAllAssetsLoaded();
+		            // Optional: Configure texture wrapping/filtering if needed
+		            // texture.wrapS = THREE.ClampToEdgeWrapping;
+		            // texture.wrapT = THREE.ClampToEdgeWrapping;
+		        },
+		        undefined, // onProgress callback (optional)
+		        (err) => {
+		            console.error("Error loading alpha mask texture:", err);
+		            assetsToLoad.alphaMask = true; // Mark as loaded anyway to not block
+		            checkAllAssetsLoaded();
+		        }
+		    );
+		    // --- END NEW ---
+
+		    // Generate a circular mask for the upper bowl water
+		    const circleCanvas = document.createElement('canvas');
+		    circleCanvas.width = 256;
+		    circleCanvas.height = 256;
+		    const circleContext = circleCanvas.getContext('2d');
+
+		    // Draw a white circle on black background
+		    circleContext.fillStyle = 'black';
+		    circleContext.fillRect(0, 0, 256, 256);
+		    circleContext.fillStyle = 'white';
+		    circleContext.beginPath();
+		    circleContext.arc(128, 128, 120, 0, Math.PI * 2);
+		    circleContext.fill();
+
+		    // Create the circle texture
+		    const circleTexture = new THREE.CanvasTexture(circleCanvas);
+		    circleTexture.needsUpdate = true;
+
+		    const material = new WaterMaterial( {
+		        color: 0x9bd2ec,
+		        metalness: 0.9,
+		        roughness: 0,
+		        transparent: true, // Make sure transparency is enabled
+		        opacity: 0.8, // Make water more transparent
+		        alphaTest: 0.6, // Lower alphaTest value
+		        side: THREE.DoubleSide,
+		        depthTest: true,
+		        depthWrite: false, // Don't write to depth buffer
+		        // --- NEW: Apply Alpha Map ---
+		        alphaMap: alphaMaskTexture,
+		        // --- END NEW ---
+		    } );
+
+		    material.forceSinglePass = isMobileDevice; // see-through + two-sided is otherwise drawn twice
+		    waterMesh = new THREE.Mesh( geometry, material );
+		    waterMesh.rotation.x = - Math.PI * 0.5;
+		    waterMesh.position.y = -0.5; // Lower the water mesh by 0.2 units
+		    waterMesh.matrixAutoUpdate = true; // Enable matrix auto-update
+		    waterMesh.updateMatrix();
+
+		    waterMesh.receiveShadow = true;
+		    waterMesh.castShadow = true;
+
+		    scene.add( waterMesh );
+
+		    // Create a second, smaller water mesh for the upper bowl
+		    const upperBowlSize = 0.6; // Smaller size for the upper bowl
+		    const upperBowlGeometry = new THREE.PlaneGeometry( upperBowlSize, upperBowlSize, WIDTH/4 - 1, WIDTH/4 - 1 );
+
+		    // Create a duplicate of water material for upper bowl
+		    const upperWaterMaterial = new WaterMaterial( {
+		        color: 0x9bd2ec,
+		        metalness: 0.9,
+		        roughness: 0,
+		        transparent: true,
+		        opacity: 0.8,
+		        alphaTest: 0.6,
+		        side: THREE.DoubleSide,
+		        depthTest: true,
+		        depthWrite: false,
+		        // Using a circle alpha mask for the upper bowl
+		        alphaMap: circleTexture,
+		    } );
+
+		    // Create and position the upper water mesh
+		    upperWaterMesh = new THREE.Mesh( upperBowlGeometry, upperWaterMaterial );
+		    upperWaterMesh.rotation.x = - Math.PI * 0.5;
+		    upperWaterMesh.position.set(0.05, 0.42, -0.01); // Position at the upper bowl (raised so coins on the shallow floor sit under the surface, but kept below the rim)
+		    upperWaterMesh.matrixAutoUpdate = true;
+		    upperWaterMesh.updateMatrix();
+
+		    upperWaterMesh.receiveShadow = true;
+		    upperWaterMesh.castShadow = true;
+
+		    scene.add( upperWaterMesh );
+
+		    // Smaller water surface for the raised top bowl — same rippling
+		    // WaterMaterial + round mask as the upper bowl, sized and placed from
+		    // TOP_BOWL_SPILL. Visual only (no ray mesh): coins are kept out of this
+		    // area by the central exclusion, so it isn't a toss target.
+		    const topBowlSize = TOP_BOWL_SPILL.radius * 2;
+		    const topBowlWaterGeometry = new THREE.PlaneGeometry( topBowlSize, topBowlSize, WIDTH/4 - 1, WIDTH/4 - 1 );
+		    const topBowlWaterMaterial = new WaterMaterial( {
+		        color: 0x9bd2ec,
+		        metalness: 0.9,
+		        roughness: 0,
+		        transparent: true,
+		        opacity: 0.8,
+		        alphaTest: 0.6,
+		        side: THREE.DoubleSide,
+		        depthTest: true,
+		        depthWrite: false,
+		        alphaMap: circleTexture, // round disc, like the upper bowl
+		    } );
+		    topBowlWaterMaterial.uCalm = 1.0; // top bowl: drop the concentric bullseye foam rings (keep normal waves)
+		    topBowlWaterMesh = new THREE.Mesh( topBowlWaterGeometry, topBowlWaterMaterial );
+		    topBowlWaterMesh.rotation.x = - Math.PI * 0.5;
+		    topBowlWaterMesh.position.set( TOP_BOWL_SPILL.centerX, TOP_BOWL_SPILL.waterY, TOP_BOWL_SPILL.centerZ );
+		    topBowlWaterMesh.matrixAutoUpdate = true;
+		    topBowlWaterMesh.updateMatrix();
+		    topBowlWaterMesh.receiveShadow = true;
+		    topBowlWaterMesh.castShadow = true;
+		    scene.add( topBowlWaterMesh );
+
+		    // THREE.Mesh just for mouse raycasting
+		    const geometryRay = new THREE.PlaneGeometry( BOUNDS, BOUNDS, 1, 1 );
+		    meshRay = new THREE.Mesh( geometryRay, new THREE.MeshBasicMaterial( { color: 0xFFFFFF, visible: false } ) );
+		    meshRay.rotation.x = - Math.PI / 2;
+		    meshRay.position.y = -0.5; // Match the water mesh position
+		    meshRay.matrixAutoUpdate = true;
+		    meshRay.updateMatrix();
+		    scene.add( meshRay );
+
+		    // Ray mesh for upper bowl
+		    const upperGeometryRay = new THREE.PlaneGeometry( upperBowlSize, upperBowlSize, 1, 1 );
+		    upperMeshRay = new THREE.Mesh( upperGeometryRay, new THREE.MeshBasicMaterial( { color: 0xFFFFFF, visible: false } ) );
+		    upperMeshRay.rotation.x = - Math.PI / 2;
+		    upperMeshRay.position.copy(upperWaterMesh.position);
+		    upperMeshRay.matrixAutoUpdate = true;
+		    upperMeshRay.updateMatrix();
+		    upperMeshRay.userData.isUpperBowl = true; // Mark this as upper bowl for raycasting
+		    scene.add( upperMeshRay );
+
+		    // Creates the gpu computation class and sets it up
+
+		    gpuCompute = new GPUComputationRenderer( WIDTH, WIDTH, renderer );
+
+		    const heightmap0 = gpuCompute.createTexture();
+
+		    fillTexture( heightmap0 );
+
+		    heightmapVariable = gpuCompute.addVariable( 'heightmap', shaderChange.heightmap_frag, heightmap0 );
+
+		    gpuCompute.setVariableDependencies( heightmapVariable, [ heightmapVariable ] );
+
+		    heightmapVariable.material.uniforms[ 'mousePos' ] = { value: new THREE.Vector2( 10000, 10000 ) };
+		    heightmapVariable.material.uniforms[ 'mouseSize' ] = { value: 0.2 };
+		    heightmapVariable.material.uniforms[ 'viscosity' ] = { value: 0.93 };
+		    heightmapVariable.material.uniforms[ 'deep' ] = { value: 0.01 };
+		    heightmapVariable.material.uniforms[ 'time' ] = { value: 0.0 };
+		    heightmapVariable.material.uniforms[ 'fallingWaterCenter' ] = { value: new THREE.Vector2( 0.052, -0.01 ) };
+		    heightmapVariable.material.uniforms[ 'fallingWaterSize' ] = { value: 0.1 };
+		    heightmapVariable.material.uniforms[ 'fallingWaterDeep' ] = { value: 0.001 };
+		    heightmapVariable.material.uniforms[ 'fallingWaterRing' ] = { value: CURTAIN_FOOT.r };   // main column's landing ring
+		    heightmapVariable.material.uniforms[ 'fallingWaterTurb' ] = { value: 0.0022 };
+		    heightmapVariable.material.defines.BOUNDS = BOUNDS.toFixed( 1 );
+
+		    const error = gpuCompute.init();
+		    if ( error !== null ) console.error( error );
+
+		    setupFloorCaustics();
+
+		}
+
+		// A finger on the water stirs it
+		function raycast() {
+
+		    // Set uniforms: mouse interaction
+		    const uniforms = heightmapVariable.material.uniforms;
+		    if ( mousedown ) {
+
+		        raycaster.setFromCamera( mouseCoords, camera );
+
+		        // Check for both water meshes
+		        const allWaterObjects = [meshRay, upperMeshRay];
+		        const intersects = raycaster.intersectObjects(allWaterObjects);
+
+		        if ( intersects.length > 0 ) {
+		            // Record which mesh was hit
+		            const hitObject = intersects[0].object;
+		            const point = intersects[0].point;
+
+		            if (hitObject === meshRay) {
+		                // Main water - convert to normalized position relative to water bounds
+		                // BOUNDS is the water size (e.g. 2.7)
+		                // Water is centered at origin in XZ, so point ranges from -BOUNDS/2 to +BOUNDS/2
+		                // Convert to 0-1 range for the heightmap
+		                const waterX = (point.x + BOUNDS_HALF) / BOUNDS;
+		                const waterZ = (point.z + BOUNDS_HALF) / BOUNDS;
+
+		                // Convert 0-1 range back to world space for the shader
+		                const coordX = (waterX - 0.5) * BOUNDS;
+		                const coordZ = (waterZ - 0.5) * BOUNDS;
+
+		                uniforms['mousePos'].value.set(coordX, coordZ);
+
+		            } else if (hitObject === upperMeshRay) {
+		                // Upper bowl - just use world position for now
+		                uniforms['mousePos'].value.set(point.x, point.z);
+
+		            }
+
+		            // Don't disable controls - allow rotation while creating ripples
+		            // if (controls.enabled) controls.enabled = false;
+
+		        } else {
+		            uniforms['mousePos'].value.set(10000, 10000);
+		        }
+
+		    } else {
+		        uniforms['mousePos'].value.set(10000, 10000);
+		    }
+		}
+
+		// ===== Tossing =====
+		function resolveTossTarget() {
+		    raycaster.setFromCamera( aimedCoords, camera );
+
+		    // Water planes and fountain stonework together, closest hit
+		    // wins (so the rim doesn't get shadowed by the invisible
+		    // water plane behind it, and vice versa)
+		    const solidTargets = [meshRay, upperMeshRay].filter(Boolean);
+		    if (window.fountainModel) {
+		        window.fountainModel.traverse(function(node) {
+		            if (node.isMesh && node.userData.isFountainPart) {
+		                solidTargets.push(node);
+		            }
+		        });
+		    }
+		    const hits = raycaster.intersectObjects(solidTargets, false);
+		    if (hits.length > 0) return hits[0].point;
+
+		    // Off the fountain entirely: aim at the plaza ground plane
+		    const plaza = new THREE.Plane(new THREE.Vector3(0, 1, 0), -PLAZA_Y);
+		    const plazaPoint = new THREE.Vector3();
+		    if (raycaster.ray.intersectPlane(plaza, plazaPoint)) {
+		        return plazaPoint;
+		    }
+
+		    // Sky tap: just throw along the ray and let gravity decide
+		    return raycaster.ray.at(6, new THREE.Vector3());
+		}
+
+		function isWithinFountainWater(position) {
+		    // Get distance from center of fountain
+		    const centerX = 0;
+		    const centerZ = 0;
+		    const distanceFromCenter = Math.sqrt(
+		        Math.pow(position.x - centerX, 2) +
+		        Math.pow(position.z - centerZ, 2)
+		    );
+
+		    // *** Lower-pool water radius ***  Coins within this distance of the
+		    // fountain centre get the water-based descent (enter water → damped
+		    // sink) and count as landed-in-water. This circle approximates the
+		    // octagonal pool — raise it so it reaches the visible water's outer
+		    // edge, or perimeter/corner landings fall through without the effect.
+		    const fountainWaterRadius = 1.3;
+
+		    // Return true if position is within the circular boundary
+		    return distanceFromCenter < fountainWaterRadius;
+		}
+
+		function triggerCoinToss(isLocalCoin = false) {
+		    let targetPoint = resolveTossTarget();
+		    if (!targetPoint) return null;
+
+		    // --- Calculate Starting Position ---
+		    // Spawn ON the camera→tap ray: any point along it projects
+		    // onto the tapped pixel, so the coin appears exactly where
+		    // the hand coin sits and visibly leaves the hand. (An
+		    // extra y-offset here would pop it into view above the
+		    // cursor instead.) The distance along the ray is chosen so
+		    // the coin's on-screen size at spawn matches the DOM hand
+		    // coin it replaces (~48px), clamped so a zoomed-in camera
+		    // can't spawn it at or past the landing surface.
+		    const startPosition = new THREE.Vector3();
+		    camera.getWorldPosition(startPosition); // Get camera's world position
+
+		    // Very distant targets (plaza edge, sky taps) get pulled in
+		    // so flight times stay watchable
+		    const rawDist = startPosition.distanceTo(targetPoint);
+		    if (rawDist > 12) {
+		        targetPoint = startPosition.clone()
+		            .addScaledVector(new THREE.Vector3().subVectors(targetPoint, startPosition).normalize(), 12);
+		    }
+
+		    const directionToTarget = new THREE.Vector3().subVectors(targetPoint, startPosition).normalize();
+		    const distToTarget = startPosition.distanceTo(targetPoint);
+		    const pxPerWorldUnit = renderer.domElement.clientHeight /
+		        (2 * Math.tan((camera.fov * Math.PI / 180) / 2));
+		    const sizeMatchDist = (COIN_RADIUS * 2) * pxPerWorldUnit / 48;
+		    const spawnDist = Math.min(Math.max(sizeMatchDist, 0.5), distToTarget * 0.6);
+		    startPosition.addScaledVector(directionToTarget, spawnDist);
+
+		    // --- Calculate Initial Velocity (ballistic solve) ---
+		    // The old throw used a fixed speed + angle, so every coin flew
+		    // roughly the same range: far-side aims landed on the near
+		    // side. Instead, pick an arc apex and solve the parabola so
+		    // the coin actually comes down at the tapped point. The sim
+		    // applies `gravity` per frame and integrates position with
+		    // dt = 1/60, so continuous-time gravity is gravity * 60.
+		    // Rapier mode arcs under Rapier's (gentler) gravity, so solve with that.
+		    const g = Math.abs(RAPIER_P.gravity); // units/s²
+		    const horiz = new THREE.Vector3(
+		        targetPoint.x - startPosition.x, 0, targetPoint.z - startPosition.z);
+		    const hDist = horiz.length();
+		    // Arc apex above the start: grows gently with distance, and
+		    // always clears an uphill target (e.g. the upper bowl)
+		    const apex = Math.max(
+		        0.3 + hDist * 0.1,
+		        (targetPoint.y - startPosition.y) + 0.25
+		    );
+		    const vy = Math.sqrt(2 * g * apex);
+		    const tUp = vy / g;
+		    const drop = Math.max(apex + (startPosition.y - targetPoint.y), 0.01);
+		    const tDown = Math.sqrt(2 * drop / g);
+		    const flightTime = tUp + tDown;
+
+		    const initialVelocity = hDist > 0.001
+		        ? horiz.normalize().multiplyScalar(hDist / flightTime)
+		        : new THREE.Vector3();
+		    initialVelocity.y = vy;
+
+		    const tossedCoin = rapierTossCoin(startPosition, initialVelocity, isLocalCoin);
+		    return tossedCoin;
+		}
+
+		function ensureHandCoin() {
+		    if (!handCoinEl) {
+		        handCoinEl = document.createElement('div');
+		        handCoinEl.id = 'handCoin';
+		        handCoinEl.innerHTML = '<div class="hand-coin-face"><span class="hand-coin-text"></span></div>';
+		        document.body.appendChild(handCoinEl);
+		    }
+		    return handCoinEl;
+		}
+
+		function hideHandCoin() {
+		    if (handCoinEl) handCoinEl.classList.remove('visible');
+		}
+
+		function nudgeCoinPocket() {
+		    const pocket = document.getElementById('coinPocket');
+		    if (!pocket) return;
+		    pocket.classList.remove('pulse');
+		    void pocket.offsetWidth; // restart the animation
+		    pocket.classList.add('pulse');
+		}
+
+		function coinInFlight() {
+			if (!inFlightCoin) return false;
+			const record = rapierCoins.find(rc => rc.mesh === inFlightCoin);
+			if (!record || record.inWater || performance.now() - inFlightTossedAt > 5000) inFlightCoin = null;
+			return !!inFlightCoin;
+		}
+		function tossHeldCoin() {
+			if (!rapierCollidersBuilt || coinInFlight()) { nudgeCoinPocket(); return; }
+			hideHandCoin();
+			if (!heldGold) freeTosses++;
+			inFlightCoin = heldGold ? tossGoldCoin() : triggerCoinToss(true);
+			inFlightTossedAt = performance.now();
+			if (!coinSticky) coinArmed = !!heldGold;
+			updateCoinPocket();
+		}
+		function moveHandCoin(e) {
+			if (!coinArmed || !handCoinReady || coinInFlight()) { hideHandCoin(); return; }
+			const el = ensureHandCoin();
+			el.style.transform = `translate3d(${e.clientX}px, ${e.clientY - (e.pointerType === 'touch' ? 52 : 0)}px, 0)`; // above the finger
+			el.classList.add('visible');
+		}
+		function updateCoinPocket() {
+			const pocket = document.getElementById('coinPocket'), btn = document.getElementById('coinPocketBtn');
+			const hint = document.getElementById('coinPocketHint'), flying = coinInFlight();
+			pocket.classList.toggle('ready', handCoinReady);
+			pocket.classList.toggle('armed', coinArmed && !flying);
+			pocket.classList.toggle('flying', flying);
+			pocket.classList.toggle('sticky', coinSticky);
+			pocket.classList.toggle('gold', !!heldGold);
+			ensureHandCoin().classList.toggle('gold', !!heldGold);
+			if (freeTosses >= SUPPORT_AFTER && !flying) askForSupport();
+			btn.setAttribute('aria-pressed', String(coinArmed));
+			const text = flying ? 'Coin in the air…' : !coinArmed ? (heldGold ? 'Pick up your coin' : 'Pick up a coin') : heldGold ? 'Tap the water' : coinSticky ? 'Tap to put away' : 'Tap where to toss';
+			if (hint.textContent !== text) hint.textContent = text;
+		}
+		function initCoinPocket() {
+			const btn = document.getElementById('coinPocketBtn');
+			let timer = 0, held = false;
+			btn.addEventListener('pointerdown', () => {
+				held = false;
+				clearTimeout(timer);
+				timer = setTimeout(() => { // long press: keep a coin in hand after every toss
+					held = true;
+					coinSticky = !coinSticky;
+					coinArmed = coinSticky;
+					updateCoinPocket();
+					nudgeCoinPocket();
+				}, 500);
+			});
+			['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => clearTimeout(timer)));
+			btn.addEventListener('contextmenu', e => e.preventDefault());
+			btn.addEventListener('click', () => {
+				if (held) { held = false; return; }
+				if (!coinArmed && coinInFlight()) { nudgeCoinPocket(); return; }
+				coinArmed = !coinArmed;
+				if (!coinArmed) { coinSticky = false; hideHandCoin(); }
+				updateCoinPocket();
+			});
+			// Sign boards: plain links; the tapped one stays lit until its page arrives.
+			const boards = document.getElementById('signBoards');
+			boards.addEventListener('click', e => {
+				const a = e.target.closest('a');
+				if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+				a.classList.add('going');
+				setTimeout(() => a.classList.remove('going'), 5000);
+				// Inside /fountain the outer page does the navigating, so the music plays through.
+				if (window.parent !== window) { e.preventDefault(); tellPage({ type: 'fountainNavigate', href: a.getAttribute('href') }); }
+			});
+			window.addEventListener('pageshow', () => boards.querySelectorAll('.going').forEach(a => a.classList.remove('going'))); // came back with the Back button
+			const support = document.getElementById('guideSupport');
+			support.hidden = window.parent === window; // the donation window belongs to the /fountain page
+			support.addEventListener('click', () => { document.getElementById('guide').hidden = true; tellPage({ type: 'openDonation' }); });
+			document.getElementById('coinPocketHome').addEventListener('click', goHomeView);
+			document.getElementById('guideClose').addEventListener('click', () => { document.getElementById('guide').hidden = true; });
+			setInterval(updateCoinPocket, 250);
+		}
+
+		// ===== Touch =====
+		function toNdc(e, out) {
+			const r = renderer.domElement.getBoundingClientRect();
+			return out.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+		}
+		function onPointerDown(e) {
+			pointersDown.add(e.pointerId);
+			glide = null;
+			tapStart = pointersDown.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; // two fingers = a pinch
+			toNdc(e, aimedCoords);
+			mouseCoords.copy(aimedCoords);
+			raycaster.setFromCamera(aimedCoords, camera);
+			mousedown = raycaster.intersectObjects([meshRay, upperMeshRay]).length > 0;
+			moveHandCoin(e);
+		}
+		function onPointerMove(e) {
+			toNdc(e, mouseCoords);
+			moveHandCoin(e);
+		}
+		function onPointerUp(e) {
+			if (!pointersDown.delete(e.pointerId)) return; // began on a button
+			mousedown = false;
+			const tap = tapStart && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 10 && performance.now() - tapStart.t < 600;
+			tapStart = null;
+			if (tap && e.type === 'pointerup' && handCoinReady) onTap();
+			if (e.pointerType === 'touch') hideHandCoin();
+		}
+		function onTap() {
+			hideGift();
+			document.getElementById('guide').hidden = true;
+			raycaster.setFromCamera(aimedCoords, camera);
+			const hits = c => c && raycaster.intersectObjects([c.coin, c.hit], false).length > 0;
+			if (hits(showerCoin)) {
+				rapierTriggerStream();
+				const hand = COIN_STREAM.hands[0];
+				window.playCoinSoft(0.7, hand);
+				for (let k = 0; k < 5; k++) setTimeout(() => window.playCoinPlink(0.3 + Math.random() * 0.3, hand), 140 + k * 130);
+			} else if (hits(guideCoin)) {
+				document.getElementById('guide').hidden = false;
+			} else if (coinArmed) {
+				tossHeldCoin();
+			} else if (!goldLanded) {
+				showGift(); // empty-handed: a tap on a permanent coin says who left it
+			}
+		}
+
+		// ===== Camera =====
+		function fitHomeView() {
+		    const W = stageW(), H = stageH(), aspect = W / H;
+		    if (aspect > 0.8) {
+		        window.introCamEnd = _wideHome.end;
+		        window.introCamLookAt = _wideHome.look;
+		        return;
+		    }
+		    const v = window.phoneView, half = Math.tan(THREE.MathUtils.degToRad(45 / 2));
+		    const dist = v.width / (2 * half * aspect), n = Math.hypot(v.from.x, v.from.z);
+		    // Tilt so the front step of the basin (y -0.95, ~1.9 out from the centre) lands `clear` px above the edge.
+		    const down = Math.atan((v.eyeY + 0.95) / (dist - 1.9)) - Math.atan(half * (1 - 2 * v.clear / H));
+		    window.introCamEnd = { x: v.look.x + v.from.x / n * dist, y: v.eyeY, z: v.look.z + v.from.z / n * dist };
+		    window.introCamLookAt = { x: v.look.x, y: v.eyeY - Math.tan(down) * dist, z: v.look.z };
+		}
+
+		function glideTo(pos, target, ms, done) {
+			glide = { fromPos: camera.position.clone(), fromTarget: controls.target.clone(), pos, target, ms, start: performance.now(), done };
+		}
+		function updateGlide() {
+			if (!glide) return;
+			const g = glide, t = Math.min((performance.now() - g.start) / g.ms, 1);
+			const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+			const to = v => new THREE.Vector3(v().x, v().y, v().z); // read live: a phone's toolbar can change the height mid-flight
+			camera.position.lerpVectors(g.fromPos, to(g.pos), e);
+			controls.target.lerpVectors(g.fromTarget, to(g.target), e);
+			if (t >= 1) { glide = null; if (g.done) g.done(); }
+		}
+		function goHomeView() {
+			fitHomeView();
+			glideTo(() => window.introCamEnd, () => window.introCamLookAt, CALM_MOTION ? 1 : 1400);
+		}
+		window.goHomeView = goHomeView;
+
+		function onResize() {
+			const h = window.introCamEnd, atHome = !glide && h && camera.position.distanceTo(new THREE.Vector3(h.x, h.y, h.z)) < 0.05;
+			camera.aspect = stageW() / stageH();
+			camera.updateProjectionMatrix();
+			renderer.setSize(stageW(), stageH());
+			if (composer) composer.setSize(stageW(), stageH());
+			fitHomeView();
+			if (atHome) { camera.position.copy(window.introCamEnd); controls.target.copy(window.introCamLookAt); }
+		}
+
+		// ===== Scenery: sky, sun and sand, nothing to download =====
+		function makeSynthwaveSunTexture() {
+		    const S = 512;
+		    const c = document.createElement('canvas'); c.width = S; c.height = S;
+		    const g = c.getContext('2d');
+		    const cx = S / 2, cy = S / 2, R = S * 0.40;   // leave room for the halo
+
+		    // Soft outer halo
+		    const halo = g.createRadialGradient(cx, cy, R * 0.6, cx, cy, S * 0.5);
+		    halo.addColorStop(0.0, 'rgba(255,80,170,0.55)');
+		    halo.addColorStop(0.5, 'rgba(255,60,150,0.18)');
+		    halo.addColorStop(1.0, 'rgba(120,30,120,0)');
+		    g.fillStyle = halo; g.fillRect(0, 0, S, S);
+
+		    // The disk: clip to a circle, fill top->bottom neon gradient
+		    g.save();
+		    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+		    // Vivid synthwave hue ramp kept just below the bloom threshold so the
+		    // top no longer blows into a white cap — the disk reads as one evenly
+		    // bright, saturated gradient (yellow -> orange -> hot pink -> magenta)
+		    // instead of a bright-white top over a darker base.
+		    const sun = g.createLinearGradient(0, cy - R, 0, cy + R);
+		    sun.addColorStop(0.00, '#ffd424');   // saturated yellow top (no white blowout)
+		    sun.addColorStop(0.25, '#ffaa2e');   // amber
+		    sun.addColorStop(0.50, '#ff7e4e');   // coral-orange
+		    sun.addColorStop(0.75, '#ff5ca6');   // hot pink
+		    sun.addColorStop(1.00, '#ff4fb0');   // bright magenta base
+		    g.fillStyle = sun; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+		    g.restore();
+
+		    // Punch horizontal slits in the lower half — thicker + closer
+		    // together the further down they go, so the base breaks into bands.
+		    // Clip to the disk so the cuts don't streak out through the halo.
+		    g.save();
+		    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+		    g.globalCompositeOperation = 'destination-out';
+		    let y = cy - R * 0.42, gap = 4, step = 30;
+		    while (y < cy + R) {
+		        g.fillRect(cx - R, y, R * 2, gap);
+		        y += step;
+		        gap += 2.4;                         // wider gaps toward the base
+		        step = Math.max(9, step - 2.0);     // and packed closer together
+		    }
+		    g.globalCompositeOperation = 'source-over';
+		    g.restore();
+
+		    const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+		}
+
+		function buildScenery() {
+			const cv = document.createElement('canvas');
+			cv.width = 2; cv.height = 512;
+			const cx = cv.getContext('2d'), grad = cx.createLinearGradient(0, 0, 0, 512);
+			grad.addColorStop(0.0, '#0000ff');
+			grad.addColorStop(0.3, '#030c4d');
+			grad.addColorStop(0.5, '#f25c54');
+			grad.addColorStop(1.0, '#ffeadb');
+			cx.fillStyle = grad;
+			cx.fillRect(0, 0, 2, 512);
+			scene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 32),
+				new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.BackSide, depthWrite: false })));
+
+			const backSun = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSynthwaveSunTexture(), depthWrite: false, transparent: true, toneMapped: false }));
+			backSun.position.set(120, 50, -328); // behind Our Lady in the opening view (on /fountain it's behind the camera)
+			backSun.scale.set(141, 141, 1);
+			backSun.renderOrder = -1;           // before the water, so it shows through
+			scene.add(backSun);
+
+			// Synthwave wireframe ground. Drawn in the shader (still one flat plane), with lines that run straight at the sun.
+			const ground = new THREE.Mesh(new THREE.PlaneGeometry(780, 780), new THREE.ShaderMaterial({
+				uniforms: {
+					uCell: { value: 0.8 },                           // size of a square (the fountain is about 4 across)
+					uWidth: { value: 0.022 },                        // line thickness
+					uLine: { value: new THREE.Vector3(1.5, 0.22, 1.25) },  // line colour; above 1 it glows
+					uBase: { value: new THREE.Vector3(0.055, 0.015, 0.13) }, // between the lines
+					uHorizon: { value: new THREE.Vector3(0.80, 0.25, 0.56) }, // haze where the ground meets the sky
+					uAim: { value: new THREE.Vector2(backSun.position.x, backSun.position.z).normalize() },
+				},
+				vertexShader: `
+					varying vec3 vP;
+					void main() {
+						vec4 p = modelMatrix * vec4(position, 1.0);
+						vP = p.xyz;
+						gl_Position = projectionMatrix * viewMatrix * p;
+					}`,
+				fragmentShader: `
+					uniform float uCell, uWidth;
+					uniform vec3 uLine, uBase, uHorizon;
+					uniform vec2 uAim;
+					varying vec3 vP;
+					void main() {
+						float d = length(vP.xz);
+						vec2 g = vec2(dot(vP.xz, uAim), dot(vP.xz, vec2(-uAim.y, uAim.x))) / uCell;
+						vec2 px = max(length(vec2(dFdx(g.x), dFdy(g.x))) * vec2(1.0, 0.0) + length(vec2(dFdx(g.y), dFdy(g.y))) * vec2(0.0, 1.0), 1e-5);
+						vec2 off = abs(fract(g - 0.5) - 0.5);      // distance to the nearest line, in squares
+						float w = uWidth / uCell * 0.5;
+						// Never thinner than a pixel: far lines dim instead, then melt into an even tint, so nothing shimmers.
+						vec2 dw = max(vec2(w), px * 0.7);
+						vec2 l = (1.0 - smoothstep(dw - px * 0.7, dw + px * 0.7, off)) * sqrt(w / dw);
+						vec2 even = min(2.0 * dw, 1.0) * sqrt(w / dw);
+						l = mix(l, even, smoothstep(0.25, 0.6, px));
+						float line = max(l.x, l.y);
+						vec2 h = exp(-off * 14.0) * (1.0 - smoothstep(0.1, 0.4, px));
+						vec3 c = uBase + uLine * (line + 0.13 * max(h.x, h.y));
+						c = mix(c, uHorizon, smoothstep(8.0, 170.0, d) * 0.9);
+						c *= 1.0 - 0.6 * smoothstep(3.0, 1.6, d); // the fountain's own shade, so it sits on the ground
+						gl_FragColor = vec4(c, 1.0);
+						#include <colorspace_fragment>
+					}`,
+			}));
+			ground.rotation.x = -Math.PI / 2;
+			ground.position.y = PLAZA_Y;
+			scene.add(ground);
+		}
+
+		// ===== The fountain model =====
+		function buildGlowCoin(anchor) {
+		    const parent = anchor.parent || scene;
+		    anchor.geometry.computeBoundingBox();
+		    const aSize = anchor.geometry.boundingBox.getSize(new THREE.Vector3());
+		    const aDia = Math.max(aSize.x, aSize.y, aSize.z) || 1;
+
+		    const geo = coinGeometry.clone();
+		    // coinGeometry is pre-rotated upright (rotateX +90) so thrown coins face the
+		    // camera mid-flight. Undo that so this coin lies FLAT like the model coin;
+		    // copying anchor.quaternion below then matches its exact pose.
+		    geo.rotateX(-Math.PI / 2);
+		    geo.computeBoundingBox();
+		    const gSize = geo.boundingBox.getSize(new THREE.Vector3());
+		    const gDia = Math.max(gSize.x, gSize.y, gSize.z) || 0.06;
+		    const fit = aDia / gDia;
+
+		    const mat = new THREE.MeshStandardMaterial({
+		        color: 0xffd24a,
+		        metalness: 0.35,
+		        roughness: 0.35,
+		        emissive: new THREE.Color(0xffae1f),
+		        emissiveIntensity: 0.7, // bloom (UnrealBloomPass) turns this into a glow — toned down
+		        side: THREE.DoubleSide,
+		    });
+
+		    const coin = new THREE.Mesh(geo, mat);
+		    coin.position.copy(anchor.position);
+		    coin.quaternion.copy(anchor.quaternion);
+		    coin.scale.copy(anchor.scale).multiplyScalar(fit);
+		    coin.renderOrder = 3;
+		    coin.userData.baseScale = coin.scale.clone();
+		    coin.userData.baseEmissive = mat.emissiveIntensity;
+		    parent.add(coin);
+
+		    const hit = new THREE.Mesh(
+		        new THREE.SphereGeometry(gDia * 1.3, 8, 8),
+		        new THREE.MeshBasicMaterial({ visible: false })
+		    );
+		    coin.add(hit);
+
+		    anchor.visible = false; // keep as a positional reference, just don't draw it
+		    return { coin: coin, hit: hit };
+		}
+
+		// fountain_only.glb was exported without the "Pedestal" mesh, which leaves the middle column hanging in the air.
+		// This plain column fills the gap, and steps aside once an export includes the real one.
+		function addStandInPedestal(model) {
+			const stone = model.getObjectByName('Fountain006')?.material || new THREE.MeshStandardMaterial({ color: 0x9f9f9f });
+			for (const [r0, r1, top, bottom] of [[0.066, 0.066, 0.02, -0.62], [0.09, 0.13, -0.62, -0.82]]) {
+				const part = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, top - bottom, 8).toNonIndexed(), stone);
+				part.geometry.computeVertexNormals(); // flat faces, like the rest of the stonework
+				part.position.set(0.052, (top + bottom) / 2, -0.01).sub(model.position).divide(model.scale);
+				part.scale.divide(model.scale);
+				part.userData.isFountainPart = part.userData.isPedestal = true;
+				model.add(part);
+			}
+		}
+
+		function addFountain(model) {
+			model.position.set(0, -0.5, 0);
+			model.scale.set(0.8, 0.8, 0.8);
+			let coin1 = null, coin2 = null;
+			model.traverse(n => {
+				if (!n.isMesh) return;
+				const name = n.name.toLowerCase().replace(/_\d+$/, '');
+				n.userData.isFountainPart = true;
+				if (name === 'fountain_floor') patchFloorCaustics(n);
+				if (name === 'statue') n.userData.isStatue = true;
+				if (name === 'pedestal') n.userData.isPedestal = true;
+				if (name === 'goldcoin1') coin1 = n;
+				if (name === 'goldcoin2') coin2 = n;
+				n.material.transparent = false;
+				n.material.opacity = 1;
+			});
+			if (!model.getObjectByName('Pedestal')) addStandInPedestal(model);
+			if (coin1) guideCoin = buildGlowCoin(coin1);
+			if (coin2) showerCoin = buildGlowCoin(coin2);
+			scene.add(model);
+			model.updateMatrixWorld(true);
+			window.fountainModel = model;
+			fountainModelReady = true;
+			maybeBuildFountainColliders();
+		}
+
+		// ===== Frame loop =====
+		let lastTime = 0, simClock = 0, rippleTick = 0;
+		const perf = new URLSearchParams(location.search).has('perf') ? document.createElement('div') : null;
+		let perfFrames = 0, perfAt = 0;
+
+		function simulate() {
+			if (coinSplashTimeout === null) raycast();
+			stepRapierCoins();
+
+			updateSplashParticles(STEP);
+			updateDroplets(STEP);
+			const mist = window.curtainMist, cs = window.curtainSplash, sp = TOP_BOWL_SPILL.splash;
+			if (mist > 0 && Math.random() < 0.6 * Math.min(mist, 1)) {
+				emitSplashParticles(CURTAIN_FOOT.x, CURTAIN_FOOT.z, CURTAIN_FOOT.r, Math.max(1, Math.round((1 + Math.random() * 2) * mist)),
+					{ spread: 0.12, size: 0.35 + 0.45 * Math.min(mist, 1) });
+			}
+			emitFootDroplets(CURTAIN_FOOT.x, CURTAIN_FOOT.z, CURTAIN_FOOT.r, CURTAIN_FOOT.y, 2.2 * cs, 0.3);
+			emitFootDroplets(TOP_BOWL_SPILL.centerX, TOP_BOWL_SPILL.centerZ, TOP_BOWL_SPILL.radius + SPILL_LIP, TOP_BOWL_SPILL.excludeYLow, 0.7 * cs, 0.18);
+			if (Math.random() < sp.chance) {
+				emitSplashParticles(TOP_BOWL_SPILL.centerX, TOP_BOWL_SPILL.centerZ, TOP_BOWL_SPILL.radius + SPILL_LIP, Math.floor(1 + Math.random() * sp.count),
+					{ y: TOP_BOWL_SPILL.topY - TOP_BOWL_SPILL.height, up: sp.up, spread: sp.spread, speed: sp.speed, size: sp.size });
+			}
+
+			if (++rippleTick < 7 - effectController.speed) return;
+			rippleTick = 0;
+			heightmapVariable.material.uniforms.time.value = performance.now() / 1000;
+			gpuCompute.compute();
+			tmpHeightmap = gpuCompute.getCurrentRenderTarget(heightmapVariable).texture;
+			for (const m of [waterMesh, upperWaterMesh, topBowlWaterMesh]) m.material.heightmap = tmpHeightmap;
+			renderFloorCaustics(tmpHeightmap);
+			for (const m of floorCausticMats) {
+				const sh = m.userData.causticShader;
+				if (sh) sh.uniforms.uCausticMap.value = causticRT.texture;
+			}
+		}
+
+		// ===== Permanent coins =====
+		// After a couple of free tosses, a pop-up offers a coin that stays; it opens /fountain's donation window. A finished donation puts a golden coin in the hand; once
+		// its giver is happy with where it lands, /api/fountain-coins keeps it there for every visitor.
+		// goldPurse holds each paid coin that isn't saved yet, mirrored to localStorage (fountain.html uses the same key),
+		// so nobody loses one to a bad toss, a reload or a dropped connection.
+		//   misses the water   -> back in the hand, as many tries as it takes
+		//   lands in the water -> "Toss again / Leave it there"; nothing is saved until then
+		const GOLD_PURSE_KEY = 'rl80_gold_purse', GOLD_CHOICE_MS = 20000;
+		const GOLD_LOST_STEPS = 900; // dry and still not settled after this many physics steps (15s) = a miss
+		const GOLD_MISSED = ['It missed the water', 'Your coin is back. Try again.'];
+		const goldPurse = loadGoldPurse();
+		let heldGold = null;   // the paid coin in hand
+		let goldLanded = null; // { rc, gold, timer, ring }: at rest in the water, waiting for the choice
+
+		function makeGoldCoin(d) {
+			const text = v => typeof v === 'string' && v.trim() ? v.trim() : null;
+			return {
+				charity: text(d?.charity) || 'DEV', amount: d?.amount || null, currency: text(d?.currency) || 'USDC',
+				wish: text(d?.wish), donorName: text(d?.donorName),
+				txHash: text(d?.txHash)?.toLowerCase() || null, // its key in the donation records
+				place: d?.place || null,                        // chosen, but the save hasn't gone through yet
+				givenAt: d?.givenAt || Date.now(),
+			};
+		}
+		function loadGoldPurse() {
+			try {
+				const saved = JSON.parse(localStorage.getItem(GOLD_PURSE_KEY) || '[]');
+				return Array.isArray(saved) ? saved.map(makeGoldCoin) : [];
+			} catch { return []; }
+		}
+		function storeGoldPurse() {
+			try { localStorage.setItem(GOLD_PURSE_KEY, JSON.stringify(goldPurse)); } catch { /* private browsing */ }
+		}
+		function addGoldCoin(d) {
+			const gold = makeGoldCoin(d);
+			if (!gold.txHash || !goldPurse.some(g => g.txHash === gold.txHash)) { goldPurse.push(gold); storeGoldPurse(); }
+			armNextGoldCoin();
+		}
+		// Put the next paid coin in hand, unless one is already in hand, in the air or waiting on its choice.
+		function armNextGoldCoin(title = 'Your coin is ready', text = 'Tap the water to toss it in.') {
+			if (!handCoinReady || heldGold || goldLanded || rapierCoins.some(rc => rc.gold)) return;
+			heldGold = goldPurse.find(g => !g.place) || null;
+			if (!heldGold) return;
+			coinArmed = true;
+			document.getElementById('guide').hidden = true;
+			showGoldNote(title, text).classList.add('quiet');
+			updateCoinPocket();
+		}
+		function showGoldNote(title, text) {
+			hideGoldNote();
+			const el = document.createElement('div');
+			el.className = 'gold-note';
+			el.setAttribute('role', 'status');
+			const head = document.createElement('strong');
+			head.textContent = title;
+			el.append(head, text);
+			stage.append(el);
+			return el;
+		}
+		function hideGoldNote() { document.querySelector('.gold-note')?.remove(); }
+
+		// Asked once per visit, after this many free coins have landed. The how-to card has the same offer any time.
+		const SUPPORT_AFTER = 2, SUPPORT_ASKED_KEY = 'rl80_support_asked';
+		let freeTosses = 0, supportAsked = window.parent === window;
+		try { supportAsked ||= sessionStorage.getItem(SUPPORT_ASKED_KEY) === '1'; } catch { /* private browsing */ }
+		function askForSupport() {
+			if (supportAsked || heldGold || goldLanded || document.querySelector('.gold-note') || !document.getElementById('guide').hidden) return;
+			supportAsked = true;
+			try { sessionStorage.setItem(SUPPORT_ASKED_KEY, '1'); } catch { /* private browsing */ }
+			showGoldNote('Leave one for good?', 'Support the site and your golden coin stays in the fountain.').append(noteButtons(
+				['plain', 'Not now', hideGoldNote],
+				['again', 'Support the site', () => { hideGoldNote(); tellPage({ type: 'openDonation' }); }],
+			));
+		}
+		function noteButtons(...buttons) {
+			const row = document.createElement('div');
+			row.className = 'row';
+			for (const [cls, label, act] of buttons) {
+				const b = document.createElement('button');
+				b.type = 'button';
+				b.className = cls;
+				b.textContent = label;
+				b.addEventListener('click', act);
+				row.append(b);
+			}
+			return row;
+		}
+
+		function tossGoldCoin() {
+			const mesh = triggerCoinToss(false);
+			if (!mesh) return null; // still in hand
+			rapierCoins.find(rc => rc.mesh === mesh).gold = heldGold;
+			heldGold = null;
+			hideGoldNote();
+			return mesh;
+		}
+		// Every physics step for each paid coin. True once it has left the list.
+		function updateGoldCoin(rc, p) {
+			if (goldLanded?.rc === rc) {
+				const wave = (performance.now() / 1400) % 1;
+				goldLanded.ring.scale.setScalar(0.06 + wave * 0.16);
+				goldLanded.ring.material.opacity = 1 - wave;
+				return false;
+			}
+			rc.drySteps = rc.inWater ? 0 : (rc.drySteps || 0) + 1;
+			const lost = p.y < -10 || rc.drySteps > GOLD_LOST_STEPS;
+			if (!lost && !rc.body.isSleeping()) return false;
+			if (lost || !rc.inWater) { returnGoldCoin(rc, ...GOLD_MISSED); return true; }
+			offerRetoss(rc, p);
+			return false;
+		}
+		function takeOut(rc) {
+			rapierCoins.splice(rapierCoins.indexOf(rc), 1);
+			rapierWorld.removeRigidBody(rc.body);
+			scene.remove(rc.mesh);
+			rc.mesh.material.dispose();
+		}
+		function returnGoldCoin(rc, title, text) {
+			takeOut(rc);
+			if (inFlightCoin === rc.mesh) inFlightCoin = null;
+			armNextGoldCoin(title, text);
+		}
+		function offerRetoss(rc, p) {
+			// A sunken coin is a speck: ring it so they can see which one is theirs.
+			const ring = makeRing(p);
+			goldLanded = { rc, gold: rc.gold, ring, timer: setTimeout(keepGoldCoin, GOLD_CHOICE_MS) };
+			showGoldNote('It\u2019s in the water', 'Happy with where your coin landed?')
+				.append(noteButtons(['again', 'Toss again', retossGoldCoin], ['keep', 'Leave it there', keepGoldCoin]));
+		}
+		function endGoldChoice() {
+			const landed = goldLanded;
+			goldLanded = null;
+			if (!landed) return null;
+			clearTimeout(landed.timer);
+			removeRing(landed.ring);
+			hideGoldNote();
+			return landed;
+		}
+		function retossGoldCoin() {
+			const landed = endGoldChoice();
+			if (landed) returnGoldCoin(landed.rc, 'One more time', 'Tap the water to toss your coin.');
+		}
+		function keepGoldCoin() {
+			const landed = endGoldChoice();
+			if (!landed) return;
+			const { rc, gold } = landed, p = rc.body.translation(), r = rc.body.rotation();
+			const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion(r.x, r.y, r.z, r.w));
+			gold.place = { position: { x: p.x, y: p.y, z: p.z }, rotation: { x: e.x, y: e.y, z: e.z }, scale: rc.scale };
+			storeGoldPurse();
+			rapierCoins.splice(rapierCoins.indexOf(rc), 1);
+			freezeRapierCoin(rc, giftOf(gold));
+			saveGoldCoin(gold);
+			showGoldNote('Thank you', 'Your coin is in the fountain.').classList.add('quiet');
+			window.playCoinSoft(0.8, p);
+			if (!CALM_MOTION) throwConfetti();
+			setTimeout(() => { hideGoldNote(); armNextGoldCoin(); }, 4500); // bought more than one? the next goes in hand
+		}
+		function throwConfetti() {
+			const colors = ['#FFD700', '#FFA500', '#FF6347', '#00CED1', '#FF69B4', '#9370DB'];
+			for (let i = 0; i < 40; i++) {
+				const c = document.createElement('i'), size = 6 + Math.random() * 8;
+				c.className = 'confetti';
+				c.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;background:${colors[i % colors.length]};border-radius:${i % 2 ? '50%' : '2px'};animation-delay:${Math.random() * 1.2}s`;
+				c.addEventListener('animationend', () => c.remove());
+				stage.append(c);
+			}
+		}
+		// Tries for a couple of minutes (an on-chain gift is recorded only once it confirms). If it still hasn't gone
+		// through, the coin stays in the purse with its place and the next visit tries again.
+		async function saveGoldCoin(gold) {
+			for (let wait = 2000; wait < 100000; wait *= 2) {
+				try {
+					const res = await fetch('/api/fountain-coins', {
+						method: 'POST', headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ key: gold.txHash, ...gold.place }),
+					});
+					if (res.ok) {
+						goldPurse.splice(goldPurse.indexOf(gold), 1);
+						storeGoldPurse();
+						return;
+					}
+					if (!(await res.json().catch(() => ({}))).retryable && res.status < 500) break;
+				} catch { /* offline: try again */ }
+				await new Promise(r => setTimeout(r, wait));
+			}
+			console.warn('[fountain] coin not saved yet; it will be tried again on the next visit');
+		}
+		// ===== Who left this coin? =====
+		const giftOf = ({ donorName, wish, amount, currency, givenAt }) => ({ donorName, wish, amount, currency, givenAt });
+		// The permanent coin nearest a tap, or null. Coins are a few pixels wide, so a near miss counts (reach, in px);
+		// one hidden behind stone doesn't.
+		function giftCoinAt(ndc, reach) {
+			if (!rapierFrozenMesh) return null;
+			const w = renderer.domElement.clientWidth / 2, h = renderer.domElement.clientHeight / 2;
+			const at = new THREE.Vector3(), m = new THREE.Matrix4(), near = [];
+			for (let i = 0; i < rapierFrozenMesh.count; i++) {
+				if (!frozenGifts[i]) continue;
+				rapierFrozenMesh.getMatrixAt(i, m);
+				const pos = new THREE.Vector3().setFromMatrixPosition(m);
+				at.copy(pos).project(camera);
+				const px = Math.hypot((at.x - ndc.x) * w, (at.y - ndc.y) * h);
+				if (at.z < 1 && px <= reach) near.push({ px, pos, gift: frozenGifts[i] });
+			}
+			near.sort((a, b) => a.px - b.px);
+			const ray = new THREE.Raycaster();
+			return near.find(c => {
+				const dir = c.pos.clone().sub(camera.position), dist = dir.length();
+				ray.set(camera.position, dir.normalize());
+				ray.far = dist - 0.05;
+				return !ray.intersectObject(window.fountainModel, true).some(x => x.object.visible && x.object.userData.isFountainPart);
+			}) || null;
+		}
+		let giftTimer = 0, giftRing = null;
+		function makeRing(p) {
+			const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40),
+				new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+			ring.rotation.x = -Math.PI / 2;
+			ring.position.set(p.x, p.y + 0.02, p.z);
+			ring.renderOrder = 100;
+			scene.add(ring);
+			return ring;
+		}
+		function removeRing(ring) {
+			scene.remove(ring);
+			ring.geometry.dispose();
+			ring.material.dispose();
+		}
+		function showGift() {
+			const found = giftCoinAt(aimedCoords, 24);
+			if (!found) { lookIntoPool(); return; }
+			const { donorName, wish, amount, currency, givenAt } = found.gift;
+			const gave = amount == null ? '' : currency === 'USD' ? `$${amount}` : `${amount} ${currency || ''}`.trim();
+			const when = givenAt ? new Date(givenAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+			const note = showGoldNote(donorName || 'Anonymous', wish ? `\u201C${wish}\u201D` : 'Left a coin for the fountain.');
+			const small = document.createElement('small');
+			small.textContent = [gave, when].filter(Boolean).join(' \u00B7 ');
+			note.append(small);
+			note.classList.add('gift', 'quiet');
+			giftRing = makeRing(found.pos);
+			giftRing.scale.setScalar(0.09);
+			giftTimer = setTimeout(hideGift, 8000);
+		}
+		// The rim hides most of the floor from the opening view, so a tap on the water rises for a look at the coins.
+		function lookIntoPool() {
+			if (camera.position.y > 1.8 || !frozenGifts.some(Boolean)) return;
+			raycaster.setFromCamera(aimedCoords, camera);
+			if (!raycaster.intersectObject(meshRay).length) return;
+			const { x, z } = camera.position, n = Math.hypot(x, z) || 1;
+			glideTo(() => ({ x: x / n * 2.3, y: 2.9, z: z / n * 2.3 }), () => ({ x: 0.05, y: -0.55, z: 0 }), CALM_MOTION ? 1 : 1200);
+		}
+		function hideGift() {
+			clearTimeout(giftTimer);
+			if (giftRing) { removeRing(giftRing); giftRing = null; }
+			if (document.querySelector('.gold-note.gift')) hideGoldNote();
+		}
+
+		// Everyone's permanent coins. They become part of the pile on the first step after the fountain is solid.
+		let savedCoins = null, keptSlots = 0;
+		async function loadSavedCoins() {
+			const mine = goldPurse.filter(g => g.place);
+			let coins = [];
+			try {
+				const res = await fetch('/api/fountain-coins');
+				if (res.ok) coins = (await res.json()).coins || [];
+			} catch { /* the fountain works without them */ }
+			savedCoins = coins.concat(mine.map(({ place: { position: p, rotation: r, scale } }) => ({ ...p, rx: r.x, ry: r.y, rz: r.z, scale })).map((c, i) => ({ ...c, gift: giftOf(mine[i]) })));
+			mine.forEach(saveGoldCoin);
+		}
+		function placeSavedCoins() {
+			for (const c of savedCoins) freezeRapierCoinAt(c, _frozenQuat.setFromEuler(_frozenEuler.set(c.rx, c.ry, c.rz)), c.scale, c.gift || {});
+			savedCoins = null;
+			keptSlots = rapierFrozenCount; // free coins recycle the slots after these, never these
+		}
+
+		// ===== Talking to the /fountain page around this one =====
+		let snapshotWanted = false;
+		function tellPage(message) {
+			if (window.parent !== window) window.parent.postMessage(message, window.location.origin);
+		}
+		window.addEventListener('message', e => {
+			if (e.origin !== window.location.origin) return;
+			if (e.data?.type === 'captureFountain') snapshotWanted = true;
+			if (e.data?.type === 'donationComplete') addGoldCoin(e.data.donation);
+		});
+		// The camera button's Polaroid is square, so zoom out and pan up a touch to keep her halo in it (as fountain.html does).
+		function takeSnapshot() {
+			const dom = renderer.domElement, fov = camera.fov, tall = dom.height > dom.width;
+			try {
+				if (tall) {
+					camera.fov = Math.min(fov * 1.45, 100);
+					camera.setViewOffset(dom.width, dom.height, 0, -dom.height * 0.1, dom.width, dom.height);
+					composer.render();
+				}
+				tellPage({ type: 'fountainSnapshot', dataUrl: dom.toDataURL('image/jpeg', 0.92) });
+			} catch (err) {
+				tellPage({ type: 'fountainSnapshot', error: String(err?.message || err) });
+			}
+			if (tall) { camera.fov = fov; camera.clearViewOffset(); composer.render(); }
+		}
+
+		function animate(now) {
+			const dt = Math.min((now - lastTime) / 1000, 0.1);
+			lastTime = now;
+			if (perf) renderer.info.reset();
+			window.__fountainAudioListener?.(camera);
+
+			const seconds = performance.now() / 1000;
+			fallingWaterTime.value = seconds;
+			_curtainSunDir.copy(sun.position).normalize();
+			for (const m of curtainMeshes) {
+				m.material.uniforms.uSpec.value = window.curtainSpec;
+				m.material.uniforms.uOpacity.value = window.curtainOpacity;
+			}
+			for (const m of [waterMesh, upperWaterMesh, topBowlWaterMesh]) {
+				m.material.waterTime = seconds;
+				m.material.uProj = camera.projectionMatrix;
+				m.material.uSurfaceY = m.position.y;
+				m.material.uFloorDepth = m === waterMesh ? causticFloorDepth : 0.1; // the bowls are shallow
+			}
+
+			simClock = Math.min(simClock + dt, STEP * 3); // a slow phone slows down rather than piling up work
+			while (simClock >= STEP - 0.001) { simClock -= STEP; simulate(); }
+
+			updateGlide();
+			controls.update();
+			if (camera.position.y < PLAZA_Y + 0.12) camera.position.y = PLAZA_Y + 0.12;
+			composer.render();
+			if (snapshotWanted) { snapshotWanted = false; takeSnapshot(); }
+
+			if (perf && ++perfFrames && now - perfAt > 500) {
+				perf.textContent = `${Math.round(perfFrames * 1000 / (now - perfAt))} fps\n${renderer.info.render.calls} draws\n${Math.round(renderer.info.render.triangles / 1000)}k tris\n${rapierCoins.length} live / ${rapierFrozenCount} resting coins`;
+				perfFrames = 0; perfAt = now;
+			}
+		}
+
+		// ===== Start =====
+		async function init() {
+			renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
+			renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+			renderer.setSize(stageW(), stageH());
+			renderer.toneMapping = THREE.ACESFilmicToneMapping;
+			renderer.toneMappingExposure = 0.5;
+			stage.prepend(renderer.domElement);
+			// Backgrounding a phone browser can drop the graphics context; starting over is the reliable recovery.
+			renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); renderer.setAnimationLoop(null); });
+			renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+			if (perf) { perf.id = 'perf'; stage.append(perf); renderer.info.autoReset = false; }
+
+			scene = new THREE.Scene();
+			camera = new THREE.PerspectiveCamera(45, stageW() / stageH(), 0.1, 1000);
+			sun = new THREE.DirectionalLight(0xff8c42, 2.3);
+			sun.position.set(-1, 2.5, 20);
+			scene.add(sun, new THREE.HemisphereLight(0xffe2c2, 0x9711df, 0.4));
+
+			controls = new OrbitControls(camera, renderer.domElement);
+			controls.enableDamping = true;
+			controls.dampingFactor = 0.1;
+			controls.enablePan = false;
+			controls.minDistance = 1.8;
+			controls.maxDistance = 14;
+			controls.maxPolarAngle = Math.PI / 2;
+			controls.enabled = false;
+
+			buildScenery();
+			initSplashParticleSystem();
+			initDroplets();
+			initWater();
+			const u = heightmapVariable.material.uniforms;
+			u.mouseSize.value = effectController.mouseSize;
+			u.deep.value = effectController.mouseDeep;
+			u.viscosity.value = effectController.viscosity;
+			buildCurtains();
+
+			const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+			composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 })); // samples: smooth edges
+			composer.setPixelRatio(renderer.getPixelRatio());
+			composer.setSize(stageW(), stageH());
+			composer.addPass(new RenderPass(scene, camera));
+			composer.addPass(new UnrealBloomPass(new THREE.Vector2(stageW(), stageH()), 0.9, 0.4, 0.85));
+
+			setupAudio();
+			initCoinPocket();
+			const canvas = renderer.domElement;
+			canvas.addEventListener('pointerdown', onPointerDown);
+			canvas.addEventListener('pointermove', onPointerMove);
+			window.addEventListener('pointerup', onPointerUp);
+			window.addEventListener('pointercancel', onPointerUp);
+			window.addEventListener('resize', onResize);
+
+			initRapier();
+			loadSavedCoins();
+			const draco = new DRACOLoader().setDecoderPath('/draco/');
+			const [gltf, env] = await Promise.all([
+				new GLTFLoader().setDRACOLoader(draco).loadAsync(MODEL_URL),
+				new RGBELoader().loadAsync('/hdr/blouberg_sunrise_2_512.hdr').catch(e => { console.warn('[fountain] no environment map', e); return null; }),
+			]);
+			draco.dispose();
+			if (env) { env.mapping = THREE.EquirectangularReflectionMapping; scene.environment = env; }
+			addFountain(gltf.scene);
+
+			fitHomeView();
+			const home = window.introCamEnd, look = window.introCamLookAt;
+			camera.position.set(home.x * 1.9, home.y + 1.2, home.z * 1.9);
+			controls.target.copy(look);
+			camera.lookAt(controls.target);
+			renderer.setAnimationLoop(animate);
+			document.getElementById('loader').classList.add('hidden');
+			glideTo(() => window.introCamEnd, () => window.introCamLookAt, CALM_MOTION ? 1 : 2200);
+			controls.enabled = true;
+			const boards = document.getElementById('signBoards');
+			boards.classList.add('visible');
+			boards.inert = false;
+			tellPage({ type: 'fountainReady' });
+			tellPage({ type: 'fountainLinks', hrefs: [...boards.querySelectorAll('a')].map(a => a.getAttribute('href')) });
+			handCoinReady = true;
+			updateCoinPocket();
+			armNextGoldCoin('Your coin is waiting', 'Tap the water to toss it in.'); // left over from an earlier visit
+		}
+
+		// ===== Sound =====
+		function setupAudio() {
+			window.__faCtx = window.__faCtx || (function () {
+			    const AC = window.AudioContext || window.webkitAudioContext;
+			    let ctx = null, failed = false;
+			    function get() {
+			        if (ctx || failed) return ctx;
+			        if (!AC) { failed = true; return null; }
+			        try { ctx = new AC(); } catch (e) { failed = true; ctx = null; }
+			        return ctx;
+			    }
+			    function resume() {
+			        const c = get();
+			        if (c && c.state !== 'running') c.resume().catch(() => {});
+			        return c;
+			    }
+			    // Unlock on the first user gesture anywhere (a coin toss is one).
+			    const evs = ['pointerdown', 'touchstart', 'keydown'];
+			    const onG = () => resume();
+			    evs.forEach(e => window.addEventListener(e, onG, { passive: true }));
+			    return { get: get, resume: resume };
+			})();
+
+			// --- Shared spatial routing for one-shot SFX. __faSpatialOut(ctx, gain, pos)
+			// connects `gain` to an HRTF panner at pos ({x,y,z}, e.g. coin.position) so
+			// the sound comes from where the coin hit; the listener rides the camera
+			// (see __fountainAudioListener). The panner thins level with distance, so
+			// gain is boosted to keep a hit at the basin, seen from the default framing,
+			// as loud as before. No pos → plain, non-positional (old behaviour). ---
+			window.__faSpatial = { REF: 1.5, ROLLOFF: 1.0, DEFAULT_DIST: 7.0 };
+			window.__faSpatialComp = function () {
+			    const S = window.__faSpatial;
+			    return (S.REF + S.ROLLOFF * Math.max(0, S.DEFAULT_DIST - S.REF)) / S.REF;
+			};
+			window.__faSpatialOut = function (c, gain, pos) {
+			    if (!pos || !c.createPanner) { gain.connect(c.destination); return; }
+			    try {
+			        const S = window.__faSpatial;
+			        const pn = c.createPanner();
+			        pn.panningModel = 'HRTF';
+			        pn.distanceModel = 'inverse';
+			        pn.refDistance = S.REF;
+			        pn.rolloffFactor = S.ROLLOFF;
+			        pn.maxDistance = 100;
+			        if (pn.positionX) { pn.positionX.value = pos.x; pn.positionY.value = pos.y; pn.positionZ.value = pos.z; }
+			        else pn.setPosition(pos.x, pos.y, pos.z);
+			        gain.gain.value *= window.__faSpatialComp();
+			        gain.connect(pn);
+			        pn.connect(c.destination);
+			    } catch (e) { gain.connect(c.destination); }
+			};
+
+			// --- Ambient water sound + mute toggle. Loops quietly; browsers block
+			// autoplay until a user gesture, so we try immediately (if already
+			// unlocked) and otherwise start on the first interaction. A corner
+			// button toggles it, and the choice is remembered across visits. ---
+			(function setupWaterAmbience() {
+			    // Looping water ambience, played as a decoded AudioBuffer through a looping
+			    // createBufferSource (NOT an <audio> element / MediaElementSource, which iOS
+			    // routes silently through Web Audio). It shares the single __faCtx with the
+			    // coin SFX — iOS will not run multiple AudioContexts, so every sound must go
+			    // through one (see the __faCtx note above); that contention was why the
+			    // fountain stayed silent on iOS while the coin sounds played. A GainNode
+			    // keeps it quiet, since iOS ignores HTMLAudioElement.volume. The loop comes
+			    // in on the first gesture (a coin toss), same as the coin sounds.
+			    const WATER_VOLUME = 0.02; // 0..1 — Web Audio gain level (tune here)
+			    const STORE_KEY = 'fountain_water_muted';
+			    const SRC = '/water.mp3';
+
+			    let muted = false;
+			    try { muted = localStorage.getItem(STORE_KEY) === '1'; } catch (e) {}
+			    let playing = false;   // the loop source is started and audible
+			    let gestured = false;  // a user gesture has unlocked audio at least once
+
+			    const ICON_ON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>';
+			    const ICON_OFF = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="M19.364 5.636a9 9 0 0 1 1.889 9.96"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/></svg>';
+
+			    // The toggle lives in the control panel, stacked under the Cam pill.
+			    const btn = document.getElementById('waterSoundToggle');
+			    const iconEl = document.getElementById('waterSoundIcon');
+			    const labelEl = document.getElementById('waterSoundLabel');
+
+			    let ctx = null, gainNode = null, pannerNode = null, buffer = null, srcNode = null;
+			    let decoding = false, failed = false;
+
+			    // --- Spatial sound: the water sits at the basin and the listener rides
+			    // the camera, so orbiting pans it left/right and zooming in makes it
+			    // louder (best on headphones). Distance model is 'inverse':
+			    // level = REF / (REF + ROLLOFF * (d - REF)), flat inside REF.
+			    const WATER_POS = [0, 0.1, 0];       // between the upper (0.42) and lower (-0.5) water
+			    const SPATIAL_REF = window.__faSpatial.REF;                   // full level inside this radius
+			    const SPATIAL_ROLLOFF = window.__faSpatial.ROLLOFF;           // how fast it fades with distance
+			    const SPATIAL_DEFAULT_DIST = window.__faSpatial.DEFAULT_DIST; // camera→basin at the default framing
+			    const _lf = new THREE.Vector3(), _lu = new THREE.Vector3(), _lp = new THREE.Vector3();
+			    // Called every frame from animate() with the scene camera.
+			    window.__fountainAudioListener = function (cam) {
+			        const ac = ctx || (window.__faCtx && window.__faCtx.get());
+			        if (!ac || !cam || ac.state !== 'running') return;
+			        const L = ac.listener;
+			        cam.getWorldPosition(_lp);
+			        cam.getWorldDirection(_lf);
+			        _lu.set(0, 1, 0).applyQuaternion(cam.quaternion);
+			        if (L.positionX) {
+			            const t = ac.currentTime, k = 0.03; // short glide so fast orbits don't click
+			            L.positionX.setTargetAtTime(_lp.x, t, k); L.positionY.setTargetAtTime(_lp.y, t, k); L.positionZ.setTargetAtTime(_lp.z, t, k);
+			            L.forwardX.setTargetAtTime(_lf.x, t, k); L.forwardY.setTargetAtTime(_lf.y, t, k); L.forwardZ.setTargetAtTime(_lf.z, t, k);
+			            L.upX.setTargetAtTime(_lu.x, t, k); L.upY.setTargetAtTime(_lu.y, t, k); L.upZ.setTargetAtTime(_lu.z, t, k);
+			        } else {
+			            L.setPosition(_lp.x, _lp.y, _lp.z);
+			            L.setOrientation(_lf.x, _lf.y, _lf.z, _lu.x, _lu.y, _lu.z);
+			        }
+			    };
+
+			    function ensureCtx() {
+			        if (ctx || failed) return ctx;
+			        const shared = window.__faCtx && window.__faCtx.get();
+			        if (!shared) { failed = true; return null; }
+			        try {
+			            ctx = shared; // single shared context — see __faCtx note above
+			            gainNode = ctx.createGain();
+			            // Spatial: gain → HRTF panner at the basin → speakers. The panner
+			            // thins the level with distance, so the gain is boosted to keep the
+			            // DEFAULT framing exactly as loud as WATER_VOLUME was before.
+			            pannerNode = ctx.createPanner();
+			            pannerNode.panningModel = 'HRTF';
+			            pannerNode.distanceModel = 'inverse';
+			            pannerNode.refDistance = SPATIAL_REF;
+			            pannerNode.rolloffFactor = SPATIAL_ROLLOFF;
+			            pannerNode.maxDistance = 100;
+			            if (pannerNode.positionX) {
+			                pannerNode.positionX.value = WATER_POS[0];
+			                pannerNode.positionY.value = WATER_POS[1];
+			                pannerNode.positionZ.value = WATER_POS[2];
+			            } else { pannerNode.setPosition(WATER_POS[0], WATER_POS[1], WATER_POS[2]); }
+			            const atDefault = SPATIAL_REF / (SPATIAL_REF + SPATIAL_ROLLOFF * Math.max(0, SPATIAL_DEFAULT_DIST - SPATIAL_REF));
+			            gainNode.gain.value = WATER_VOLUME / atDefault;
+			            gainNode.connect(pannerNode);
+			            pannerNode.connect(ctx.destination);
+			            window.fountainWaterGain = gainNode;     // live tuning: .gain.value
+			            window.fountainWaterPanner = pannerNode; // live tuning: .refDistance / .rolloffFactor
+			            // The label follows the REAL context state. A buffer source created
+			            // while the context is still suspended is silent until iOS flips it to
+			            // running (resume() is async); this fires then, so "Sound on" is only
+			            // shown — and the unlock listeners only dropped — once it truly sounds.
+			            ctx.onstatechange = () => {
+			                // Drive source creation off the REAL running transition: a loop
+			                // source created while suspended is fragile on iOS, so we only make
+			                // it once the context truly runs.
+			                if (ctx.state === 'running') { if (!muted) startLoop(); }
+			                else { playing = false; render(); }
+			            };
+			        } catch (e) { failed = true; ctx = null; gainNode = null; }
+			        return ctx;
+			    }
+
+			    function loadBuffer() {
+			        if (buffer || decoding || failed) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        decoding = true;
+			        fetch(SRC)
+			            .then(r => r.arrayBuffer())
+			            .then(ab => c.decodeAudioData(ab))
+			            .then(buf => { buffer = buf; decoding = false; if (!muted) startLoop(); })
+			            .catch(() => { decoding = false; failed = true; });
+			    }
+
+			    function removeUnlock() { events.forEach(e => window.removeEventListener(e, onGesture)); }
+
+			    // Create + start the looping source only once the context is TRULY running
+			    // and the buffer is decoded — a loop source created on a suspended context
+			    // is fragile on iOS. Each not-ready path re-enters startLoop later:
+			    // resume()→onstatechange when the context runs, decode→.then when the buffer
+			    // lands, another tap→kickStart. So a single coin toss reliably starts the
+			    // loop the instant both conditions are met. Idempotent once looping.
+			    function startLoop() {
+			        if (muted || failed || srcNode) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        if (c.state !== 'running') { c.resume().then(startLoop).catch(() => {}); return; }
+			        if (!buffer) { loadBuffer(); return; }
+			        try {
+			            srcNode = c.createBufferSource();
+			            srcNode.buffer = buffer;
+			            srcNode.loop = true;
+			            srcNode.connect(gainNode);
+			            srcNode.start();
+			        } catch (e) { srcNode = null; return; }
+			        playing = true;
+			        removeUnlock();
+			        render();
+			    }
+
+			    function stopLoop() {
+			        if (srcNode) {
+			            try { srcNode.stop(); } catch (e) {}
+			            try { srcNode.disconnect(); } catch (e) {}
+			            srcNode = null;
+			        }
+			        playing = false;
+			        render();
+			    }
+
+			    // First user gesture (a coin toss is one) unlocks audio and starts the loop.
+			    function kickStart() {
+			        if (muted) return;
+			        gestured = true;
+			        startLoop();
+			    }
+
+			    function render() {
+			        const on = playing && !muted;
+			        if (iconEl) iconEl.innerHTML = on ? ICON_ON : ICON_OFF;
+			        if (labelEl) labelEl.textContent = on ? 'Sound on' : 'Sound off';
+			        if (btn) { btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
+			    }
+			    function persistMuted() { try { localStorage.setItem(STORE_KEY, muted ? '1' : '0'); } catch (e) {} }
+			    render();
+
+			    if (btn) btn.addEventListener('click', (e) => {
+			        e.stopPropagation();
+			        if (playing && !muted) {   // currently on → turn off
+			            muted = true;
+			            stopLoop();
+			        } else {                    // currently off → turn on (this click is a gesture)
+			            muted = false;
+			            kickStart();
+			        }
+			        persistMuted();
+			        render();
+			    });
+
+			    // Let other UI force the ambience ON — used when a phone/tablet user
+			    // taps the info-hub coin. Called from inside that tap's gesture, so the
+			    // resume() is honored on iOS. Unmutes, starts the loop, persists + syncs UI.
+			    window.enableFountainSound = function () {
+			        muted = false;
+			        kickStart();
+			        persistMuted();
+			        render();
+			    };
+
+			    // Begin decoding immediately (warm the buffer), and start the loop on the
+			    // first user gesture anywhere — a coin toss is itself a gesture, so the
+			    // ambience comes in with the very first coin.
+			    const events = ['pointerdown', 'touchstart', 'keydown'];
+			    function onGesture() { kickStart(); }
+			    if (!muted) loadBuffer();
+			    events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
+
+			    // Be polite: suspend when the tab is hidden, resume when visible (if on).
+			    document.addEventListener('visibilitychange', () => {
+			        if (!ctx) return;
+			        if (document.hidden) { ctx.suspend().catch(() => {}); }
+			        else if (!muted && !failed) {
+			            if (srcNode) ctx.resume().catch(() => {}); // already unlocked earlier
+			            else if (gestured) kickStart();
+			        }
+			    });
+			})();
+
+			// --- Coin-splash SFX. A short one-shot played the instant a tossed
+			// coin breaks the water surface (triggered from the water-entry check
+			// in the animate loop via window.playCoinSplash). Uses Web Audio so
+			// several coins can splash at once AND so the splash layers cleanly
+			// over the looping water ambience — they're independent sources the
+			// browser mixes together. Volume works on iOS too (where
+			// HTMLAudioElement.volume is ignored). Honors the same Sound on/off
+			// toggle as the ambient water (the 'fountain_water_muted' key). ---
+			(function setupCoinSplashSfx() {
+			    const SPLASH_VOLUME = 0.1;             // 0..1 base level (tune here)
+			    const MUTE_KEY = 'fountain_water_muted';
+			    const SRC = '/coinSplash.mp3';
+
+			    const AC = window.AudioContext || window.webkitAudioContext;
+			    let ctx = null, buffer = null, decoding = false, failed = false;
+
+			    function isMuted() {
+			        try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+			    }
+			    function ensureCtx() {
+			        if (ctx || failed) return ctx;
+			        ctx = window.__faCtx && window.__faCtx.get(); // single shared context
+			        if (!ctx) failed = true;
+			        return ctx;
+			    }
+			    function loadBuffer() {
+			        if (buffer || decoding || failed) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        decoding = true;
+			        fetch(SRC)
+			            .then(r => r.arrayBuffer())
+			            .then(ab => c.decodeAudioData(ab))
+			            .then(buf => { buffer = buf; decoding = false; })
+			            .catch(() => { decoding = false; failed = true; });
+			    }
+
+			    // Unlock + warm the buffer on the first user gesture. Tossing a coin
+			    // is itself a gesture, so the context is running well before any coin
+			    // lands. Try eagerly too, in case audio is already unlocked.
+			    const events = ['pointerdown', 'touchstart', 'keydown'];
+			    function onGesture() {
+			        const c = ensureCtx();
+			        if (c && c.state !== 'running') c.resume().catch(() => {});
+			        loadBuffer();
+			    }
+			    events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
+			    loadBuffer();
+
+			    window.playCoinSplash = function playCoinSplash(pos) {
+			        if (failed || isMuted()) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        if (c.state !== 'running') c.resume().catch(() => {});
+			        if (!buffer) { loadBuffer(); return; } // not decoded yet — skip this one
+			        try {
+			            const src = c.createBufferSource();
+			            src.buffer = buffer;
+			            // A little pitch + level variation so back-to-back splashes
+			            // don't sound machine-gunned.
+			            src.playbackRate.value = 0.92 + Math.random() * 0.16;
+			            const gain = c.createGain();
+			            gain.gain.value = SPLASH_VOLUME * (0.85 + Math.random() * 0.3);
+			            src.connect(gain); window.__faSpatialOut(c, gain, pos);
+			            src.start();
+			        } catch (e) {}
+			    };
+			})();
+
+			// --- Coin-plink SFX. The counterpart to the splash: played when a
+			// tossed coin strikes a NON-water solid surface — the fountain
+			// walls/edges, the statue, or the plaza stone. Same self-contained
+			// Web Audio one-shot, so it layers over the looping ambience, over the
+			// splash, and over itself across rapid bounces. playCoinPlink(intensity)
+			// takes a 0..1 loudness so a hard clink off the rim is louder than a
+			// gentle settle. Honors the same Sound on/off toggle. ---
+			(function setupCoinPlinkSfx() {
+			    const PLINK_VOLUME = 0.5;              // 0..1 base level (tune here)
+			    const MUTE_KEY = 'fountain_water_muted';
+			    const SRC = '/coinPlink.mp3';
+
+			    const AC = window.AudioContext || window.webkitAudioContext;
+			    let ctx = null, buffer = null, decoding = false, failed = false;
+
+			    function isMuted() {
+			        try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+			    }
+			    function ensureCtx() {
+			        if (ctx || failed) return ctx;
+			        ctx = window.__faCtx && window.__faCtx.get(); // single shared context
+			        if (!ctx) failed = true;
+			        return ctx;
+			    }
+			    function loadBuffer() {
+			        if (buffer || decoding || failed) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        decoding = true;
+			        fetch(SRC)
+			            .then(r => r.arrayBuffer())
+			            .then(ab => c.decodeAudioData(ab))
+			            .then(buf => { buffer = buf; decoding = false; })
+			            .catch(() => { decoding = false; failed = true; });
+			    }
+
+			    const events = ['pointerdown', 'touchstart', 'keydown'];
+			    function onGesture() {
+			        const c = ensureCtx();
+			        if (c && c.state !== 'running') c.resume().catch(() => {});
+			        loadBuffer();
+			    }
+			    events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
+			    loadBuffer();
+
+			    window.playCoinPlink = function playCoinPlink(intensity, pos) {
+			        if (failed || isMuted()) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        if (c.state !== 'running') c.resume().catch(() => {});
+			        if (!buffer) { loadBuffer(); return; } // not decoded yet — skip this one
+			        // Clamp the caller's loudness; default to a full-strength clink.
+			        let amt = (intensity == null) ? 1 : intensity;
+			        amt = Math.max(0, Math.min(1, amt));
+			        if (amt <= 0.01) return;
+			        try {
+			            const src = c.createBufferSource();
+			            src.buffer = buffer;
+			            src.playbackRate.value = 0.94 + Math.random() * 0.12;
+			            const gain = c.createGain();
+			            gain.gain.value = PLINK_VOLUME * amt * (0.85 + Math.random() * 0.3);
+			            src.connect(gain); window.__faSpatialOut(c, gain, pos);
+			            src.start();
+			        } catch (e) {}
+			    };
+			})();
+
+			(function setupCoinSoftSfx() {
+			    const SOFT_VOLUME = 0.6;              // 0..1 base level (tune here)
+			    const MUTE_KEY = 'fountain_water_muted';
+			    const SRC = '/coinSoft.mp3';
+
+			    const AC = window.AudioContext || window.webkitAudioContext;
+			    let ctx = null, buffer = null, decoding = false, failed = false;
+
+			    function isMuted() {
+			        try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+			    }
+			    function ensureCtx() {
+			        if (ctx || failed) return ctx;
+			        ctx = window.__faCtx && window.__faCtx.get(); // single shared context
+			        if (!ctx) failed = true;
+			        return ctx;
+			    }
+			    function loadBuffer() {
+			        if (buffer || decoding || failed) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        decoding = true;
+			        fetch(SRC)
+			            .then(r => r.arrayBuffer())
+			            .then(ab => c.decodeAudioData(ab))
+			            .then(buf => { buffer = buf; decoding = false; })
+			            .catch(() => { decoding = false; failed = true; });
+			    }
+
+			    const events = ['pointerdown', 'touchstart', 'keydown'];
+			    function onGesture() {
+			        const c = ensureCtx();
+			        if (c && c.state !== 'running') c.resume().catch(() => {});
+			        loadBuffer();
+			    }
+			    events.forEach(e => window.addEventListener(e, onGesture, { passive: true }));
+			    loadBuffer();
+
+			    window.playCoinSoft = function playCoinSoft(intensity, pos) {
+			        if (failed || isMuted()) return;
+			        const c = ensureCtx();
+			        if (!c) return;
+			        if (c.state !== 'running') c.resume().catch(() => {});
+			        if (!buffer) { loadBuffer(); return; } // not decoded yet — skip this one
+			        let amt = (intensity == null) ? 1 : intensity;
+			        amt = Math.max(0, Math.min(1, amt));
+			        if (amt <= 0.01) return;
+			        try {
+			            const src = c.createBufferSource();
+			            src.buffer = buffer;
+			            src.playbackRate.value = 0.94 + Math.random() * 0.12;
+			            const gain = c.createGain();
+			            gain.gain.value = SOFT_VOLUME * amt * (0.85 + Math.random() * 0.3);
+			            src.connect(gain); window.__faSpatialOut(c, gain, pos);
+			            src.start();
+			        } catch (e) {}
+			    };
+			})();
+		}
+
+		init().catch(err => {
+			console.error('[fountain]', err);
+			document.getElementById('loaderText').textContent = 'The fountain didn’t load. Refresh to try again.';
+			tellPage({ type: 'fountainReady' }); // lift the page's own loader so the message shows
+		});
+	</script>
+</body>
+</html>

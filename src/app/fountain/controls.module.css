@@ -27,3 +27,18 @@
     --music-control-gap: var(--fountain-gap);
   }
 }
+
+/* The RL80 wordmark. Phones, upright or sideways, tuck it into the corner. */
+.logo {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  padding: 10px;
+}
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .logo {
+    top: env(safe-area-inset-top, 0px);
+    left: calc(6px + env(safe-area-inset-left, 0px));
+    padding: 4px;
+  }
+}

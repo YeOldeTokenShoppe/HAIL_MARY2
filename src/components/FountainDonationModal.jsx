@@ -20,6 +20,9 @@ const CARD_MIN_USD = 3;
 const CARD_MAX_USD = 500;
 const CARD_PRESETS = ['5', '10', '25'];
 
+// Names and wishes go public without review, so say up front that one can be taken down.
+const MESSAGE_NOTE = 'Some messages may be removed and the payment refunded.';
+
 const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
   const [amount, setAmount] = useState('');
   // Optional public one-liner carried by the golden coin — shown in the
@@ -596,6 +599,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
         .fdm-summary dd { margin: 0; text-align: right; color: #fff; overflow-wrap: anywhere; }
         .fdm-summary dd.gold { color: #ffe93d; font-weight: 800; font-variant-numeric: tabular-nums; }
         .fdm-summary dd.addr { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+        .fdm-card .fdm-fine { margin-top: 6px; color: rgba(255, 255, 255, 0.85); font-size: 14px; }
         .fdm-card .fdm-note { margin-top: 12px; color: rgba(255, 255, 255, 0.92); font-size: 15px; }
         .fdm-center { text-align: center; }
         .fdm-center p { text-align: center; }
@@ -730,6 +734,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                 </label>
                 <input
                   id="fdm-card-wish"
+                  aria-describedby="fdm-card-wish-note"
                   type="text"
                   className="fdm-input"
                   value={wish}
@@ -737,6 +742,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                   maxLength={80}
                   placeholder="Carried in by your golden coin"
                 />
+                <p id="fdm-card-wish-note" className="fdm-fine">{MESSAGE_NOTE}</p>
               </div>
 
               {error && <div className="fdm-error" role="alert">{error}</div>}
@@ -873,6 +879,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                 </label>
                 <input
                   id="fdm-wish"
+                  aria-describedby="fdm-wish-note"
                   type="text"
                   className="fdm-input"
                   value={wish}
@@ -880,6 +887,7 @@ const FountainDonationModal = ({ isOpen, onClose, onDonationComplete }) => {
                   maxLength={80}
                   placeholder="Carried in by your golden coin"
                 />
+                <p id="fdm-wish-note" className="fdm-fine">{MESSAGE_NOTE}</p>
               </div>
 
               <button
