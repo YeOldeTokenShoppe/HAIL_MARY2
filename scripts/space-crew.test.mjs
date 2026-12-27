@@ -25,14 +25,14 @@ const crew = createCrew({ db, planetId: "p", publicId: (id) => `pub-${id.length}
 const ok = { plot: 3, suit: 0, trim: 1 };
 
 assert.equal(await crew.update("user_ann", ok), true);
-assert.deepEqual(await crew.list(), [{ id: "pub-8-n", ...ok, emote: null, face: null }]);
+assert.deepEqual(await crew.list(), [{ id: "pub-8-n", ...ok, emote: null, face: null, place: null }]);
 assert.ok(!JSON.stringify(await crew.list()).includes("user_ann"), "account ids stay private");
 
 ms += 1000;
 await crew.update("user_ann", { ...ok, face: "forged" }, "real");
 assert.equal((await crew.list())[0].face, "real", "a browser can't choose its own face id");
 
-for (const bad of [{ plot: 50 }, { plot: -1 }, { plot: "3" }, { suit: 99 }, { trim: null }, { emote: "<b>hi</b>" }, { to: "pub-8-n" }, { emote: "flip", to: "pub-8-n" }, { emote: "wave", to: 7 }, { emote: "wave", to: "x".repeat(99) }]) {
+for (const bad of [{ plot: 50 }, { plot: -1 }, { plot: "3" }, { suit: 99 }, { trim: null }, { emote: "<b>hi</b>" }, { to: "pub-8-n" }, { emote: "flip", to: "pub-8-n" }, { emote: "wave", to: 7 }, { place: [1, 1, 1] }, { place: [1, 0] }, { place: [null, 0, 1] }, { place: "here" }, { emote: "wave", to: "x".repeat(99) }]) {
   ms += 1000;
   assert.equal(await crew.update("user_ann", { ...ok, ...bad }), false, JSON.stringify(bad));
 }
@@ -43,6 +43,13 @@ const flippedAt = ms;
 ms += 1000;
 await crew.update("user_ann", ok);
 assert.deepEqual((await crew.list())[0].emote, { name: "flip", at: flippedAt, to: null }, "late arrivals still see it");
+
+ms += 1000;
+await crew.update("user_ann", { ...ok, place: [0.6, 0, 0.8] });
+assert.deepEqual((await crew.list())[0].place, [0.6, 0, 0.8]);
+ms += 1000;
+await crew.update("user_ann", ok);
+assert.equal((await crew.list())[0].place, null, "back to floating");
 
 ms += 1000;
 await crew.update("user_ann", { ...ok, emote: "wave", to: "pub-8-b" });

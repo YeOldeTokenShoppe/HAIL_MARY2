@@ -15,6 +15,7 @@ export default async function SpaceScenePage() {
     <SpaceScene
       modelUrl={await tagged("/models/new_space_scene.glb")}
       astronautUrl={await tagged("/models/astronaut1.glb")}
+      gemsUrl={await tagged("/models/belt_gems.glb")}
     />
   );
 }

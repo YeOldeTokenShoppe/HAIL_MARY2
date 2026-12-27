@@ -1,0 +1,35 @@
+.page, .page * { box-sizing: border-box; }
+.page { min-height: 100dvh; padding: 24px clamp(16px, 4vw, 48px) 48px; background: #1b1f27; color: #ece6da; font: 16px/1.45 system-ui, sans-serif; }
+.page h1 { margin: 0 0 18px; color: inherit; font: 600 24px/1.2 system-ui, sans-serif; text-align: left; }
+.page h2 { margin: 0; color: inherit; font: 600 17px/1.3 system-ui, sans-serif; text-align: left; }
+.page p { margin: 0; color: #b3b9c4; font: inherit; font-size: 14px; }
+
+.views { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 20px; }
+.views figure { margin: 0; }
+.view { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 8px; background: #11141a; }
+.view > canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.views figcaption { padding-top: 6px; color: #b3b9c4; font-size: 14px; }
+.page .problem { margin-top: 14px; color: #ffb4a8; }
+
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 28px 20px; margin-top: 28px; }
+.controls section { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.who { margin-bottom: 16px; }
+:is(.controls, .who) :is(button, .file, select, textarea) { min-height: 44px; padding: 8px 14px; border: 1px solid #4a5363; border-radius: 6px; background: #272d38; color: inherit; font: inherit; }
+:is(.controls, .who) :is(button, .file) { display: inline-flex; align-items: center; cursor: pointer; }
+:is(.controls, .who) button[aria-pressed] { text-transform: capitalize; }
+.controls :is(select, textarea) { width: 100%; }
+.controls textarea { resize: vertical; }
+.controls .main { border-color: #d0453a; background: #b5372d; color: white; }
+:is(.controls, .who) button[aria-pressed="true"] { border-color: #ece6da; background: #ece6da; color: #1b1f27; }
+.controls button:disabled { opacity: 0.5; cursor: default; }
+.file { position: relative; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.slider { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+:is(.controls, .who) :is(button, select, textarea, input):focus-visible, .file:focus-within { outline: 2px solid #7cc7e8; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .views { gap: 10px; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+}

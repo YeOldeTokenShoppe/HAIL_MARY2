@@ -9,14 +9,17 @@ import { PLOTS } from "./plots";
 import { ART_TYPES, flagPixels, readPicture, testPicture } from "./flagArt";
 import { GRADES, gradeOf, valueOf } from "./geology.mjs";
 import { useCrew } from "./useCrew";
+import { useWalk } from "./useWalk";
 import { useFlagArt, usePictures } from "./usePictures";
 import { usePlanet } from "./usePlanet";
 import CommsPanel from "./CommsPanel";
 import PictureEditor from "./PictureEditor";
 import PictureStatus from "./PictureStatus";
 import PotDisplay, { usd } from "./PotDisplay";
+import ReportButton from "./ReportButton";
 import SuitPanel from "./SuitPanel";
 import SurveyPanel from "./SurveyPanel";
+import WalkPad from "./WalkPad";
 import styles from "./space-scene.module.css";
 
 const josefin = Josefin_Sans({ subsets: ["latin"], weight: ["400", "700"] });
@@ -28,16 +31,18 @@ const CLAIM_PROBLEMS = {
 };
 
 const PICTURE_NOTES = {
-  flag: "Use a picture you have the right to share. We check each one before others see it.",
+  flag: "Everyone will see this on your flag straight away. Use a picture you have the right to share.",
   face: "Use a photo of yourself, not someone else. We check each one before others see it.",
-  onlyYou: "Nobody else will see this.",
+  // Before a planet is open, claims and flags aren't saved.
+  flagPreview: "This is a preview, so your flag isn't saved. Flags are public once the planet opens.",
+  faceSignedOut: "Only you will see this. Sign in to share it with everyone.",
 };
 
-const EMOTES = [["wave", "Wave"], ["dance", "Dance"], ["walk", "Walk"], ["flip", "Flip"], ["twirl", "Twirl"], ["boost", "Boost"]];
+const EMOTES = [["wave", "Wave"], ["dance", "Dance"], ["flip", "Flip"], ["twirl", "Twirl"], ["boost", "Boost"]];
 
 const AsteroidScene = dynamic(() => import("./AsteroidScene"), { ssr: false });
 
-export default function SpaceScene({ modelUrl, astronautUrl }) {
+export default function SpaceScene({ modelUrl, astronautUrl, gemsUrl }) {
   const [surveying, setSurveying] = useState(false);
   const [selected, setSelected] = useState(null);
   const { isSignedIn } = useUser();
@@ -47,16 +52,26 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
   const [commsOpen, setCommsOpen] = useState(false);
   const pictures = usePictures();
   const { flag: myFlag, face: myFace } = pictures.mine;
-  const crew = useCrew(selected, myFace?.url ?? null);
+  const [editing, setEditing] = useState(null); // { kind, picture, plot }
+  const [surveyOpen, setSurveyOpen] = useState(false);
   const [suitOpen, setSuitOpen] = useState(false); // Only ever opened by its own button.
   const [watching, setWatching] = useState(null); // Close up on: "me", or another's id.
+  const [astronautOut, setAstronautOut] = useState(false);
+  const walk = useWalk({
+    ready: astronautOut && !commsOpen && !editing && !surveyOpen,
+    onStart: () => {
+      setWatching(null);
+      setSuitOpen(false);
+      setSurveying(true);
+    },
+  });
+  const crew = useCrew(selected, myFace?.url ?? null, walk);
+  useEffect(() => setAstronautOut(crew.out), [crew.out]);
   const [perf, setPerf] = useState(false);
   // Pictures on flags while no planet is open: plot index -> pixels. Kept in this tab.
   const [previewArt, setPreviewArt] = useState(() => new Map());
-  const [editing, setEditing] = useState(null); // { kind, picture, plot }
   const [problem, setProblem] = useState(null);
 
-  const [surveyOpen, setSurveyOpen] = useState(false);
   const grades = useMemo(
     () => new Map([...disclosed].map(([plot, kg]) => [plot, gradeOf(kg)])),
     [disclosed],
@@ -121,6 +136,7 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
     setWaved({ id: person.id });
   };
   const closeUpOnMe = () => {
+    walk.stop();
     setSuitOpen(false);
     setWatching("me");
   };
@@ -133,6 +149,7 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
   };
 
   const selectPlot = (index) => {
+    walk.stop();
     setProblem(null);
     setEditing(null);
     setWatching(null);
@@ -156,6 +173,10 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
   }, [watched?.plot, watching, closeOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // One step back: plot, then the whole planet, then the opening view.
   const stepBack = () => {
+    if (walk.walking) {
+      walk.stop();
+      return;
+    }
     if (closeOn) {
       setWatching(null);
       return;
@@ -189,6 +210,7 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
     selectPlot(selected ?? planet.onePlot ?? 0);
   };
   const goInside = () => {
+    walk.stop();
     setWatching(null);
     crew.comeIn();
   };
@@ -229,6 +251,7 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
       <AsteroidScene
         modelUrl={modelUrl}
         astronautUrl={astronautUrl}
+        gemsUrl={gemsUrl}
         crew={crew.crew}
         claimed={claimed}
         grades={grades}
@@ -237,7 +260,9 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
         surveying={surveying}
         closeOn={closeOn}
         onPerson={lookAt}
-        onSelect={selectPlot}
+        walk={walk.walking && crew.out ? walk.control : null}
+        onPlot={setSelected}
+        onSelect={walk.walking ? undefined : selectPlot}
         perf={perf}
       />
       <Link href="/" className={`${styles.link} ${styles.topLeft}`}>
@@ -276,7 +301,7 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
           <PictureEditor
             kind={editing.kind}
             picture={editing.picture}
-            note={PICTURE_NOTES[(editing.kind === "face" ? isSignedIn : planet.live) ? editing.kind : "onlyYou"]}
+            note={PICTURE_NOTES[editing.kind === "face" ? (isSignedIn ? "face" : "faceSignedOut") : planet.live ? "flag" : "flagPreview"]}
             onUse={usePicture}
             onCancel={() => setEditing(null)}
           />
@@ -301,6 +326,9 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
           <section className={styles.card} aria-live="polite">
             <h2 className={styles.plotName}>{crew.out ? "Fellow astronaut" : "Astronaut"}</h2>
             <p className={styles.plotStatus}>{waved?.id === watched.id ? "You waved!" : `At plot ${watched.plot + 1}`}</p>
+            {watched.face && (
+              <ReportButton key={watched.face} id={watched.face.split("/").pop()} label="Report photo" signedIn={isSignedIn} />
+            )}
             {others.length > 1 && (
               <button type="button" className={styles.primary} onClick={() => lookAt(others[(others.indexOf(watched) + 1) % others.length])}>
                 Next
@@ -348,6 +376,9 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
                 {problem}
               </p>
             )}
+            {!mine && planet.flags.has(selected) && (
+              <ReportButton key={planet.flags.get(selected)} id={planet.flags.get(selected)} label="Report flag image" signedIn={isSignedIn} />
+            )}
             {mine && (
               <div className={styles.flagTools}>
                 <label className={styles.tool}>
@@ -376,11 +407,16 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
           </section>
         )}
         {crew.out && !suitOpen && !editing && !panelOpen && (
-          <div className={styles.emotes}>
+          <div className={`${styles.emotes} ${walk.walking ? styles.onFoot : ""}`}>
             {!watched ? (
-              EMOTES.map(([name, label]) => (
-                <button key={name} type="button" className={styles.secondary} onClick={() => crew.doEmote(name)}>{label}</button>
-              ))
+              <>
+                {!walk.walking && (
+                  <button type="button" className={styles.secondary} onClick={walk.start}>Walk</button>
+                )}
+                {EMOTES.map(([name, label]) => (
+                  <button key={name} type="button" className={styles.secondary} onClick={() => crew.doEmote(name)}>{label}</button>
+                ))}
+              </>
             ) : crew.visible ? (
               <button type="button" className={styles.secondary} onClick={() => waveAt(watched)}>Wave</button>
             ) : (
@@ -390,13 +426,21 @@ export default function SpaceScene({ modelUrl, astronautUrl }) {
             )}
           </div>
         )}
+        {walk.walking && !panelOpen && !editing && !suitOpen && (
+          <>
+            <WalkPad press={walk.press} />
+            {!walk.moved && <p className={styles.keys}>Walk with W A S D or the arrow keys.</p>}
+          </>
+        )}
         <div className={styles.dockRow}>
           <button
             type="button"
             className={styles.secondary}
             onClick={surveying ? stepBack : () => setSurveying(true)}
           >
-            {closeOn
+            {walk.walking
+              ? "Stop walking"
+              : closeOn
               ? "Step back"
               : selected !== null
                 ? "Back to planet"

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { playClick } from "@/lib/uiSfx";
+import { forgetWheel, reactToWheel } from "@/lib/vendorSitePal";
 
 // ── Prize wheel on the boardwalk ── click to spin it; the ticker clacks over
 // the pegs on the way round. The wheel is Synty's SM_Prop_Prize_Wheel_01, baked
@@ -46,6 +47,16 @@ const TICK_SFX_GAP = 0.03;            // s — at speed pegs pass faster than fr
 const FIT = 1.25;                     // camera distance = wheel diameter × FIT
 const TILT = 0.08;                    // approach ray lifted a touch above the axle
 
+// The numbers round the wheel, in the wheel's own frame: 36° each, from the divider at −126°
+// between 50 and 20. (Read off Commercial_Strip8; check them if the wheel is re-modelled.)
+const NUMBERS = [20, 80, 10, 100, 60, 90, 40, 70, 30, 50];
+const FIRST_DIVIDER = -126, ON_DIVIDER = 1.5;   // degrees
+export function numberAt(degrees) {
+  const at = (((degrees - FIRST_DIVIDER) % 360) + 360) % 360;
+  const past = at % 36;
+  return past < ON_DIVIDER || past > 36 - ON_DIVIDER ? "line" : NUMBERS[Math.floor(at / 36)];
+}
+
 const under = (object, ancestor) => { for (let o = object; o; o = o.parent) if (o === ancestor) return true; return false; };
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _c = new THREE.Vector3(), _axis = new THREE.Vector3();
 
@@ -85,10 +96,10 @@ export function readPegs(wheel) {
 // fly: whether the first click flies the camera in and takes the focus (the
 // desktop strip). The phone card already frames the stall, so it passes false
 // and a tap only spins.
-export default function PrizeWheelController({ stripScene, interactionRef, focus, onFocusChange, onFocusObject, approach, fly = true }) {
+export default function PrizeWheelController({ stripScene, interactionRef, focus, onFocusChange, onFocusObject, approach, onSpinFromAfar, fly = true }) {
   const parts = useRef(null);
   const state = useRef({ omega: 0, turned: 0, tickAng: 0, tickVel: 0, sign: -1, lastSfx: 0, active: false });
-  const callbacks = useRef({}); callbacks.current = { onFocusChange, onFocusObject, approach };
+  const callbacks = useRef({}); callbacks.current = { onFocusChange, onFocusObject, approach, onSpinFromAfar };
 
   useEffect(() => {
     let root = null; for (const n of NODE_NAMES) { root = stripScene.getObjectByName(n); if (root) break; }
@@ -126,6 +137,7 @@ export default function PrizeWheelController({ stripScene, interactionRef, focus
 
   const spin = () => {
     const s = state.current;
+    forgetWheel();
     s.omega = SPIN_MIN + Math.random() * (SPIN_MAX - SPIN_MIN);
   };
   const flyIn = () => {
@@ -152,7 +164,10 @@ export default function PrizeWheelController({ stripScene, interactionRef, focus
         const p = parts.current; if (!p || !under(e.object, p.root)) return false;
         e.stopPropagation();
         const s = state.current;
-        if (fly && !s.active) handlers.current.flyIn();
+        if (fly && !s.active) {
+          callbacks.current.onSpinFromAfar?.();   // brings her stall to life first; the wheel then takes the camera
+          handlers.current.flyIn();
+        }
         if (Math.abs(s.omega) < SPIN_AGAIN_BELOW) handlers.current.spin();
         return true;
       },
@@ -174,6 +189,10 @@ export default function PrizeWheelController({ stripScene, interactionRef, focus
       s.omega = Math.abs(s.omega) <= dw || Math.abs(s.omega) < SPIN_STOP ? 0 : s.omega - Math.sign(s.omega) * dw;
       const before = s.turned; s.turned += s.omega * step;
       p.wheel.quaternion.copy(p.restQ).multiply(new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, s.turned));
+      if (s.omega === 0 && p.ticker) {   // stopped: she reacts to the number under the ticker
+        p.wheel.updateWorldMatrix(true, false); p.ticker.getWorldPosition(_w); p.wheel.worldToLocal(_w);
+        reactToWheel(numberAt(THREE.MathUtils.radToDeg(Math.atan2(_w.z, _w.x))));
+      }
       if (p.hub) p.hub.quaternion.copy(p.hubRestQ).multiply(new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, s.turned));
       // Pegs crossing the ticker. A peg at rest angle θ sits at θ − turned in
       // the stand's frame (rotation about +Y lowers atan2(z, x)); it meets the

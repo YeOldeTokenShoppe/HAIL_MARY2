@@ -10,7 +10,10 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor, useAnimations, useGLTF, useProgress } from "@react-three/drei";
 import { FLAG_SPOTS } from "./plots";
 import Astronauts from "./Astronauts";
+import BeltGems from "./BeltGems";
 import ClaimFlags from "./ClaimFlags";
+import DebrisBelt, { DEBRIS } from "./DebrisBelt";
+import GroundRocks, { BOULDERS, PEBBLES } from "./GroundRocks";
 import PerfMonitor from "./PerfMonitor";
 import PlotPlanet from "./PlotPlanet";
 import SurveyControls from "./SurveyControls";
@@ -68,7 +71,7 @@ function ShadowUpdates({ light, world, live, claimed }) {
   return null;
 }
 
-function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, selected, surveying, closeOn, onSelect, onPerson, still }) {
+function World({ modelUrl, astronautUrl, gemsUrl, crew, light, claimed, grades, art, selected, surveying, closeOn, walk, onSelect, onPerson, onPlot, still }) {
   const { scene, animations } = useGLTF(modelUrl, DRACO_PATH);
   const { actions } = useAnimations(animations, scene);
   const world = useRef(null);
@@ -93,10 +96,29 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
       mesh,
       matrix,
       center,
+      inFile: new THREE.Vector3().setFromMatrixPosition(matrix), // The centre, before turning.
       quaternion,
       north: new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion.clone().invert()),
       groundAt: (plot) => new THREE.Vector3(...FLAG_SPOTS[plot]).length() * scale.x,
     };
+  }, [scene]);
+
+  const fields = useMemo(() => {
+    const found = [];
+    scene.traverse((o) => {
+      if (o.isMesh && DEBRIS.test(o.name)) found.push(o);
+    });
+    return found;
+  }, [scene]);
+
+  const rocks = useMemo(() => {
+    const found = { pebbles: [], boulders: [] };
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      if (PEBBLES.test(o.name)) found.pebbles.push(o);
+      if (BOULDERS.test(o.name)) found.boulders.push(o);
+    });
+    return found;
   }, [scene]);
 
   useEffect(() => {
@@ -110,11 +132,32 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
       o.castShadow = !o.material.transparent;
       o.receiveShadow = true;
     });
+    fields.forEach((field) => {
+      field.visible = false; // DebrisBelt makes the belt out of these.
+    });
     HIDDEN.forEach((name) => {
       const o = scene.getObjectByName(name);
       if (o) o.visible = false;
     });
-  }, [scene]);
+  }, [scene, fields]);
+
+  // What a walker can't pass through: everything standing on the planet that's drawn, and
+  // the boulders scattered further off.
+  const [obstacles] = useState(() => new Set());
+  const solids = useMemo(() => {
+    let list = null;
+    return () => {
+      if (list) return [...list, ...obstacles];
+      list = [];
+      const look = (o) => {
+        if (!o.visible) return;
+        if (o.isMesh && !o.material.transparent) list.push(o);
+        o.children.forEach(look);
+      };
+      look(scene);
+      return [...list, ...obstacles];
+    };
+  }, [scene, obstacles]);
 
   // Any animation in the file, except the flag's own ("KeyAction"): ClaimFlags
   // does the waving.
@@ -126,8 +169,8 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
     return () => playing.forEach((a) => a.stop());
   }, [actions]);
 
-  const view = closeOn ? "face" : selected !== null ? "plot" : surveying ? "survey" : "orbit";
-
+  const following = crew.some((person) => person.id === closeOn && person.place);
+  const view = walk || following ? "walk" : closeOn ? "face" : selected !== null ? "plot" : surveying ? "survey" : "orbit";
   return (
     <>
       {/* Rolls about the planet's centre. */}
@@ -136,6 +179,12 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
           <group quaternion={TURN}>
             {/* The file has the original's position, rotation and x7 scale baked in. */}
             <primitive object={scene} />
+            {fields.length > 0 && <DebrisBelt fields={fields} center={planet.inFile} view={view} still={still} />}
+            <GroundRocks {...rocks} planet={planet.mesh} matrix={planet.matrix} obstacles={obstacles} />
+            {/* Arrive a moment after the scene, rather than holding it up. */}
+            <Suspense fallback={null}>
+              <BeltGems url={gemsUrl} center={planet.inFile} view={view} still={still} />
+            </Suspense>
             <PlotPlanet
               planet={planet.mesh}
               matrix={planet.matrix}
@@ -163,6 +212,9 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
                 north={planet.north}
                 still={still}
                 closeOn={closeOn}
+                walk={walk}
+                solids={solids}
+                onPlot={onPlot}
                 focus={focus}
                 onSelect={onPerson}
               />
@@ -171,7 +223,7 @@ function World({ modelUrl, astronautUrl, crew, light, claimed, grades, art, sele
         </group>
       </group>
       <ShadowUpdates light={light} world={world} live={selected !== null || crew.length > 0} claimed={claimed} />
-      <SurveyControls view={view} plot={selected} world={world} planet={planet} still={still} focus={focus} />
+      <SurveyControls view={view} plot={selected} world={world} planet={planet} still={still} focus={focus} fromFront={!walk} solids={solids} />
     </>
   );
 }
@@ -193,7 +245,7 @@ function Loading() {
   );
 }
 
-export default function AsteroidScene({ modelUrl, astronautUrl, crew, claimed, grades, art, selected, surveying, closeOn, onSelect, onPerson, perf }) {
+export default function AsteroidScene({ modelUrl, astronautUrl, gemsUrl, crew, claimed, grades, art, selected, surveying, closeOn, walk, onSelect, onPerson, onPlot, perf }) {
   const panel = useRef(null);
   const light = useRef(null);
   const [sharpness, setSharpness] = useState(2);
@@ -233,6 +285,7 @@ export default function AsteroidScene({ modelUrl, astronautUrl, crew, claimed, g
           <World
             modelUrl={modelUrl}
             astronautUrl={astronautUrl}
+            gemsUrl={gemsUrl}
             crew={crew}
             light={light}
             claimed={claimed}
@@ -241,7 +294,9 @@ export default function AsteroidScene({ modelUrl, astronautUrl, crew, claimed, g
             selected={selected}
             surveying={surveying}
             closeOn={closeOn}
+            walk={walk}
             onPerson={onPerson}
+            onPlot={onPlot}
             onSelect={onSelect}
             still={reduceMotion}
           />

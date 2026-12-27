@@ -25,6 +25,10 @@ import {
   deactivateVendorSitePal,
   onVendorTalk,
 } from "@/lib/vendorSitePal";
+import { CHAPEL_CUTS, withCuts } from "@/lib/vendorClips";
+import { layFlat } from "@/lib/talkingFace/layFlat";
+import { materialTint } from "@/lib/talkingFace/renderer";
+import { ownFace, ownFaceCharacter } from "@/lib/talkingFace/vendorFace";
 
 // ── Commercial strip — a boardwalk apron hung off the −Z edge of the mesa
 // (the side clear of the X/Y axis labels), outside the drillable grid so it
@@ -210,7 +214,7 @@ export const VENDOR_CATALOG = [
   { id: "souvenirs", label: "", awning: "#8a6d2f", accent: "#ffd700",
     prop: "SM_Prop_Tent_02 (24)" },
   { id: "hotdogs",   label: "",  awning: "#a33b2a", accent: "#ffd24d",
-    model: "/models/Vendor_HotDog_Character.glb", idleClip: "idle",
+    model: "/models/Vendor_HotDog_Character2.glb", idleClip: "idle",
     offset: [-0.5, 0, 0.0],
     // CommercialStrip2 replaced SM_Prop_HotdogStand_01 with the full cart.
     prop: "SM_Veh_Hotdog_Cart_01",
@@ -351,7 +355,7 @@ export const VENDOR_CATALOG = [
     //   talking   0.397   <- NOT used, would visibly pop (HoloGirl's 0.25 is
     //                        the largest that ships)
     //   idle      0.407   <- the superseded placement, kept in the export
-    model: "/models/Vendor_Rugs.glb", idleClip: "idle_goblin", talkClip: "sit_talk",
+    model: "/models/Vendor_Troll.glb", idleClip: "idle_goblin", talkClip: "sit_talk",
     offset: [0, 0, 0],
     prop: "SM_Prop_Market_Stall_05",
     // The ONLY vendor with a positive camDrop, i.e. the camera above him looking
@@ -426,11 +430,11 @@ export const VENDOR_CATALOG = [
     // loop one gesture. The earlier T-pose blink (talk clip === idle clip,
     // crossfaded from itself) cannot recur: the two sets are disjoint.
     model: `/models/Vendor_Chaplain_Character.glb?v=${CHAPEL_ASSET_V}`, idleClip: "idle",
-    // Two rest cycles. Unfocused (seen from the field) he should look busy, so
-    // the FAR cycle is mostly preaching with the odd pause; once a player steps
-    // up, the NEAR cycle is quiet between lines (repeats weight each list).
+    // Calm whenever he isn't speaking (Michelle, 2026-12-26). He used to preach silently from
+    // afar and between lines, which looked odd. The current GLB has one merged animation;
+    // `cuts` makes these clips out of it.
+    cuts: CHAPEL_CUTS,
     idleCycle: ["idle", "idle", "idle", "looking"],
-    farIdleCycle: ["preaching", "preaching", "preaching", "idle", "preaching", "looking"],
     talkClip: "preaching",
     talkCycle: ["preaching", "yelling"],   // "rapping" ships in the GLB but is retired from the rotation (2026-10-06)
     offset: [0, 0, 0],
@@ -961,7 +965,8 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
   const group = useRef();
   // Stable for the whole session: chosen at module load, so the hook's URL
   // never changes under it and Suspense fetches exactly one file.
-  const { scene, animations } = useGLTF(vendorModelUrl(CHOSEN_POSE_MODEL[vendor.id] || vendor.model), true, true, extendKTX2);
+  const { scene, animations: exported } = useGLTF(vendorModelUrl(CHOSEN_POSE_MODEL[vendor.id] || vendor.model), true, true, extendKTX2);
+  const animations = useMemo(() => withCuts(exported, vendor.cuts), [exported, vendor.cuts]);
   const { actions, mixer } = useAnimations(animations, group);
 
   // Cap per-frame animation advance: on a main-thread hitch the mixer would
@@ -1381,8 +1386,12 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
     if (!sp) return;
     const st = projRef.current;
     st.proj = findByBaseName(scene, sp.projFace) || null;
-    if (st.proj) ensurePlanarProjectionUVs(st.proj);
-    st.regulars = (sp.regularFaces || [])
+    // Our own face (src/lib/talkingFace) is made for the bare face, so only what it replaces
+    // hides and a mustache stays on.
+    const own = ownFaceCharacter(vendor.sitepal);
+    if (st.proj && own?.mesh.flat) layFlat(st.proj, own.mesh);
+    else if (st.proj) ensurePlanarProjectionUVs(st.proj);
+    st.regulars = (own ? own.mesh.hides : sp.regularFaces || [])
       .map((name) => findByBaseName(scene, name))
       .filter(Boolean);
     if (st.proj) {
@@ -1453,7 +1462,9 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
     if (sp) {
       const st = projRef.current;
       const focusedNow = !!(projectRef ? projectRef.current : focusedRef?.current);
-      const source = focusedNow ? getVendorSitePalSource() : null;
+      const own = ownFaceCharacter(vendor.sitepal);
+      const ownNow = own && (focusedNow || st.fade > 0) ? ownFace(vendor.sitepal) : null;
+      const source = focusedNow && !own ? getVendorSitePalSource() : null;
       const onScene =
         typeof window !== "undefined" &&
         window.__vendorSitePalSceneLoaded === true &&
@@ -1478,7 +1489,7 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
       // source and the face blinked out to nothing, 2026-10-11). It only
       // paints while a live frame of the right scene exists; stepping away
       // (focusedNow false) fades it out as before.
-      let show = !!(focusedNow && st.proj && ((source && onScene) || st.hasFrame));
+      let show = !!(focusedNow && st.proj && (own ? ownNow : (source && onScene) || st.hasFrame));
       if (pinned === "face1") show = false;
       else if (pinned === "face2") show = !!st.proj;
       // Painting is gated separately from visibility. Without a live frame of
@@ -1486,7 +1497,20 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
       // has never projected keeps its authored material (which is what you
       // want to see), and one that has keeps its last good frame instead of
       // flashing to the flat backfill.
-      if (show && source && onScene) {
+      if (ownNow) {
+        // Already laid out for this mesh: no crop, filter or skin match.
+        ownNow.draw();
+        st.cropCanvas ||= ownNow.canvas;
+        ensureVendorProjectionMaterial(st);
+        if (!st.texture.userData.smooth) {
+          // Smaller copies for a distance, or a thin closed mouth breaks up into dots.
+          st.texture.userData.smooth = true;
+          st.texture.minFilter = THREE.LinearMipmapLinearFilter;
+          st.texture.anisotropy = 4;
+        }
+        st.gainColor.setRGB(...materialTint(own));
+        st.texture.needsUpdate = true;
+      } else if (show && source && onScene) {
         ensureVendorProjectionMaterial(st);
         const skin = st.skin;
         // A scene swap in the host is a different avatar: drop the old skin
@@ -4714,6 +4738,12 @@ export default function CommercialStrip({ worldW, worldD, cellSize = 1, envPrese
         onFocusChange={setFocus}
         onFocusObject={focusFromStrip}
         approach={STRIP_APPROACH_NORMAL}
+        onSpinFromAfar={() => {
+          // Straight to the wheel, without stopping at her first: she still greets and reacts.
+          if (focusRef.current?.id === "promos") return;
+          releaseFocused();
+          window.dispatchEvent(new CustomEvent("hm-vendor-enter", { detail: { id: "promos" } }));
+        }}
       />
       <WagonLights stripScene={stripScene} envPreset={envPreset} />
       {/* Renders nothing — it swaps a shader-patched clone onto the seven

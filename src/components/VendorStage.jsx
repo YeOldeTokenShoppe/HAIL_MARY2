@@ -21,6 +21,7 @@ import { MeshPortalMaterial, RoundedBox, Text, useTexture, useGLTF, useAnimation
 import { VendorModel, CompanionModel, VENDOR_CATALOG, pinVendorPoseModel, getChosenPoseModel, applyStallEmissiveBoost } from "@/components/CommercialStrip";
 import { activateVendorSitePal, deactivateVendorSitePal, warmVendorSitePal, onVendorTalk } from "@/lib/vendorSitePal";
 import { goodsForVendor } from "@/lib/oilVendor";
+import { CaptionsButton } from "@/components/VendorCaptions";
 import ClawMachineController from "@/components/ClawMachineController";
 import PrizeWheelController from "@/components/PrizeWheelController";
 
@@ -688,6 +689,7 @@ export function BoardwalkStrip({ vendorId, onSelect, open, onToggleOpen, childre
             style={{ ...panel, ...mono, padding: "9px 12px", fontSize: 10, cursor: "pointer", pointerEvents: "auto", color: "#ffd9c9" }}>
             ◂ STEP BACK
           </button>
+          <CaptionsButton style={{ ...panel, ...mono, minWidth: 44, minHeight: 40, fontSize: 12, cursor: "pointer", pointerEvents: "auto", color: "#ffd9c9" }} />
         </div>
       )}
       <SitePalReadout />

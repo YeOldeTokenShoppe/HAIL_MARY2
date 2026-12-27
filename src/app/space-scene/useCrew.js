@@ -6,12 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 
 const REFRESH_MS = 4000;
+const WALK_NOTE_MS = 2000;
 const STILL_HERE_MS = 15_000;
 const WAVE_NOTE_MS = 12_000;
 const STYLE_KEY = "space-suit";
 
-// face: a picture address for your own helmet, or null.
-export function useCrew(plot, face) {
+// face: a picture address for your own helmet, or null. walk: from useWalk.
+export function useCrew(plot, face, { walking, control }) {
   const { isSignedIn } = useUser();
   const [out, setOut] = useState(false);
   const [style, setStyle] = useState({ suit: 0, trim: 0 });
@@ -61,12 +62,14 @@ export function useCrew(plot, face) {
     }
   }, []);
 
+  const place = useCallback(() => (walking ? control.place : null), [walking, control]);
+
   // Tell the others: soon after a change, then every so often.
   const visible = out && Boolean(isSignedIn);
   useEffect(() => {
     if (!visible) return undefined;
     const note = () => {
-      if (!document.hidden) send({ plot: myPlot, ...style });
+      if (!document.hidden) send({ plot: myPlot, ...style, place: place() });
     };
     const soon = setTimeout(note, 500);
     const timer = setInterval(note, STILL_HERE_MS);
@@ -74,7 +77,21 @@ export function useCrew(plot, face) {
       clearTimeout(soon);
       clearInterval(timer);
     };
-  }, [visible, myPlot, style, send]);
+  }, [visible, myPlot, style, place, send]);
+  // While walking, more often, but only when they've moved.
+  const latest = useRef(null);
+  latest.current = { plot: myPlot, ...style };
+  useEffect(() => {
+    if (!visible || !walking) return undefined;
+    let sent = null;
+    const timer = setInterval(() => {
+      const here = control.place;
+      if (document.hidden || !here || String(here) === String(sent)) return;
+      sent = here;
+      send({ ...latest.current, place: here });
+    }, WALK_NOTE_MS);
+    return () => clearInterval(timer);
+  }, [visible, walking, control, send]);
   useEffect(() => {
     if (!visible) return undefined;
     const goodbye = () => send({ leave: true }, { keepalive: true });
@@ -144,7 +161,7 @@ export function useCrew(plot, face) {
     // to: who a wave is meant for, if anyone.
     doEmote: (name, to = null) => {
       setEmote({ name, at: Date.now() });
-      if (visible) send({ plot: myPlot, ...style, emote: name, to });
+      if (visible) send({ plot: myPlot, ...style, emote: name, to, place: place() });
     },
   };
 }

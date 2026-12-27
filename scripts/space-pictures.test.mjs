@@ -115,22 +115,58 @@ await pictures.refuse("id4");
 assert.equal(await pictures.faceOf("ann"), null);
 assert.deepEqual((await pictures.mine("ann")).face, { url: null, status: "refused" });
 
-// Flags need a plot, and go on that plot without disturbing the rest of its record
+// Flags need a plot, go up straight away, and leave the rest of its record alone
 await fails(pictures.save("bob", "flag", "x"), "no-plot");
-await pictures.save("ann", "flag", "logo");
-assert.equal(plot3().flag, undefined);
-await pictures.approve("id5");
-assert.deepEqual(plot3(), { number: 1, block: 9, kg: 40, flag: "id5" });
-await pictures.remove("ann", "flag");
-assert.deepEqual(plot3(), { number: 1, block: 9, kg: 40 });
-assert.equal(await pictures.read("id5"), null);
+db.docs.set("spaceClaimants/p-dee", { plot: 4 });
+mine = await pictures.save("dee", "flag", "logo");
+assert.equal(mine.flag.status, "approved");
+assert.deepEqual(db.docs.get("spacePlanets/p").plots[4], { number: 2, block: 10, flag: "id5" });
+assert.equal(await pictures.read("id5"), "logo@384");
+await pictures.save("dee", "flag", "logo2");
+assert.equal(await pictures.read("id5"), null, "the one it replaced is deleted");
+assert.equal(db.docs.get("spacePlanets/p").plots[4].flag, "id6");
+
+// Reports: once each, never your own, and the third hides it until it's checked
+await pictures.report("id6", "dee");
+await pictures.report("id6", "r1");
+await pictures.report("id6", "r1");
+await pictures.report("id6", "r2");
+assert.deepEqual((await pictures.list()).reported.map((p) => [p.id, p.reports]), [["id6", 2]]);
+assert.equal(await pictures.read("id6"), "logo2@384", "still up");
+await Promise.all([pictures.report("id6", "r3"), pictures.report("id6", "r4").catch(() => {})]);
+assert.equal(await pictures.read("id6"), null);
+assert.equal(db.docs.get("spacePlanets/p").plots[4].flag, undefined);
+assert.deepEqual((await pictures.list()).waiting.map((p) => p.id), ["id6"]);
+assert.deepEqual((await pictures.list()).reported, []);
+await pictures.approve("id6");
+assert.equal(db.docs.get("spacePlanets/p").plots[4].flag, "id6");
+for (const who of ["r5", "r6", "r7", "r8"]) await pictures.report("id6", who);
+assert.equal(await pictures.read("id6"), "logo2@384", "already checked, so reports can't hide it");
+await fails(pictures.report("id1", "r1"), "gone");
+
+// Keeping a reported one clears its reports
+await pictures.save("dee", "flag", "logo3");
+await pictures.report("id7", "r1");
+await pictures.keep("id7");
+assert.deepEqual((await pictures.list()).reported, []);
+assert.equal(await pictures.read("id7"), "logo3@384");
+
+// After a take-down, that person's next one waits, even if they remove things in between
+await pictures.refuse("id7");
+assert.equal(db.docs.get("spacePlanets/p").plots[4].flag, undefined);
+await pictures.remove("dee", "flag");
+assert.equal((await pictures.save("dee", "flag", "again")).flag.status, "waiting");
+assert.equal(db.docs.get("spacePlanets/p").plots[4].flag, undefined);
+await pictures.approve("id8");
+assert.deepEqual(db.docs.get("spacePlanets/p").plots[4], { number: 2, block: 10, flag: "id8" });
+assert.deepEqual(plot3(), { number: 1, block: 9, kg: 40 }, "other plots untouched");
 
 // A flag still waiting when a test planet is reset can't be approved afterwards
-await pictures.save("ann", "flag", "late");
+await pictures.save("dee", "flag", "late");
 const planet = db.docs.get("spacePlanets/p");
 db.docs.delete("spacePlanets/p");
-await fails(pictures.approve("id6"), "gone");
-await pictures.remove("ann", "flag");
+await fails(pictures.approve("id9"), "gone");
+await pictures.remove("dee", "flag");
 db.docs.set("spacePlanets/p", planet);
 
 // Nonsense and too many

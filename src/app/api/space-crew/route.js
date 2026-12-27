@@ -1,8 +1,8 @@
 // app/api/space-crew/route.js
 //
 // Who is on a spacewalk on /space-scene.
-//   GET                                   → { crew: [{ id, plot, suit, trim, emote, face }] }
-//   POST { plot, suit, trim, emote?, to? }  still out here (sign-in required) → { id }
+//   GET                                   → { crew: [{ id, plot, suit, trim, emote, face, place }] }
+//   POST { plot, suit, trim, emote?, to?, place? }  still out here (sign-in required) → { id }
 //   POST { leave: true }                  back inside
 
 import { createHash } from "node:crypto";

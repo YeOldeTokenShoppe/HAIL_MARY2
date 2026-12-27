@@ -201,7 +201,7 @@ export default function PlotPlanet({ planet, matrix, claimed, grades, selected, 
       }}
       onClick={(e) => {
         e.stopPropagation();
-        if (e.delta <= CLICK_SLOP_PX) onSelect(plotUnder(e));
+        if (e.delta <= CLICK_SLOP_PX) onSelect?.(plotUnder(e));
       }}
     />
   );

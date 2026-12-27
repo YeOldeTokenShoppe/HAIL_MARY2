@@ -9,6 +9,8 @@
 // ?tune=vendor A/B pins. Keep the two in step if the math changes.
 import * as THREE from "three";
 import { SKIN_SAMPLE_DEFAULT } from "@/lib/vendorSitePal";
+import { layFlat } from "@/lib/talkingFace/layFlat";
+import { materialTint } from "@/lib/talkingFace/renderer";
 
 export const PROJ_FADE_S = 0.28;       // painted ↔ projected crossfade, seconds
 const SKIN_SAMPLE_MS = 900;            // how often the crop is re-measured
@@ -37,13 +39,15 @@ export function findByBaseName(root, name) {
 
 // Find the faces in a loaded character and remember the projection face's
 // authored material + flat colour (the skin-match target). Returns the per-
-// character state the other calls take.
-export function createProjectionState(root, cfg) {
+// character state the other calls take. `own` is our own talking face (src/lib/talkingFace), if it
+// has one: it names its own meshes.
+export function createProjectionState(root, cfg, own = null) {
   const st = { proj: null, regulars: [], authoredMaterial: null, cropCanvas: null, cropCtx: null, texture: null, material: null, materialApplied: false,
     fade: 0, skin: { measured: null, target: null, targetKey: undefined, lastSampleAt: 0, sceneVersion: -1 } };
   if (!root || !cfg) return st;
-  st.proj = findByBaseName(root, cfg.projFace) || null;
-  st.regulars = (cfg.regularFaces || []).map((n) => findByBaseName(root, n)).filter(Boolean);
+  st.proj = findByBaseName(root, own ? own.mesh.face : cfg.projFace) || null;
+  if (st.proj && own?.mesh.flat) layFlat(st.proj, own.mesh);
+  st.regulars = ((own ? own.mesh.hides : cfg.regularFaces) || []).map((n) => findByBaseName(root, n)).filter(Boolean);
   if (st.proj) {
     st.proj.visible = false;
     const cur = Array.isArray(st.proj.material) ? st.proj.material[0] : st.proj.material;
@@ -180,7 +184,30 @@ export function updateProjection(st, cfg, { source, onScene, show, delta, id = "
   }
   const target = pinned ? (show ? 1 : 0) : draw ? 1 : 0;
   if (pinned && show && !st.material) ensureProjectionMaterial(st);   // a pinned face2 needs its material even before a frame arrives
-  if (pinned || !st.material) st.fade = target;                        // pins are hard cuts: the point is to see the swap
+  return crossfade(st, target, delta, pinned || !st.material);   // pins are hard cuts: the point is to see the swap
+}
+
+// The same, for our own talking face. `face` is ownFace(id): null until it is ready.
+export function updateOwnProjection(st, own, face, { show, delta }) {
+  if (!st?.proj) return 0;
+  const draw = show && !!face;
+  if (face && (draw || st.fade > 0)) {
+    face.draw();
+    st.cropCanvas ||= face.canvas;
+    ensureProjectionMaterial(st);
+    if (!st.texture.userData.smooth) {
+      // Smaller copies for a distance, or a thin closed mouth breaks up into dots.
+      st.texture.userData.smooth = true;
+      st.texture.minFilter = THREE.LinearMipmapLinearFilter; st.texture.anisotropy = 4;
+      st.material.color.setRGB(...materialTint(own));
+    }
+    st.texture.needsUpdate = true;
+  }
+  return crossfade(st, draw ? 1 : 0, delta, !st.material);
+}
+
+function crossfade(st, target, delta, cut) {
+  if (cut) st.fade = target;
   else if (st.fade !== target) { const step = delta / PROJ_FADE_S; st.fade = target > st.fade ? Math.min(1, st.fade + step) : Math.max(0, st.fade - step); }
   const fade = st.fade;
   st.proj.visible = fade > 0;

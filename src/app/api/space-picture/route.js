@@ -2,9 +2,9 @@
 //
 // The signed-in person's own flag and face pictures on /space-scene. ?kind=flag|face
 //   GET                    → { mine: { flag, face } }, each { url, status } or null
-//   POST ?kind  (a JPEG, PNG or WebP as the body)   sends it to be checked
+//   POST ?kind  (a JPEG, PNG or WebP as the body)   puts it up, or sends it to be checked
 //   DELETE ?kind           removes it everywhere
-// Everyone else gets approved pictures from /api/space-picture/{id}.
+// Everyone else gets public pictures from /api/space-picture/{id}.
 
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";

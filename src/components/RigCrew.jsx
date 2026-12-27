@@ -50,10 +50,12 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF, Html } from "@react-three/drei";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
-import { VENDOR_SITEPAL_CONFIG, activateVendorSitePal, deactivateVendorSitePal, primeVendorSitePal, setVendorExpression, speakVendorText, onVendorTalk, getVendorSitePalSource } from "@/lib/vendorSitePal";
-import { createProjectionState, disposeProjectionState, updateProjection } from "@/lib/sitepalFace";
+import { VENDOR_SITEPAL_CONFIG, activateVendorSitePal, deactivateVendorSitePal, nextUnheard, primeVendorSitePal, setVendorExpression, speakVendorLine, speakVendorText, onVendorTalk, getVendorSitePalSource } from "@/lib/vendorSitePal";
+import { createProjectionState, disposeProjectionState, updateOwnProjection, updateProjection } from "@/lib/sitepalFace";
+import { hasOwnVoice, ownFace, ownFaceCharacter } from "@/lib/talkingFace/vendorFace";
+import { CREW_LINES } from "@/lib/crewLines";
 
-export const CREW_GLB = "/models/crew_goblin.glb?v=17";   // v17: crew_ThumbsUp / crew_ThumbsUp2 / crew_HeartHands (the season-photo poses)
+export const CREW_GLB = "/models/crew_goblin.glb?v=18";   // v17: crew_ThumbsUp / crew_ThumbsUp2 / crew_HeartHands (the season-photo poses)
 useGLTF.preload(CREW_GLB);
 
 const CLIMB_RISE_FALLBACK = 0.219;  // crew_climb is in place; world rise per cycle (rig-GLB units) unless the
@@ -103,22 +105,13 @@ const BRIEF_GREET_S = 2.2;          // the operator waves at the boss this long 
 // line it has not cached; the old rule moved on after BRIEF_LINE_S and the next sayText cancelled
 // the phrase still loading — "the first or second phrase can't be heard" (Michelle).
 const SPEECH_START_S = 8;
-// What the briefer says around the report (spoken through SitePal in the goblin voice, shown in
-// the bubble either way). Short and boss-facing; SitePal caches TTS by text, so re-word rather
-// than re-voice. Openers go with the wave, closers get a nod.
-const CREW_OPENERS = ["Hey, boss.", "Boss! Didn't see you there.", "There you are, boss.", "Boss. Got the numbers right here.", "Boss, good timing.", "Morning, boss. Well — whatever it is out here."];
-const CREW_CLOSERS = ["That's the lot, boss.", "That's all I've got. Back to it.", "Nothing else to report, boss.", "Rig's yours, boss."];
-// Strangers (signed out, or at somebody else's claim) get the brush-off instead: one opener,
-// one line, one closer, no wave — the boss treatment is for the claim owner at their own rig.
-const CREW_BRUSHOFF = {
-  openers: ["Who're you?", "You lost, pal?", "This ain't your rig.", "Boss ain't here. And you ain't the boss."],
-  lines: ["Company business. Move along.", "Nothing to see here. Go on.", "Tour's over, friend.", "We don't take questions from tourists.", "Sign the book at the office if you want numbers."],
-  closers: ["Get off my platform.", "Don't touch nothin'.", "Go on, git.", "Mind the pump on your way out."],
-};
-let lastRude = [-1, -1, -1];
+// What the briefer says is in src/lib/crewLines.js. The bubble shows the exact report from page.js;
+// his voice says a general line of the same kind, so it can be recorded once. Openers go with the
+// wave, closers get a nod. Strangers (signed out, or at somebody else's claim) get the brush-off
+// instead: one opener, one line, one closer, no wave — the boss treatment is for the claim owner
+// at their own rig.
+const nextLine = (kind) => (CREW_LINES[kind] ? nextUnheard(`crew_${kind}`, CREW_LINES[kind]) : null);
 let lastRudeGesture = "yell";
-let lastOpener = -1, lastCloser = -1;
-const pickLine = (pool, last) => { let i = Math.floor(Math.random() * pool.length); if (pool.length > 1 && i === last) i = (i + 1) % pool.length; return i; };
 const DOZE_CAUGHT = [3, 6];          // seconds the boss gets to catch a dozer before they scramble up to work
 const _UP = new THREE.Vector3(0, 1, 0);
 
@@ -458,19 +451,18 @@ function CrewInner({ sighting, forceScene, rigScene, scale, plotKey, plotId, env
     // else — signed out, or poking at somebody else's claim — gets the brush-off.
     const boss = !!(info?.signedIn && info?.ownerPlot && plotId && info.ownerPlot === plotId);
     const talker = (assignments.find((a) => a.role.briefs) || assignments[0]).role.id;
-    let lines, tones, opener;
+    let lines, tones, spoken, opener;   // bubbles, their gestures, and what his voice says over each
     if (boss) {
       lines = (info?.lines || ["Rig's holding.", "Nothing new since your last visit."]).slice(0, 6);
       tones = (info?.tones || []).slice(0, 6);
-      lastOpener = pickLine(CREW_OPENERS, lastOpener); lastCloser = pickLine(CREW_CLOSERS, lastCloser);
-      lines.push(CREW_CLOSERS[lastCloser]); tones[lines.length - 1] = "yes";
-      opener = CREW_OPENERS[lastOpener];
+      spoken = (info?.kinds || ["running", "quiet"]).slice(0, lines.length).map(nextLine);
+      const closer = nextLine("closer");
+      lines.push(closer.text); tones[lines.length - 1] = "yes"; spoken[lines.length - 1] = closer;
+      opener = nextLine("opener");
     } else {
-      const R = CREW_BRUSHOFF;
-      lastRude = [pickLine(R.openers, lastRude[0]), pickLine(R.lines, lastRude[1]), pickLine(R.closers, lastRude[2])];
-      opener = R.openers[lastRude[0]]; lines = [R.lines[lastRude[1]], R.closers[lastRude[2]]]; tones = ["rude", "rude"];
+      opener = nextLine("rudeOpener"); spoken = [nextLine("rude"), nextLine("rudeCloser")]; lines = spoken.map((l) => l.text); tones = ["rude", "rude"];
     }
-    crew.brief = { talker, lines, tones, opener, rude: !boss, i: 0, nextLineAt: 0, until: 0, speaking: false, talkSeen: false, now: 0, voice: o.voice !== false, auto: !!o.auto, faced: false };
+    crew.brief = { talker, lines, tones, spoken, opener, rude: !boss, i: 0, nextLineAt: 0, until: 0, speaking: false, talkSeen: false, now: 0, voice: o.voice !== false, auto: !!o.auto, faced: false };
     // The briefer talks through SitePal (scene "crew" in the vendor registry, projected onto its
     // Face2). This runs inside the tap — the one user gesture we get for audio unlock + embed.
     if (VENDOR_SITEPAL_CONFIG.crew && crew.brief.voice) activateVendorSitePal("crew");   // the phone counts as low-gfx yet is where the vendors already talk; the host embeds lazily there
@@ -592,7 +584,7 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
   const projRef = useRef(null);
   useEffect(() => {
     const cfg = VENDOR_SITEPAL_CONFIG.crew;
-    projRef.current = cfg ? createProjectionState(clone, cfg) : null;
+    projRef.current = cfg ? createProjectionState(clone, cfg, ownFaceCharacter("crew")) : null;
     return () => { disposeProjectionState(projRef.current); projRef.current = null; };
   }, [clone]);
 
@@ -670,6 +662,15 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
     else a.fadeIn(FADE);
     a.play();
     return a;
+  };
+  // Says a briefing line. True while the voice may still come; without a recording the timer paces.
+  const speakBrief = (b, text, line) => {
+    if (!b.voice || b.noVoice) return false;
+    if (!hasOwnVoice("crew")) return speakVendorText("crew", text);
+    if (!line) return false;
+    const said = b.i;
+    speakVendorLine("crew", line).then((played) => { if (!played && b.i === said) b.speaking = false; });
+    return true;
   };
   const showProps = (act) => { const want = ACTS[act]?.props || []; Object.entries(props).forEach(([name, node]) => { node.visible = want.includes(name); }); };
   const showHat = (offDuty) => {
@@ -804,8 +805,8 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
       console.info("[season-photo] crew:", role.id, "posing", pose, "→ clip", s.action?.getClip?.().name || ACTS[s.act]?.clip, s.act === pose ? "" : `(fallback for ${pose})`);
     }
     else if (mode === "brief") {                                            // greet (the opener is spoken with the wave), then each line brings its own gesture (modeTick)
-      const b = crew.brief; startAct(b.rude ? "scold" : "wave", now); setBubble(b.opener || "Hey, boss."); b.i = 0; b.nextLineAt = now + BRIEF_GREET_S;   // a stranger gets a scolding, not a wave
-      b.talkSeen = false; b.noVoice = !b.voice; b.speaking = b.voice ? speakVendorText("crew", b.opener || "Hey, boss.") : false; b.speakDeadline = now + SPEECH_START_S + 1.5;   // +1.5: the opener also waits out the activation's greeting delay
+      const b = crew.brief; startAct(b.rude ? "scold" : "wave", now); setBubble(b.opener.text); b.i = 0; b.nextLineAt = now + BRIEF_GREET_S;   // a stranger gets a scolding, not a wave
+      b.talkSeen = false; b.noVoice = !b.voice; b.speaking = speakBrief(b, b.opener.text, b.opener); b.speakDeadline = now + SPEECH_START_S + 1.5;   // +1.5: the opener also waits out the activation's greeting delay
     }
     else if (mode === "listen") { startAct(Math.random() < 0.5 && actionsRef.current["crew_neutralIdle"] ? "neutralIdle" : "idle", now, 999); s.nextGesture = Infinity; s.yawAim = null; s.noticeAt = now + rand(0.5, 1.4); }   // the other worker just notices the boss: no body turn, no gestures, head only (Michelle, 2026-09-12)
     else if (mode === "chatListen") { startAct("idle", now, 999); s.nextGesture = now + rand(2, 5); }
@@ -887,7 +888,10 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
       const wall = performance.now() / 1000;
       if (ph.until <= wall) { crew.photo = null; setVendorExpression("None"); deactivateVendorSitePal(); try { window.dispatchEvent(new CustomEvent("hm:crew-photo-end")); } catch (e) {} return; }
       // the smile cue, once the crew scene is up (retry each second; a 2D scene ignores it)
-      if (role.briefs && !ph.smiled && wall >= ph.nextSmileTry) {
+      if (role.briefs && !ph.smiled && hasOwnVoice("crew")) {
+        const face = ownFace("crew");
+        if (face) { face.performer.setExpression("smile", { seconds: Math.max(0, ph.until - wall) }); ph.smiled = true; }
+      } else if (role.briefs && !ph.smiled && wall >= ph.nextSmileTry) {
         const cfg = VENDOR_SITEPAL_CONFIG.crew;
         const onScene = window.__vendorSitePalSceneLoaded === true && window.__vendorSitePalCurrentSceneId === cfg?.sceneId;
         if (onScene && setVendorExpression(PHOTO_EXPRESSION[0], PHOTO_EXPRESSION[1], Math.ceil(ph.until - wall))) { ph.smiled = true; console.info("[season-photo] crew: face cue", PHOTO_EXPRESSION[0]); }
@@ -951,7 +955,7 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
         if (b.i >= b.lines.length) { crew.brief = null; deactivateVendorSitePal(); try { window.dispatchEvent(new CustomEvent("hm:brief-end", { detail: { stopped: false } })); } catch (e) {} return; }
         const line = b.lines[b.i];
         setBubble(line); startAct(briefGesture(b.tones?.[b.i], line), now); b.i += 1; b.nextLineAt = now + BRIEF_LINE_S;
-        b.talkSeen = false; b.speaking = !b.noVoice && speakVendorText("crew", line); b.speakDeadline = now + SPEECH_START_S;
+        b.talkSeen = false; b.speaking = speakBrief(b, line, b.spoken[b.i - 1]); b.speakDeadline = now + SPEECH_START_S;
       }
     } else if (mode === "listen") {
       // watching the briefing: body stays put, no gestures — the head turns to the camera (below)
@@ -1025,9 +1029,11 @@ function Worker({ role, spot, scene, sceneObj, animations, rigScene, gates, pane
       const briefing = tuning || posing || (s.mode === "brief" && !!crew.brief && crew.brief.talker === role.id);
       if (tuning) { const c = state.camera.position; faceWorld(c.x, c.y, c.z); s.tuneFacing = true; }   // hold the face toward the camera while it is being tuned
       else if (s.tuneFacing) { s.tuneFacing = false; s.yawAim = null; s.tuneFocused = false; s.tuneMoving = false; if (s.actEnds === Infinity && !ACTS[s.act]?.once && !ACTS[s.act]?.forever) s.actEnds = now + rand(2, 5); }   // tab left: let the schedule resume
-      const source = briefing ? getVendorSitePalSource() : null;
+      const own = ownFaceCharacter("crew");
+      const source = briefing && !own ? getVendorSitePalSource() : null;
       const onScene = typeof window !== "undefined" && window.__vendorSitePalSceneLoaded === true && window.__vendorSitePalCurrentSceneId === cfg.sceneId;
-      s.projFade = updateProjection(projRef.current, cfg, { source, onScene, show: briefing, delta, id: "crew" });
+      s.projFade = own ? updateOwnProjection(projRef.current, own, ownFace("crew"), { show: briefing, delta })
+        : updateProjection(projRef.current, cfg, { source, onScene, show: briefing, delta, id: "crew" });
     }
 
     const panelOpen = !!(panelRef?.current?.open || panelRef?.current?.ref?.current);

@@ -4,7 +4,7 @@
 // Password-gated (ADMIN_PASSWORD), same as the other admin routes. Never returns the
 // master secret or any result.
 //   { password, action: 'status' | 'open' | 'reveal' | 'reset' }
-//   { password, action: 'approve' | 'refuse', id }   refuse also takes down
+//   { password, action: 'approve' | 'keep' | 'refuse', id }   refuse also takes down
 
 import { NextResponse } from "next/server";
 import { getPictures, pictureErrorResponse } from "@/lib/spacePictures";
@@ -24,7 +24,7 @@ export async function POST(request) {
     if (["open", "reveal"].includes(body.action)) await planet[body.action]();
     else if (body.action === "reset") {
       for (const userId of await planet.reset()) await pictures.remove(userId, "flag");
-    } else if (["approve", "refuse"].includes(body.action) && typeof body.id === "string" && /^[0-9a-f]{32}$/.test(body.id)) {
+    } else if (["approve", "keep", "refuse"].includes(body.action) && typeof body.id === "string" && /^[0-9a-f]{32}$/.test(body.id)) {
       await pictures[body.action](body.id);
     }
     else if (body.action !== "status") return NextResponse.json({ error: "bad-action" }, { status: 400 });

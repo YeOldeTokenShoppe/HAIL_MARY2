@@ -25,7 +25,7 @@ function Pictures({ title, empty, list, children }) {
           <div key={picture.id} style={{ display: "grid", gap: 8, alignContent: "end" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`data:image/webp;base64,${picture.data}`} alt="" style={{ height: 180, borderRadius: 4 }} />
-            <span>{picture.kind === "flag" ? `Flag, plot ${picture.plot + 1}` : "Astronaut face"}</span>
+            <span>{picture.kind === "flag" ? `Flag, plot ${picture.plot + 1}` : "Astronaut face"}{picture.reports > 0 && `, reported by ${picture.reports}`}</span>
             <div style={{ display: "flex", gap: 8 }}>{children(picture)}</div>
           </div>
         ))}
@@ -106,6 +106,14 @@ export default function SpaceAdminPage() {
               <>
                 <button type="button" style={button} onClick={() => run("approve", picture.id)}>Approve</button>
                 <button type="button" style={button} onClick={() => run("refuse", picture.id)}>Refuse</button>
+              </>
+            )}
+          </Pictures>
+          <Pictures title={`Reported (${pictures.reported.length})`} empty="Nothing reported." list={pictures.reported}>
+            {(picture) => (
+              <>
+                <button type="button" style={button} onClick={() => run("refuse", picture.id)}>Take down</button>
+                <button type="button" style={button} onClick={() => run("keep", picture.id)}>Keep</button>
               </>
             )}
           </Pictures>

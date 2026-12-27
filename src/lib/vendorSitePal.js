@@ -17,6 +17,9 @@
 // Audio Manager, flip that vendor's greetingsUseTracks. Live sayText remains
 // the fallback and the path for anything per-player (the chapel ledger).
 
+import { hasOwnVoice, speakWithOwnVoice, stopOwnVoices, warmOwnVoice } from "./talkingFace/vendorFace.js";
+import { CREW_LINES } from "./crewLines.js";
+
 export const VENDOR_SITEPAL_CONTAINER_ID = "vendor-sitepal-host";
 export const VENDOR_SITEPAL_ACCOUNT = "9308752";
 
@@ -309,6 +312,7 @@ export const VENDOR_SITEPAL_CONFIG = {
     filter: CREW_SITEPAL_FILTER,
     skinSample: { x: 0.12, y: 0.62, w: 0.18, h: 0.18 },   // left cheek below the eye: clean skin, no socket shadow
     greetings: null,
+    lines: Object.values(CREW_LINES).flat(),   // for the recorder; RigCrew picks which to say
   },
   fortunes: {
     sceneId: 2775386,
@@ -413,7 +417,7 @@ export const VENDOR_SITEPAL_CONFIG = {
   // stillness reads wrong while she is mid-line.
   tattoos: {
     sceneId: 2775451,
-    voice: { voice: "71LruoBA66E5nxeMdmOb", lang: 1, engine: 14 },
+    voice: { voice: "bnvkd6iL6OXsjavSVNIP", lang: 1, engine: 14 },
     projFace: "Face2",
     regularFaces: ["Face1", "Face3"],
     // Default / fallback pair. Each pose overrides these in poseOverrides.
@@ -427,6 +431,7 @@ export const VENDOR_SITEPAL_CONFIG = {
       first: [
         { audio: "tattoos_greet_first_01", text: "New skin. I can always tell — you are standing like the chair might bite." },
         { audio: "tattoos_greet_first_02", text: "First time in my chair? Then we start small. Something you can hide from your own reflection." },
+        { audio: "tattoos_greet_first_03", text: "Welcome. The needle is clean, the chair is bolted down, and nobody has ever asked me for a refund. Nobody knows how that would work." },
       ],
       returning: [
         { audio: "tattoos_greet_return_01", text: "Sit. Everyone out here is trying to pull something permanent out of the ground. At least mine goes on the outside." },
@@ -436,10 +441,17 @@ export const VENDOR_SITEPAL_CONFIG = {
         { audio: "tattoos_greet_return_05", text: "You want the lucky number. Everybody wants the lucky number. It stops being lucky around the fourth guy." },
         { audio: "tattoos_greet_return_06", text: "I have inked more dry holes than gushers this season. People commemorate the strangest things." },
         { audio: "tattoos_greet_return_07", text: "I can cover a bad one. I cannot cover a bad decision, but I can make it look deliberate." },
+        { audio: "tattoos_greet_return_08", text: "They say the clever money is in R-Lady. I would not know. I have inked her candle on nine people this season. Eight of them tip better now." },
+        { audio: "tattoos_greet_return_09", text: "Does it hurt? Not me." },
+        { audio: "tattoos_greet_return_10", text: "The preacher says the body is a temple. Fine. Temples have murals." },
+        { audio: "tattoos_greet_return_11", text: "The time machine sent me a customer with my own work on his arm. I have not done that piece yet. It is very good." },
+        { audio: "tattoos_greet_return_12", text: "The fortune teller asked what I was going to draw on her. I said, you tell me." },
       ],
       frequent: [
         { audio: "tattoos_greet_frequent_01", text: "You again. At this rate I run out of arm before you run out of ideas." },
         { audio: "tattoos_greet_frequent_02", text: "Back already? Good. You are the only one out here who lets me finish a piece properly." },
+        { audio: "tattoos_greet_frequent_03", text: "You have more ink on you than the deed to your claim. Yours is easier to read, too." },
+        { audio: "tattoos_greet_frequent_04", text: "I saved you a spot. Left shoulder, just under the regret." },
       ],
     },
   },
@@ -513,7 +525,8 @@ export const VENDOR_SITEPAL_CONFIG = {
       ],
     },
   },
-  // The rug merchant — an exotic dealer, courtly and evasive rather than
+  // The troll at TRADER BROS. Once a rug merchant, now a dealer in artifacts and collectibles
+  // (2026-12-26); the key stays "rugs". An exotic dealer, courtly and evasive rather than
   // street. Written in elevated, formal English on purpose: the accent belongs
   // to the ElevenLabs voice, so phonetic spelling here would only fight it (and
   // read as caricature). Keep new lines ornate and unhurried, never clipped.
@@ -536,24 +549,24 @@ export const VENDOR_SITEPAL_CONFIG = {
     greetingsUseTracks: false,
     greetings: {
       first: [
-        { audio: "rugs_greet_first_01", text: "Ah — a face I do not know. Welcome. Every piece here was carried a very long way, by people who no longer speak to me. That is how you know it is genuine." },
+        { audio: "rugs_greet_first_01", text: "Ah — a face I do not know. Welcome. Every piece on this table was carried a very long way, by people who no longer speak to me. That is how you know it is genuine." },
         { audio: "rugs_greet_first_02", text: "You honor my corner of the boardwalk. Look as long as you wish. Looking is free. Everything after the looking, we discuss." },
       ],
       returning: [
-        { audio: "rugs_greet_return_01", text: "Silk, wool, and a little something the weaver would not name. Feel it — but only with the eyes, for now." },
+        { audio: "rugs_greet_return_01", text: "Gold, silver, and a skull with sapphires for eyes. Do not stare at it too long. It is competitive." },
         { audio: "rugs_greet_return_02", text: "A thief? You wound me. I am a merchant. The difference is paperwork, and I have a great deal of paperwork." },
-        { audio: "rugs_greet_return_03", text: "This one crossed three borders to reach you. Two of them legally." },
+        { audio: "rugs_greet_return_03", text: "This relic crossed three borders to reach you. Two of them legally." },
         { audio: "rugs_greet_return_04", text: "You ask for my finest price. I have many finest prices. Which would you like?" },
-        { audio: "rugs_greet_return_05", text: "I would never take advantage of a customer. Advantage is taken, never given. There is a distinction, and I observe it." },
-        { audio: "rugs_greet_return_06", text: "Every rug carries a story. This one carries a story I have improved a little, for the enjoyment of the customer." },
-        { audio: "rugs_greet_return_07", text: "They say the clever money is in R-Lady. I am a simple dealer in textiles. But my brother deals in R-Lady, and his house is very fine." },
-        { audio: "rugs_greet_return_08", text: "This season, eleven pieces have found new homes. The twelfth found its own way out. It will return, or it will not." },
+        { audio: "rugs_greet_return_05", text: "Mint condition, my friend. Never opened, never played, and never mentioned to its previous owner." },
+        { audio: "rugs_greet_return_06", text: "Every artifact carries a story. This one carries a story I have improved a little, for the enjoyment of the customer." },
+        { audio: "rugs_greet_return_07", text: "They say the clever money is in R-Lady. I am a simple dealer in antiquities. But my brother deals in R-Lady, and his house is very fine." },
+        { audio: "rugs_greet_return_08", text: "There is a curse on one of these pieces. I will not say which. It would be unfair to the others." },
         { audio: "rugs_greet_return_09", text: "The fortune teller warns you against me. She sells what has not yet happened. I sell what you can hold in two hands. Decide which is the better bargain." },
         { audio: "rugs_greet_return_10", text: "No, no — do not tell me your budget. Tell me your taste, and I will discover your budget." },
       ],
       frequent: [
         { audio: "rugs_greet_frequent_01", text: "My most valued friend returns. The piece I sold you — it has behaved itself? Good. Not all of them do." },
-        { audio: "rugs_greet_frequent_02", text: "You come often. In my trade this means one of two things, and I am far too polite to say which. Come, there is something new." },
+        { audio: "rugs_greet_frequent_02", text: "You come often. A collector, then. It begins with one card, and it ends with a larger house. Come, there is something new." },
       ],
     },
   },
@@ -598,6 +611,27 @@ export const VENDOR_SITEPAL_CONFIG = {
         { audio: "promos_greet_frequent_02", text: "Back for more merchandise? At this point you are less a customer and more a walking advertisement. I approve." },
       ],
     },
+    // What she says when her wheel stops: one for each number, one for landing on a divider, and
+    // some for when that one has been heard. The wheel gives no prize yet, so none is promised.
+    lines: [
+      { audio: "promos_wheel_10", text: "Ten. The wheel would like you to know it is not personal." },
+      { audio: "promos_wheel_20", text: "Twenty. Twice as good as ten. I did the math for you." },
+      { audio: "promos_wheel_30", text: "Thirty. Thirty what? That is between you and the wheel." },
+      { audio: "promos_wheel_40", text: "Forty. A solid number. Nobody has ever cried over forty." },
+      { audio: "promos_wheel_50", text: "Fifty. Right down the middle. The wheel refuses to take a side." },
+      { audio: "promos_wheel_60", text: "Sixty. Better than most of this field did all week." },
+      { audio: "promos_wheel_70", text: "Seventy. In school, that is a pass. Out here, that is a legend." },
+      { audio: "promos_wheel_80", text: "Eighty! That is our number. I am contractually required to gasp." },
+      { audio: "promos_wheel_90", text: "Ninety! Act normal. The wheel can tell when you are smug." },
+      { audio: "promos_wheel_100", text: "One hundred! Nobody touch anything. I want to remember this." },
+      { audio: "promos_wheel_line", text: "On the line. I have checked the rules. There are no rules. Spin again." },
+      { audio: "promos_wheel_any_01", text: "What do you win? The respect of a hologram. It does not wrinkle, and it never fades." },
+      { audio: "promos_wheel_any_02", text: "The wheel has spoken. It does not take questions." },
+      { audio: "promos_wheel_any_03", text: "Good wrist. You have done this before." },
+      { audio: "promos_wheel_any_04", text: "Spin it again if you like. It is free, and so am I." },
+      { audio: "promos_wheel_any_05", text: "That is the sound of a winner. Or a ticker. They are very similar." },
+      { audio: "promos_wheel_any_06", text: "I saw a different number in the future. I will not say which. It is better this way." },
+    ],
   },
   // The Midway chaplain: a company-town preacher — sincere, tired, a little
   // venal (the indulgence table is right there), deadpan in Our Lady's register.
@@ -686,7 +720,6 @@ export const GREETING_DELAY_MS = 1200;
 const state = {
   desiredVolume: 0,
   pending: null, // { vendorId, sceneId, text, voice }
-  lastGreetingIdx: {},
   sourceEl: null,
   lastSceneVersion: -1,
   speakNotBefore: 0,
@@ -698,7 +731,6 @@ const state = {
   // arm it), the timer for the next one, and the last index spoken per vendor.
   sermonHost: null,
   sermonTimer: null,
-  sermonIdx: {},
   // Recorded-track playback (sayAudio) is not unlocked by the stall tap on iOS
   // the way TTS is. If a track produces no talk-start in time, that line falls
   // back to TTS and the session stays on TTS (window.__vendorSitePalTracksBlocked).
@@ -744,18 +776,11 @@ function scheduleSermon() {
   state.sermonTimer = setTimeout(() => {
     state.sermonTimer = null;
     if (state.sermonHost !== vendorId || state.activeVendorId !== vendorId || state.desiredVolume <= 0 || state.talking) return;
-    const list = config.sermons;
-    // Sequential from a random start, so a return visit does not replay the
-    // same opening sermon; a line whose {token} is unknown yet is skipped.
-    let idx = state.sermonIdx[vendorId];
-    if (idx === undefined) idx = Math.floor(Math.random() * list.length) - 1;
-    let line = null;
-    for (let k = 0; k < list.length && !line; k++) {
-      idx = (idx + 1) % list.length;
-      line = resolveLine(list[idx]);
-    }
-    state.sermonIdx[vendorId] = idx;
-    if (line) speakVendorText(vendorId, line.text, line.gesture, config.sermonsUseTracks ? line.audio : null);
+    // In order, carrying on from the last visit; a line whose {token} is unknown yet is skipped.
+    const sermons = config.sermons.map(resolveLine).filter(Boolean);
+    const line = sermons.length ? nextUnheard(`${vendorId}_sermons`, sermons) : null;
+    if (line && hasOwnVoice(vendorId)) sayRecorded(vendorId, line);
+    else if (line) speakVendorText(vendorId, line.text, line.gesture, config.sermonsUseTracks ? line.audio : null);
   }, gap);
 }
 
@@ -855,27 +880,42 @@ function resolveLine(entry) {
   return missing ? null : { text: out, gesture, audio };
 }
 
-function pickGreeting(vendorId, config) {
+// Lines play in order, and nobody hears one twice until they have heard them all (Michelle,
+// 2026-12-26). The browser remembers what was heard, so a reload carries on; a line added later
+// plays next. Before this, regulars mostly heard the same two `frequent` lines.
+const heardThisPage = {};   // stands in when the browser won't store anything
+export function nextUnheard(name, lines) {
+  const key = `hm_vendor_heard_${name}`;
+  const nameOf = (line) => line.audio || line.text;
+  let heard = heardThisPage[name] || [];
+  try { heard = JSON.parse(w().localStorage.getItem(key)) || heard; } catch (e) {}
+  if (!Array.isArray(heard)) heard = [];
+  let line = lines.find((l) => !heard.includes(nameOf(l)));
+  if (!line) { heard = []; line = lines[0]; }
+  heardThisPage[name] = [...heard, nameOf(line)];
+  try { w().localStorage.setItem(key, JSON.stringify(heardThisPage[name])); } catch (e) {}
+  return line;
+}
+
+// Spreads the few `extra` lines evenly among the others.
+function spread(lines, extra) {
+  const gap = lines.length / extra.length;
+  return [...lines.map((line, i) => [i, line]), ...extra.map((line, i) => [i * gap - 0.5, line])]
+    .sort((a, b) => a[0] - b[0]).map(([, line]) => line);
+}
+
+export function pickGreeting(vendorId, config) {
   const g = config.greetings;
   if (!g) return null;
   const pools = Array.isArray(g) ? { returning: g } : g;
+  const ready = (pool) => (pool || []).map(resolveLine).filter(Boolean);
   const visits = vendorVisits(vendorId, true);
-  const tier =
-    visits <= 1 ? (pools.first?.length ? "first" : "returning")
-    : visits >= FREQUENT_VISITS && pools.frequent?.length ? "frequent"
-    : "returning";
-  // Regulars still hear the plain pool sometimes so it doesn't wear out.
-  const raw = tier === "frequent" && Math.random() < 0.4
-    ? [...pools.frequent, ...(pools.returning || [])]
-    : (pools[tier] || pools.returning || []);
-  const lines = raw.map(resolveLine).filter(Boolean);
-  if (!lines.length) return null;
-  const lastKey = `${vendorId}:${tier}`;
-  const last = state.lastGreetingIdx[lastKey];
-  let idx = Math.floor(Math.random() * lines.length);
-  if (lines.length > 1 && idx === last) idx = (idx + 1) % lines.length;
-  state.lastGreetingIdx[lastKey] = idx;
-  return lines[idx];   // { text, gesture }
+  const first = visits <= 1 ? ready(pools.first) : [];
+  if (first.length) return first[Math.floor(Math.random() * first.length)];   // heard only once, ever
+  const returning = ready(pools.returning);
+  const frequent = visits >= FREQUENT_VISITS ? ready(pools.frequent) : [];
+  const lines = frequent.length ? spread(returning, frequent) : returning;
+  return lines.length ? nextUnheard(vendorId, lines) : null;   // { text, gesture, audio }
 }
 
 // `audio` names a track in the SitePal account's Audio Manager (uploaded
@@ -992,10 +1032,33 @@ function sceneUsable(vendorId, config) {
   return false;
 }
 
+function sayRecorded(vendorId, line, delay = 0) {
+  return speakWithOwnVoice(vendorId, line, {
+    delay,
+    onTalk: (talking) => {
+      if (talking) state.gesture = line.gesture;
+      notifyVendorTalk(talking);
+    },
+  });
+}
+
 export function activateVendorSitePal(vendorId) {
   const win = w();
   const config = VENDOR_SITEPAL_CONFIG[vendorId];
-  if (!win || !config || !sceneUsable(vendorId, config)) return;
+  if (!win || !config) return;
+  stopOwnVoices();
+  if (hasOwnVoice(vendorId)) {
+    // Our own recordings (src/lib/talkingFace): SitePal is silenced and not asked for anything.
+    deactivateVendorSitePal();
+    state.activeVendorId = vendorId;
+    state.sermonHost = config.sermons?.length ? vendorId : null;
+    state.desiredVolume = 7;   // "still at the stall", for the sermon loop
+    const picked = pickGreeting(vendorId, config);
+    if (picked) sayRecorded(vendorId, picked, GREETING_DELAY_MS / 1000);
+    else warmOwnVoice(vendorId);   // this is the tap; the first line comes later (the rig crew)
+    return;
+  }
+  if (!sceneUsable(vendorId, config)) return;
   // A lazily-embedded host boots now; vh_sceneLoaded then speaks the staged
   // line once the vendor's scene is up (the pending mechanism below).
   requestVendorSitePalEmbed("activate:" + vendorId);
@@ -1038,7 +1101,32 @@ export function activateVendorSitePal(vendorId) {
 // Bring a vendor's scene up WITHOUT staging a line — the season photo wants the
 // crew's face on the workers, silent, with an expression (2026-09-30). Runs
 // inside the photo click, so the embed's gesture rules are satisfied.
+// Says one line from our own recordings. Resolves false if there is no recording to play.
+export function speakVendorLine(vendorId, line) {
+  state.activeVendorId = vendorId;
+  state.desiredVolume = 7;
+  return sayRecorded(vendorId, line);
+}
+
+// The prize wheel has stopped on `result`: a number, or "line" for a divider. She waits for
+// anything she is already saying, and says nothing if the visitor has left.
+let wheelTurn = 0;
+export function reactToWheel(result) {
+  const mine = ++wheelTurn;
+  const all = VENDOR_SITEPAL_CONFIG.promos.lines;
+  const lines = all.filter(({ audio }) => audio === `promos_wheel_${result}` || audio.startsWith("promos_wheel_any_"));
+  const say = () => {
+    if (mine !== wheelTurn || state.activeVendorId !== "promos" || state.desiredVolume <= 0 || !hasOwnVoice("promos")) return;
+    if (state.talking) setTimeout(say, 300);
+    else speakVendorLine("promos", resolveLine(nextUnheard("promos_wheel", lines)));
+  };
+  setTimeout(say, 500);
+}
+// Spinning again: whatever she was about to say no longer applies.
+export const forgetWheel = () => { wheelTurn += 1; };
+
 export function primeVendorSitePal(vendorId) {
+  if (hasOwnVoice(vendorId)) { warmOwnVoice(vendorId); return true; }
   const win = w();
   const config = VENDOR_SITEPAL_CONFIG[vendorId];
   if (!win || !config || !sceneUsable(vendorId, config)) return false;
@@ -1119,6 +1207,7 @@ if (typeof window !== "undefined") window.__crewSitePalConfig = VENDOR_SITEPAL_C
 export function deactivateVendorSitePal() {
   const win = w();
   if (!win) return;
+  stopOwnVoices();
   state.pending = null;
   state.gesture = null;
   if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }

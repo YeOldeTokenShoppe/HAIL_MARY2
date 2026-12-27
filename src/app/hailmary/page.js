@@ -21,6 +21,7 @@ import usePushAlerts from "@/hooks/usePushAlerts";
 import PimpMyPumpPanel, { getDefaultPumpConfig, THEME_PRESETS } from "@/components/PimpMyPumpPanel";
 import RigScene, { RIG_CAMERA, RIG_FOV } from "@/components/RigScene";
 import DemonArena, { WEAPONS } from "@/components/DemonArena";
+import VendorCaptions, { CaptionsButton } from "@/components/VendorCaptions";
 import VendorStage, { BoardwalkStrip, VendorCart, RideTicketPrompt, stepUpVendor, stepBackVendor, warmBoardwalk } from "@/components/VendorStage";
 import { playSfx, startSfxLoop } from "@/lib/uiSfx";
 import { panelChrome, PanelSection, PanelTitle, PANEL_ICONS } from "@/components/HailMaryPanel";
@@ -5262,8 +5263,9 @@ export default function OilPage() {
     // Each line carries a tone for the crew's reply gesture: "no" (nothing to report, head
     // shake), "yes" (news, nod), "thoughtful" (something to weigh). RigCrew falls back to reading
     // the line when a tone is missing.
-    const lines = []; const tones = [];
-    const say = (line, tone) => { lines.push(line); tones.push(tone); };
+    const lines = []; const tones = []; const kinds = [];
+    // `kind` picks what the foreman's voice says over this bubble (src/lib/crewLines.js).
+    const say = (line, tone, kind) => { lines.push(line); tones.push(tone); kinds.push(kind); };
     const n = (v) => Math.round(v || 0).toLocaleString();
     // Spoken by SitePal too, so no abbreviations the voice would drop ("26h" was read as
     // "26" — Michelle, 2026-09-29): hours and days in words.
@@ -5277,58 +5279,59 @@ export default function OilPage() {
     const r = awayRecap;
     if (loopV2) {
       const a = r?.v2away;
-      if (r) { const span = spanWords(r.awayMs); if (span) say(`You were gone ${span}.`, "thoughtful"); }
+      if (r) { const span = spanWords(r.awayMs); if (span) say(`You were gone ${span}.`, "thoughtful", "away"); }
       if (a && a.cores.length) {
         const up = a.cores.filter((c) => c.outcome !== "table");
-        if (up.length) say(`${up.length} core${up.length === 1 ? "" : "s"} came up, L${up[0].layer + 1} to L${up[up.length - 1].layer + 1}.`, "yes");
-        if (a.kept) say(`We kept ${a.kept}: ${n(a.keptOil)} BTR banked.`, "yes");
+        if (up.length) say(`${up.length} core${up.length === 1 ? "" : "s"} came up, L${up[0].layer + 1} to L${up[up.length - 1].layer + 1}.`, "yes", "cores");
+        if (a.kept) say(`We kept ${a.kept}: ${n(a.keptOil)} BTR banked.`, "yes", "kept");
         const cased = a.cores.filter((c) => c.outcome === "cased");
-        if (cased.length) say(`We cased through ${cased.length === 1 ? `L${cased[0].layer + 1}` : `${cased.length} layers`}${cased.some((c) => c.oil > 0) ? ` — ${n(cased.reduce((x, c) => x + c.oil, 0))} BTR behind steel` : ""}.`, "thoughtful");
+        if (cased.length) say(`We cased through ${cased.length === 1 ? `L${cased[0].layer + 1}` : `${cased.length} layers`}${cased.some((c) => c.oil > 0) ? ` — ${n(cased.reduce((x, c) => x + c.oil, 0))} BTR behind steel` : ""}.`, "thoughtful", "cased");
         const dry = a.cores.filter((c) => c.outcome === "dry").length, hell = a.cores.filter((c) => c.outcome === "hell").length;
         const open = a.cores.filter((c) => c.outcome === "open"), taken = a.cores.filter((c) => c.outcome === "taken");
-        if (open.length) say(`Passed ${open.length} wet — ${n(open.reduce((x, c) => x + c.oil, 0))} BTR still open next door.`, "thoughtful");
-        if (taken.length) say(`${taken.length} of our passes got taken.`, "no");
-        if (dry) say(`${dry} came up dry.`, "no");
-        if (hell) say("We hit hell. Sealed it.", "thoughtful");
+        if (open.length) say(`Passed ${open.length} wet — ${n(open.reduce((x, c) => x + c.oil, 0))} BTR still open next door.`, "thoughtful", "open");
+        if (taken.length) say(`${taken.length} of our passes got taken.`, "no", "taken");
+        if (dry) say(`${dry} came up dry.`, "no", "dry");
+        if (hell) say("We hit hell. Sealed it.", "thoughtful", "hell");
       }
-      if (a?.takenN && !(a.cores || []).some((c) => c.outcome === "taken")) say(`Neighbours took ${a.takenN} of our old pockets, ${n(a.takenOil)} BTR.`, "no");
-      if (a?.crewTakes) say(`We took ${a.crewTakes} pocket${a.crewTakes === 1 ? "" : "s"} next door on your orders.`, "yes");
+      if (a?.takenN && !(a.cores || []).some((c) => c.outcome === "taken")) say(`Neighbours took ${a.takenN} of our old pockets, ${n(a.takenOil)} BTR.`, "no", "raided");
+      if (a?.crewTakes) say(`We took ${a.crewTakes} pocket${a.crewTakes === 1 ? "" : "s"} next door on your orders.`, "yes", "visited");
       const v = awayRecapV2;
       if (v?.pending) {
         const oil = v.pending.oil || 0;
-        say(oil > 0 ? `L${v.pending.layer + 1} is on the table: ${n(oil)} BTR.` : `L${v.pending.layer + 1} is on the table. Dry.`, oil > 0 ? "yes" : "no");
-        say(`Your line says ${v.crewWould === "EXTRACT" ? "keep it" : "pass"}${v.latestMs ? ` — by ${new Date(v.latestMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.`, "thoughtful");
-      } else if (!["signed out", "no claim", "pre-season"].includes(status)) say("Nothing on the table.", "no");
+        say(oil > 0 ? `L${v.pending.layer + 1} is on the table: ${n(oil)} BTR.` : `L${v.pending.layer + 1} is on the table. Dry.`, oil > 0 ? "yes" : "no", oil > 0 ? "tableWet" : "tableDry");
+        say(`Your line says ${v.crewWould === "EXTRACT" ? "keep it" : "pass"}${v.latestMs ? ` — by ${new Date(v.latestMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}.`, "thoughtful", v.crewWould === "EXTRACT" ? "keepIt" : "passIt");
+      } else if (!["signed out", "no claim", "pre-season"].includes(status)) say("Nothing on the table.", "no", "tableClear");
       // hell warning on the newest core (pending, else the last revealed)
       const heatNow = (userDrill?.pending?.heat && userDrill.pending.heat !== "nominal") ? userDrill.pending.heat
         : (userPlotState?.heat?.[(userPlotState?.drillDay || 0) - 1] || null);
       if (heatNow === "high") {
-        say(`Hot zone right under the bit, boss. Hell, or the big one.`, "thoughtful");
-        say(userDrill?.casingArmed ? "Casing's armed. We drill through it sealed, whatever it is." : "Say the word and we case it — lose the layer, whatever it is. Or we ride it.", userDrill?.casingArmed ? "yes" : "thoughtful");
+        say(`Hot zone right under the bit, boss. Hell, or the big one.`, "thoughtful", "hot");
+        say(userDrill?.casingArmed ? "Casing's armed. We drill through it sealed, whatever it is." : "Say the word and we case it — lose the layer, whatever it is. Or we ride it.", userDrill?.casingArmed ? "yes" : "thoughtful", userDrill?.casingArmed ? "casingArmed" : "casingAsk");
       }
-      else if (heatNow === "elevated") say("Something's hot down there, boss. Could be hell. Could be the big one. Could be next door.", "thoughtful");
-      if (v) say(`${v.chargesRemaining} charge${v.chargesRemaining === 1 ? "" : "s"} left.`, v.chargesRemaining > 0 ? "yes" : "no");
-      if (r) (r.fieldEvents || []).slice(0, 1).forEach((e) => { if (e?.username && e?.type) say(`${e.username}: ${e.type}.`, "thoughtful"); });
-      if (r?.unreadCount) say(`${r.unreadCount} unread message${r.unreadCount === 1 ? "" : "s"}.`, "yes");
-      if (lines.length === 0) say(`Rig ${status}. Nothing new since your last visit.`, "no");
+      else if (heatNow === "elevated") say("Something's hot down there, boss. Could be hell. Could be the big one. Could be next door.", "thoughtful", "warm");
+      if (v) say(`${v.chargesRemaining} charge${v.chargesRemaining === 1 ? "" : "s"} left.`, v.chargesRemaining > 0 ? "yes" : "no", v.chargesRemaining > 0 ? "charges" : "noCharges");
+      if (r) (r.fieldEvents || []).slice(0, 1).forEach((e) => { if (e?.username && e?.type) say(`${e.username}: ${e.type}.`, "thoughtful", "news"); });
+      if (r?.unreadCount) say(`${r.unreadCount} unread message${r.unreadCount === 1 ? "" : "s"}.`, "yes", "mail");
+      if (lines.length === 0) say(`Rig ${status}. Nothing new since your last visit.`, "no", "quiet");
     } else {
-      say(`Rig ${status}.`, ["pumping", "ready"].includes(status) ? "yes" : ["signed out", "no claim", "pre-season", "caught up"].includes(status) ? "no" : "thoughtful");
+      say(`Rig ${status}.`, ["pumping", "ready"].includes(status) ? "yes" : ["signed out", "no claim", "pre-season", "caught up"].includes(status) ? "no" : "thoughtful",
+        ["pumping", "ready"].includes(status) ? "running" : ["breach", "incapacitated", "blockade"].includes(status) ? "trouble" : "idle");
       if (r) {
         const span = spanWords(r.awayMs);
-        if (span) say(`You were away ${span}.`, "thoughtful");
-        if (r.toDepth > r.fromDepth) say(`Drilled ${r.fromDepth} to ${r.toDepth}.`, "yes");
-        if (r.strikes?.length) say(`${r.strikes.length} strike${r.strikes.length === 1 ? "" : "s"}, +${Math.round(r.oilGained || 0)} BTR.`, "yes");
-        if (r.hellHit) say("We hit a hell pocket.", "thoughtful");
-        (r.fieldEvents || []).slice(0, 2).forEach((e) => { if (e?.username && e?.type) say(`${e.username}: ${e.type}.`, "thoughtful"); });
-        if (r.unreadCount) say(`${r.unreadCount} unread message${r.unreadCount === 1 ? "" : "s"}.`, "yes");
+        if (span) say(`You were away ${span}.`, "thoughtful", "away");
+        if (r.toDepth > r.fromDepth) say(`Drilled ${r.fromDepth} to ${r.toDepth}.`, "yes", "cores");
+        if (r.strikes?.length) say(`${r.strikes.length} strike${r.strikes.length === 1 ? "" : "s"}, +${Math.round(r.oilGained || 0)} BTR.`, "yes", "strike");
+        if (r.hellHit) say("We hit a hell pocket.", "thoughtful", "hell");
+        (r.fieldEvents || []).slice(0, 2).forEach((e) => { if (e?.username && e?.type) say(`${e.username}: ${e.type}.`, "thoughtful", "news"); });
+        if (r.unreadCount) say(`${r.unreadCount} unread message${r.unreadCount === 1 ? "" : "s"}.`, "yes", "mail");
       }
       const fillPct = Math.round((tankFill || 0) * 100);
-      say(`Tank ${fillPct}% full.`, fillPct >= 50 ? "yes" : fillPct > 0 ? "thoughtful" : "no");
-      if (lines.length === 2) { lines.splice(1, 0, "Nothing new since your last visit."); tones.splice(1, 0, "no"); }
+      say(`Tank ${fillPct}% full.`, fillPct >= 50 ? "yes" : fillPct > 0 ? "thoughtful" : "no", fillPct >= 50 ? "tankHigh" : fillPct > 0 ? "tankLow" : "tankEmpty");
+      if (lines.length === 2) { lines.splice(1, 0, "Nothing new since your last visit."); tones.splice(1, 0, "no"); kinds.splice(1, 0, "quiet"); }
     }
     // Who is asking (2026-09-11): only the claim owner at their own rig gets the boss treatment;
     // RigCrew compares ownerPlot with the plot its rig stands on and brushes off everyone else.
-    window.__hmBriefing = { lines, tones, signedIn: !!user?.id, ownerPlot: userDrill?.col != null ? `${userDrill.col}_${userDrill.row}` : null };
+    window.__hmBriefing = { lines, tones, kinds, signedIn: !!user?.id, ownerPlot: userDrill?.col != null ? `${userDrill.col}_${userDrill.row}` : null };
     return () => { delete window.__hmBriefing; };
   }, [drillStatus, hellActive, awayRecap, tankFill, user?.id, userDrill?.col, userDrill?.row, loopV2, awayRecapV2, userDrill?.pending?.heat, userDrill?.casingArmed, userPlotState?.heat, userPlotState?.drillDay]);
 
@@ -9288,6 +9291,10 @@ export default function OilPage() {
                   {boardwalkVendor === "carny" && <RideTicketPrompt vendorId="carny" active={boardwalkOpen && !ridingOut} onRide={rideTimeMachine} compact />}
                 </BoardwalkStrip>
               )}
+              {/* Raised for the salesman, whose cart panel fills the bottom. */}
+              {mobileTab === "boardwalk" && boardwalkOpen && !arenaOpen && (
+                <VendorCaptions bottom={`calc(${boardwalkVendor === "tonics" ? 200 : 24}px + env(safe-area-inset-bottom, 0px))`} />
+              )}
               {activeUserDrill?.col == null && mobileTab === "3d" && !editorOpen && !arenaOpen && (
                 <div style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 10, ...TOOLBAR_PILL, gap: 4, padding: "2px 4px", cursor: "default" }}>
                   <button
@@ -9887,6 +9894,7 @@ export default function OilPage() {
               <VendorCart vendorId="tonics" tank={userDrill?.tankOil ?? 0} owned={userDrill?.supplies} signedIn={!!user} onBuy={handleVendorBuy} />
             </div>
           )}
+          {focusedVendor && !arenaOpen && <VendorCaptions bottom={focusedVendor === "tonics" ? 220 : 72} />}
           {/* Bottom-centre, above the stall chevrons: a dialog, not a cart. */}
           {focusedVendor === "carny" && !arenaOpen && !ridingOut && (
             <div style={{ position: "fixed", left: "50%", bottom: "clamp(72px, 7vh, 110px)", transform: "translateX(-50%)", zIndex: 1001 }}>
@@ -10053,6 +10061,7 @@ export default function OilPage() {
               >
                 {stripStop.focused ? "◂ BOARDWALK" : "▴ FIELD VIEW"}
               </button>
+              {stripStop.focused && focusedVendor && <CaptionsButton style={TOOLBAR_PILL} />}
               {/* Walk the boardwalk from here: the prospector drops onto the deck
                   at this stall. Hidden during a close-up (leave it first). */}
               {walkAvailable && !stripStop.focused && (
