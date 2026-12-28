@@ -105,8 +105,8 @@ const lineCount = episode.segments.reduce((n, s) => n + s.lines.length, 0);
 const plan = linePlan(episode, new Map());
 check("one render per line", plan.length, lineCount);
 ok("every one carries a voice and words", plan.every((u) => u.voiceId && u.text));
-ok("in the episode's order",
-  plan.map((u) => u.text).join("|") === episode.segments.flatMap((s) => s.lines).map((l) => l.text).join("|"));
+ok("in the episode's order", // a voice's accent note is added in front of its words
+  plan.map((u) => u.text.replace(/^\[soft Irish accent\] /, "")).join("|") === episode.segments.flatMap((s) => s.lines).map((l) => spoken(l.text)).join("|"));
 check("nothing is pushed in front of the first line", plan[0].pauseBefore, 0);
 ok("a line inside an act follows the line gap",
   plan.filter((u, i) => i > 0 && !u.opensAct).every((u) => u.pauseBefore === LINE_GAP_SECONDS));
@@ -564,7 +564,7 @@ console.log("\nThe voices are the show's, not the record's:");
   // Michelle changed the Monk's voice, re-recorded roundtable-02, and it was
   // rendered in the OLD voice — the record stores a voiceId per line, frozen
   // when the episode was written, and nothing compared it to the cast.
-  const STALE = "fATgBRI8wg5KkDFg8vBd";
+  const STALE = "bZ2WrEjNzHgFHfLLaFKQ";
   const stale = {
     ...episode,
     segments: episode.segments.map((seg) => ({
@@ -633,6 +633,7 @@ console.log("\nThe clip files are the split's, not the recording's:");
 {
   check("RL80 is said as the name", spoken("Brought to you by RL80."), "Brought to you by Our Lady.");
   check("…with a ticker sign or a possessive", spoken("$RL80 and RL80's"), "Our Lady and Our Lady's");
+  check("GR80 is said Grady", spoken("Saint GR80's"), "Saint Grady's");
   check("the web address is left alone", spoken("rl80.com"), "rl80.com");
   const ad = {
     id: "news-t",

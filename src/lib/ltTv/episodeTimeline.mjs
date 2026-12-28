@@ -338,7 +338,7 @@ export function validateEpisode(record) {
       problems.push(`sections[${i}] does not name a clip for every character`);
     }
     const ends = sections[i + 1]?.startsAt ?? record.dialogueEnd;
-    if (ends - section.startsAt > SITEPAL_MAX_CLIP_SECONDS) {
+    if (!record.voice && ends - section.startsAt > SITEPAL_MAX_CLIP_SECONDS) {
       problems.push(
         `sections[${i}] is ${Math.round(ends - section.startsAt)}s, over SitePal's ` +
           `${SITEPAL_MAX_CLIP_SECONDS}s limit — it will not play`,
@@ -369,6 +369,27 @@ export function episodeChapters(record) {
     .filter((chapter) => Number.isFinite(lineStarts[chapter.line]))
     .map((chapter) => ({ ...chapter, at: lineStarts[chapter.line] }))
     .sort((a, b) => a.at - b.at);
+}
+
+/**
+ * What the screen behind the hosts shows, on the clock: the episode's title,
+ * then any cards of its own (`screens`, each from a line). The news shows its
+ * chapters there instead. These never move the camera.
+ */
+export function episodeScreens(record) {
+  const lineStarts = record?.lineStarts || [];
+  return [
+    { kind: "title", headline: record?.title || "", at: 0, ...(record?.titleCard || {}) },
+    ...(record?.screens || [])
+      .filter((screen) => Number.isFinite(lineStarts[screen.line]))
+      .map((screen) => ({ kind: "chapter", ...screen, at: lineStarts[screen.line] })),
+  ].sort((a, b) => a.at - b.at);
+}
+
+/** Which of them is up. The title, whenever nothing is playing. */
+export function screenIndexAt(timeline, elapsed, running) {
+  if (!running) return 0;
+  return Math.max(0, (timeline?.screens || []).findLastIndex((screen) => screen.at <= elapsed));
 }
 
 /** Shows whose cast faces the viewer except during direct exchanges. */
@@ -503,7 +524,9 @@ export function buildEpisodeTimeline(record, { reactionDurations = {} } = {}) {
   // A new story opens on a wide, the way every news show does it. Chapters
   // name a LINE, which is exactly what the shot list is walking.
   const chapterLines = new Set(chapters.map((chapter) => chapter.line));
-  const shots = buildShots(lineStarts, speakers, audienceLines, chapterLines, dialogueEnd);
+  const shots = readsToCamera
+    ? buildShots(lineStarts, speakers, audienceLines, chapterLines, dialogueEnd)
+    : buildConversationShots(lineStarts, speakers, audienceLines, chapterLines, dialogueEnd);
   // Every show opens on the pair, square to the hosts. The news opening moves
   // from the viewer's current pose into it and holds that composition until
   // the next scheduled shot after the move lands; the roundtable shows cut
@@ -511,10 +534,12 @@ export function buildEpisodeTimeline(record, { reactionDurations = {} } = {}) {
   // the camera operator joined the crew is a high shot from the side — fine
   // for a chapter break, wrong as a cold open. Asked for 2026-10-29.)
   shots[0].framing = "two";
+  showHands(shots, cues);
 
   return {
     id: record.id,
     audio: record.audio,
+    voice: record.voice ?? null, // our own recording: { audio, timing }
     sections: episodeSections(record),
     leadIn: record.leadIn ?? DEFAULT_LEAD_IN,
     lineStarts,
@@ -525,6 +550,7 @@ export function buildEpisodeTimeline(record, { reactionDurations = {} } = {}) {
     cues,
     shots,
     chapters,
+    screens: readsToCamera ? [] : episodeScreens(record),
   };
 }
 
@@ -571,6 +597,75 @@ function buildShots(lineStarts, speakers, audienceLines, chapterLines = new Set(
       midFraming === "two" || midFraming === "establish" ? null : subject ?? speaker ?? null;
     if (!midSubject && midFraming !== "two" && midFraming !== "establish") return;
     pushShot(shots, start + runs * SHOT_LONG_LINE_AT, midSubject, midFraming, false);
+  });
+  return shots;
+}
+
+// Gestures that are ABOUT something in the hand, and for how many seconds the
+// camera stays on it. The rest of the gesture plays under the normal cutting.
+const SHOW_HANDS = { checkPhone: 6.2 };
+
+/** Hold the hands shot over those gestures, then pick the shot list back up. */
+export function showHands(shots, cues) {
+  cues.forEach((cue) => {
+    const seconds = SHOW_HANDS[cue.reaction];
+    if (!seconds) return;
+    const from = cue.at;
+    const to = from + seconds;
+    const before = shots.filter((shot) => shot.at < from);
+    const during = shots.filter((shot) => shot.at >= from && shot.at < to);
+    const after = shots.filter((shot) => shot.at >= to);
+    const resume = during[during.length - 1] || before[before.length - 1];
+    const next = [...before, { at: from, subject: cue.actor, framing: "hands" }];
+    // No flash of a shot that is about to be cut away from anyway.
+    if (resume && !(after[0] && after[0].at - to < 1)) next.push({ ...resume, at: to });
+    shots.splice(0, shots.length, ...next, ...after);
+  });
+}
+
+// TWO PEOPLE ARGUING IN CHAIRS is cut differently from a newsreader. The camera
+// is never left on someone who has stopped talking: a single is only given to a
+// line long enough to deserve one, and quick back-and-forth plays in the
+// two-shot, where both faces are up. After two singles it goes back to the pair.
+const TALK_SINGLE_FROM = 3.4; // a line has to last this long to earn a single
+const TALK_MAX_SINGLES = 2;
+const TALK_LONG_LINE = 7.5; // longer than this and the picture changes partway
+const TALK_CUT_EARLY = 0.1; // the cut lands just before the voice
+
+function buildConversationShots(lineStarts, speakers, audienceLines, chapterLines, dialogueEnd) {
+  const shots = [{ at: 0, subject: null, framing: "two" }];
+  let singles = 0;
+  const cut = (at, subject, framing) => {
+    const prev = shots[shots.length - 1];
+    if (prev.subject === subject && prev.framing === framing) return;
+    shots.push({ at, subject, framing });
+  };
+  lineStarts.forEach((start, line) => {
+    const speaker = speakers[line];
+    const runs = (lineStarts[line + 1] ?? dialogueEnd) - start;
+    const at = Math.max(0, start - TALK_CUT_EARLY);
+    const opensChapter = line > 0 && chapterLines.has(line);
+    const pair = !speaker || line === 0 || opensChapter || runs < TALK_SINGLE_FROM
+      || (singles >= TALK_MAX_SINGLES && !audienceLines.has(line))
+      // Already on both of them, and only just: stay, rather than flicker.
+      || (shots[shots.length - 1].subject === null && at - shots[shots.length - 1].at < SHOT_MIN_HOLD);
+    if (pair) {
+      cut(at, null, opensChapter ? "establish" : "two");
+      singles = 0;
+      // A long line that opened on the pair goes in on whoever is saying it.
+      if (speaker && runs > TALK_LONG_LINE) {
+        cut(start + runs * (1 - SHOT_LONG_LINE_AT), speaker, audienceLines.has(line) ? "direct" : "single");
+        singles = 1;
+      }
+      return;
+    }
+    cut(at, speaker, audienceLines.has(line) ? "direct" : singles ? "close" : "single");
+    singles += 1;
+    // …and one that opened on a single comes out, to see how it is going down.
+    if (runs > TALK_LONG_LINE) {
+      cut(start + runs * SHOT_LONG_LINE_AT, null, "two");
+      singles = 0;
+    }
   });
   return shots;
 }

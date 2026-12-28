@@ -23,6 +23,7 @@
     "lt:edit": "node scripts/lt-tv-edit.mjs",
     "lt:rewrite": "node scripts/lt-tv-rewrite.mjs",
     "lt:room": "node scripts/lt-tv-room.mjs",
+    "lt:record": "node scripts/lt-tv-record.mjs",
     "lt:audio": "node scripts/lt-tv-audio.mjs",
     "lt:split": "node scripts/lt-tv-split.mjs",
     "lt:slate": "node scripts/lt-tv-slate-record.mjs",

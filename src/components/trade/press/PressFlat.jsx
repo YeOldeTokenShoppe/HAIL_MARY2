@@ -16,6 +16,7 @@ import {
 import { speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
 import { speakVirgilLine, stopVirgilLine } from "@/lib/trade/virgilVoice";
 import { seatHasPortal, speakSeatLine, warmSeatPortal } from "@/lib/trade/seatVoice";
+import { hasDeskFace, speakOnDeskFace, stopDeskFaces } from "@/lib/talkingFace/deskFace";
 import PressFigure from "./PressFigure";
 import { preloadSfx } from "@/lib/uiSfx";
 import gsap from "gsap";
@@ -452,6 +453,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
      request rather than arriving late over the chain that replaced it. */
   const speakLine = useCallback(async (voice, text, seat = null, signal = undefined) => {
     if (voice === VIRGIL.voice) { await speakVirgilLine(text, { signal }); return; }
+    if (seat && hasDeskFace(seat) && await speakOnDeskFace(seat, text, { signal })) return;
     /* A SEAT WITH A PLAYER GOES THROUGH IT — same trade the cat makes, and for
        the same reason: engine 14 is its own ElevenLabs voice AND its lip-sync
        in one call, where the fallback is that voice over a still. Keyed on the
@@ -480,6 +482,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     sayAbort.current = null;
     try { stopAdviserAudio(); } catch {}
     try { stopVirgilLine(); } catch {}
+    try { stopDeskFaces(); } catch {}
     return ++sayToken.current;
   }, []);
 

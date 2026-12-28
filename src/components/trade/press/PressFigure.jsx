@@ -7,6 +7,8 @@ import { seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL } from "@/game/terminal-traders/press/virgil";
 import { VIRGIL_PORTAL_ID } from "@/lib/trade/virgilVoice";
 import { seatPortalId } from "@/lib/trade/seatVoice";
+import { hasDeskFace } from "@/lib/talkingFace/deskFace";
+import DeskFaceTile from "./DeskFaceTile";
 import SitePalPortalTile from "./SitePalPortalTile";
 import {
   pitcherPortrait, pitcherVoice, pitcherHasStage, resolvePitcherId,
@@ -552,7 +554,9 @@ export default function PressFigure({
             Opacity keeps it painting; see [[sitepal-iframe-offscreen-throttle]],
             which has already been re-broken twice by hiding a portal some other
             way. */}
-        {VIRGIL.sitepal && (
+        {hasDeskFace(VIRGIL.id) ? (
+          <DeskFaceTile seat={VIRGIL.id} still={VIRGIL.portrait} className="pf-frame" active={isVirgil} />
+        ) : VIRGIL.sitepal && (
           <SitePalPortalTile
             id={VIRGIL_PORTAL_ID}
             sitepal={VIRGIL.sitepal}
@@ -628,6 +632,7 @@ export default function PressFigure({
               alt=""
               onError={() => setArtBroken(true)}
             />
+            {hasDeskFace(who) && <DeskFaceTile key={who} seat={who} className="pf-frame" />}
             {m && (
               /* The PLATE covers the mouth drawn into the portrait — the same
                  requirement /main's art contract puts on its sprite frames

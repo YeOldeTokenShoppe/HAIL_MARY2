@@ -120,7 +120,9 @@ export function toSlateRecord(episode) {
     // length went up as several and the set plays them in order. Carried only
     // when there is more than one: an episode that fits in a single clip has
     // no sections and reads as it always did.
-    if (Array.isArray(timing.sections) && timing.sections.length > 1) {
+    // Our own recording, when it has one: one sound file and its letter timing.
+    if (timing.voice) record.voice = timing.voice;
+    if (!timing.voice && Array.isArray(timing.sections) && timing.sections.length > 1) {
       record.sections = sectionsForRecord(episode, timing.sections);
     }
   } else {
@@ -141,6 +143,18 @@ export function toSlateRecord(episode) {
     record.graphics = chapters.length
       ? { ...episode.graphics, chapters }
       : episode.graphics;
+  }
+
+  // What the screen behind the hosts shows on a show without news graphics. Each card names its
+  // segment and how many lines into it, so it still lands right if the script changes elsewhere.
+  if (episode.titleCard) record.titleCard = episode.titleCard;
+  if (episode.screens?.length) {
+    record.screens = episode.screens.flatMap(({ segment, line = 0, ...card }) => {
+      const at = episode.segments.find((s) => s.id === segment)?.lines[line]?.n;
+      if (Number.isFinite(at)) return [{ line: at, ...card }];
+      console.warn(`  ! a screen card for "${segment}", line ${line}, has nowhere to go`);
+      return [];
+    });
   }
 
   // Where every number in this episode came from. The show reads figures out

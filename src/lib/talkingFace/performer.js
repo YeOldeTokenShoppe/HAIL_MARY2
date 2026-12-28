@@ -1,6 +1,7 @@
 // Decides what the face is doing right now. Draws nothing: renderer.js reads `pose`.
 
 import { cuesFromAlignment, estimateAlignment, mouthAt } from "./cues.mjs";
+import { playInRoom } from "./echo.js";
 
 export const EXPRESSIONS = {
   neutral: { curve: 0, brow: 0, tilt: 0, squint: 0, open: 0, wide: 0 },
@@ -8,6 +9,11 @@ export const EXPRESSIONS = {
   frown: { curve: -1, brow: 0, tilt: 0.8, squint: 0.15, open: 0, wide: -0.2 },
   surprised: { curve: 0, brow: 1, tilt: 0, squint: 0, open: 0.75, wide: -1 },
   scowl: { curve: -0.6, brow: -0.6, tilt: -1, squint: 0.3, open: 0, wide: 0 },
+  // Used on LT TV, whose scripts have more faces: see ltTv/ownShow.js.
+  grin: { curve: 1.2, brow: 0.5, tilt: 0, squint: 0.35, open: 0.35, wide: 0.9 },
+  afraid: { curve: -0.7, brow: 0.8, tilt: 0.9, squint: 0, open: 0.3, wide: 0.3 },
+  disgusted: { curve: -1, brow: -0.4, tilt: -0.5, squint: 0.45, open: 0.1, wide: 0.4 },
+  thinking: { curve: -0.25, brow: 0.45, tilt: -0.35, squint: 0.25, open: 0, wide: -0.5 },
 };
 
 const now = () => performance.now() / 1000;
@@ -15,12 +21,15 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 // `sharedAudio` returns an AudioContext to use instead of making one. Phones allow only a few.
 export function createPerformer({ sharedAudio } = {}) {
-  const pose = { open: 0, wide: 0, blink: 0, curve: 0, brow: 0, tilt: 0, rot: 0, nod: 0, breath: 0 };
-  const settings = { mouth: 1, sway: 1, hold: 0 };
+  const pose = { open: 0, wide: 0, blink: 0, curve: 0, brow: 0, tilt: 0, cock: 0, rot: 0, nod: 0, breath: 0 };
+  const settings = { mouth: 1, sway: 1, hold: 0, echo: 0, volume: 1 };
   const listeners = new Set();
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let context = null;
   let line = null; // What is being said: { mouth(), stop() }
+  let watched = null; // For sound played elsewhere: gives the mouth, or null while quiet.
+  let browsNow = null; // For the same: what the brows add, or null. See brows.mjs.
+  const brows = { brow: 0, tilt: 0, cock: 0 };
   let turn = 0; // Goes up with every say or stop, so a slow load can't start late.
   let expression = EXPRESSIONS.neutral;
   let amount = 1;
@@ -65,7 +74,8 @@ export function createPerformer({ sharedAudio } = {}) {
 
   // `source` is a URL or a File. With `alignment` the lips follow the letters; without, the loudness.
   // `delay` is how many seconds from now to start, if it has loaded by then.
-  const sayAudio = async (source, { alignment, expressions, delay = 0 } = {}) => {
+  // `echo` is how much of the lobby's echo to add: 0 is none.
+  const sayAudio = async (source, { alignment, expressions, delay = 0, echo = settings.echo } = {}) => {
     stop();
     const mine = turn;
     const due = now() + delay;
@@ -81,7 +91,11 @@ export function createPerformer({ sharedAudio } = {}) {
     if (mine !== turn) return;
     const node = audio.createBufferSource();
     node.buffer = buffer;
-    node.connect(audio.destination);
+    const voice = audio.createGain();
+    voice.gain.value = settings.volume;
+    node.connect(voice);
+    if (echo > 0) playInRoom(audio, voice, echo);
+    else voice.connect(audio.destination);
     const startsAt = audio.currentTime + 0.05;
     const heard = () => audio.currentTime - startsAt - (audio.outputLatency || 0);
     const mouth = alignment
@@ -167,8 +181,9 @@ export function createPerformer({ sharedAudio } = {}) {
     const strength = EXPRESSIONS[played] ? 1 : amount;
     for (const key in face) face[key] += (wanted[key] * strength - face[key]) * ease(9, dt);
 
-    const said = line?.mouth() ?? { open: 0, wide: face.wide, rate: 16 };
-    const open = Math.max(said.open, settings.hold, face.open * (line ? 0.4 : 1));
+    const speech = line?.mouth() ?? watched?.();
+    const said = speech ?? { open: 0, wide: face.wide, rate: 16 };
+    const open = Math.max(said.open, settings.hold, face.open * (speech ? 0.4 : 1));
     pose.open += (open - pose.open) * ease(said.rate ?? (open > pose.open ? 28 : 16), dt);
     pose.wide += (said.wide - pose.wide) * ease(18, dt);
     energy += (said.open - energy) * ease(3, dt);
@@ -185,8 +200,13 @@ export function createPerformer({ sharedAudio } = {}) {
     pose.blink = Math.max(blink, face.squint);
     pose.curve = face.curve;
     // The brow lifts a touch on loud syllables, so talking isn't only a mouth.
-    pose.brow = face.brow + (still ? 0 : energy * 0.25);
-    pose.tilt = face.tilt;
+    // An expression the script asked for comes first, so the brows add less to it.
+    const extra = still ? null : browsNow?.();
+    const room = 1 - 0.7 * Math.min(1, Math.max(Math.abs(face.brow), Math.abs(face.tilt), Math.abs(face.curve)));
+    for (const key in brows) brows[key] += ((extra?.[key] ?? 0) * room - brows[key]) * ease(extra?.rate ?? 8, dt);
+    pose.brow = face.brow + brows.brow + (still ? 0 : energy * 0.25);
+    pose.tilt = face.tilt + brows.tilt;
+    pose.cock = brows.cock;
     pose.openDrawn = Math.min(1.2, pose.open * settings.mouth);
 
     const sway = still ? 0 : settings.sway;
@@ -198,6 +218,8 @@ export function createPerformer({ sharedAudio } = {}) {
 
   return {
     pose, settings, update, unlock, stop, sayAudio, sayBrowserVoice, setExpression,
+    // Moves the mouth for sound this performer isn't playing. `mouth()` is asked every frame.
+    watch(mouth, moveBrows = null) { watched = mouth; browsNow = moveBrows; },
     get speaking() { return Boolean(line); },
     // Seconds into the recording being heard, or null.
     get time() { return line?.time?.() ?? null; },

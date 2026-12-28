@@ -26,6 +26,7 @@
 // api/counsel-voice's VOICES map, and verify-press-run asserts it.
 
 import { DESK } from "@/game/terminal-traders/press/desk";
+import { hasDeskFace } from "@/lib/talkingFace/deskFace";
 import { portalWindow, speakAdviserLine, speakInPortal, toSpeech, waitForPortal } from "@/lib/counselSpeech";
 
 /** DOM id of the wrapper hosting a seat's portal. One live at a time — see the
@@ -37,7 +38,7 @@ export function seatPortalId(seat) {
 /** Does this seat have a player configured at all? Eugene never will: his mouth
  *  is drawn and measured, which is better than a 2D player, not worse. */
 export function seatHasPortal(seat) {
-  return !!DESK[seat]?.sitepal;
+  return !!DESK[seat]?.sitepal && !hasDeskFace(seat); // our own face replaces the player
 }
 
 /** Is this seat's player up and able to take a line RIGHT NOW? */
@@ -148,7 +149,7 @@ function projectionSceneId(seat) {
 
 /** Can this seat's face be driven by the room's shared SitePal host? */
 export function seatHasHostFace(seat) {
-  return !!projectionSceneId(seat);
+  return !!projectionSceneId(seat) && !hasDeskFace(seat);
 }
 
 /**
@@ -486,7 +487,7 @@ export async function speakSeatOnTempleHost(seat, text) {
  * warmSeatPortal plays on the flat surface, against a different mechanism.
  */
 export function warmSeatHostFace(seat) {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || hasDeskFace(seat)) return false;
   const sceneId = projectionSceneId(seat);
   if (!sceneId) return false;
   if (window.__sitePalCurrentSceneId === sceneId) return true;

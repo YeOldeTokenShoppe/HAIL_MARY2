@@ -98,7 +98,7 @@ Edit `elevenlabs-dialogue-test/dialogue.json`. Each item is one spoken turn:
 Current voices:
 
 - Connor: `IcFWazAaBzXNwLWpySgF`
-- Saint GR80: `bZ2WrEjNzHgFHfLLaFKQ`
+- Saint GR80: `rilaNxFRrFFjS6Fasb0h` (since December 27, 2026)
 
 Keep the total request under roughly 2,000 characters for reliable Text to
 Dialogue generation. For longer episodes, generate contiguous sections and
@@ -363,7 +363,7 @@ their full authored lengths are in `REACTION_DURATIONS`. The cue names are:
 - Both: `headnod`, `headnodSubtle`, `headshakeDisappointment`, `lookAround`,
   `shrug`
 - Monk only: `headshake`, `prayCrosschest`
-- Connor only: `mockCrying`
+- Connor only: `mockCrying`, `checkPhone` (takes his phone out, reads it, puts it away; 8.75s)
 
 Use `headnodSubtle` for ordinary agreement. Reserve `headnod` for an emphatic
 beat.
@@ -437,3 +437,16 @@ the browser does not retain the previous animation library.
 - [ ] `node scripts/lt-tv-check.mjs` passes.
 - [ ] Full first and second playback pass cleanly.
 - [ ] Switching episodes and back works without a reload.
+
+## The screen in the frame
+
+Every Markets & Morality episode puts its title in the frame, before it plays, as it opens and after it
+ends. Nothing needs writing for that. An episode can add more in `content/lt-tv/episodes/<id>.json`,
+then `npm run lt:slate -- <id>`; no re-recording:
+
+- `titleCard`: `{ "emblem": "phone", "caller": "Brother" }` puts a ringing phone under the title.
+- `screens`: a list of cards. Each has a `segment` and a `line` counted from the start of it, then
+  `kicker`, `headline`, and either `figure` with a `label`, or up to three short `lines`.
+  `{ "kind": "text", "from", "message" }` is a text message. Use only what the script says.
+
+The palms cover the bottom of the frame, so keep cards short. Cards never change the camera.

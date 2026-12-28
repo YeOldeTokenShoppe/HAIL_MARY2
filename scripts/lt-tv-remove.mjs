@@ -97,6 +97,7 @@ export function partsOf(id) {
       { path: join(STAGING_DIR, `${id}.json`), what: "the working record" },
       { path: join(STAGING_DIR, `${id}.txt`), what: "the screenplay" },
       { path: join(AUDIO_DIR, id), what: "the recorded audio" },
+      { path: join("public/voice/lt-tv", id), what: "the sound file and timing the set plays" },
       { path: join(PLANS_DIR, `${id}.json`), what: "the pitch" },
       { path: join(PLANS_DIR, `${id}.txt`), what: "the pitch, as an outline" },
       { path: join(ROOMS_DIR, `${id}.json`), what: "the writers'-room conversation" },

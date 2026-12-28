@@ -338,13 +338,162 @@ function drawFigure(ctx, card, y) {
   ctx.restore();
 }
 
+function drawGround(ctx) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, INK.bgTop);
+  bg.addColorStop(1, INK.bgBottom);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+}
+
+// Draws with a neon glow in one ink.
+function lit(ctx, ink, blur, draw) {
+  ctx.save();
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.shadowColor = ink;
+  ctx.shadowBlur = blur;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  draw();
+  ctx.restore();
+}
+
+// Markets & Morality's mark: Connor's horns and Saint GR80's halo.
+function drawHornsAndHalo(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 100, size / 100);
+  lit(ctx, "#8cff5a", 14, () => {
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.ellipse(0, -52, 40, 12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  lit(ctx, "#ff3b46", 12, () => {
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 40, 42);
+      ctx.quadraticCurveTo(side * 82, 14, side * 66, -40);
+      ctx.quadraticCurveTo(side * 58, -4, side * 14, 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+
+// A phone, upright at the middle of (x, y). `inside` draws its screen, in a 200 x 300 space.
+function drawPhone(ctx, x, y, lean, inside) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(lean);
+  lit(ctx, INK.title, 14, () => {
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(-100, -150, 200, 300, 28);
+    ctx.stroke();
+  });
+  ctx.fillStyle = "#0d1230";
+  ctx.beginPath();
+  ctx.roundRect(-92, -142, 184, 284, 22);
+  ctx.fill();
+  ctx.fillStyle = INK.title;
+  ctx.fillRect(-20, -130, 40, 5);
+  inside();
+  ctx.restore();
+}
+
+// The name of the episode, up while it opens and whenever nothing is playing. Every episode of a
+// show without news graphics gets one. `emblem` is a small picture under the title.
+function drawEpisodeTitle(ctx, card) {
+  drawGround(ctx);
+  drawHornsAndHalo(ctx, W / 2, 108, 74);
+  ctx.save();
+  const show = fitTitle(ctx, String(card.show || "").toUpperCase(), W - 120, 1, 28);
+  ctx.fillStyle = INK.channel;
+  ctx.shadowColor = INK.channelGlow;
+  ctx.shadowBlur = 12;
+  ctx.fillText(show.lines.join(" "), W / 2, 190);
+  ctx.restore();
+  ctx.fillStyle = INK.rule;
+  ctx.fillRect(W / 2 - 70, 218, 140, 3);
+
+  const pictured = card.emblem === "phone";
+  const { size, lines } = fitTitle(ctx, String(card.headline).toUpperCase(), W - 130, 3, pictured ? 46 : 66);
+  const lineHeight = size * 1.14;
+  const middle = pictured ? 322 : 400;
+  lit(ctx, INK.title, 12, () => lines.forEach((line, i) =>
+    ctx.fillText(line, W / 2, middle + (i - (lines.length - 1) / 2) * lineHeight)));
+
+  if (pictured) {
+    drawPhone(ctx, W / 2, 600, -0.1, () => {
+      lit(ctx, INK.body, 0, () => {
+        ctx.font = '700 25px Orbitron, "Arial Black", sans-serif';
+        ctx.fillText(String(card.caller || "").toUpperCase(), 0, -72);
+        ctx.font = "500 17px Orbitron, sans-serif";
+        ctx.fillText("calling", 0, -40);
+      });
+      for (const [side, ink] of [[-1, "#ff4a55"], [1, INK.latest]]) {
+        lit(ctx, ink, 10, () => { ctx.beginPath(); ctx.arc(side * 42, 74, 25, 0, Math.PI * 2); ctx.fill(); });
+      }
+    });
+    lit(ctx, INK.format, 12, () => {
+      ctx.lineWidth = 7;
+      for (const side of [-1, 1]) {
+        for (const r of [150, 180]) {
+          ctx.beginPath();
+          ctx.arc(W / 2, 600, r, side < 0 ? Math.PI - 0.42 : -0.42, side < 0 ? Math.PI + 0.42 : 0.42);
+          ctx.stroke();
+        }
+      }
+    });
+  }
+  finishCard(ctx, [], H);
+}
+
+// A text message arriving: who it is from, and what it says.
+function drawTextMessage(ctx, card) {
+  drawGround(ctx);
+  lit(ctx, INK.format, 12, () => {
+    ctx.font = '700 26px Orbitron, "Arial Black", sans-serif';
+    ctx.fillText(String(card.kicker || "New message").toUpperCase(), W / 2, 104);
+  });
+  ctx.save();
+  ctx.translate(W / 2, 430);
+  ctx.scale(1.75, 1.75);
+  drawPhone(ctx, 0, 0, 0, () => {
+    lit(ctx, INK.body, 0, () => {
+      ctx.font = '700 17px Orbitron, "Arial Black", sans-serif';
+      ctx.fillText(String(card.from || "").toUpperCase(), 0, -102);
+    });
+    ctx.font = "600 21px Orbitron, sans-serif";
+    const lines = wrap(ctx, String(card.message || ""), 128);
+    const tall = lines.length * 28 + 26;
+    lit(ctx, INK.latest, 8, () => {
+      ctx.beginPath();
+      ctx.roundRect(-80, -72, 160, tall, [18, 18, 18, 4]);
+      ctx.fill();
+    });
+    ctx.fillStyle = "#06180f";
+    ctx.textAlign = "left";
+    lines.forEach((line, i) => ctx.fillText(line, -66, -72 + 27 + i * 28));
+  });
+  ctx.restore();
+  finishCard(ctx, [], H);
+}
+
 /**
- * One deck, two kinds of card: the lineup's shows and an episode's chapters.
+ * One deck: the lineup's shows, an episode's title, its chapters, and a text message.
  * Exported as the single way to draw one, so a preview draws exactly what the
  * screen does rather than a second copy of the layout that drifts from it.
  */
 export function drawScreenCard(ctx, card) {
   if (card?.kind === "chapter") drawChapterCard(ctx, card);
+  else if (card?.kind === "title") drawEpisodeTitle(ctx, card);
+  else if (card?.kind === "text") drawTextMessage(ctx, card);
   else drawCard(ctx, card);
 }
 

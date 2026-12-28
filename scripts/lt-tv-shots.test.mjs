@@ -91,11 +91,22 @@ ok("but doesn't live there — the show is still mostly singles", pairShare < 0.
 const directShot = t.shots.find((s) => s.framing === "direct");
 ok("a to-room line cuts to a direct single", Boolean(directShot));
 
-// A long speech held in close-up pulls out to the PAIR partway through, so the
-// second half of it is the other host's reaction rather than more of the same
-// face. Line 12 is the 20-second one, cut into at 55% of its length.
-const longLine = t.shots.find((s) => Math.abs(s.at - (72 + 20 * 0.55)) < 0.01);
-ok("a long close-up pulls out to the pair partway through", longLine?.framing === "two");
+// A long speech changes picture partway through: out to the PAIR if it opened
+// on the speaker, in on the speaker if it opened on the pair. Line 12 is the
+// 20-second one.
+const during = t.shots.filter((s) => s.at > 72 && s.at < 91);
+ok("a long line changes picture partway through", during.length === 1);
+
+// Two people talking: nobody is held on camera while the other one speaks.
+const quick = buildEpisodeTimeline({
+  ...RECORD, audienceLines: [], graphics: undefined,
+  lineStarts: [0, 6, 7.5, 9, 14, 15.2, 16.4, 21, 26, 31, 32, 33, 38, 43], dialogueEnd: 48,
+});
+const held = quick.lineStarts.filter((start, line) => {
+  const shot = quick.shots.findLast((s) => s.at <= start + 0.5);
+  return shot.subject && shot.subject !== quick.speakers[line];
+});
+check("no single is on someone who isn't talking", held.length, 0);
 
 // A chapter start is an editorial cut — it goes wide whoever is talking.
 const chapterShot = t.shots.find((s) => Math.abs(s.at - (30 + 0.3)) < 0.01);

@@ -127,14 +127,17 @@ export const SHOT_FRAMING = {
     // on one of the two singles, that is why.
     single: { headShare: 0.43, fov: 24, azimuth: 35, height: 0.1, lookLift: 0.06 },
     close: { headShare: 0.28, fov: 26, azimuth: 11, height: 0.07, lookLift: -0.02 },
+    // Head to lap, for something held in the hand. Every other single stops at
+    // the chest, so Connor's phone was out of the picture the whole time.
+    hands: { headShare: 0.25, fov: 30, azimuth: 14, height: 0.05, lookLift: -0.23 },
   },
 };
 
-export const SHOT_NAMES = ["establish", "two", "direct", "single", "close"];
+export const SHOT_NAMES = ["establish", "two", "direct", "single", "close", "hands"];
 
 /** Does this shot frame one character, or the pair? */
 export function isSingleShot(framing) {
-  return framing === "single" || framing === "close" || framing === "direct";
+  return framing === "single" || framing === "close" || framing === "direct" || framing === "hands";
 }
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

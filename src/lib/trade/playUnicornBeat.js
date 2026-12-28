@@ -20,6 +20,8 @@
 //   playAnim(name)     crossfade the unicorn mixer to a body gesture
 //   audioCtx           optional shared AudioContext (reuse the page's single ctx)
 
+import { lobbyRoom } from '@/lib/talkingFace/echo';
+import { savedVoice } from '@/lib/talkingFace/recordings';
 import { speechify } from './speechify';
 import { setUnicornMouth } from './unicornMouth';
 
@@ -45,23 +47,6 @@ function getCtx(injected) {
   if (!Ctx) return null;
   window.__faCtx = window.__faCtx || new Ctx();
   return window.__faCtx;
-}
-
-// Synthesize a decaying-noise impulse response so we get reverb with no asset.
-let _ir = null;
-function getReverbIR(ctx) {
-  if (_ir && _ir.sampleRate === ctx.sampleRate) return _ir;
-  const seconds = 2.6;
-  const len = Math.floor(ctx.sampleRate * seconds);
-  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-    }
-  }
-  _ir = ir;
-  return ir;
 }
 
 const wordCount = (s) => (s ? s.trim().split(/\s+/).length : 0);
@@ -112,16 +97,18 @@ export async function playUnicornBeat(beat, hooks = {}) {
   let audioBuf = null;
   if (ctx && spoken) {
     try {
-      const res = await fetch('/api/trade/unicorn-voice', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: spoken }),
-      });
-      console.log('[playUnicornBeat] voice route status', res.status);
-      if (res.ok) {
-        const bytes = await res.arrayBuffer();
-        audioBuf = await ctx.decodeAudioData(bytes);
+      // His written lines are saved (tradeLines.js); only a new one costs an ElevenLabs call.
+      let bytes = await savedVoice('eugene', spoken);
+      if (!bytes) {
+        const res = await fetch('/api/trade/unicorn-voice', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text: spoken }),
+        });
+        console.log('[playUnicornBeat] voice route status', res.status);
+        if (res.ok) bytes = await res.arrayBuffer();
       }
+      if (bytes) audioBuf = await ctx.decodeAudioData(bytes);
     } catch (err) {
       console.warn('[playUnicornBeat] tts failed, caption-only:', err?.message || err);
     }
@@ -162,7 +149,7 @@ export async function playUnicornBeat(beat, hooks = {}) {
   const dry = ctx.createGain(); dry.gain.value = 0.85;
   const wet = ctx.createGain(); wet.gain.value = 0.45;
   const convolver = ctx.createConvolver();
-  convolver.buffer = getReverbIR(ctx);
+  convolver.buffer = lobbyRoom(ctx);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 256;
 

@@ -16,6 +16,8 @@ import { preloadSfx } from "@/lib/uiSfx";
 import { speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
 import { speakVirgilLine, stopVirgilLine, faceVirgilFront, virgilWatchPitcher, lineSeconds, VIRGIL_PORTAL_ID } from "@/lib/trade/virgilVoice";
 import { seatHasHostFace, speakSeatOnTempleHost, warmSeatHostFace } from "@/lib/trade/seatVoice";
+import { hasDeskFace, speakOnDeskFace, stopDeskFaces } from "@/lib/talkingFace/deskFace";
+import DeskFaceTile from "./DeskFaceTile";
 import SitePalPortalTile from "./SitePalPortalTile";
 import { playUnicornBeat, stopUnicornBeat } from "@/lib/trade/playUnicornBeat";
 import { setPitchBotPressure, getPitchBotVoice } from "@/lib/trade/pitchBotScene";
@@ -508,6 +510,7 @@ export default function PressSession({
     try { stopAdviserAudio(); } catch {}
     try { stopVirgilLine(); } catch {}
     try { stopUnicornBeat(); } catch {}
+    try { stopDeskFaces(); } catch {}
     return ++sayToken.current;
   }, []);
 
@@ -696,6 +699,7 @@ export default function PressSession({
       await speakVirgilLine(text, { signal });
       return;
     }
+    if (seat && hasDeskFace(seat) && await speakOnDeskFace(seat, text, { signal })) return;
     /* A SEAT WITH A FACE IN THIS ROOM SPEAKS THROUGH IT. Engine 14 is that
      * seat's ElevenLabs voice AND its lip-sync in one call, so this buys the
      * mouth without changing how she sounds — DESK[seat].sitepal.voice.voice is
@@ -1879,7 +1883,10 @@ export default function PressSession({
                     seen for the whole sitting. Passing speakingVirgil here is
                     what dropped the wrap to opacity 0.01 between lines, i.e. the
                     disappearing act itself. */}
-                <SitePalPortalTile
+                {hasDeskFace(VIRGIL.id) ? (
+                  <DeskFaceTile seat={VIRGIL.id} still={VIRGIL.portrait} className="ps-virgil-face"
+                                style={{ transform: `scale(${opened ? 1.2 : 1.35})` }} />
+                ) : <SitePalPortalTile
                   id={VIRGIL_PORTAL_ID}
                   sitepal={VIRGIL.sitepal}
                   still={VIRGIL.portrait}
@@ -1895,7 +1902,7 @@ export default function PressSession({
                      before every line — see faceVirgilFront for why once is
                      not enough. */
                   onReady={(ok) => { if (ok) faceVirgilFront(); }}
-                />
+                />}
               </span>
               {opened && claim ? (
                 <VirgilRead claim={claim} virgil={virgil} spent={run.advisersSpent} reveal={virgilAt}
@@ -2365,6 +2372,8 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 }
 /* The feed lights with the panel — the frame around his face is the part the eye
    goes to, and leaving it dim while the box glowed read as a lit empty box. */
+.ps-virgil-face { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  transform-origin:48% 36%; pointer-events:none; }
 .ps-virgil.on .ps-virgil-feed { border-color:rgba(191,238,222,0.8);
   box-shadow:0 0 12px rgba(191,238,222,0.28); }
 /* SQUARE, AND THE TILE FITS ITSELF TO IT. SitePalPortalTile measures this box and

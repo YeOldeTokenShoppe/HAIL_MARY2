@@ -7,16 +7,27 @@ import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
 import { layFlat } from "@/lib/talkingFace/layFlat";
+import { lightEyes } from "@/lib/talkingFace/litEyes";
 import { withCuts } from "@/lib/vendorClips";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 const DISTANCE = 0.72;
 
-// `from` is the side the camera looks from: most vendors face -x.
-function Head({ model, clips, cuts, from = [-1, 0, 0], without = [], faceCanvas, mesh, tint, mustache, talking }) {
+// In a model shared by several characters, the loader numbers the bones with the same name.
+function numberedHead(root) {
+  let head;
+  root.traverse((part) => { if (part.isBone && /^head_\d+$/i.test(part.name)) head ??= part; });
+  return head;
+}
+
+// `from` is the side the camera looks from: most vendors face -x. `only`: his part of a shared model.
+function Head({ model, only, clips, cuts, from = [-1, 0, 0], without = [], faceCanvas, mesh, tint, mustache, talking }) {
   const { scene, animations: exported } = useGLTF(model, "/draco/");
   const animations = useMemo(() => withCuts(exported, cuts), [exported, cuts]);
-  const root = useMemo(() => clone(scene), [scene]);
+  const root = useMemo(() => {
+    const all = clone(scene);
+    return only ? all.getObjectByName(only) : all;
+  }, [scene, only]);
   const { actions } = useAnimations(animations, root);
   const controls = useRef(null);
   const place = useRef({ at: new THREE.Vector3(), started: false });
@@ -31,12 +42,13 @@ function Head({ model, clips, cuts, from = [-1, 0, 0], without = [], faceCanvas,
     face: root.getObjectByName(mesh.face),
     hides: mesh.hides.map((name) => root.getObjectByName(name)).filter(Boolean), // a re-export may merge some
     mustache: mesh.mustache && root.getObjectByName(mesh.mustache),
-    head: root.getObjectByName("Head") ?? root.getObjectByName("head"),
+    head: root.getObjectByName("Head") ?? root.getObjectByName("head") ?? numberedHead(root),
   }), [root, mesh]);
 
   useEffect(() => {
     const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9, side: THREE.DoubleSide });
     material.color.setRGB(...tint);
+    if (mesh.litEyes) lightEyes(material);
     if (mesh.flat) layFlat(parts.face, mesh);
     parts.face.material = material;
     parts.face.visible = true;

@@ -32,6 +32,7 @@ import { join } from "node:path";
 
 export const STAGING_DIR = "content/lt-tv/episodes";
 export const AUDIO_DIR = "content/lt-tv/audio";
+export const VOICE_DIR = "public/voice/lt-tv";
 export const PLANS_DIR = "content/lt-tv/plans";
 
 /** An id is `<show>-<NN>`; anything else would not name a file the tools look for. */
@@ -89,6 +90,13 @@ export async function planRename(fromId, toId, { root = process.cwd() } = {}) {
     moves.push({ from: `${STAGING_DIR}/${fromId}.txt`, to: `${STAGING_DIR}/${toId}.txt`, what: "the screenplay" });
   if (existsSync(at(AUDIO_DIR, fromId)))
     moves.push({ from: `${AUDIO_DIR}/${fromId}`, to: `${AUDIO_DIR}/${toId}`, what: "the recorded audio" });
+  if (existsSync(at(VOICE_DIR, fromId))) {
+    if (existsSync(at(VOICE_DIR, toId))) {
+      problems.push(`${toId} already has a published recording at ${VOICE_DIR}/${toId} — move or delete it first.`);
+      return { moves: [], fields: {}, problems };
+    }
+    moves.push({ from: `${VOICE_DIR}/${fromId}`, to: `${VOICE_DIR}/${toId}`, what: "the recording the set plays" });
+  }
   // Nothing reads a plan — it is what `--plan-only` leaves behind to look at.
   // It moves anyway, so the staging area has no file named for an episode
   // that is not there any more.
@@ -119,8 +127,18 @@ export async function applyRename(plan, { root = process.cwd() } = {}) {
 
   const recordPath = join(root, plan.moves[0].to);
   const record = JSON.parse(await readFile(recordPath, "utf8"));
+  const oldVoice = `/${record.show}-${record.number}/`;
   for (const [key, value] of Object.entries(plan.fields)) record[key] = value;
+  // Where the set finds the recording, which has just moved.
+  for (const [key, url] of Object.entries(record.timing?.voice || {})) {
+    record.timing.voice[key] = url.replace(oldVoice, `/${plan.fields.id}/`);
+  }
   await writeFile(recordPath, JSON.stringify(record, null, 2) + "\n");
+
+  // The screenplay names its own episode, at the top and in its commands.
+  const script = recordPath.replace(/\.json$/, ".txt");
+  const text = await readFile(script, "utf8").catch(() => null);
+  if (text) await writeFile(script, text.replaceAll(oldVoice.slice(1, -1), plan.fields.id));
   return recordPath;
 }
 

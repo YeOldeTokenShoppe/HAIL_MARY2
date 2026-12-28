@@ -93,6 +93,11 @@ export const CHARACTERS = {
     // same actions under the current name.
     headBone: "mixamorig:Head",
     base: "connor_sit_pose2",
+    // How long that idle really is. His clips were made at 24 frames a second,
+    // and an export from a scene set to 30 comes out with every one of them a
+    // quarter too fast. The scene measures the idle against this and puts the
+    // whole file back to speed (`atAuthoredSpeed` in clipShaping.mjs).
+    baseDuration: 4.33,
     reactions: {
       headnod: { clip: "connor_headnod_pose2", duration: 4.33 },
       headnodSubtle: { clip: "connor_headnod_subtle_pose2", duration: 4.33 },
@@ -100,6 +105,7 @@ export const CHARACTERS = {
       lookAround: { clip: "connor_look_around_pose2", duration: 7.6 },
       shrug: { clip: "connor_shrug_pose2", duration: 4.33 },
       mockCrying: { clip: "connor_mockcrying_pose2", duration: 4.83 },
+      checkPhone: { clip: "connor_check_phone_pose2", duration: 8.75 },
     },
     // The news set's RESTING STATE once the show has finished, in place of the
     // seated idle: Connor turns away from the camera and sits out the
@@ -109,6 +115,14 @@ export const CHARACTERS = {
     // there is no snap at the join. Optional: a file without it still plays
     // every episode and simply holds the idle instead.
     outro: "connor_news_intermission_head_turn",
+    shapes: {
+      connor_news_intermission_head_turn: { fps: 24, closeLoopFrames: 12 },
+    },
+    // THE PHONE is in his file, on his right hand, and is only seen while he
+    // has it out. Seconds into the checkPhone clip: `seen` runs from his hand
+    // in his pocket to his hand back in it, and through `reading` nothing else
+    // turns his head, so he looks at the phone and not at whoever is talking.
+    handProp: { node: "SmartPhone", reaction: "checkPhone", seen: [1.0, 7.85], reading: [0.4, 5.5] },
     faces: { face1: "FaceDemon1", face2: "FaceDemon2", hide: ["Demon_Brows"] },
     // HE WAS EXPORTED AT THE NEWS DESK, so his own file no longer carries the
     // lounge seat — it is 55cm from where he belongs on the roundtable set.
@@ -147,8 +161,12 @@ export const CHARACTERS = {
       headshakeDisappointment: { clip: "monk_headshake_disappointment_pose2", duration: 4.33 },
       lookAround: { clip: "monk_look_around_pose2", duration: 7.6 },
       shrug: { clip: "monk_shrug_pose2", duration: 4.33 },
-      prayCrosschest: { clip: "monk_pray_crosschest_pose2", duration: 3.87 },
+      prayCrosschest: { clip: "monk_pray_crosschest_pose2", duration: 4.8 },
     },
+    // Played instead of the clip on the left once his file carries it. This one
+    // rests his left hand on his leg while the right makes the cross; in the
+    // first it hung in the air.
+    replacedBy: { monk_pray_crosschest_pose2: "monk_sign_of_cross_pose2" },
     faces: { face1: "Face1", face2: "Face2", hide: ["Brows"] },
     // His export DOES sit at the lounge seat, to five decimal places. Pinned
     // anyway, for the same reason as Connor's: the code should not depend on
@@ -549,7 +567,7 @@ export function optionalClips(character) {
  * invisible — the character just goes on doing what the old file said, which
  * reads as the fix not working.
  */
-export const MODEL_VERSION = "split-8-on-air";
+export const MODEL_VERSION = "split-9-phone";
 export function modelUrl(file) {
   return `${String(file).replace(/^public/, "")}?v=${MODEL_VERSION}`;
 }

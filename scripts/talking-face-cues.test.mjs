@@ -30,9 +30,13 @@ test("every acting cue names real words, in order, and a real expression", async
   const { CHARACTERS } = await import("../src/lib/talkingFace/vendorFace.js");
   const { EXPRESSIONS } = await import("../src/lib/talkingFace/performer.js");
   const source = await readFile(new URL("../src/lib/vendorSitePal.js", import.meta.url), "utf8");
-  const crew = Object.values((await import("../src/lib/crewLines.js")).CREW_LINES).flat();
+  const { TRADE_SPEAKERS } = await import("../src/lib/tradeLines.js");
+  const written = [
+    ...Object.values((await import("../src/lib/crewLines.js")).CREW_LINES).flat(),
+    ...Object.values(TRADE_SPEAKERS).flatMap(({ lines, greetings }) => [...lines, ...greetings.lobby]),
+  ];
   for (const [name, cues] of Object.values(CHARACTERS).flatMap(({ acting }) => Object.entries(acting))) {
-    const text = source.match(new RegExp(`audio: "${name}", text: "([^"]+)"`))?.[1] ?? crew.find(({ audio }) => audio === name)?.text;
+    const text = source.match(new RegExp(`audio: "${name}", text: "([^"]+)"`))?.[1] ?? written.find(({ audio }) => audio === name)?.text;
     assert.ok(text, `${name} is a greeting`);
     let last = -1;
     for (const [words, expression] of cues) {

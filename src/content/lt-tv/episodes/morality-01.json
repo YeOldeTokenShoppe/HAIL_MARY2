@@ -2,9 +2,9 @@
   "id": "morality-01",
   "showId": "morality",
   "number": "01",
-  "title": "The Wealth Effect",
-  "summary": "Paper gains, real confidence, and the stories a rising chart tells.",
-  "airDate": "2026-09-20",
+  "title": "Your Brother Called",
+  "summary": "He needs to borrow money. Connor says lend it, and never let him pay you back. Saint GR80 checks the record.",
+  "airDate": "2026-12-28",
   "leadIn": 2.5,
   "speakers": [
     "Connor",
@@ -12,6 +12,35 @@
     "Connor",
     "Monk",
     "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
     "Connor",
     "Monk",
     "Connor",
@@ -42,6 +71,7 @@
     "Monk",
     "Connor",
     "Monk",
+    "Connor",
     "Monk",
     "Connor",
     "Monk",
@@ -50,193 +80,408 @@
   ],
   "audienceLines": [
     0,
-    38,
-    39
+    1,
+    2,
+    7,
+    59,
+    60,
+    62,
+    69
   ],
   "cues": [
     {
-      "line": 2,
-      "offset": 3.2,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "Not one share. So do you quit the job on Tuesday, say yes t…"
-    },
-    {
       "line": 4,
-      "offset": 0.8,
+      "offset": 0.4,
       "actor": "Connor",
-      "reaction": "shrug",
-      "duration": 4.33,
-      "note": "Terrific. Six minutes on who is standing inside a promise.…"
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "Twice. Best money I ever spent."
     },
     {
-      "line": 7,
-      "offset": 4,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "It is a tax word, not a fact about the universe. The world…"
-    },
-    {
-      "line": 11,
-      "offset": 5.5,
+      "line": 10,
+      "offset": 5,
       "actor": "Connor",
-      "reaction": "headnod",
-      "duration": 4.33,
-      "note": "Mostly the same guy. He funds it, he eats it if he is wrong…"
+      "reaction": "smile",
+      "duration": 3,
+      "note": "That's exactly how a loan works. A man who's paid you back…"
     },
     {
       "line": 16,
-      "offset": 2,
-      "actor": "Connor",
+      "offset": 3,
+      "actor": "Monk",
       "reaction": "headshakeDisappointment",
       "duration": 4.33,
-      "note": "I want you to notice the asymmetry. You spend the mood. Oth…"
+      "note": "It's better than generosity! You do a man a favor, he forge…"
     },
     {
-      "line": 19,
-      "offset": 4.5,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "That is a good line. It is also a rule that would have buil…"
-    },
-    {
-      "line": 22,
+      "line": 18,
       "offset": 5,
-      "actor": "Monk",
-      "reaction": "prayCrosschest",
-      "duration": 3.87,
-      "note": "My rule does tell her that. And the bill for my patience is…"
-    },
-    {
-      "line": 27,
-      "offset": 3,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "I will say this once and then we move on.  I do not like th…"
-    },
-    {
-      "line": 32,
-      "offset": 3,
       "actor": "Connor",
-      "reaction": "headnod",
-      "duration": 4.33,
-      "note": "And that is false. Caution is a position. It takes losses l…"
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "Oh, dinners are the best part. The bill comes. I pick it up…"
     },
     {
-      "line": 36,
-      "offset": 3.5,
+      "line": 21,
+      "offset": 4,
+      "actor": "Connor",
+      "reaction": "thinking",
+      "duration": 3,
+      "note": "Let me check the record. You have spent ten thousand dollar…"
+    },
+    {
+      "line": 26,
+      "offset": 1.5,
+      "actor": "Connor",
+      "reaction": "shrug",
+      "duration": 4.33,
+      "note": "He does an impression of me. My mother says it's very good."
+    },
+    {
+      "line": 29,
+      "offset": 0.6,
       "actor": "Monk",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "That is the most honest loan I have ever recorded."
+    },
+    {
+      "line": 38,
+      "offset": 0.5,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "And on Monday, she's fired! Oh, this is wonderful. The sain…"
+    },
+    {
+      "line": 38,
+      "offset": 3,
+      "actor": "Monk",
+      "reaction": "headshake",
+      "duration": 4.33,
+      "note": "And on Monday, she's fired! Oh, this is wonderful. The sain…"
+    },
+    {
+      "line": 42,
+      "offset": 0.5,
+      "actor": "Connor",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "Christmas. At my house. Every year, until one of us is dead."
+    },
+    {
+      "line": 48,
+      "offset": 0.3,
+      "actor": "Connor",
       "reaction": "headnodSubtle",
       "duration": 4.33,
-      "note": "I am still spending it. I am just going to say that sentenc…"
+      "note": "I might."
     },
     {
-      "line": 39,
-      "offset": 1.5,
+      "line": 50,
+      "offset": 0.3,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "Say it again. Slower. Look at the camera."
+    },
+    {
+      "line": 54,
+      "offset": 3,
+      "actor": "Monk",
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "No. Fair point. She should know the price before she takes…"
+    },
+    {
+      "line": 56,
+      "offset": 1,
+      "actor": "Connor",
+      "reaction": "shrug",
+      "duration": 4.33,
+      "note": "Absolutely not. I said you were right. I didn't say I'd do…"
+    },
+    {
+      "line": 60,
+      "offset": 2,
+      "actor": "Connor",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "And never forgive it out loud. You'll lose the airport."
+    },
+    {
+      "line": 62,
+      "offset": 7,
+      "actor": "Connor",
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "Then somebody's getting their money's worth. That's Markets…"
+    },
+    {
+      "line": 62,
+      "offset": 8,
+      "actor": "Connor",
+      "reaction": "checkPhone",
+      "duration": 8.75,
+      "note": "Then somebody's getting their money's worth. That's Markets…"
+    },
+    {
+      "line": 64,
+      "offset": 1,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "It's a text. It's from my brother!"
+    },
+    {
+      "line": 68,
+      "offset": 2.5,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "I'm getting a new sofa on Saturday. I'm going to tell him y…"
+    },
+    {
+      "line": 69,
+      "offset": 0.6,
       "actor": "Monk",
       "reaction": "prayCrosschest",
-      "duration": 3.87,
-      "note": "The log is closed. Go carefully with other people's Tuesday…"
+      "duration": 4.8,
+      "note": "The record stays open."
     }
   ],
   "audio": {
-    "Connor": "lttv_rt_ep02_connor",
-    "Monk": "lttv_rt_ep02_gr80"
+    "Connor": "lttv_mm_ep01_connor",
+    "Monk": "lttv_mm_ep01_gr80"
   },
   "lineStarts": [
     0,
-    15.536,
-    17.638,
-    35.588,
-    54.648,
-    62.388,
-    80.738,
-    84.597,
-    100.547,
-    107.764,
-    121.599,
-    129.056,
-    141.916,
-    153.426,
-    164.495,
-    177.085,
-    185.674,
-    194.424,
-    196.854,
-    212.299,
-    226.119,
-    243.509,
-    253.219,
-    263.889,
-    266.079,
-    280.749,
-    285.499,
-    288.169,
-    299.719,
-    315.288,
-    319.612,
-    331.632,
-    332.88,
-    345.303,
-    358.613,
-    369.92,
-    380.27,
-    388.7,
-    397.887,
-    408.459
+    8.489,
+    12.32,
+    20.982,
+    25.652,
+    29.114,
+    31.544,
+    33.334,
+    35.499,
+    45.889,
+    49.247,
+    57.506,
+    60.168,
+    63.238,
+    68.345,
+    78.933,
+    81.419,
+    92.649,
+    94.784,
+    105.769,
+    108.09,
+    109.403,
+    118.39,
+    120.1,
+    122.284,
+    125.631,
+    128.861,
+    133.103,
+    143.364,
+    152.939,
+    157.207,
+    164.757,
+    181.774,
+    186.26,
+    191.116,
+    203.153,
+    205.459,
+    208.6,
+    211.405,
+    220.135,
+    224.811,
+    231.845,
+    233.512,
+    241.021,
+    245.648,
+    247.8,
+    254.71,
+    260.05,
+    264.183,
+    265.832,
+    276.344,
+    279.894,
+    284.281,
+    286.365,
+    289.245,
+    296.701,
+    298.571,
+    303.721,
+    306.232,
+    311.129,
+    315.239,
+    319.901,
+    322.892,
+    333.949,
+    336.939,
+    340.806,
+    342.686,
+    344.956,
+    346.876,
+    351.944
   ],
-  "dialogueEnd": 414.609,
-  "sections": [
+  "lineEnds": [
+    7.739,
+    11.57,
+    20.232,
+    24.902,
+    28.364,
+    30.794,
+    32.584,
+    34.8,
+    45.139,
+    48.497,
+    56.756,
+    59.418,
+    62.488,
+    67.595,
+    78.183,
+    80.669,
+    91.899,
+    94.034,
+    105.019,
+    107.34,
+    108.703,
+    117.64,
+    119.35,
+    121.534,
+    124.881,
+    128.111,
+    132.353,
+    142.614,
+    152.189,
+    156.457,
+    164.007,
+    181.024,
+    185.51,
+    190.416,
+    202.403,
+    204.709,
+    207.85,
+    210.655,
+    219.385,
+    224.061,
+    231.095,
+    232.762,
+    240.271,
+    244.898,
+    247.05,
+    253.96,
+    259.35,
+    263.433,
+    265.082,
+    275.594,
+    279.144,
+    283.531,
+    285.615,
+    288.495,
+    295.951,
+    297.821,
+    302.971,
+    305.532,
+    310.379,
+    314.489,
+    319.151,
+    322.142,
+    333.199,
+    336.189,
+    340.056,
+    341.936,
+    344.206,
+    346.126,
+    351.194,
+    353.886
+  ],
+  "dialogueEnd": 354.486,
+  "voice": {
+    "audio": "/voice/lt-tv/morality-01/show.m4a?v=440c1466",
+    "timing": "/voice/lt-tv/morality-01/timing.json?v=058fd49a"
+  },
+  "titleCard": {
+    "emblem": "phone",
+    "caller": "Brother"
+  },
+  "screens": [
     {
-      "startsAt": 0,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor",
-        "Monk": "lttv_rt_ep02_gr80"
-      }
+      "line": 2,
+      "kicker": "Tonight",
+      "headline": "Do you lend it to him?",
+      "figure": "$5,000",
+      "label": "Your brother is asking"
     },
     {
-      "startsAt": 84.222,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor_s2",
-        "Monk": "lttv_rt_ep02_gr80_s2"
-      }
+      "line": 8,
+      "kicker": "Connor says",
+      "headline": "Never let him pay you back",
+      "lines": [
+        "He'll move your piano",
+        "He'll drive you to the airport"
+      ]
     },
     {
-      "startsAt": 164.12,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor_s3",
-        "Monk": "lttv_rt_ep02_gr80_s3"
-      }
+      "line": 21,
+      "kicker": "The record",
+      "headline": "Lent to one brother",
+      "figure": "$10,000",
+      "label": "Paid back: $0",
+      "lines": [
+        "Piano moved: 4 times"
+      ]
     },
     {
-      "startsAt": 243.134,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor_s4",
-        "Monk": "lttv_rt_ep02_gr80_s4"
-      }
+      "line": 31,
+      "kicker": "GR80 says",
+      "headline": "If it never comes back, will you treat him differently?",
+      "lines": [
+        "No? Make it a gift",
+        "Yes? Say no"
+      ]
     },
     {
-      "startsAt": 319.237,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor_s5",
-        "Monk": "lttv_rt_ep02_gr80_s5"
-      }
+      "line": 34,
+      "kicker": "Now try this",
+      "headline": "It's your sister",
+      "lines": [
+        "Her car died",
+        "No car, no job",
+        "It's all your savings"
+      ]
     },
     {
-      "startsAt": 397.512,
-      "audio": {
-        "Connor": "lttv_rt_ep02_connor_s6",
-        "Monk": "lttv_rt_ep02_gr80_s6"
-      }
+      "line": 49,
+      "kicker": "For the record",
+      "headline": "Who got her to work?",
+      "lines": [
+        "The wicked man helped",
+        "The good man had a rule"
+      ]
+    },
+    {
+      "line": 59,
+      "kicker": "The advice",
+      "headline": "Pick one",
+      "lines": [
+        "Lend what you can forgive",
+        "Never forgive it out loud"
+      ]
+    },
+    {
+      "line": 66,
+      "kind": "text",
+      "kicker": "New message",
+      "from": "Brother",
+      "message": "Can you lend me $4,000?"
     }
   ],
   "producedFrom": {
-    "record": "content/lt-tv/episodes/roundtable-02.json",
+    "record": "content/lt-tv/episodes/morality-01.json",
     "pipeline": "scripts/lt-rt-script.mjs",
-    "generatedAt": "2026-09-20T19:12:12.068Z"
+    "generatedAt": "2026-12-28T01:16:39.088Z"
   }
 }

@@ -146,7 +146,7 @@ export const DESK = {
       label: "Saint GR80", account: SITEPAL_ACCOUNT,
       sceneId: 2775053, hash: "I0s05E8rXxvHYHdJIPmcIU5msqkW6t0A",
       embedContext: 1,
-      voice: { voice: "fATgBRI8wg5KkDFg8vBd", lang: 1, engine: 14 },
+      voice: { voice: "rilaNxFRrFFjS6Fasb0h", lang: 1, engine: 14 },
     },
     blurb: "What the documents actually say.",
   },
@@ -382,7 +382,7 @@ export function laneSentence(claim, { spent = [], remaining = 0, earlier = 0 } =
 // what makes the flinching safe to author: it is a reaction to BEING CHECKED, not
 // to what is being hidden, and a player who learns to read nerves instead of
 // evidence is being taught the precise mistake this game exists to correct.
-const PITCHER_ASIDE = {
+export const PITCHER_ASIDE = {
   backed: [
     "Good check. Please keep going; strong projects should survive good questions.",
     "That one held. I'm glad this desk verifies before it decides.",
@@ -490,7 +490,7 @@ export const connorAside = pitcherAside;
    ("there is no context to this claim", author 2026-08-04). `d.sector` comes
    from the shared pool in identities.js and is rolled blind of archetype and
    branch, so it is safe to say out loud in the first sentence. */
-const PITCH_OPENING = [
+export const PITCH_OPENING = [
   [
     (d) => `Thanks for the time. I'm here with ${d.name} — ${d.ticker}, ${d.sector} on ${d.chain}.`,
     () => "Full disclosure: I'm paid if you fund it. Every claim is true; your sharp team decides what it proves.",
@@ -571,7 +571,7 @@ export function pitchOpening(deal) {
 // THE `dispatch` KEY IS UNCHANGED. Draft 2 calls this beat a "consult" in prose,
 // but the key is read by both surfaces and by the harness; renaming it would be
 // a refactor wearing a copy edit's clothes.
-const ADVISER_LINES = {
+export const ADVISER_LINES = {
   [SEATS.MARISOL]: {
     dispatch: "Give me a second. I'm tracing where the money entered, where it moved, and who could take it out.",
     found: "Found it. The amounts and times line up, and the transactions are public. This is evidence we can independently check.",

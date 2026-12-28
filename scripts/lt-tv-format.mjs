@@ -47,10 +47,12 @@ export const CAST = {
   Monk: {
     actor: "Monk",
     displayName: "Saint GR80",
-    voiceId: "bZ2WrEjNzHgFHfLLaFKQ",
+    voiceId: "rilaNxFRrFFjS6Fasb0h",
     processorKey: "gr80", // → gr80-sitepal-balanced.wav
     clipKey: "gr80",
     role: "co-anchor",
+    accent: "[soft Irish accent]", // said to the voice at the start of each line; without it v3 loses his accent
+    soundsLike: "Connor", // his voice was made in another room; the recorder matches it to this one's
   },
   // THE NEWS CO-ANCHOR, named by Michelle on 2026-09-22. `HOLLY JONES` is the
   // speaker cue in a screenplay; a two-word cue already works, since GR80's is

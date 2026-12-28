@@ -20,6 +20,11 @@ holds an episode.
 
 ---
 
+
+> **Changed December 2026.** Recording is now one step: `npm run lt:record -- <episode id>`, or the
+> studio's "Record it" button. It makes the sound file the set plays and puts the episode on the
+> guide. Everything below about balanced WAVs, splitting and uploading to SitePal no longer applies.
+
 ## The idea in one paragraph
 
 An episode is **one JSON file**. Everything about it — its title, its chiron
@@ -124,7 +129,7 @@ One character answers to a different string in almost every file:
 | `actor` | Display | ElevenLabs voice | Python key | GLB node | Animation clips |
 |---|---|---|---|---|---|
 | `Connor` | Connor | `IcFWazAaBzXNwLWpySgF` | `john` | `Demon_Empty` | `barron_*` |
-| `Monk` | Saint GR80 | `bZ2WrEjNzHgFHfLLaFKQ` | `gr80` | `Monk_Empty` | `monk_*` |
+| `Monk` | Saint GR80 | `rilaNxFRrFFjS6Fasb0h` | `gr80` | `Monk_Empty` | `monk_*` |
 
 **The character is Connor**, and the runtime says so too: `CHARACTER_CLIPS` in
 `TalkShowScene.jsx` and `ACTOR_NAMES` in `process_dialogue.py` both resolve him

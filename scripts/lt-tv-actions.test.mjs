@@ -53,7 +53,7 @@ check("it is allowed", good.ok, true);
 check("the command is a bare executable", good.command, "node");
 check("the arguments are a list, never a string", Array.isArray(good.args), true);
 check("and they are the ones the terminal would use", good.args,
-  ["scripts/lt-tv-audio.mjs", "content/lt-tv/episodes/roundtable-02.json"]);
+  ["scripts/lt-tv-record.mjs", "roundtable-02"]);
 
 console.log("\nNothing the browser sends can become a command:");
 for (const attempt of [
@@ -145,7 +145,7 @@ for (const name of ACTION_NAMES) {
   // episode's Next list, and has to say where: a show's heading, a stray
   // working copy, or the taking-down block.
   ok(`${name} says where it is offered`,
-    Array.isArray(a.stages) && (a.stages.length > 0 || ["show", "stray", "remove"].includes(a.scope)));
+    Array.isArray(a.stages) && (a.stages.length > 0 || ["show", "stray", "remove", "sitepal"].includes(a.scope)));
   ok(`${name} only names real stages`, a.stages.every((s) => STAGES.some((st) => st.id === s)));
   ok(`${name} declares what it spends`, a.spends === null || typeof a.spends === "string");
   ok(`${name} declares the keys it needs`, Array.isArray(a.needs));
@@ -216,15 +216,11 @@ ok("but it can still have one line rewritten",
 
 console.log("\nThe master is split into the two SitePal tracks from here too:");
 ok("not before there is a master", !actionsFor("written").some((a) => a.name === "split"));
-ok("offered once there is one", actionsFor("recorded").some((a) => a.name === "split"));
-ok("and still offered after, for a re-record", actionsFor("on-air").some((a) => a.name === "split"));
+ok("nor after: our own player needs no clips cut", !actionsFor("recorded").some((a) => a.name === "split"));
 check("it costs nothing", ACTIONS.split.spends, null);
 // The diagnostic split: same run, plus the boundary table, for pasting back
 // when something sounds wrong.
 check("so does asking where the cuts went", ACTIONS["split-report"].spends, null);
-ok("which is offered wherever the plain split is",
-  actionsFor("recorded").some((a) => a.name === "split-report") &&
-  actionsFor("on-air").some((a) => a.name === "split-report"));
 ok("and not before there is a master",
   !actionsFor("written").some((a) => a.name === "split-report"));
 check("and needs no key", ACTIONS.split.needs, []);

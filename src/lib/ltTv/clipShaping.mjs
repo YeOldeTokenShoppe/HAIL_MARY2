@@ -88,6 +88,43 @@ export function closeLoop(tracks, seconds) {
   });
 }
 
+/**
+ * How much slower a character's clips must play to be the speed they were made
+ * at, measured on their idle. 1 when the file is right or there is nothing to
+ * measure against.
+ */
+export function speedCorrection(clips, character) {
+  const base = clips.find((clip) => clip.name === character?.base);
+  if (!base?.duration || !character.baseDuration) return 1;
+  const ratio = character.baseDuration / base.duration;
+  if (Math.abs(ratio - 1) < 0.03) return 1;
+  // A 24 frame clip exported at 30 is the usual cause; the measured ratio is a
+  // hair off it because the export rounds to a whole frame.
+  return Math.abs(ratio - 1.25) < 0.02 ? 1.25 : ratio;
+}
+
+/** The clips with any newer version in the file standing in under the old name. */
+export function withReplacements(clips, character) {
+  const newer = Object.entries(character?.replacedBy || {})
+    .map(([old, name]) => [old, clips.find((clip) => clip.name === name)])
+    .filter(([, clip]) => clip);
+  if (!newer.length) return clips;
+  const kept = clips.filter((clip) => !newer.some(([old]) => old === clip.name));
+  return [...kept, ...newer.map(([old, clip]) => Object.assign(clip.clone(), { name: old }))];
+}
+
+/** The clips at the speed they were made at. The loaded ones are not touched. */
+export function atAuthoredSpeed(clips, character) {
+  const slower = speedCorrection(clips, character);
+  if (slower === 1) return clips;
+  return clips.map((clip) => {
+    const out = clip.clone();
+    out.tracks.forEach((track) => { track.times = track.times.map((t) => t * slower); });
+    out.resetDuration();
+    return out;
+  });
+}
+
 /** Every bone under `root` in parent-before-child order, by name. */
 function bonesInOrder(root, names) {
   const found = [];

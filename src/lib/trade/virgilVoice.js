@@ -35,6 +35,7 @@
 // /main's two layouts.
 
 import { VIRGIL } from "@/game/terminal-traders/press/virgil";
+import { deskPerformer, hasDeskFace, speakOnDeskFace } from "@/lib/talkingFace/deskFace";
 import { portalWindow, recenterPortal, speakAdviserLine, speakInPortal } from "@/lib/counselSpeech";
 
 /** DOM id of the wrapper that hosts his portal tile. Both the tile and the
@@ -206,6 +207,9 @@ export function faceVirgilFront() {
  */
 export async function speakVirgilLine(text, { signal } = {}) {
   if (!text) return false;
+  if (hasDeskFace(VIRGIL.id)) {
+    return (await speakOnDeskFace(VIRGIL.id, text, { signal })) || speakAdviserLine("VG", text, { signal });
+  }
 
   if (virgilPortalLive()) {
     // FACE FRONT BEFORE HE OPENS HIS MOUTH. Not once at boot: SitePal's idle
@@ -230,5 +234,6 @@ export async function speakVirgilLine(text, { signal } = {}) {
 /** Cut him off mid-line. The portal and the audio element are separate
  *  mechanisms and a press can interrupt either, so both are stopped. */
 export function stopVirgilLine() {
+  if (hasDeskFace(VIRGIL.id)) deskPerformer(VIRGIL.id).stop();
   try { portalWindow(VIRGIL_PORTAL_ID)?.stopSpeech?.(); } catch { /* frame not up */ }
 }

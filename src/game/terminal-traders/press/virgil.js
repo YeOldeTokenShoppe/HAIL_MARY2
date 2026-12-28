@@ -154,7 +154,7 @@ export const VIRGIL = {
    call the move without telling them what to DO about it. Every tip now names
    the weakness AND the check that would settle it, and several point at the
    seat who could run that check. The taxonomy is still never spoken. */
-const SHAPE_TIP = {
+export const SHAPE_TIP = {
   UNSOURCED: [
     "That may be true, but we still don't know where it came from. A source tells us whether the claim can be checked.",
     "The pitch bot gave us a conclusion without naming who measured it or who witnessed it.",
@@ -290,7 +290,7 @@ export function agenda(claim, { owner = null, spent = [], remaining = 0 } = {}) 
  * through, and Virgil's own agenda pointed at one), and both times it was an
  * instruction the controller rejects as a no-op. See laneSentence in desk.js.
  */
-const NEXT_MOVE = [
+export const NEXT_MOVE = [
   "Ask one of your teammates to look into that, or put it to the pitch bot yourself.",
   "Send a teammate after it, or press the pitch bot — asking it is always free.",
   "One of your team can check that, or you can press the pitch bot for more.",
@@ -298,7 +298,7 @@ const NEXT_MOVE = [
 ];
 
 /** No follow-ups left. Says what is true instead of what is impossible. */
-const NEXT_MOVE_SPENT = [
+export const NEXT_MOVE_SPENT = [
   "That's your follow-ups gone. What's on the table is what you'll decide on.",
   "No questions left. From here you're reading what you already have.",
 ];
@@ -336,13 +336,13 @@ export function nextMove({ pressesLeft = 0, index = 0 } = {}) {
  * CALL IT rather than NEXT POINT, so pointing at NEXT POINT would be the
  * impossible-instruction bug again, one claim from the end.
  */
-const AFTER_ANSWER = [
+export const AFTER_ANSWER = [
   "That's what came back. Press NEXT POINT when you've finished with it.",
   "Sit with that, then press NEXT POINT for the next one.",
   "When you're done with that, NEXT POINT moves it along.",
 ];
 
-const AFTER_ANSWER_LAST = [
+export const AFTER_ANSWER_LAST = [
   "That's the last of them. When you're ready, call it.",
   "No more points coming. Make your call when you've thought about it.",
 ];

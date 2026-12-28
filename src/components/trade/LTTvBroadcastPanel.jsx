@@ -8,6 +8,7 @@ import LTTvReactions, { useEpisodeReactions } from "@/components/trade/LTTvReact
 import { peekSignInReturn } from "@/lib/ltTvReactions";
 import { ratingSummary } from "@/lib/ltTv/reactions.mjs";
 import { SHOWS } from "@/content/lt-tv";
+import { hasOwnVoice } from "@/lib/talkingFace/vendorFace";
 
 // THE SLATE IS DATA. Both the shows and their episodes come from
 // src/content/lt-tv — one JSON record per episode, the same record the set
@@ -62,7 +63,8 @@ export default function LTTvBroadcastPanel({
   };
   // `playable` comes off the record: a slate entry with no recording yet says
   // so instead of quietly replaying whichever episode the set had loaded.
-  const canPlay = hasEpisode && selected.playable !== false;
+  // SitePal's old recordings only play on SitePal.
+  const canPlay = hasEpisode && selected.playable !== false && Boolean(selected.voice || !hasOwnVoice());
   // Fetched here rather than inside the panel, so the button can say what the
   // crowd thinks before anyone opens it — and so the panel, when it does open,
   // uses the same numbers instead of asking for them again.

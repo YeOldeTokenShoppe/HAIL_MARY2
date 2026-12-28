@@ -8,18 +8,24 @@
 import { captionAt, captionsFor, translatedCaptions } from "./captions.mjs";
 import { carny } from "./characters/carny.js";
 import { chapel } from "./characters/chapel.js";
+import { connor } from "./characters/connor.js";
 import { crew } from "./characters/crew.js";
 import { fortunes } from "./characters/fortunes.js";
+import { gr80 } from "./characters/gr80.js";
 import { hotdogs } from "./characters/hotdogs.js";
+import { kip } from "./characters/kip.js";
+import { marisol } from "./characters/marisol.js";
+import { connorOnSet, gr80OnSet } from "./characters/onSet.js";
 import { promos } from "./characters/promos.js";
 import { rugs } from "./characters/rugs.js";
 import { tattoos } from "./characters/tattoos.js";
 import { tonics } from "./characters/tonics.js";
+import { virgil } from "./characters/virgil.js";
 import { createPerformer } from "./performer.js";
 import { loadRecordings, recordingOf } from "./recordings.js";
-import { createFaceRenderer, meshCanvas } from "./renderer.js";
+import { createFaceRenderer, materialTint, meshCanvas } from "./renderer.js";
 
-export const CHARACTERS = { carny, chapel, promos, fortunes, hotdogs, rugs, tonics, tattoos, crew };
+export const CHARACTERS = { carny, chapel, promos, fortunes, hotdogs, rugs, tonics, tattoos, crew, connor, gr80, marisol, virgil, kip, connorOnSet, gr80OnSet };
 const live = {}; // vendor id → what startFace returns
 
 // Captions in other languages: what is said → what is shown. A line with no translation, or one
@@ -42,16 +48,22 @@ function sitepalOff() {
 export const hasOwnVoice = () => sitepalOff();
 export const ownFaceCharacter = (vendorId) => (sitepalOff() ? CHARACTERS[vendorId] ?? null : null);
 
-function startFace(vendorId) {
+const vendorAudio = () => (window.__vendorAudioCtx ||= new (window.AudioContext || window.webkitAudioContext)());
+
+// `recorded: false` is for a face whose voice is played elsewhere, as on LT TV.
+export function startFace(vendorId, sharedAudio = vendorAudio, { recorded = true } = {}) {
   const character = CHARACTERS[vendorId];
-  const performer = createPerformer({
-    sharedAudio: () => (window.__vendorAudioCtx ||= new (window.AudioContext || window.webkitAudioContext)()),
-  });
-  const face = { performer, ready: false, recordings: loadRecordings(vendorId).catch(() => ({})) };
+  const performer = createPerformer({ sharedAudio });
+  const face = { performer, ready: false, recordings: recorded ? loadRecordings(vendorId).catch(() => ({})) : Promise.resolve({}) };
   if (!character) return face;
   performer.settings.mouth = character.mouthSize ?? 1;
+  performer.settings.volume = character.volume ?? 1;
+  if (!character.mesh) return face; // a flat picture: DeskFaceTile draws it
   const canvas = meshCanvas(character);
   face.canvas = canvas;
+  face.tint = materialTint(character);
+  face.litEyes = character.mesh.litEyes;
+  face.layout = character.mesh.layout;
   try {
     const renderer = createFaceRenderer(canvas, character, { view: "mesh" });
     face.draw = () => renderer.draw(performer.update());

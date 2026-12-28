@@ -61,13 +61,13 @@ check("and the next step is to write it", e.next.run, "npm run lt:roundtable -- 
 
 e = await only({ [slatePath("roundtable-02")]: written, [stagePath("roundtable-02")]: staging(), "src/content/lt-tv/index.js": indexFor(["roundtable-02"]) });
 check("a script with no audio is written", e.stage, "written");
-ok("and the next step records it", e.next.run.startsWith("npm run lt:audio"));
+ok("and the next step records it", e.next.run.startsWith("npm run lt:record"));
 ok("pointing first at the screenplay", e.next.then.includes("lt:edit"));
 
 e = await only({ [slatePath("roundtable-02")]: written, [stagePath("roundtable-02")]: staging([0, 4]), "src/content/lt-tv/index.js": indexFor(["roundtable-02"]) });
 check("timing in the working record means recorded", e.stage, "recorded");
-ok("and the next step splits the master", e.next.run.includes("lt:split"));
-ok("then hands over to the join, never to the generator", e.next.then.includes("lt:slate"));
+ok("and the next step makes the sound file", e.next.run.includes("lt:record"));
+ok("never the generator", !e.next.run.includes("lt:roundtable"));
 
 e = await only({ [slatePath("roundtable-02")]: onAir, [stagePath("roundtable-02")]: staging([0, 4]), "src/content/lt-tv/index.js": indexFor(["roundtable-02"]) });
 check("clip names and line starts mean on air", e.stage, "on-air");

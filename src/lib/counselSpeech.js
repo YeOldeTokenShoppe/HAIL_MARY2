@@ -8,6 +8,8 @@
 // See main2_triple_portrait_panel for why one-frame-per-character exists.
 
 import { setAdviserMouth, resetAdviserMouths } from "./adviserMouth";
+import { savedVoice } from "./talkingFace/recordings.js";
+import { speechify } from "./trade/speechify.js";
 
 // Voices. Engine 7 = SitePal's built-in TTS (numbered voices, optional
 // effect/effLevel: "P" pitch ±3, "T" reverb 3, "W" whisper). Engine 14 =
@@ -23,7 +25,7 @@ export const COUNSEL_VOICES = {
   // NOTE this now diverges from /trade and the How-to-Play intro, which still
   // use Gilbert from their OWN literals (src/components/game/cases/*) — nothing
   // imports this map but /main, so aligning those is a separate, deliberate call.
-  GR: { id: "fATgBRI8wg5KkDFg8vBd", lang: 1, engine: 14 },
+  GR: { id: "rilaNxFRrFFjS6Fasb0h", lang: 1, engine: 14 },
   // Connor — his own ElevenLabs voice. (His scripted lines elsewhere are
   // uploaded audio, john_01..06; this is for his live, generated ones.)
   JB: { id: "IcFWazAaBzXNwLWpySgF", lang: 1, engine: 14 },
@@ -335,6 +337,17 @@ function speakingLevel(audioBuf) {
   return Math.max(0.03, p95);
 }
 
+// How much to turn a line up or down to reach the usual level, without clipping its loudest moment.
+const USUAL_LEVEL = 0.24;
+function evenGain(audioBuf, level) {
+  let peak = 0;
+  for (const v of audioBuf.getChannelData(0)) peak = Math.max(peak, Math.abs(v));
+  return Math.min(USUAL_LEVEL / level, 0.95 / (peak || 1), 4);
+}
+
+// Who has saved lines, and the folder in public/voice they are in.
+const SAVED_VOICES = { EU: "eugene", VG: "virgil", PB: "pitchbot1", PB2: "pitchbot2", PB3: "pitchbot3" };
+
 function getSharedCtx() {
   if (typeof window === "undefined") return null;
   if (window.__faCtx) return window.__faCtx;
@@ -394,8 +407,11 @@ export function unlockAdviserAudio() {
 export async function speakAdviserLine(speaker, text, { signal, apparition } = {}) {
   if (!text) return false;
 
-  let bytes;
-  try {
+  // Lines that never change are saved (tradeLines.js), so they need no ElevenLabs call.
+  const folder = SAVED_VOICES[speaker];
+  let bytes = folder ? await savedVoice(folder, folder === "eugene" ? speechify(text) : text) : null;
+  if (signal?.aborted) return false;
+  if (!bytes) try {
     const res = await fetch("/api/counsel-voice", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -430,14 +446,18 @@ export async function speakAdviserLine(speaker, text, { signal, apparition } = {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       src.connect(analyser);
-      analyser.connect(ctx.destination);
+      const level = speakingLevel(audioBuf);
+      const volume = ctx.createGain();
+      // The bots' lines were recorded at very different volumes: bring them closer together.
+      if (folder?.startsWith("pitchbot")) volume.gain.value = evenGain(audioBuf, level);
+      analyser.connect(volume);
+      volume.connect(ctx.destination);
 
       // Drive the mouth from the audio RMS each frame — the same measurement
       // playUnicornBeat uses for Eugene's jaw, but normalised PER LINE against
       // this clip's own speaking level (see speakingLevel) instead of a fixed
       // gain, so both advisers articulate over the same 0..1 range no matter how
       // hot their voice renders.
-      const level = speakingLevel(audioBuf);
       const data = new Uint8Array(analyser.fftSize);
       let raf;
       const tick = () => {

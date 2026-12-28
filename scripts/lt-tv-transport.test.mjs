@@ -131,7 +131,8 @@ for (const record of playable) {
     blocks.every((b, i) => b.seconds > 0 && (i === 0 || b.startsAt > blocks[i - 1].startsAt)));
   // The same ceiling the split enforces, read here from the played record:
   // a block longer than this is a clip SitePal will not play at all.
-  ok(`${record.id}: no block is over SitePal's ${SITEPAL_MAX_CLIP_SECONDS}s`,
+  // Our own recordings are one file, with no limit.
+  if (!record.voice) ok(`${record.id}: no block is over SitePal's ${SITEPAL_MAX_CLIP_SECONDS}s`,
     blocks.every((b) => b.seconds <= SITEPAL_MAX_CLIP_SECONDS + 0.5));
   // Walking forward with skip-next has to reach the last part and then stop,
   // which is the loop the transport actually runs.

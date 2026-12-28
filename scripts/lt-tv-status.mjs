@@ -215,6 +215,7 @@ async function inspect(id, { root, slate, staging, registered }) {
  */
 /** Every SitePal clip name an episode needs, in playing order. */
 function clipNames(staging, slate) {
+  if (staging?.timing?.voice || slate?.voice) return []; // our own recording needs no uploads
   if (Array.isArray(slate?.sections) && slate.sections.length) {
     return slate.sections.flatMap((section) => Object.values(section.audio ?? {}));
   }
@@ -240,8 +241,8 @@ function nextStep({ id, stage, registered, slate, staging, hasWorkingCopy }) {
   if (stage === "recorded") {
     return {
       why: "the audio exists; the slate has not been told about it",
-      run: `npm run lt:split -- ${id}`,
-      then: `upload both WAVs under the clip names above, then npm run lt:slate -- ${id}`,
+      run: `npm run lt:record -- ${id}`,
+      then: "it reuses every line already recorded, and puts the episode on the guide",
     };
   }
 
@@ -254,7 +255,7 @@ function nextStep({ id, stage, registered, slate, staging, hasWorkingCopy }) {
     }
     return {
       why: "it has a script and no audio",
-      run: `npm run lt:audio -- ${STAGING_DIR}/${id}.json`,
+      run: `npm run lt:record -- ${id}`,
       then: `read ${STAGING_DIR}/${id}.txt first, and apply any changes with npm run lt:edit -- ${id}`,
     };
   }

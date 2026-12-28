@@ -89,12 +89,9 @@ ok("every record belongs to a show the guide knows",
 ok("no two episodes of a show share a number",
   records.every((r, i) => !records.some((o, j) => j !== i && o.showId === r.showId && o.number === r.number)));
 
-// Michelle's decision, 2026-09-21: The Wealth Effect is the first Markets &
-// Morality episode, not the roundtable's second. It is checked by title
-// because the title is the thing she asked about.
-const wealth = records.find((r) => r.title === "The Wealth Effect");
-check("The Wealth Effect is on Markets & Morality", wealth?.showId, "morality");
-check("as its first episode", wealth?.id, "morality-01");
+// Markets & Morality starts at its own episode one. (The Wealth Effect held that place until
+// Michelle asked for new scripts, December 27, 2026.)
+ok("Markets & Morality has a first episode", records.some((r) => r.id === "morality-01" && r.showId === "morality"));
 
 // Her second decision the same day: two channels, news at the top. The order
 // here IS the order the guide draws, and the first show is what /trade opens

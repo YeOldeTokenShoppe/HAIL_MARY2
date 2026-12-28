@@ -28,6 +28,7 @@ import { SHOWS } from "@/content/lt-tv";
 import useNewEpisodes from "./useNewEpisodes";
 import LTTvReactions from "./LTTvReactions";
 import usePerfHud from "./PerfHud";
+import { hasOwnVoice } from "@/lib/talkingFace/vendorFace";
 import useTalkShowTransport, { clockTime } from "./useTalkShowTransport";
 
 // Camera + aim carried over from the desktop talk-show pose (`talkShowPose` in
@@ -209,7 +210,8 @@ export default function MobileTalkShow({ onExit }) {
   const newsMode = show.id === "news";
   const hasEpisode = show.episodes.length > 0;
   const selectedEpisode = show.episodes[episodeIndex] || show.episodes[0] || null;
-  const canPlay = Boolean(selectedEpisode?.playable);
+  // SitePal's old recordings only play on SitePal.
+  const canPlay = Boolean(selectedEpisode?.playable && (selectedEpisode.voice || !hasOwnVoice()));
   const episode = selectedEpisode || {
     title: "News studio preview", summary: "Take a look around the news set. Episodes are coming soon.",
   };

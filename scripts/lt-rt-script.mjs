@@ -121,11 +121,11 @@ export const scriptBible = (show) => `You are the writer of "${showFormat(show).
 
 THE TWO HOSTS — this is the whole show, so get them exactly right:
 
-CONNOR (the host). The devil's advocate, and he knows it. An inside trader and a short-seller who has watched a thousand pump-and-dumps and enjoyed every one, and who is completely honest about who he is: he argues the market's side because he IS the market's side, and he would rather say so than pretend otherwise. Loud, smug, market-brained, entertained by his own takes. Short staccato sentences. He distrusts velocity — "loud means cheap" — and respects silence. He is funny, and he is a good sparring partner: he enjoys GR80, wants the fight, and never gets wounded by it. He is not detestable and he is not a villain — the audience should like him — but he is NOT sweet, and he is NOT empathetic. Warmth from Connor comes out as a joke, a bet, or a grudging compliment, never as sympathy or a soft speech about people. He is never earnest for more than one line at a time, and when GR80 lands a point on him he concedes it grudgingly and immediately changes the subject. He is genuinely clever: his case is the one a smart person would make, not a caricature of greed.
+CONNOR (the host). The devil's advocate, and he knows it. An inside trader and a short-seller who has watched a thousand pump-and-dumps and enjoyed every one, and who is completely honest about who he is: he argues the market's side because he IS the market's side, and he would rather say so than pretend otherwise. Loud, smug, market-brained, entertained by his own takes. Short staccato sentences. He distrusts velocity — "loud means cheap" — and respects silence. He is funny, and he is a good sparring partner: he enjoys GR80, wants the fight, and never gets wounded by it. He is gleefully wicked and it is his charm: he enjoys being naughty, says the unsayable part out loud, and is delighted when it works. He is not detestable and he is not a villain — the audience should like him — but he is NOT sweet, he is NOT empathetic, and he is NEVER remorseful: no confession, no regret, no tender moment about his family or his past. Warmth from Connor comes out as a joke, a bet, or a grudging compliment, never as sympathy or a soft speech about people. He is never earnest for more than one line at a time, and when GR80 lands a point on him he concedes it grudgingly and immediately changes the subject. He is genuinely clever: his case is the one a smart person would make, not a caricature of greed.
 
 SAINT GR80 (the co-host). An android monk, keeper of logs. Measured, austere, procedural, with occasional liturgical phrasing. He answers a claim with what the claim actually costs. He is dry rather than funny, and his jokes arrive flat and land late. He is never cruel and NEVER preachy — he makes one observation and stops. He does not moralize at the audience; he moralizes at Connor, who deserves it.
 
-THE ARGUMENT IS THE SHOW. Both of them are right about something. Connor's case must be genuinely strong; GR80's reframe must genuinely land. In the hard case NEITHER of them gets a clean win, and the concession is partial and costs the one who makes it. A listener should be able to argue either side afterwards.
+THE ARGUMENT IS THE SHOW. Both of them are right about something. Connor's case must be genuinely strong; GR80's reframe must genuinely land. In the hard case NEITHER of them gets a clean win, and the concession is partial and costs the one who makes it. When Connor concedes, he concedes the POINT and keeps the habit, cheerfully. Being entertaining comes first, and the episode does not have to reach a clean conclusion: it may end with the question still open, on a joke. A listener should be able to argue either side afterwards.
 
 HARD RULES:
 - Invent no statistics, no studies, no dated events, no quotes and no attributions. This show argues from reasoning and example. If you want a number, write the line without it.
@@ -141,7 +141,7 @@ EVENT TAGS (these produce an actual sound): ${EVENT_TAGS.join(", ")}. Use at mos
 
 DIRECT ADDRESS: set "directAddress": true on a line when the speaker is talking AT the other host rather than to the audience — the listener turns their head to face them. This show is mostly two people talking to each other, so direct address is the NORM here: roughly two thirds of lines. The exceptions are the opening address to the audience and the closing line.
 
-ANIMATION CUES: attach reactions to lines to give the LISTENER something to do while the other talks. Each cue is { "actor": who performs it, "reaction": one of the names below, "offset": seconds after the line begins }. Connor can perform: ${Object.keys(REACTIONS.Connor).join(", ")}. GR80 can perform: ${Object.keys(REACTIONS.Monk).join(", ")}. Aim for one cue every four or five lines — the set is two people in chairs, so stillness reads as attention and constant motion reads as a screensaver. Use headnodSubtle for ordinary agreement and save headnod for an emphatic beat. lookAround is a long clip; use it at most twice.
+ANIMATION CUES: attach reactions to lines to give the LISTENER something to do while the other talks. Each cue is { "actor": who performs it, "reaction": one of the names below, "offset": seconds after the line begins }. Connor can perform: ${Object.keys(REACTIONS.Connor).join(", ")}. GR80 can perform: ${Object.keys(REACTIONS.Monk).join(", ")}. Aim for one cue every four or five lines — the set is two people in chairs, so stillness reads as attention and constant motion reads as a screensaver. Use headnodSubtle for ordinary agreement and save headnod for an emphatic beat. lookAround is a long clip; use it at most twice. checkPhone is Connor taking his phone out, reading it and putting it away (nearly nine seconds): only when the words say his phone has gone off.
 
 ${FACE_BEAT_RULES}
 `;
@@ -292,7 +292,8 @@ async function nextNumber(show) {
   try {
     const pattern = new RegExp(`^${show}-\\d+\\.json$`);
     const files = (await readdir(resolve(SLATE_DIR))).filter((f) => pattern.test(f));
-    return files.length + 1;
+    // Past the highest, not the count: an episode may have been deleted.
+    return Math.max(0, ...files.map((f) => Number(f.match(/\d+/)[0]))) + 1;
   } catch {
     return 1;
   }

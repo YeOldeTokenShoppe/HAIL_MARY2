@@ -15,6 +15,8 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader";
 import * as THREE from "three";
 import { useThree, useFrame } from "@react-three/fiber";
+import { deskFace, greetFromDesk, hasDeskFace, stopDeskFaces } from "@/lib/talkingFace/deskFace";
+import { lightEyes } from "@/lib/talkingFace/litEyes";
 import { unicornGlow } from "@/lib/trade/unicornGlow";
 import { registerUnicornWave } from "@/lib/trade/unicornWave";
 import { unicornMouth } from "@/lib/trade/unicornMouth";
@@ -2439,6 +2441,8 @@ const CyborgTempleScene = ({
   //     hail/beckon attention loop stops permanently for the session
   useEffect(() => {
     if (externalFocusAgent === undefined) return;
+    // Someone else, or nobody, is in focus now. During a pitch the game does its own stopping.
+    if (!pitchStartedRef.current) stopDeskFaces();
     if (externalFocusAgent === null) {
       // Don't clobber an in-flight Reset transition. The internal unfocus
       // paths (toggle-click, Escape, screenGoBack) synchronously do
@@ -2507,11 +2511,17 @@ const CyborgTempleScene = ({
           monkWaveStateRef.current.hasBeenFocused = true;
           monkWaveStateRef.current.attentionActive = false;
         }
-        if (!pitchStartedRef.current) activateSitePalProjection('Monk');
+        if (!pitchStartedRef.current) {
+          if (hasDeskFace('gr80')) greetWithOwnFace('gr80');
+          else activateSitePalProjection('Monk');
+        }
         break;
       case 'Demon': {
         demonFocusedRef.current = true;
-        if (!pitchStartedRef.current) activateSitePalProjection('Demon');
+        if (!pitchStartedRef.current) {
+          if (hasDeskFace('connor')) greetWithOwnFace('connor');
+          else activateSitePalProjection('Demon');
+        }
         // Kick off the idle → pointing → typing sequence. This path is the
         // single source of truth for both desktop click and touch tap;
         // handleClick no longer runs it inline. Pass the authored cameraPos
@@ -2538,7 +2548,10 @@ const CyborgTempleScene = ({
       }
       case 'Detective':
         detectiveFocusedRef.current = true;
-        if (!pitchStartedRef.current) activateSitePalProjection('Detective');
+        if (!pitchStartedRef.current) {
+          if (hasDeskFace('marisol')) greetWithOwnFace('marisol');
+          else activateSitePalProjection('Detective');
+        }
         break;
       case 'RL80':
         rl80FocusedRef.current = true;
@@ -3803,6 +3816,14 @@ const CyborgTempleScene = ({
   useEffect(() => {
     revealModeRef.current = revealMode;
   }, [revealMode]);
+
+  // Our own voice and face for this character, in place of SitePal's. The page and the animation
+  // above learn that he is talking from SitePal's signals, so send those.
+  const ownFaceMaterialsRef = useRef({});
+  const greetWithOwnFace = (seat) => greetFromDesk(seat, {
+    onStart: () => window.__onSitePalAudioStarted?.(`desk-${seat}`),
+    onEnd: () => window.vh_audioStopped?.(),
+  });
 
   const activateSitePalProjection = (characterId) => {
     const config = SITEPAL_PROJECTION_CONFIG[characterId];
@@ -7112,7 +7133,8 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
             catNoticeUser(); // head-track does the noticing; behaviour continues
           } else if (object.userData.agentId === 'Detective') {
             detectiveFocusedRef.current = true;
-            activateSitePalProjection('Detective');
+            // With her own face, the focus effect greets for her; doing it here too would say it twice.
+            if (!hasDeskFace('marisol')) activateSitePalProjection('Detective');
             const detectiveState = detectiveAnimStateRef.current;
             // Cross-fade whatever's playing → detective_idle while focused
             // so the close-up reads as attentive instead of mid-keystroke.
@@ -7621,7 +7643,49 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       return true;
     };
 
-    sitePalVisibility.Demon = paintProjection({
+    // The same swap for a character with a face of our own. It is lit like the painted face it
+    // replaces, so his colours don't change when it appears.
+    const paintOwnFace = ({ seat, enabled, face1Ref, face2Ref, hideMeshes }) => {
+      const face = enabled && face2Ref.current ? deskFace(seat) : null;
+      if (face1Ref.current) face1Ref.current.visible = !face;
+      if (face2Ref.current) face2Ref.current.visible = Boolean(face);
+      hideMeshes.forEach((mesh) => { mesh.visible = !face; });
+      if (!face) return false;
+      let material = ownFaceMaterialsRef.current[seat];
+      if (!material) {
+        let painted = null;
+        face1Ref.current?.traverse((part) => { if (part.isMesh) painted ??= [part.material].flat()[0]; });
+        const map = new THREE.CanvasTexture(face.canvas);
+        map.flipY = false;
+        map.colorSpace = THREE.SRGBColorSpace;
+        material = painted ? painted.clone() : new THREE.MeshStandardMaterial({ roughness: 0.5 });
+        material.map = map;
+        material.side = THREE.DoubleSide;
+        material.color.setRGB(...face.tint);
+        // The painted face's own glow and shading are laid out for its own picture.
+        material.emissiveMap = null;
+        material.emissive?.set(0);
+        material.vertexColors = false;
+        if (face.litEyes) lightEyes(material);
+        // Keeps the head underneath from showing through.
+        material.polygonOffset = true;
+        material.polygonOffsetFactor = -2;
+        material.polygonOffsetUnits = -40;
+        ownFaceMaterialsRef.current[seat] = material;
+      }
+      face2Ref.current.material = material;
+      face.draw();
+      material.map.needsUpdate = true;
+      return true;
+    };
+
+    sitePalVisibility.Demon = hasDeskFace('connor') ? paintOwnFace({
+      seat: 'connor',
+      enabled: useSitePalForDemon,
+      face1Ref: demonFace1MeshRef,
+      face2Ref: demonFace2MeshRef,
+      hideMeshes: [...demonBlinkMeshesRef.current, ...demonBrowMeshesRef.current],
+    }) : paintProjection({
       id: 'Demon',
       enabled: useSitePalForDemon,
       state: sp,
@@ -7630,7 +7694,13 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       hideMeshes: [...demonBlinkMeshesRef.current, ...demonBrowMeshesRef.current],
       allowInitialScene: true,
     });
-    sitePalVisibility.Detective = paintProjection({
+    sitePalVisibility.Detective = hasDeskFace('marisol') ? paintOwnFace({
+      seat: 'marisol',
+      enabled: useSitePalForDetective,
+      face1Ref: detectiveFace1MeshRef,
+      face2Ref: detectiveFace2MeshRef,
+      hideMeshes: [], // her eyes are hidden just below
+    }) : paintProjection({
       id: 'Detective',
       enabled: useSitePalForDetective,
       state: detectiveSitePalRef.current,
@@ -7641,7 +7711,13 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       if (detectiveEyesRef.current) detectiveEyesRef.current.visible = false;
       if (detectiveClosedEyesRef.current) detectiveClosedEyesRef.current.visible = false;
     }
-    sitePalVisibility.Monk = paintProjection({
+    sitePalVisibility.Monk = hasDeskFace('gr80') ? paintOwnFace({
+      seat: 'gr80',
+      enabled: useSitePalForMonk,
+      face1Ref: monkFace1MeshRef,
+      face2Ref: monkFace2MeshRef,
+      hideMeshes: monkEyesMeshesRef.current,
+    }) : paintProjection({
       id: 'Monk',
       enabled: useSitePalForMonk,
       state: monkSitePalRef.current,

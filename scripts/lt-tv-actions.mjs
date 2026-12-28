@@ -168,8 +168,8 @@ export const ACTIONS = {
     // screen rather than about a file nobody has looked at.
     needsScreenplay: true,
     stages: ["written"],
-    argv: (id) => ["node", ["scripts/lt-tv-audio.mjs", `content/lt-tv/episodes/${id}.json`]],
-    blurb: "Renders every line on its own, in its own voice, and lays the two character tracks out on one timeline. A line already recorded with the same words is reused free.",
+    argv: (id) => ["node", ["scripts/lt-tv-record.mjs", id]],
+    blurb: "Records every line in its own voice, makes the sound file the set plays, and puts the episode on the guide. A line already recorded with the same words is reused free.",
   },
   rerecord: {
     label: "Record it again",
@@ -184,9 +184,9 @@ export const ACTIONS = {
     // refuses outright when no WORDS changed, and re-renders the screenplay,
     // wiping the marks that were the whole reason for pressing it.
     stages: ["recorded", "on-air"],
-    argv: (id) => ["node", ["scripts/lt-tv-audio.mjs", `content/lt-tv/episodes/${id}.json`]],
+    argv: (id) => ["node", ["scripts/lt-tv-record.mjs", id]],
     blurb:
-      "For after you add or change a `# pause 1.5s` mark. Every line already on disk with the same words is reused free, so this often costs nothing; the run says how many lines it is sending before it sends any. Split and upload again afterwards.",
+      "For after you add or change a `# pause 1.5s` mark. Every line already on disk with the same words is reused free, so this often costs nothing; the run says how many lines it is sending before it sends any.",
   },
   split: {
     label: "Split it into the two tracks",
@@ -194,7 +194,8 @@ export const ACTIONS = {
     needs: [],
     // Only once there is a master to split. `recorded` is exactly that: the
     // audio step wrote the timing back, which it does after writing the WAV.
-    stages: ["recorded", "on-air"],
+    stages: [],
+    scope: "sitepal", // only SitePal needed the clips cut apart, so nothing offers it
     // It reads `# cut` marks out of the screenplay, so the box is saved first.
     needsScreenplay: true,
     argv: (id) => ["node", ["scripts/lt-tv-split.mjs", id]],
@@ -209,7 +210,8 @@ export const ACTIONS = {
     // button because the table is 40 lines for a 40-line episode — too noisy
     // to print every time, and the only way to see it from here otherwise was
     // a terminal flag, which is not a thing Michelle is going to type.
-    stages: ["recorded", "on-air"],
+    stages: [],
+    scope: "sitepal", // only SitePal needed the clips cut apart, so nothing offers it
     argv: (id) => ["node", ["scripts/lt-tv-split.mjs", id, "--report"]],
     blurb:
       "Splits exactly as the button above does, and also prints every line: who says it, where it sits on the timeline, and the pause in front of it. Paste it to me when something sounds wrong. Free.",
@@ -225,7 +227,7 @@ export const ACTIONS = {
     // rebuilds the episode and discards the edits and the timing.
     stages: ["recorded", "on-air"],
     argv: (id) => ["node", ["scripts/lt-tv-slate-record.mjs", id]],
-    blurb: "Carries the recorded timing into the slate record, so the guide plays the episode instead of listing it as not recorded. Do this after the two clips are uploaded. Free.",
+    blurb: "Carries the recorded timing into the slate record, so the guide plays the episode instead of listing it as not recorded. Recording does this for you. Free.",
   },
   rehome: {
     // The label is written where the destination is known — see rehomeActionFor.

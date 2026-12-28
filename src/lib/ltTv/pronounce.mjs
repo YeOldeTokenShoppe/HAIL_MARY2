@@ -13,6 +13,7 @@ export const SAY_AS = [
   // $RL80, RL80 and RL80's all read as the name. The web address is left
   // as it is written.
   [/\$?\bRL-?80\b(?!\.com)/gi, "Our Lady"],
+  [/\bGR-?80\b/g, "Grady"],
 ];
 
 /** The words to hand a voice for `text`. */

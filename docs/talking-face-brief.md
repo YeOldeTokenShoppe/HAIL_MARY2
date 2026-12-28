@@ -4,7 +4,22 @@ Written Nov 26, 2026. Updated Dec 26, 2026 after reading the HAIL_MARY2 code. Th
 
 ## Where things stand (Dec 26, 2026): read this first
 
-Every vendor on `/hailmary`, and the rig crew, has a talking face and recorded voice of its own. SitePal is not used there any more; its account is inactive and its code is still in place. **Next: `/trade`.**
+Every vendor on `/hailmary`, and the rig crew, has a talking face and recorded voice of its own. SitePal is not used there any more; its account is inactive and its code is still in place. **Now: `/trade`, one character at a time.**
+
+### /trade
+
+**Connor, Saint GR80 and Marisol are connected** in the lobby and Pitch Bot. All three are recorded, and Marisol is as loud as Connor. GR80's voice is `rilaNxFRrFFjS6Fasb0h` everywhere (Michelle, Dec 27).
+
+- `src/lib/tradeLines.js` has each desk character's voice and lines. His Pitch Bot answers are read from `ADVISER_LINES` in `press/desk.js`.
+- `src/lib/talkingFace/deskFace.js` speaks them. An unrecorded Pitch Bot answer uses the live voice, with lips following loudness. An unrecorded lobby greeting is silent. Lobby greetings get echo as they play (`LOBBY_ECHO`; the room is `echo.js`, shared with Eugene); Pitch Bot answers have none. The recordings are dry.
+- `characters/connor.js`: `mesh` is his head at the desk (`paintOwnFace` in `CyborgTempleScene.jsx`); `portrait` is the phone picture, `public/thumbnail_connor.png` (`press/DeskFaceTile.jsx`).
+- Fields first used here: `mouth.widen` stretches a painted mouth; `mesh.litEyes` makes painted eyes glow; `keepDark` stops a strong tint fading black eyes; `volume` evens out a quiet voice; `brow.until` keeps brow movement off something beside it. Marisol's eyepiece is a 3D piece, so her picture has the plain face under it.
+- **LT TV has its own player now** (`src/lib/ltTv/ownShow.js`, used by `TalkShowScene.jsx`). An episode is one sound file with everyone in it plus the timing of every letter, in `public/voice/lt-tv/<episode>/`; lips, cameras and gestures all read their time from the sound. Kip (`characters/kip.js`) and Holly (the same picture and settings as `promos`) have faces. Script expressions are matched to ours in `EXPRESSION_OF`.
+- `npm run lt:record -- news-02` records an episode, evens out the voices, and puts it on the guide: nothing to split or upload. Episodes recorded for SitePal show as "Not recorded yet" until they are recorded this way. `?face=sitepal` still uses the old player.
+- Connor and GR80 have faces on the LT TV set too (`characters/onSet.js`), and GR80's voice there is `rilaNxFRrFFjS6Fasb0h`. Next, and last: the Live Desk, whose lines are written live and which is silent until then.
+- **Virgil** is a flat picture only (`characters/virgil.js`, `public/cameo_kitty.webp`): `cutout` keeps a see-through background, `almondEyes` curves the eyelids, `mouth.jawEnd` keeps his chest still. His 39 lines are read from `press/virgil.js`; record with `--vendor virgil`.
+- **The pitch bot's** fixed lines (184, about 26,000 letters for each of its three bodies) can be saved with `--vendor pitchbot1`, `pitchbot2` and `pitchbot3`. Lines with a deal's name or numbers stay live. The files are named by their words, so the browser's network tab can't show whether a deal is a scam.
+- Eugene and the pitch bot have mouths of their own and never used SitePal. Eugene's written lines are saved too (`--vendor eugene`, played by `savedVoice` in `recordings.js`), so he only calls ElevenLabs for a line that isn't recorded.
 
 To add a character: a straight-on picture of its face (about 1000 px wide, mouth easy to see) in `public/images/`; a file in `src/lib/talkingFace/characters/` (copy the closest one: `carny.js` explains every field, `rugs.js` and `crew.js` have tusks, `tattoos.js` covers one face on two models); an entry in `CHARACTERS` in `vendorFace.js`; and a look at `/dev/talking-face`. Then Michelle records it with `node scripts/talking-face-record.mjs --vendor <id>`; the key is in `.env`, and is never printed. `node --test scripts/talking-face-cues.test.mjs` checks the lines, expressions, captions and Spanish.
 

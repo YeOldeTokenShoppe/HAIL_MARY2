@@ -2,10 +2,10 @@
   "id": "news-01",
   "showId": "news",
   "number": "01",
-  "title": "The Peace Discount",
-  "summary": "Oil gives back a week of war premium on three hours of US–Iran talks, the CFTC tells prediction markets that betting on what people say is presumptively riggable, and an Ohio pensioner allegedly GPS-tagged a delivery driver to find the Pokémon restock.",
-  "airDate": "2026-09-24",
-  "week": "2026-W39",
+  "title": "A Small Amount of Cash",
+  "summary": "The Fed's favorite inflation gauge hits a three-year high, Coinbase loses what it calls a small amount on Christmas morning, and the auction houses close a record year with two dinosaurs.",
+  "airDate": "2026-12-27",
+  "week": "2026-W52",
   "leadIn": 2.5,
   "speakers": [
     "Kip",
@@ -21,7 +21,6 @@
     "Kip",
     "Holly",
     "Kip",
-    "Holly",
     "Kip",
     "Holly",
     "Kip",
@@ -29,6 +28,10 @@
     "Kip",
     "Holly",
     "Kip",
+    "Holly",
+    "Kip",
+    "Kip",
+    "Holly",
     "Kip",
     "Holly",
     "Kip",
@@ -55,95 +58,123 @@
     1,
     4,
     5,
-    9,
+    6,
     10,
     12,
+    13,
     14,
-    15,
-    20,
+    16,
+    17,
     21,
     22,
     23,
     24,
-    27,
-    28,
-    31,
+    25,
+    26,
+    29,
     32,
     34,
+    35,
     36,
     37,
-    38,
     39,
-    40
+    40,
+    41,
+    42,
+    43
   ],
   "cues": [
     {
       "line": 3,
-      "offset": 0.6,
+      "offset": 0.5,
       "actor": "Kip",
       "reaction": "headshake",
       "duration": 3,
-      "note": "One of them is about a van."
+      "note": "Its markets closed at one o'clock on Thursday."
     },
     {
-      "line": 8,
-      "offset": 0.5,
-      "actor": "Holly",
-      "reaction": "headshake",
-      "duration": 3,
-      "note": "And yet the number is the number."
-    },
-    {
-      "line": 10,
-      "offset": 0.3,
+      "line": 7,
+      "offset": 0.4,
       "actor": "Kip",
       "reaction": "thinking",
       "duration": 3,
-      "note": "A setback for the peace trade. The direction of travel, how…"
+      "note": "The committee moved in December. The number is from Novembe…"
     },
     {
-      "line": 14,
-      "offset": 0.3,
-      "actor": "Kip",
-      "reaction": "headnod",
+      "line": 9,
+      "offset": 1.2,
+      "actor": "Holly",
+      "reaction": "headshake",
       "duration": 3,
-      "note": "It follows an August settlement in which a former White Hou…"
+      "note": "Income rose three tenths. Spending rose four. The differenc…"
     },
     {
-      "line": 20,
-      "offset": 0.8,
+      "line": 12,
+      "offset": 0.6,
       "actor": "Kip",
       "reaction": "smile",
       "duration": 3,
-      "note": "Then the system worked, the man paid, and the regulator wro…"
+      "note": "A napkin, ladies and gentlemen, but a clean one."
     },
     {
-      "line": 27,
+      "line": 16,
+      "offset": 3,
+      "actor": "Kip",
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "It did not say what the small amount was. People who track…"
+    },
+    {
+      "line": 20,
+      "offset": 0.6,
+      "actor": "Holly",
+      "reaction": "headnod",
+      "duration": 3,
+      "note": "That is fair. I would only suggest trying it at home. Lose…"
+    },
+    {
+      "line": 23,
       "offset": 0.4,
       "actor": "Kip",
       "reaction": "headnod",
       "duration": 3,
-      "note": "Precisely. Price discovery has moved from the auction house…"
+      "note": "Financial miracles not guaranteed. I was asked to read that…"
+    },
+    {
+      "line": 26,
+      "offset": 5,
+      "actor": "Kip",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "Consider the patience of it. Some sixty-six million years i…"
     },
     {
       "line": 29,
-      "offset": 0.6,
+      "offset": 2,
       "actor": "Kip",
-      "reaction": "smile",
+      "reaction": "headnod",
       "duration": 3,
-      "note": "A man of seventy-two, with a tracker, patrolling the supply…"
+      "note": "There was a second one. Jodi, a Nanotyrannus, forty-seven m…"
     },
     {
-      "line": 38,
-      "offset": 6,
+      "line": 39,
+      "offset": 3,
+      "actor": "Kip",
+      "reaction": "disgusted",
+      "duration": 2.5,
+      "note": "Near forty-nine thousand dollars on Saturday. Up about four…"
+    },
+    {
+      "line": 41,
+      "offset": 5,
       "actor": "Kip",
       "reaction": "headshake",
       "duration": 3,
-      "note": "One prediction market. Polymarket has whether Together wins…"
+      "note": "Twelve percent for no change, and two percent for something…"
     },
     {
-      "line": 40,
-      "offset": 5,
+      "line": 43,
+      "offset": 4,
       "actor": "Kip",
       "reaction": "smile",
       "duration": 3,
@@ -151,103 +182,118 @@
     }
   ],
   "audio": {
-    "Holly": "lttv_news_ep01_holly",
-    "Kip": "lttv_news_ep01_kip"
+    "Holly": "lttv_news_ep02_holly",
+    "Kip": "lttv_news_ep02_kip"
   },
   "lineStarts": [
     0,
-    24.35,
-    30.7,
-    33.362,
-    35.502,
-    51.292,
-    62.512,
-    72.222,
-    84.793,
-    87.194,
-    99.144,
-    105.261,
-    114.031,
-    137.821,
-    142.651,
-    159.161,
-    165.911,
-    174.981,
-    188.371,
-    190.801,
-    200.431,
-    208.066,
-    220.987,
-    229.207,
-    245.228,
-    255.578,
-    265.22,
-    270.004,
-    274.754,
-    282.544,
-    289.419,
-    295.559,
-    301.189,
-    316.499,
-    321.409,
-    329.359,
-    332.909,
-    343.899,
-    355.278,
-    379.498,
-    394.568
+    19.63,
+    27.5,
+    31.37,
+    34.47,
+    47.663,
+    61.52,
+    71.79,
+    77.828,
+    86.978,
+    97.328,
+    99.253,
+    103.923,
+    107.766,
+    120.036,
+    132.294,
+    138.949,
+    149.996,
+    152.826,
+    154.958,
+    163.228,
+    173.098,
+    180.612,
+    188.95,
+    195.683,
+    211.473,
+    223.583,
+    233.205,
+    235.991,
+    238.633,
+    248.823,
+    257.493,
+    264.963,
+    270.353,
+    273.133,
+    279.803,
+    284.713,
+    296.006,
+    307.956,
+    309.346,
+    324.254,
+    331.404,
+    341.069,
+    353.764
   ],
-  "dialogueEnd": 408.608,
-  "sections": [
-    {
-      "startsAt": 0,
-      "audio": {
-        "Holly": "lttv_news_ep01_holly",
-        "Kip": "lttv_news_ep01_kip"
-      }
-    },
-    {
-      "startsAt": 84.418,
-      "audio": {
-        "Holly": "lttv_news_ep01_holly_s2",
-        "Kip": "lttv_news_ep01_kip_s2"
-      }
-    },
-    {
-      "startsAt": 165.536,
-      "audio": {
-        "Holly": "lttv_news_ep01_holly_s3",
-        "Kip": "lttv_news_ep01_kip_s3"
-      }
-    },
-    {
-      "startsAt": 244.853,
-      "audio": {
-        "Holly": "lttv_news_ep01_holly_s4",
-        "Kip": "lttv_news_ep01_kip_s4"
-      }
-    },
-    {
-      "startsAt": 328.984,
-      "audio": {
-        "Holly": "lttv_news_ep01_holly_s5",
-        "Kip": "lttv_news_ep01_kip_s5"
-      }
-    }
+  "lineEnds": [
+    18.88,
+    26.75,
+    30.62,
+    33.77,
+    46.913,
+    60.77,
+    71.04,
+    77.078,
+    86.228,
+    96.578,
+    98.503,
+    103.173,
+    107.066,
+    119.286,
+    131.544,
+    138.199,
+    149.246,
+    152.076,
+    154.208,
+    162.478,
+    172.348,
+    179.912,
+    188.2,
+    194.983,
+    210.723,
+    222.833,
+    232.455,
+    235.241,
+    237.883,
+    248.073,
+    256.743,
+    264.213,
+    269.603,
+    272.433,
+    279.053,
+    283.963,
+    295.256,
+    307.206,
+    308.596,
+    323.504,
+    330.654,
+    340.369,
+    353.014,
+    364.964
   ],
+  "dialogueEnd": 365.564,
+  "voice": {
+    "audio": "/voice/lt-tv/news-01/show.m4a?v=f8c51bcc",
+    "timing": "/voice/lt-tv/news-01/timing.json?v=f8c51bcc"
+  },
   "graphics": {
     "mode": "news",
-    "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
+    "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
     "ticker": [
-      "OIL FALLS FIVE STRAIGHT SESSIONS THEN BOUNCES ON IRAN DEFIANCE",
-      "CFTC PUTS MENTION MARKETS ON NOTICE OVER MANIPULATION RISK",
-      "POKEMON RESTOCK HUNT ALLEGEDLY INVOLVED A GPS ON A DELIVERY DRIVER",
-      "Trump-Xi dinner guest list takes shape ahead of the summit",
-      "Bessent leans on the one wage measure still rising",
-      "Bitcoin and ether open near eight-month highs",
-      "Paramount's $49 billion debt sale kicks off once lawsuits clear",
-      "Six Eminem album collectibles go to auction through October",
-      "Fixed mortgage rates find more room to fall",
+      "CORE PCE INFLATION AT 3.4%, HIGHEST IN THREE YEARS",
+      "COINBASE CONFIRMS CHRISTMAS DAY THEFT OF CORPORATE CASH",
+      "SOTHEBY'S AND CHRISTIE'S POST RECORD YEARS",
+      "Congress passes bill banning prediction bets on war and death",
+      "China warns of countermeasures if Trump signs chip export bill",
+      "Rare earth stocks jump on reports of possible Chinese export limits",
+      "Thieves take Pokemon cards from San Jose shop on Christmas Eve",
+      "Minnesota judge denies Kalshi and Polymarket a stay",
       "NOTHING ON THIS TICKER IS A RECOMMENDATION"
     ],
     "chapters": [
@@ -255,15 +301,15 @@
         "line": 0,
         "segment": "cold-open",
         "kicker": "Tonight",
-        "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
-        "source": "Oil unwinds the war premium, then takes half of it back | CFTC tells prediction markets that word bets are presumptively riggable | The Pokémon restock, tracked by GPS",
+        "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
+        "source": "Core inflation hits a three-year high | Coinbase loses a small amount on Christmas | The auction houses close a record year, with dinosaurs",
         "screen": {
           "kicker": "Tonight",
-          "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
+          "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
           "lines": [
-            "Oil gives back the war premium",
-            "Word bets ruled riggable",
-            "A GPS on the Pokémon run"
+            "Inflation, three-year high",
+            "Coinbase's Christmas bug",
+            "Gus the T. rex"
           ],
           "note": ""
         }
@@ -271,100 +317,99 @@
       {
         "line": 4,
         "segment": "story-1",
-        "kicker": "Markets",
-        "headline": "Oil unwinds the war premium, then takes half of it back",
-        "source": "Oil unwinds the war premium, then takes half of it back",
+        "kicker": "Macro",
+        "headline": "Core inflation hits a three-year high",
+        "source": "Core inflation hits a three-year high",
         "screen": {
-          "kicker": "Markets",
-          "headline": "Oil gives back the war premium",
-          "figure": "$103.08",
-          "label": "Brent, Wednesday",
+          "kicker": "Macro",
+          "headline": "Inflation, three-year high",
+          "figure": "3.4%",
+          "label": "core PCE, year to November",
           "lines": [
-            "Up 3.9% after five straight down days"
+            "Up from 3.3% in October"
           ],
           "note": ""
         }
       },
       {
-        "line": 12,
+        "line": 13,
         "segment": "story-2",
-        "kicker": "Prediction markets",
-        "headline": "CFTC tells prediction markets that word bets are presumptively riggable",
-        "source": "CFTC tells prediction markets that word bets are presumptively riggable",
+        "kicker": "Crypto",
+        "headline": "Coinbase loses a small amount on Christmas",
+        "source": "Coinbase loses a small amount on Christmas",
         "screen": {
-          "kicker": "Prediction markets",
-          "headline": "Word bets ruled riggable",
-          "figure": "$172,539",
-          "label": "Paid over Trump-speech bets",
+          "kicker": "Crypto",
+          "headline": "Coinbase's Christmas bug",
+          "figure": "$86M",
+          "label": "highest outside estimate",
           "lines": [
-            "CFTC: \"mention markets\" only in limited cases"
+            "Coinbase: a small amount"
           ],
           "note": ""
         }
       },
       {
-        "line": 21,
+        "line": 22,
         "segment": "the-spot",
         "kicker": "The break",
-        "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
+        "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
         "source": "",
         "screen": {
           "kicker": "The break",
-          "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
+          "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
           "lines": [],
-          "note": "",
-          "derived": true
+          "note": ""
         }
       },
       {
-        "line": 23,
+        "line": 24,
         "segment": "story-3",
         "kicker": "Collectibles",
-        "headline": "The Pokémon restock, tracked by GPS",
-        "source": "The Pokémon restock, tracked by GPS",
+        "headline": "The auction houses close a record year, with dinosaurs",
+        "source": "The auction houses close a record year, with dinosaurs",
         "screen": {
           "kicker": "Collectibles",
-          "headline": "A GPS on the Pokémon run",
+          "headline": "Gus the T. rex",
+          "figure": "$50.1M",
+          "label": "record for a dinosaur",
           "lines": [
-            "Ohio man, 72",
-            "Tracker on a card delivery driver",
-            "Faces up to six months in jail"
+            "Estimate was $20M to $30M"
           ],
           "note": ""
         }
       },
       {
-        "line": 31,
+        "line": 34,
         "segment": "the-board",
         "kicker": "The board",
         "headline": "The week in numbers",
-        "source": "The ten-year went nowhere loudly: 4.96% on the 11th, 5.01% twice mid-week, 4.96% at Tuesday's close",
+        "source": "The ten-year Treasury yield ended Thursday at 5.03%, up from 4.98% a week earlier",
         "screen": {
           "kicker": "The board",
           "headline": "The week in numbers",
           "lines": [
-            "10-yr  4.96%",
-            "2s10s  25 bp",
-            "WTI  $96.41 ▼9.91%",
-            "Fear & Greed  71",
-            "Dow  51,511.59 ▲0.1%"
+            "10-yr  5.03%",
+            "Dow  50,539",
+            "S&P 500  7,431",
+            "Brent  $90.80",
+            "Bitcoin  $49,000"
           ],
-          "note": "Polymarket · Knesset long shot · 17.8¢"
+          "note": "Kalshi · January Fed hike · 88%"
         }
       },
       {
-        "line": 39,
+        "line": 42,
         "segment": "sign-off",
         "kicker": "That was the week",
-        "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
-        "source": "Oil unwinds the war premium, then takes half of it back | CFTC tells prediction markets that word bets are presumptively riggable | The Pokémon restock, tracked by GPS",
+        "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
+        "source": "Core inflation hits a three-year high | Coinbase loses a small amount on Christmas | The auction houses close a record year, with dinosaurs",
         "screen": {
           "kicker": "That was the week",
-          "headline": "OIL SNAPS FIVE-DAY SLIDE AS IRAN TALKS WOBBLE",
+          "headline": "CORE INFLATION HITS THREE-YEAR HIGH",
           "lines": [
-            "Oil gives back the war premium",
-            "Word bets ruled riggable",
-            "A GPS on the Pokémon run"
+            "Inflation, three-year high",
+            "Coinbase's Christmas bug",
+            "Gus the T. rex"
           ],
           "note": ""
         }
@@ -373,97 +418,84 @@
   },
   "sources": [
     {
-      "title": "Oil prices fall for fifth day after Trump says U.S. met with Iran for three hours",
-      "url": "https://www.cnbc.com/2026/09/22/oil-iran-us-bessent-un-crude.html",
+      "title": "Personal Income and Outlays, November 2026",
+      "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+      "outlet": "BEA"
+    },
+    {
+      "title": "Treasury yields edge up as PCE inflation runs hotter than expected",
+      "url": "https://qz.com/treasury-yields-pce-inflation-hotter-expected-122326",
+      "outlet": "Quartz"
+    },
+    {
+      "title": "10-year Treasury yield rises to 5.02% as inflation remains elevated",
+      "url": "https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html",
       "outlet": "CNBC"
     },
     {
-      "title": "Oil prices rise, snap five day losing streak as Iran vows it will not surrender",
-      "url": "https://www.cnbc.com/2026/09/23/iran-us-talks-crude-oil-un-wti.html",
+      "title": "Coinbase confirms exploit on Christmas, says user funds safe",
+      "url": "https://cointelegraph.com/news/coinbase-christmas-day-exploit-user-funds-safe",
+      "outlet": "Cointelegraph"
+    },
+    {
+      "title": "Coinbase Says Christmas Day Bug Took Corporate Cash; Customer Funds Untouched",
+      "url": "https://finance.yahoo.com/markets/crypto/articles/coinbase-says-christmas-day-bug-151230321.html",
+      "outlet": "Yahoo Finance"
+    },
+    {
+      "title": "Christmas heist: Hackers exploit Coinbase bug to drain $86 million",
+      "url": "https://www.businesstoday.in/technology/story/christmas-heist-hackers-exploit-coinbase-bug-to-drain-86-million-firm-says-customer-funds-safe-575767-2026-12-27",
+      "outlet": "Business Today"
+    },
+    {
+      "title": "Sotheby's, Christie's post record 2026 sales as demand surges for art, dinosaur fossils and other collectibles",
+      "url": "https://www.cnbc.com/2026/12/21/sothebys-christies-post-record-2026-sales-as-collectibles-surge.html",
       "outlet": "CNBC"
     },
     {
-      "title": "Oil Holds Drop After Five-Day Losing Run as Pipeline to Restart",
-      "url": "https://www.bloomberg.com/news/articles/2026-09-22/latest-oil-market-news-and-analysis-for-sept-23",
-      "outlet": "Bloomberg"
+      "title": "T. rex 'Gus' sold at auction for record $50 million",
+      "url": "https://www.upi.com/Top_News/US/2026/07/14/T-rex-Gus-sold-at-auction-for-record-50-million/7651784059517/",
+      "outlet": "UPI"
     },
     {
-      "title": "CFTC says prediction markets' 'mentions' contracts present a higher risk of manipulation",
-      "url": "https://www.cnbc.com/2026/09/22/cftc-prediction-markets-mentions-contracts-have-manipulation-risk.html",
+      "title": "Wall Street ends higher on Christmas Eve on trade optimism, megacap gains",
+      "url": "https://www.spokesman.com/stories/2026/dec/24/wall-street-ends-higher-on-christmas-eve-on-trade-/",
+      "outlet": "The Spokesman-Review"
+    },
+    {
+      "title": "U.S., China extend trade truce by six months",
+      "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
       "outlet": "CNBC"
     },
     {
-      "title": "CFTC warns 'mention market' prediction contracts carry heightened manipulation risk",
-      "url": "https://www.theblock.co/news/regulation/2026-09-22-cftc-advisory-mention-markets-manipulation-risk-416120",
-      "outlet": "The Block"
+      "title": "Interest rate odds: traders see 88% chance of Fed rate hike in January",
+      "url": "https://news.kalshi.com/p/fed-interest-rate-odds-january-hike",
+      "outlet": "Kalshi News"
     },
     {
-      "title": "U.S. regulator warns about cheating risks in 'mention markets' on prediction platforms",
-      "url": "https://www.coindesk.com/policy/2026/09/22/u-s-regulator-warns-about-cheating-risks-in-mention-markets-on-prediction-platforms",
-      "outlet": "CoinDesk"
+      "title": "Bitcoin Price $48,900: Christmas Climb Above $50K Fades",
+      "url": "https://financefeeds.com/bitcoin-price-48900-saturday-christmas-climb-above-50000-fades-bull-51000-bear-46100/",
+      "outlet": "FinanceFeeds"
     },
     {
-      "title": "CFTC fines former White House aide $172,000 for trading on Trump speech information",
-      "url": "https://www.cnbc.com/2026/08/29/cftc-fines-ex-white-house-aide-for-trading-on-trump-speech-information.html",
-      "outlet": "CNBC"
+      "title": "Bitcoin Christmas Rally Fades as Gold Heads for Worst Year Since 2013",
+      "url": "https://coinalertnews.com/news/2026/12/26/bitcoin-rally-fades-gold-slides",
+      "outlet": "CoinAlertNews"
     },
     {
-      "title": "Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma (DCOILWTICO)",
-      "url": "https://fred.stlouisfed.org/series/DCOILWTICO/",
-      "outlet": "FRED, St. Louis Fed"
+      "title": "Treasury Yields December 2026: 10-Year Rises 10bp to 4.98%",
+      "url": "https://mariemontcapital.com/treasury-yields-december-2026-10-year-near-5-percent/",
+      "outlet": "Mariemont Capital"
     },
     {
-      "title": "Oil prices fall for fifth day after Trump says U.S. met with Iran for three hours",
-      "url": "https://www.cnbc.com/2026/09/22/oil-iran-us-bessent-un-crude.html",
-      "outlet": "CNBC"
+      "title": "Brent Crude Price: $90.80 Close as Tanker Is Hit Off Oman",
+      "url": "https://globaloilshock.com/en/news/brent-crude-price-tanker-hit-oman-kuwait-drones-24-december-2026/",
+      "outlet": "Global Oil Shock"
     }
   ],
   "producedFrom": {
     "record": "content/lt-tv/episodes/news-01.json",
     "pipeline": "scripts/lt-news-script.mjs",
-    "generatedAt": "2026-09-24T00:02:37.355Z"
-  },
-  "lineEnds": [
-    23.6,
-    29.95,
-    32.612,
-    34.802,
-    50.542,
-    61.762,
-    71.472,
-    84.043,
-    86.444,
-    98.394,
-    104.511,
-    113.331,
-    137.071,
-    141.901,
-    158.411,
-    165.161,
-    174.231,
-    187.621,
-    190.051,
-    199.681,
-    207.366,
-    220.237,
-    228.507,
-    244.478,
-    254.828,
-    264.47,
-    269.254,
-    274.004,
-    281.794,
-    288.669,
-    294.859,
-    300.439,
-    315.749,
-    320.659,
-    328.609,
-    332.159,
-    343.149,
-    354.528,
-    378.798,
-    393.818,
-    408.008
-  ]
+    "generatedAt": "2026-12-27T08:52:50.920Z"
+  }
 }

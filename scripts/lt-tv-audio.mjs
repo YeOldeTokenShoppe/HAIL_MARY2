@@ -38,12 +38,13 @@
 // of integers and cannot disagree. An mp3 frame carries encoder padding that
 // the timestamps know nothing about.
 
-import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { resolve, join, basename } from "node:path";
 import { createHash } from "node:crypto";
 
-import { uploadPlan } from "./lt-tv-split.mjs";
+import { elevenLabsKey, guessedLetters, lineLetters, publishShow, speakerGains, turnUp } from "./lt-tv-publish.mjs";
+import { matchVoice, metalEdge } from "./lt-tv-voice-match.mjs";
 import { CAST } from "./lt-tv-format.mjs";
 import { pendingEdits, summariseEdits, readPauseMarks, readTakeMarks } from "./lt-tv-edit.mjs";
 import { spoken } from "../src/lib/ltTv/pronounce.mjs";
@@ -65,7 +66,7 @@ export const PCM = { sampleRate: rateFromEnv(), channels: 1, bytesPerSample: 2 }
 /** The configured rate, or the default, refusing anything ElevenLabs has no name for. */
 function rateFromEnv() {
   const raw = process.env.LT_TV_PCM_RATE;
-  if (!raw) return 44100;
+  if (!raw) return 24000; // 44100 needs ElevenLabs' Pro plan
   const rate = Number(raw);
   if (!PCM_RATES.includes(rate)) {
     throw new Error(
@@ -225,7 +226,7 @@ export function linePlan(
       voiceId: line.voiceId,
       // What the VOICE is given: RL80 said as "Our Lady" (pronounce.mjs). The
       // record keeps the words as written, for the screen.
-      text: spoken(line.text),
+      text: [CAST[line.actor]?.accent, spoken(line.text)].filter(Boolean).join(" "),
       segmentId: line.segmentId,
       opensAct,
       pauseBefore: seconds,
@@ -610,12 +611,13 @@ async function generateLine({ unit, key, outDir }) {
   const fingerprint = lineFingerprint(unit, { format });
   const paths = linePaths(outDir, fingerprint);
   if (existsSync(paths.pcm)) {
-    return { pcm: await readFile(paths.pcm), reused: true, fingerprint };
+    const meta = await readFile(paths.meta, "utf8").then(JSON.parse, () => ({}));
+    return { pcm: await readFile(paths.pcm), letters: meta.letters, reused: true, fingerprint };
   }
 
-  const res = await fetch(`${ENDPOINT}/${unit.voiceId}?output_format=${format}`, {
+  const res = await fetch(`${ENDPOINT}/${unit.voiceId}/with-timestamps?output_format=${format}`, {
     method: "POST",
-    headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/*" },
+    headers: { "xi-api-key": key, "content-type": "application/json" },
     body: JSON.stringify(lineRequest(unit)),
   });
   if (!res.ok) {
@@ -624,12 +626,17 @@ async function generateLine({ unit, key, outDir }) {
       tierRefusal(body) || `line ${unit.n}: ElevenLabs ${res.status} — ${body.slice(0, 300)}`,
     );
   }
-  const raw = Buffer.from(await res.arrayBuffer());
+  const { audio_base64: sound, alignment } = await res.json();
+  const raw = Buffer.from(sound ?? "", "base64");
   if (raw.length < frameBytes() * PCM.sampleRate * 0.1) {
     throw new Error(`line ${unit.n}: only ${raw.length} bytes of audio came back — not a line.`);
   }
   // Kept trimmed and faded, so what is on disk is what goes in the track.
-  const pcm = fadeEdges(Buffer.from(trimSilence(raw)));
+  const kept = trimSilence(raw);
+  // `kept` is a window onto `raw`, unless the line was silent.
+  const trimmedStart = kept.buffer === raw.buffer ? pcmSeconds(kept.byteOffset - raw.byteOffset) : 0;
+  const pcm = fadeEdges(Buffer.from(kept));
+  const letters = lineLetters(alignment, trimmedStart, pcmSeconds(pcm.length));
   await mkdir(paths.dir, { recursive: true });
   await writeFile(paths.pcm, pcm);
   await writeFile(
@@ -646,12 +653,13 @@ async function generateLine({ unit, key, outDir }) {
         seconds: round(pcmSeconds(pcm.length)),
         trimmed_seconds: round(pcmSeconds(raw.length - pcm.length)),
         recorded_at: new Date().toISOString(),
+        letters,
       },
       null,
       2,
     ) + "\n",
   );
-  return { pcm, reused: false, fingerprint };
+  return { pcm, letters, reused: false, fingerprint };
 }
 
 /**
@@ -698,7 +706,7 @@ async function main() {
   }
   // A dry run reads files and spends nothing, so it must not need a key.
   const dryRun = process.argv.includes("--dry-run");
-  const key = process.env.ELEVENLABS_API_KEY;
+  const key = await elevenLabsKey();
   if (!key && !dryRun) {
     console.error("ELEVENLABS_API_KEY is not set.");
     process.exit(2);
@@ -780,7 +788,7 @@ async function main() {
   const fresh = units.filter((u) => !kept(u)).length;
   console.log(
     `${episode.title} — ${units.length} lines, each rendered on its own, ${format}` +
-      `${PCM.sampleRate === 44100 ? "" : " (set by LT_TV_PCM_RATE)"}. ` +
+      `${process.env.LT_TV_PCM_RATE ? " (set by LT_TV_PCM_RATE)" : ""}. ` +
       `${fresh} to record, ${units.length - fresh} already on disk.`,
   );
   console.log(
@@ -802,17 +810,33 @@ async function main() {
   }
 
   const audio = new Map();
+  const letters = new Map();
   let sent = 0;
   for (const unit of units) {
-    const { pcm, reused } = await generateLine({ unit, key, outDir });
+    const { pcm, letters: timed, reused } = await generateLine({ unit, key, outDir });
     if (!reused) sent += 1;
     audio.set(unit.n, pcm);
+    letters.set(unit.n, timed ?? guessedLetters(unit.text, pcmSeconds(pcm.length)));
+    if (!timed) console.log(`  line ${unit.n} has no letter timing, so its lips are a guess`);
     const who = (episode.cast?.[unit.actor]?.displayName ?? unit.actor).padEnd(10);
     console.log(
       `  line ${String(unit.n).padStart(2)}  ${who} ${pcmSeconds(pcm.length).toFixed(1).padStart(5)}s` +
         `${unit.take > 1 ? `  take ${unit.take}` : ""}${reused ? "  (kept)" : ""}`,
     );
   }
+
+  const linesOf = (actor) => new Map(units.filter((u) => u.actor === actor).map((u) => [u.n, audio.get(u.n)]));
+  for (const actor of new Set(units.map((u) => u.actor))) {
+    const other = CAST[actor].soundsLike;
+    if (!other || !linesOf(other).size) continue;
+    for (const [n, pcm] of matchVoice(linesOf(actor), linesOf(other), PCM.sampleRate).matched) audio.set(n, pcm);
+    console.log(`\nMatched the sound of ${CAST[actor].displayName}'s recording to ${CAST[other].displayName}'s.`);
+  }
+  for (const { n, actor } of units) {
+    if (CAST[actor].metal) audio.set(n, metalEdge(audio.get(n), CAST[actor].metal, PCM.sampleRate));
+  }
+  const gains = speakerGains(units, audio, PCM.sampleRate);
+  for (const unit of units) audio.set(unit.n, turnUp(audio.get(unit.n), gains[unit.actor], PCM.sampleRate));
 
   // ── the timeline, and the same bytes in the same places ──────────────────
   const layout = layoutLines(units, units.map((u) => audio.get(u.n).length));
@@ -880,7 +904,10 @@ async function main() {
   // The production record learns its own timing, so the slate record the join
   // writes next is playable rather than a slate entry.
   const timing = timingFromLayout(layout);
-  episode.timing = { ...episode.timing, ...timing };
+  const texts = new Map(episode.segments.flatMap((s) => s.lines).map((l) => [l.n, l.text]));
+  const voice = await publishShow({ id: `${episode.show}-${episode.number}`, wav: masterPath, layout, letters, texts });
+  episode.timing = { ...episode.timing, ...timing, voice };
+  delete episode.timing.sections; // where SitePal's clips were cut
   // Blocks were how a two-voice render was requested. They are still in the
   // record because the editor packs them, so each is given the span of the
   // lines it covers; nothing is requested by block any more.
@@ -902,23 +929,8 @@ async function main() {
   );
   console.log(`Updated ${recordPath} with the real timing.`);
   console.log(`Each line on its own, to check one by ear: ${byNumber}/`);
-  const stale = staleClipWarning(staleClipsAfterRecord(await readdir(outDir)));
-  if (stale) console.log(`\n${stale}`);
-
-  const plan = uploadPlan(episode, episode.id);
-  console.log(
-    `\nThe two tracks are written. Next, cut them into the clips SitePal plays:\n` +
-      `  npm run lt:split -- ${episode.id}\n`,
-  );
-  if (plan.length) {
-    console.log("That writes the WAVs you upload, which will be:\n");
-    for (const row of plan) {
-      console.log(`  ${row.who}`);
-      console.log(`    file  ${row.file}`);
-      console.log(`    name  ${row.clip}\n`);
-    }
-  }
-  console.log("Then that step tells you how to put it on the guide.");
+  console.log(`The set plays public${voice.audio.split("?")[0]}`);
+  console.log(`To put it on the guide: npm run lt:slate -- ${episode.id}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

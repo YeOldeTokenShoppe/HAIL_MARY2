@@ -63,6 +63,8 @@ import SitePalCropPanel from '@/components/SitePalCropPanel';
 import { runDirectedTurn } from '@/lib/trade/beatRunner';
 import { playUnicornBeat, stopUnicornBeat } from '@/lib/trade/playUnicornBeat';
 import { setUnicornGlow } from '@/lib/trade/unicornGlow';
+import { stopDeskFaces } from '@/lib/talkingFace/deskFace';
+import { EUGENE_LOBBY_GREETINGS, EUGENE_WAVE_GREETINGS } from '@/lib/tradeLines';
 import { triggerUnicornWave } from '@/lib/trade/unicornWave';
 import { clipMenuForDirector, clipById } from '@/lib/trade/reactionBank';
 import { useRouter } from 'next/navigation';
@@ -1181,33 +1183,6 @@ const CHARACTER_TO_STATION = {
 // Monk's only live SitePal voice (Gilbert), used for sayText in the live turn.
 const GILBERT = { voice: '9', lang: 1, engine: 7, effect: 'T', effLevel: 3 };
 
-// Eugene's opening greeting — a literal "hello" that fires his waving
-// animation, so the wave stays tied to the words. One is picked at random the
-// FIRST time he's clicked outside the game; after that he moves on to the
-// reflective follow-up lines below. ADD MORE WAVE LINES HERE.
-const EUGENE_WAVE_GREETINGS = [
-  'Hello!',
-  'Hiiiiii!',
-];
-
-// Eugene's follow-up lobby/discovery greetings — one is picked at random on
-// every greeting AFTER his opening wave, and spoken via his ElevenLabs voice.
-// ADD MORE LINES HERE — keep them in his voice (mythic, a little wry). They're
-// run through speechify() before TTS, so emoji/shorthand are fine. An entry may
-// be a plain string, OR { text, spoken } when the voice needs a pronunciation
-// override on a word speechify() can't disambiguate.
-const EUGENE_LOBBY_GREETINGS = [
-  'Every story wants to be a myth. The rare ones earn it.',
-  // "read" here is present tense (/riːd/); the voice defaults to past-tense
-  // "red", so respell it in the spoken form only — the same trick as hi→high.
-  {
-    text: 'I read the story a token tells about itself — and the ones it tries not to.',
-    spoken: 'I reed the story a token tells about itself — and the ones it tries not to.',
-  },
-  'Narrative is a kind of collateral. I check whether it is backed by anything.',
-  'Every rug wears a story. I look for the seams.',
-];
-
 // Compact case summary handed to the director as caseContext.
 function caseSummaryForDirector(c) {
   if (!c) return '';
@@ -2138,6 +2113,7 @@ export default function CyborgTemple() {
   // belt-and-suspenders fallback for platforms where stopSpeech misses
   // an HTMLAudioElement that's mid-buffer.
   const stopSitePalAudio = useCallback(() => {
+    stopDeskFaces();
     let initTimerCleared = false;
     let retryTimerCleared = false;
     let domAudiosPaused = 0;

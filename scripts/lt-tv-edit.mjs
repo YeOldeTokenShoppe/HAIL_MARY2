@@ -295,6 +295,8 @@ export function applyScript(episode, parsed) {
     // Not in the screenplay, and not the editor's to move.
     airDate: episode.airDate,
     summary: episode.summary,
+    ...(episode.titleCard ? { titleCard: episode.titleCard } : {}),
+    ...(episode.screens ? { screens: episode.screens } : {}),
     sources: episode.sources,
     provenance: {
       ...rebuilt.provenance,

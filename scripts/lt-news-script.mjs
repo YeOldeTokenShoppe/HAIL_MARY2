@@ -357,7 +357,8 @@ async function resolveEpisodeNumber(week) {
     console.log(`Week ${week} is already episode ${existing.number} on the slate — reusing that number.`);
     return Number(existing.number);
   }
-  return records.length + 1;
+  // Past the highest, not the count: with an episode deleted, the count is a number already taken.
+  return Math.max(0, ...records.map((r) => Number(r.number) || 0)) + 1;
 }
 
 // ── main ──────────────────────────────────────────────────────────────────

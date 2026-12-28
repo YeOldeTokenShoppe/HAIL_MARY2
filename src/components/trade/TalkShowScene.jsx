@@ -27,11 +27,13 @@ import { useGLTF, SpotLight } from "@react-three/drei";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { SITEPAL_PROJECTION_CONFIG } from "@/components/CyborgTempleScene";
 import { useChannelScreen } from "@/components/trade/ltTvChannelScreen";
+import showsFile from "@/content/lt-tv/shows.json";
 import {
   buildEpisodeTimeline,
   cameraLookAt,
   conversationGlanceAt,
   chapterIndexAt,
+  screenIndexAt,
   cueIndexAt,
   episodeCast,
   sectionIndexAt,
@@ -57,13 +59,17 @@ import {
   reactionClips,
   reactionDurations,
 } from "@/lib/ltTv/modelContract.mjs";
-import { shapeClip } from "@/lib/ltTv/clipShaping.mjs";
+import { atAuthoredSpeed, shapeClip, withReplacements } from "@/lib/ltTv/clipShaping.mjs";
 import {
   CAMERA_OPERATOR_LIMITS,
   cameraOperatorMount,
 } from "@/lib/ltTv/cameraOperator.mjs";
 import { createCrewAnimation } from "@/lib/ltTv/crewAnimation.mjs";
 import { FACES, isFaceBeat } from "@/lib/ltTv/faces.mjs";
+import { createOwnShow, makeFace, mutter, showFace } from "@/lib/ltTv/ownShow";
+import { restoreFaceLayout } from "@/lib/talkingFace/faceLayout";
+import { lightEyes } from "@/lib/talkingFace/litEyes";
+import { hasOwnVoice } from "@/lib/talkingFace/vendorFace";
 import { findEpisode } from "@/content/lt-tv";
 
 /* THE SET AND THE CHARACTERS ARE SEPARATE EXPORTS as of 2026-09-22.
@@ -219,6 +225,33 @@ const SEATED_ON = Object.fromEntries(
  * deliberate. Scoping the lookup makes the collision impossible instead of
  * unlikely.
  */
+/* WHICH WAY A HEAD BONE'S AXES POINT. Most rigs have the face along the bone's
+ * +Z and up along +Y, but Blender can turn the bones when a model is brought
+ * back in and exported again (Holly, 2026-12-27), and then anything that aims
+ * the head by its axes tips it over sideways. The skin still knows how the bone
+ * stood in the original pose, so this reads the turn from there, to the nearest
+ * right angle. It is no turn at all for the usual rigs. */
+function headAxes(root, bone) {
+  let inverse = null;
+  root.traverse((node) => {
+    if (inverse || !node.isSkinnedMesh) return;
+    const index = node.skeleton.bones.indexOf(bone);
+    if (index >= 0) inverse = node.skeleton.boneInverses[index];
+  });
+  if (!inverse) return new THREE.Quaternion();
+  const turn = new THREE.Matrix4().extractRotation(inverse);
+  const nearest = (v) => {
+    const parts = v.toArray();
+    const longest = parts.reduce((best, part, i) => (Math.abs(part) > Math.abs(parts[best]) ? i : best), 0);
+    return new THREE.Vector3().setComponent(longest, Math.sign(parts[longest]));
+  };
+  const forward = nearest(new THREE.Vector3(0, 0, 1).applyMatrix4(turn));
+  const up = nearest(new THREE.Vector3(0, 1, 0).applyMatrix4(turn));
+  if (Math.abs(forward.dot(up)) > 0.5) return new THREE.Quaternion();
+  const right = new THREE.Vector3().crossVectors(up, forward);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, forward));
+}
+
 function findRig(scope, emptyName, declaredRoot) {
   const empty = scope.getObjectByName(emptyName);
   if (!empty) return null;
@@ -524,6 +557,36 @@ function ensureProjectionMaterial(st) {
 // matching CyborgTempleScene's paintProjection exactly. `dim` is how far the
 // house is toward off air (0 on air, 1 off), for a character whose filter
 // has an `offAirFilter`; the fields it names are eased toward it.
+/* Our own talking face, in place of SitePal's. It is lit like the painted face
+ * it replaces, so it needs none of the tone matching or dimming below. */
+function paintOwnFace(st, face) {
+  if (!st.ownMaterial) {
+    restoreFaceLayout(st.face2, face.layout);
+    let painted = null;
+    st.face1?.traverse((part) => { if (part.isMesh) painted ??= [part.material].flat()[0]; });
+    const map = new THREE.CanvasTexture(face.canvas);
+    map.flipY = false;
+    map.colorSpace = THREE.SRGBColorSpace;
+    const material = painted ? painted.clone() : new THREE.MeshStandardMaterial({ roughness: 0.5 });
+    material.map = map;
+    material.side = THREE.DoubleSide;
+    material.color.setRGB(...face.tint);
+    // The painted face's own glow and shading are laid out for its own picture.
+    material.emissiveMap = null;
+    material.emissive?.set(0);
+    material.vertexColors = false;
+    if (face.litEyes) lightEyes(material);
+    // Keeps the head underneath from showing through.
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -2;
+    material.polygonOffsetUnits = -40;
+    st.ownMaterial = material;
+  }
+  st.face2.material = st.ownMaterial;
+  face.draw();
+  st.ownMaterial.map.needsUpdate = true;
+}
+
 function paintCrop(st, cfg, source, dim = 0) {
   const ctx = st.cropCtx;
   const canvas = st.cropCanvas;
@@ -1169,6 +1232,11 @@ function directViewerCamera({ state, controls, camera, headBones, timeline, elap
     state.aim.x, state.aim.y, state.aim.z,
     false,
   );
+  // MOVE IT NOW, IN THE SAME FRAME AS THE ZOOM. setLookAt only files the pose;
+  // camera-controls puts the camera there in its own update, which has already
+  // run this frame. Left alone, every cut showed one frame of the OLD position
+  // through the NEW lens: an empty stretch of set between two shots.
+  controls.update(0);
   if (Number.isFinite(state.fov) && Math.abs(camera.fov - state.fov) > 1e-3) {
     camera.fov = state.fov;
     camera.updateProjectionMatrix();
@@ -1857,6 +1925,8 @@ function StudioLights({ fixtures, onAir }) {
   ));
 }
 
+const SHOW_TITLES = Object.fromEntries(showsFile.shows.map((show) => [show.id, show.title]));
+
 // The episode's chapters as a deck for the set's frame screen. A chapter with
 // no headline is dropped rather than drawn blank — the deck is what the show
 // has, not a slot per segment.
@@ -1946,6 +2016,8 @@ function TalkShowModel({
   const newsModeRef = useRef(newsMode);
   newsModeRef.current = newsMode;
   const stopShowRef = useRef(null);
+  // The player for our own recordings, or null when ?face=sitepal asks for the old one.
+  const ownShowRef = useRef(null);
   // Set by the portal effect below: preloads every section of the mounted
   // episode into one portal. The timeline effect calls it on an episode swap.
   const preloadRef = useRef(null);
@@ -2037,7 +2109,7 @@ function TalkShowModel({
       // Holly, and closing its loop) is swapped for the reshaped copy here,
       // under the same name, so everything downstream just plays it. Sampled on
       // a clone of the loaded rig; the loaded file itself is never posed.
-      out[empty] = (gltf?.animations || []).map((clip) => {
+      out[empty] = atAuthoredSpeed(withReplacements(gltf?.animations || [], character), character).map((clip) => {
         const shape = clipShape(character, clip.name);
         if (!shape) return clip;
         const rig = findRig(gltf.scene, empty, character.rig);
@@ -2244,7 +2316,13 @@ function TalkShowModel({
   // episode's own chapters — so it follows the show rather than sitting on the
   // channel card for six minutes. `castHidden` is the lineup (empty chairs),
   // which keeps the channel deck.
-  const episodeDeck = useMemo(() => chapterCards(timeline), [timeline]);
+  // Other shows put up the episode's title, and cards of its own as it goes.
+  const episodeDeck = useMemo(() => {
+    const chapters = chapterCards(timeline);
+    if (chapters.length || !timeline?.screens?.length) return chapters;
+    const show = SHOW_TITLES[episode?.showId] || "";
+    return timeline.screens.map((screen) => ({ show, ...screen }));
+  }, [timeline, episode?.showId]);
   const chapterIndexRef = useRef(0);
   const onSet = !castHidden && episodeDeck.length > 0;
   useChannelScreen(cloned, onSet ? episodeDeck : channelCards, {
@@ -2443,7 +2521,11 @@ function TalkShowModel({
     const out = {};
     Object.entries(CHARACTER_CLIPS).forEach(([emptyName, clips]) => {
       const root = findRig(cloned, emptyName, clips.root);
-      if (root) out[emptyName] = root;
+      if (!root) return;
+      out[emptyName] = root;
+      // three.js skips a mesh it thinks is out of the picture, but it measures where a posed one is
+      // only once. On a tight lens that made Connor's horns vanish.
+      root.traverse((node) => { if (node.isSkinnedMesh) node.frustumCulled = false; });
     });
     return out;
   }, [cloned]);
@@ -2513,6 +2595,18 @@ function TalkShowModel({
     [headBones],
   );
 
+  // How each head bone's own axes are turned: see headAxes.
+  const headTurns = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(headBones).map(([actor, head]) => {
+          const turn = headAxes(rigRoots[EMPTY_FOR_ACTOR[actor]], head);
+          return [actor, { turn, back: turn.clone().invert(), up: new THREE.Vector3(0, 1, 0).applyQuaternion(turn) }];
+        }),
+      ),
+    [headBones, rigRoots],
+  );
+
   // Keep animation output separate from procedural gaze. PropertyMixer skips
   // unchanged values, so leaving the previous gaze on the bone can accumulate it.
   const animatedHeadQuaternions = useMemo(
@@ -2571,7 +2665,6 @@ function TalkShowModel({
     Object.fromEntries(Object.keys(TALKSHOW_PROJECTION_CONFIG).map((key) => [key, 0])),
   );
   const listenerGazeQuatRef = useRef(new THREE.Quaternion());
-  const listenerGazeAxisRef = useRef(new THREE.Vector3(0, 1, 0));
   // Scratch for the look-to-camera below, shared by every head, plus each
   // head's own smoothing state (`smoothed[actor]`), which is what makes a look
   // ease in and let go rather than snap.
@@ -2582,6 +2675,7 @@ function TalkShowModel({
     headPosition: new THREE.Vector3(),
     parentWorldQuaternion: new THREE.Quaternion(),
     desiredLocalQuaternion: new THREE.Quaternion(),
+    faceQuaternion: new THREE.Quaternion(),
     deltaQuaternion: new THREE.Quaternion(),
     clampedDeltaQuaternion: new THREE.Quaternion(),
     targetQuaternion: new THREE.Quaternion(),
@@ -2595,6 +2689,8 @@ function TalkShowModel({
   // Which props have been handed to a character's bone (`props` in the
   // contract), per built scene. See the frame loop.
   const carriedRef = useRef({ scene: null, done: new Set() });
+  // Where each character's pocket prop is in this scene, looked up once.
+  const handPropsRef = useRef({ scene: null, found: {} });
   // Who the visibility effect seats from the episode, and who has a chair
   // here at all — so the live desk can seat its own cast over it per frame.
   const seatingRef = useRef({});
@@ -2730,7 +2826,7 @@ function TalkShowModel({
       host.style.transformOrigin = "0 0";
       host.style.transform = `scale(${fit})`;
     }
-    document.body.appendChild(host);
+    if (!hasOwnVoice()) document.body.appendChild(host);
 
     // WHO IS ON AIR THIS WEEK, not who the set can seat.
     //
@@ -2889,9 +2985,23 @@ function TalkShowModel({
     // mid-gesture. Split out of resetPerformance because a SEEK needs exactly
     // this and must NOT have the rest of it: the show is still running, and
     // resetting the playback state would take it off air.
-    const resetReactions = () => {
+    // `finishing` lets a gesture that is under way play out and then settles it.
+    const resetReactions = (finishing = false) => {
       Object.values(actionsRef.current).forEach((bank) => {
         if (!bank) return;
+        const last = bank.active;
+        if (finishing && last && bank.base) {
+          const left = Math.max(0, last.action.getClip().duration - last.action.time);
+          setTimeout(() => {
+            if (bank.active !== last) return; // something else has started since
+            bank.base.enabled = true;
+            bank.base.setEffectiveWeight(1);
+            bank.base.play();
+            last.action.crossFadeTo(bank.base, 0.4, false);
+            bank.active = null;
+          }, left * 1000);
+          return;
+        }
         Object.values(bank.reactions || {}).forEach((action) => {
           action.stop();
           action.stopFading();
@@ -2929,11 +3039,11 @@ function TalkShowModel({
       });
     };
 
-    const resetPerformance = () => {
+    const resetPerformance = (finishing = false) => {
       playbackRef.current = idlePlayback();
       shotDirectorRef.current.openingPending = false;
       shotDirectorRef.current.opening = null;
-      resetReactions();
+      resetReactions(finishing);
       clearFaces();
     };
 
@@ -2983,6 +3093,97 @@ function TalkShowModel({
       });
     };
     leaveIntermissionRef.current = leaveIntermission;
+
+    /* OUR OWN PLAYER. One sound file holds everyone, and everything on the set
+     * reads its time from it, so nothing here has to be armed, released or
+     * brought back into step. Everything after this block is SitePal's. */
+    if (hasOwnVoice()) {
+      const finish = (finishing = false) => {
+        resetPerformance(finishing === true);
+        onPlaybackStateChange?.(false);
+      };
+      const show = createOwnShow({
+        onReady: (state) => onPlaybackReady?.(state === "ready", state),
+        // A gesture on the last line gets to finish. The news goes into its intermission instead.
+        onEnd: () => { finish(!newsModeRef.current); playOutro(); },
+        onStop: () => finish(),
+      });
+      ownShowRef.current = show;
+      // The parts of the bar: the stories, or the whole episode if it has none.
+      const parts = () => {
+        const starts = (timelineRef.current?.chapters || []).map((chapter) => chapter.at).filter((at) => at > 0);
+        return [0, ...new Set(starts)].map((startsAt) => ({ startsAt }));
+      };
+      const stop = () => { show.stop(); finish(); };
+      const play = () => {
+        const started = show.play();
+        if (started) {
+          resetPerformance();
+          shotDirectorRef.current.openingPending = true;
+          shotDirectorRef.current.openingFrom = newsModeRef.current ? null : ROUNDTABLE_OPENING_FROM;
+          shotDirectorRef.current.releasedAt = 0;
+          playbackRef.current = { ...idlePlayback(), running: true, startedAt: performance.now() };
+        }
+        onPlaybackStateChange?.(started);
+        return started;
+      };
+      const seek = (seconds) => {
+        const playback = playbackRef.current;
+        if (!playback.running) return null;
+        shotDirectorRef.current.openingPending = false;
+        shotDirectorRef.current.opening = null;
+        resetReactions();
+        playback.elapsed = seconds;
+        playback.cueIndex = cueIndexAt(timelineRef.current?.cues, seconds);
+        show.seek(seconds);
+        return seconds;
+      };
+      const step = (by) => {
+        if (!playbackRef.current.running) return null;
+        const target = stepSection(parts(), playbackRef.current.elapsed, by);
+        if (target === null) { stop(); return null; }
+        return seek(parts()[target].startsAt);
+      };
+      const controls = {
+        __talkShowPlay: play,
+        __talkShowStop: stop,
+        __talkShowPause: () => { show.pause(); return show.on; },
+        __talkShowResume: () => { show.resume(); return show.on; },
+        __talkShowSeek: seek,
+        __talkShowStep: step,
+        __talkShowRetryPortals: () => show.load(timelineRef.current),
+        __talkShowStatus: () => {
+          const starts = parts();
+          const elapsed = show.on ? show.time() : 0;
+          const section = sectionIndexAt(starts, elapsed);
+          return {
+            running: show.on,
+            paused: show.paused,
+            settling: show.waiting,
+            elapsed,
+            duration: timelineRef.current?.dialogueEnd ?? 0,
+            section,
+            sectionCount: starts.length,
+            sectionStart: starts[section].startsAt,
+            sectionStarts: starts.map(({ startsAt }) => startsAt),
+            exactPause: true,
+          };
+        },
+      };
+      Object.assign(window, controls);
+      stopShowRef.current = stop;
+      notifyReadyRef.current = () => show.load(timelineRef.current);
+      show.load(timelineRef.current);
+      return () => {
+        stop();
+        show.dispose();
+        ownShowRef.current = null;
+        stopShowRef.current = null;
+        notifyReadyRef.current = null;
+        onPlaybackReady?.(false, "loading");
+        for (const name in controls) if (window[name] === controls[name]) delete window[name];
+      };
+    }
 
     const timers = {};
 
@@ -3856,8 +4057,12 @@ function TalkShowModel({
     const playback = playbackRef.current;
     const timeline = timelineRef.current;
     let elapsed = 0;
+    const ownShow = ownShowRef.current;
     if (playback.running) {
-      if (playback.holdingAt !== null) {
+      if (ownShow) {
+        elapsed = ownShow.time();
+        playback.pausedAt = ownShow.paused ? playback.pausedAt ?? performance.now() : null;
+      } else if (playback.holdingAt !== null) {
         // Between one section ending and the next being heard to start, the
         // picture holds on the cut rather than running on through silence —
         // otherwise the camera and the reactions would spend the join playing
@@ -3914,6 +4119,10 @@ function TalkShowModel({
         // crop like everything else the portal draws. See faces.mjs.
         if (isFaceBeat(cue.reaction)) {
           const face = FACES[cue.reaction];
+          if (ownShow) {
+            makeFace(cue.actor, cue.reaction, { amplitude: face.amplitude, duration: cue.duration ?? face.duration });
+            continue;
+          }
           try {
             portalsRef.current[cue.actor]?.frame?.contentWindow?.setFacialExpression?.(
               face.expression,
@@ -3957,10 +4166,11 @@ function TalkShowModel({
     // updates across an episode rather than one a frame, which is the
     // difference between a lower third that follows the running order and a
     // set that re-renders sixty times a second to no effect.
+    if (timeline?.screens?.length) chapterIndexRef.current = screenIndexAt(timeline, elapsed, playback.running);
     const chapterIndex = chapterIndexAt(timeline, elapsed, playback.running);
     if (chapterIndex !== playback.chapterIndex) {
       playback.chapterIndex = chapterIndex;
-      chapterIndexRef.current = Math.max(chapterIndex, 0);
+      if (!timeline?.screens?.length) chapterIndexRef.current = Math.max(chapterIndex, 0);
       onChapterChangeRef.current?.(timeline?.chapters?.[chapterIndex] ?? null);
     }
 
@@ -4008,6 +4218,23 @@ function TalkShowModel({
       animatedHeadQuaternions[actor].copy(head.quaternion);
     });
 
+    /* SOMETHING KEPT IN A POCKET (`handProp` in the contract): Connor's phone.
+     * It is on his hand in every clip, so it is hidden except while he has it
+     * out, and while he reads it his head belongs to the animation. */
+    const reading = {};
+    Object.entries(CHARACTERS).forEach(([actor, { empty, handProp }]) => {
+      if (!handProp) return;
+      const bank = actionsRef.current[empty];
+      const action = bank?.reactions?.[handProp.reaction];
+      const out = Boolean(action) && bank.active?.action === action;
+      const within = ([from, to]) => out && action.time >= from && action.time < to;
+      if (handPropsRef.current.scene !== cloned) handPropsRef.current = { scene: cloned, found: {} };
+      const found = handPropsRef.current.found;
+      if (!(actor in found)) found[actor] = cloned.getObjectByName(empty)?.getObjectByName(handProp.node) || null;
+      if (found[actor]) found[actor].visible = within(handProp.seen);
+      reading[actor] = within(handProp.reading);
+    });
+
     // News anchors briefly glance toward their colleague at the start of their
     // own addressed line, then return to the viewer. One smoothed aim handles
     // both targets so the handoff begins without snapping the head.
@@ -4015,7 +4242,7 @@ function TalkShowModel({
       const aim = cameraAimRef.current;
       const glance = playback.running ? conversationGlanceAt(timeline, actor, elapsed) : null;
       const partnerHead = glance ? headBones[glance.listener] : null;
-      const weight = playback.running ? (partnerHead ? 1 : cameraLookAt(timeline, actor, elapsed)) : 0;
+      const weight = playback.running && !reading[actor] ? (partnerHead ? 1 : cameraLookAt(timeline, actor, elapsed)) : 0;
       const baseLocal = neutralHeadQuaternions[actor];
       if (weight > 0.001 && head.parent && baseLocal) {
         // Mirror CyborgTempleScene's proven Demon look-at math. A dummy
@@ -4039,8 +4266,10 @@ function TalkShowModel({
           .copy(aim.parentWorldQuaternion)
           .multiply(aim.dummy.quaternion);
 
+        // The neutral pose, as the way the face looks rather than the bone's axes.
+        aim.faceQuaternion.copy(baseLocal).multiply(headTurns[actor].turn);
         aim.deltaQuaternion
-          .copy(baseLocal)
+          .copy(aim.faceQuaternion)
           .invert()
           .multiply(aim.desiredLocalQuaternion);
         aim.euler.setFromQuaternion(aim.deltaQuaternion, "YXZ");
@@ -4051,8 +4280,9 @@ function TalkShowModel({
         aim.euler.z = 0;
         aim.clampedDeltaQuaternion.setFromEuler(aim.euler);
         aim.targetQuaternion
-          .copy(baseLocal)
-          .multiply(aim.clampedDeltaQuaternion);
+          .copy(aim.faceQuaternion)
+          .multiply(aim.clampedDeltaQuaternion)
+          .multiply(headTurns[actor].back);
 
         // Retain a trace of the authored breathing pose, and keep smoothing
         // state between frames just like the Temple focus interaction.
@@ -4110,6 +4340,11 @@ function TalkShowModel({
           ? beat.frame > last || beat.frame <= frame
           : beat.frame > last && beat.frame <= frame;
         if (!passed) continue;
+        if (ownShow) {
+          if (beat.say) mutter(beat.actor, beat.say);
+          if (beat.face) makeFace(beat.actor, beat.face, FACES[beat.face]);
+          continue;
+        }
         const portal = portalsRef.current[beat.actor];
         const w = portal?.ready ? portal.frame?.contentWindow : null;
         if (!w) continue;
@@ -4145,8 +4380,8 @@ function TalkShowModel({
     }
 
     Object.entries(headBones).forEach(([actor, head]) => {
-      const turned =
-        addressedListener === actor || (live && TALKSHOW_LIVE.facing?.includes(actor));
+      const turned = !reading[actor] &&
+        (addressedListener === actor || (live && TALKSHOW_LIVE.facing?.includes(actor)));
       const target = turned ? listenerGazeYaw(actor) : 0;
       const current = listenerGazeRef.current[actor] || 0;
       const eased = THREE.MathUtils.damp(
@@ -4157,7 +4392,7 @@ function TalkShowModel({
       );
       listenerGazeRef.current[actor] = eased;
       listenerGazeQuatRef.current.setFromAxisAngle(
-        listenerGazeAxisRef.current,
+        headTurns[actor].up,
         eased,
       );
       head.quaternion.multiply(listenerGazeQuatRef.current);
@@ -4201,6 +4436,15 @@ function TalkShowModel({
       const st = projRef.current[key];
       // No one in the chairs, nothing to paint.
       if (!st || castHidden) return;
+      if (ownShow) {
+        const face = st.face2 ? showFace(key) : null;
+        if (st.face1) st.face1.visible = !face;
+        if (st.face2) st.face2.visible = Boolean(face);
+        st.hideExtra.forEach((m) => { m.visible = !face; });
+        const quiet = soloKey && soloKey !== key && st.ownMaterial;
+        if (face && (!quiet || solotickRef.current === 0)) paintOwnFace(st, face);
+        return;
+      }
       const portal = portalsRef.current[key];
       if (portal?.ready && !portal.source) {
         try {
