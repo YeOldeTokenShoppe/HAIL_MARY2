@@ -12,10 +12,12 @@ import * as BACKDOOR from "./archetypes/backdoorFork.js";
 import * as MIRAGE from "./archetypes/yieldMirage.js";
 import * as ANONREAL from "./archetypes/anonButReal.js";
 import * as SUPPLYCLIFF from "./archetypes/supplyCliff.js";
+import * as GUARANTEED from "./archetypes/guaranteedIncome.js";
 import { IDENTITIES, CHAINS, SECTORS } from "./identities.js";
 import { rollFate, fateLine } from "./fates.js";
 import { getCardById } from "../cards.js";
 import { getCardArt } from "../templateCard.js";
+import { countWord } from "./desk.js";
 
 export const ARCHETYPES = {
   [BACKDOOR.ARCHETYPE_ID]: BACKDOOR,
@@ -24,6 +26,20 @@ export const ARCHETYPES = {
   [SUPPLYCLIFF.ARCHETYPE_ID]: SUPPLYCLIFF,
 };
 export const ARCHETYPE_IDS = Object.keys(ARCHETYPES);
+
+/* CASES BEING TRIED OUT. They open from a link and are never dealt at random: /trade?case=marlowe, plus
+ * &version=honest or &version=crooked to choose the ending. Kept out of ARCHETYPES on purpose, because
+ * the voice recorder (lib/tradeLines) records everything in there. A test case isn't voiced: the lines
+ * are read on screen, so changing one costs nothing. */
+export const TEST_CASES = { marlowe: GUARANTEED };
+
+/** The deal for this sitting: the case named in the link, or a random one. */
+export function dealForSitting(seed) {
+  const q = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
+  const id = q?.get("case")?.toLowerCase();
+  if (!id || !Object.hasOwn(TEST_CASES, id)) return instanceDeal(seed);
+  return instanceDeal(seed, id, { honest: "legit", crooked: "rug" }[q.get("version")?.toLowerCase()] ?? null);
+}
 
 /** Backing is a property of the CLAIM, not of the branch — see slotBacking. */
 export const backingOf = (slot) => slot.backing ?? slot.rug?.backing ?? null;
@@ -77,15 +93,17 @@ function rollOutcome(rand, outcomes) {
 /** Mixed into the seed so the premise rides its own stream. See vars.sector. */
 const SECTOR_SALT = 0x6a09e667;
 
-export function instanceDeal(seed = 1, archetypeId = null) {
+export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
   const rand = mulberry32(seed >>> 0);
   // Which READ you're facing is itself part of the shuffle. Pass an id to pin
   // one (tests/tuning); otherwise the seed picks.
   const pickedId = archetypeId || ARCHETYPE_IDS[Math.floor(rand() * ARCHETYPE_IDS.length)];
-  const A = ARCHETYPES[pickedId];
+  const A = ARCHETYPES[pickedId] ?? (Object.hasOwn(TEST_CASES, pickedId) ? TEST_CASES[pickedId] : null);
   if (!A) throw new Error(`unknown archetype: ${pickedId}`);
 
-  const rolled = rollOutcome(rand, A.OUTCOMES);
+  const chance = rollOutcome(rand, A.OUTCOMES);
+  // `onlyBranch` comes from a test link. The roll still happens, so nothing after it shifts.
+  const rolled = A.OUTCOMES.find((o) => o.outcome === onlyBranch) ?? chance;
   const branch = rolled.outcome; // "rug" | "legit"
   // THE NAME COMES FROM A SHARED POOL, NEVER FROM THE ARCHETYPE. Per-archetype
   // identity lists made the deal's name a perfect predictor of its pattern —
@@ -126,6 +144,10 @@ export function instanceDeal(seed = 1, archetypeId = null) {
      SECTORS in identities.js for why it may not be authored per archetype. */
   vars.sector = SECTORS[
     Math.floor(mulberry32((seed ^ SECTOR_SALT) >>> 0)() * SECTORS.length)];
+
+  // A case that isn't crypto brings its own client: a name and a deal file, with no ticker or chain.
+  const client = A.CLIENT ?? null;
+  if (client) Object.assign(vars, client, { ticker: null, chain: null });
 
   const resolve = (v) => (typeof v === "function" ? v(vars) : v);
 
@@ -225,6 +247,9 @@ export function instanceDeal(seed = 1, archetypeId = null) {
       // exists for exactly one case: the loadBearing claim, which invariant 1
       // requires stay reachable on a free press and therefore MUST discriminate.
       press: { generic: slot.generic ?? b.generic, sharp: b.sharp },
+      // Optional, and the same in both branches: this claim's own lines for Virgil and the matching analyst.
+      tip: slot.tip ?? null,
+      desk: slot.desk ?? null,
     };
   });
 
@@ -251,6 +276,11 @@ export function instanceDeal(seed = 1, archetypeId = null) {
     // WHAT IT IS, in words the record and the opening can both print. Rolled
     // blind of archetype and branch — see the note on vars.sector above.
     sector: vars.sector,
+    // Only a case that isn't crypto has these. See CLIENT in archetypes/guaranteedIncome.js.
+    file: client?.file ?? null,
+    pitching: client?.pitching ?? null,
+    opening: A.OPENING ? A.OPENING({ ...vars, count: countWord(claims.length) }) : null,
+    silent: !!client,
     truth: rolled.truth,          // 1 = rug, 0 = legit
     outcome: branch,
     collapseDay: branch === "rug" ? vars.collapseDay : null,
@@ -270,8 +300,8 @@ export function instanceDeal(seed = 1, archetypeId = null) {
     // would make the draw conditional on the branch, and the reason it rides a
     // salted stream at all (see FATE_SALT) is so that no roll here can disturb
     // or observe another. Nothing reads `fate` before the reveal.
-    fate: branch === "legit" ? fate : null,
-    resolution: branch === "legit"
+    fate: branch === "legit" && !client ? fate : null,
+    resolution: client ? A.RESOLUTION[branch](vars) : branch === "legit"
       ? `${A.RESOLUTION.legit(vars)} ${fateLine(fate, vars.name)}`
       : A.RESOLUTION.rug(vars),
   };

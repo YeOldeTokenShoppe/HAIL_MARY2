@@ -134,7 +134,7 @@ export function resolvePress(claim, seat = PITCHER) {
     // The pitcher answers under its own name in the panel, so it gets no second
     // voice. Every SEAT reports first — they're the one who went and looked,
     // Connor included now that he is a plain specialist.
-    adviserSays: seat === PITCHER ? null : adviserLine(seat, result, deep),
+    adviserSays: seat === PITCHER ? null : (deep && claim.desk) || adviserLine(seat, result, deep),
     // Historical field name: this is whatever the PITCHER says. On a seat press
     // it is the pitcher's reaction to the finding, which is why it is still
     // populated for every seat — see the TWO VOICES PER PRESS note in
@@ -297,7 +297,7 @@ export function pressure(run) {
   for (const o of Object.values(run.outcomes || {})) {
     if (o.nothingOnFile) { score += 2; caught += 1; }
     else if (!o.receipt) { score += 1; caught += 1; }
-    else if (o.receipt.partial) { score += 1; caught += 1; }
+    else if (o.receipt.partial || o.receipt.dents) { score += 1; caught += 1; }
     else { score -= 1; backed += 1; }
   }
   const band = score >= 3 ? PRESSURE.CORNERED

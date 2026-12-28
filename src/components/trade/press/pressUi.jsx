@@ -66,6 +66,14 @@ export function readDwellMs(text = "") {
   return Math.min(7000, Math.max(1600, Math.round(String(text).length * 72)));
 }
 
+/** Holds a line on screen long enough to read, for a case with no voice. Stops early if it is cut off. */
+export function holdToRead(text, signal) {
+  return new Promise((done) => {
+    const timer = setTimeout(done, readDwellMs(text));
+    signal?.addEventListener("abort", () => { clearTimeout(timer); done(); }, { once: true });
+  });
+}
+
 /**
  * THE BEAT BEFORE THE CAT SPEAKS.
  *

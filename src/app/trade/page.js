@@ -1320,7 +1320,8 @@ export default function CyborgTemple() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const q = new URLSearchParams(window.location.search);
-    if (q.get('press') === '1') setPressMode(true);
+    // ?case=marlowe opens a case that is being tried out. See TEST_CASES in press/instanceDeal.js.
+    if (q.get('press') === '1' || q.get('case')) setPressMode(true);
     // ?flat=1 — the no-WebGL view, on any width. It's the mobile presentation,
     // but exposing it on desktop means it can be built and debugged without a
     // phone AND stands as a permanent fallback: a scene regression (the

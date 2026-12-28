@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { instanceDeal, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
+import { dealForSitting, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
 import { BACKING, PITCHER, SEATS, SPENDABLE_SEATS, LANES } from "@/game/terminal-traders/press/questions";
 import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pitcherAside, seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL, virgilRead, briefing,
@@ -31,7 +31,7 @@ import { createEvidenceScreen, SCREEN_AGENTS } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow,
   ConvictionGauge,
-  Meter, Nav, Transcript, VirgilRead, readDwellMs, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Meter, Nav, Transcript, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 
 // THE PRESS — slice 1. Connor, six claims, three presses, over the LIVE room.
@@ -140,7 +140,7 @@ export default function PressSession({
     return Number.isFinite(forced) && forced > 0 ? forced : rollSeed();
   });
   const deal = useMemo(
-    () => dealOverride || instanceDeal(seed), [dealOverride, seed]);
+    () => dealOverride || dealForSitting(seed), [dealOverride, seed]);
 
   const [run, setRun] = useState(() => createRun(deal));
   const [slider, setSlider] = useState(0);
@@ -324,8 +324,8 @@ export default function PressSession({
   // or has been waved off. It starts false and the "off" mode flips it on mount.
   const [briefed, setBriefed] = useState(false);
   const briefLines = useMemo(
-    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short") : []),
-    [briefMode]);
+    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short", deal.pitching) : []),
+    [briefMode, deal.pitching]);
 
   useEffect(() => {
     const m = briefingMode();
@@ -680,6 +680,8 @@ export default function PressSession({
    * talk to a live player rather than the network); their stops are synchronous
    * and land inside `silence`. */
   const speakLine = useCallback(async (voice, text, seat = null, signal = undefined) => {
+    // A case being tried out is read, not heard: hold each line long enough to read it.
+    if (deal.silent) { await holdToRead(text, signal); return; }
     if (voice === "EU") {
       // Same hooks the lobby passes, so the horn glow comes along with the jaw.
       await playUnicornBeat({ line: text }, { setGlow: setUnicornGlow });
@@ -722,7 +724,7 @@ export default function PressSession({
       if (await speakSeatOnTempleHost(seat, text)) return;
     }
     await speakAdviserLine(voice, text, { signal });
-  }, []);
+  }, [deal.silent]);
 
   /**
    * @param opts.onPart  called with the index of each part AS IT STARTS. The
@@ -1289,7 +1291,9 @@ export default function PressSession({
             a face, and it is the only place that names it during the floor. */}
         <div className="ps-deal">
           {identity && (
-            <>{deal.ticker} · {deal.name} <span className="ps-dim">· {deal.chain}</span></>
+            deal.ticker
+              ? <>{deal.ticker} · {deal.name} <span className="ps-dim">· {deal.chain}</span></>
+              : deal.name
           )}
         </div>
         {/* THE METER WAS IMPORTED AND NEVER RENDERED (author, 2026-08-05: "i
@@ -1531,6 +1535,7 @@ export default function PressSession({
               ticker={identity ? deal.ticker : null}
               chain={identity ? deal.chain : null}
               sector={identity ? deal.sector : null}
+              file={deal.file}
               ref={recordRef} clientRef={clientRef}
               particularsRef={particularsRef}
               stampRetainedRef={stampRetainedRef}
@@ -1962,7 +1967,7 @@ export default function PressSession({
       {/* ---------- the call ---------- */}
       {run.phase === PHASE.ALLOCATION && (
         <div className="ps-panel">
-          <div className="ps-panel-h">YOUR CALL — {deal.ticker}</div>
+          <div className="ps-panel-h">YOUR CALL — {deal.ticker || deal.name}</div>
           {/* ONE GAUGE, BOTH SURFACES (2026-08-05). This was a bare styled
               range input duplicated here and in PressFlat, with these two long
               label notes copied alongside it — the exact shape that let the two
@@ -2112,7 +2117,7 @@ export default function PressSession({
                 )}
 
                 <div className="ps-pattern-foot">
-                  Same shape, different token. Learn it and you get every one of these.
+                  Same shape, different {deal.ticker ? "token" : "business"}. Learn it and you get every one of these.
                 </div>
               </div>
             </div>

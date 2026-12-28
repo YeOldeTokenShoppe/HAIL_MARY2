@@ -2039,6 +2039,29 @@ const CyborgTempleScene = ({
     dumpRunning('1500ms', 1500);
   };
 
+  /* THE SAFETY NET. Half a dozen timers in this file send somebody back to their desk "in a few seconds",
+   * and one that was already running when the curtain call started used to land in the middle of it:
+   * Connor sat down on nothing because he had fist-pumped just before (Dec 28, 2026). The known ones stand
+   * down by themselves. This catches the rest, including any added later: once the first crossfade is over,
+   * a clip that isn't part of someone's reaction is stopped, and the reaction starts again. */
+  const keepCurtainCall = () => {
+    const outcome = revealModeRef.current;
+    if (!outcome || outcome === 'council' || performance.now() - revealSinceRef.current < 900) return;
+    for (const agentId of ['Monk', 'Demon', 'Detective', 'RL80']) {
+      const actions = actionsRef.current[agentId];
+      const pattern = REACTION_PATTERNS[agentId]?.[outcome];
+      if (!actions || !pattern) continue;
+      const allowed = [pattern, agentId === 'Demon' ? DEMON_STAND_IDLE_RE : null].flat().filter(Boolean);
+      let interrupted = false;
+      for (const [name, action] of Object.entries(actions)) {
+        if (allowed.some((re) => re.test(name)) || liveWeight(mixersRef.current[agentId], action) < 0.001) continue;
+        action.stop();
+        interrupted = true;
+      }
+      if (interrupted) applyCharacterReaction(agentId, outcome);
+    }
+  };
+
   // Restore a character to their default idle loop after the curtain call.
   // Reverses the latching done by applyCharacterReaction so the regular
   // animation alternation picks back up once revealMode clears — without
@@ -3837,8 +3860,10 @@ const CyborgTempleScene = ({
   // every character into camera-follow during the curtain call without
   // needing the focus refs to be set.
   const revealModeRef = useRef(null);
+  const revealSinceRef = useRef(0);
   useEffect(() => {
     revealModeRef.current = revealMode;
+    revealSinceRef.current = performance.now();
   }, [revealMode]);
 
   // Our own voice and face for this character, in place of SitePal's. The page and the animation
@@ -3943,6 +3968,7 @@ const CyborgTempleScene = ({
   // Poll rl80 price to detect buys — trigger H80Z (Demon) FistPump on price increase
   useEffect(() => {
     const triggerH80ZFistPump = () => {
+      if (revealModeRef.current) return; // The curtain call has him now.
       const demonActions = actionsRef.current['Demon'];
       if (!demonActions) return;
 
@@ -3983,6 +4009,7 @@ const CyborgTempleScene = ({
 
       const animDuration = fistPump.getClip().duration * 1000;
       setTimeout(() => {
+        if (revealModeRef.current) return; // The curtain call has him now.
         const loopAnims = Object.keys(demonActions).filter(a =>
           /typing|idle/i.test(a) && !/sit_idle|stand/i.test(a) && !TRANSITION_RE.test(a));
         const returnAnim = loopAnims.length > 0
@@ -7837,6 +7864,8 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     tickPitchBotLips(); // Body 3's.
     tickPitchBotMonitor(); // Body 2's.
 
+    keepCurtainCall();
+
     // Update all character mixers independently
     if (mixersRef.current) {
       Object.values(mixersRef.current).forEach(mixer => {
@@ -7972,6 +8001,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
           if (specialAnimations.includes(nextAnimation)) {
             const animDuration = nextAction.getClip().duration * 1000;
             setTimeout(() => {
+              if (revealModeRef.current) return; // The curtain call has him now.
               const returnAnim = loopAnimations.length > 0
                 ? loopAnimations[Math.floor(Math.random() * loopAnimations.length)]
                 : availableAnimations[0];
@@ -8225,6 +8255,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
             // Start transition back to a loop animation — same crossFadeTo
             // approach so we don't pop into bind pose on the way back.
             setTimeout(() => {
+              if (revealModeRef.current) return; // The curtain call has him now.
               const availableLoops = Object.keys(rl80Actions).filter(isLoopAnim);
               const returnAnimation = availableLoops.length > 0
                 ? availableLoops[Math.floor(Math.random() * availableLoops.length)]
@@ -8438,6 +8469,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
 
             const animDuration = nextAction.getClip().duration * 1000;
             setTimeout(() => {
+              if (revealModeRef.current) return; // The curtain call has him now.
               const returnAnim = loopAnimations.length > 0
                 ? loopAnimations[Math.floor(Math.random() * loopAnimations.length)]
                 : availableAnimations[0];

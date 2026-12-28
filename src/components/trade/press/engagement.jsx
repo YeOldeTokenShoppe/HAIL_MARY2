@@ -228,6 +228,13 @@ function CoverClip() {
   );
 }
 
+/** The rows on the deal file. The labels show from the start, and the values once the file is open. */
+function particularRows(surface, file, arrived) {
+  if (file) return file.map(([label, value]) => [label, arrived ? value : null]);
+  return [["MCAP", surface?.mcap], ["HOLDERS", surface?.holders], ["AGE", surface?.age],
+    ["24H", surface?.change24h], ["SOCIAL", surface?.social]];
+}
+
 /**
  * THE RECORD — what sits where the console, and the dice tray before it, used to.
  *
@@ -252,6 +259,8 @@ export const EngagementRecord = React.forwardRef(function EngagementRecord(
     // deal sheet for a ticker and a market cap. Public surface data like every
     // other field here, and rolled blind of archetype and branch (identities.js).
     sector = null,
+    // A case that isn't crypto brings its own rows, as [label, value] pairs.
+    file = null,
     clientRef = null, particularsRef = null,
     stampRetainedRef = null, coverRef = null,
     fileNo = null,
@@ -320,11 +329,9 @@ export const EngagementRecord = React.forwardRef(function EngagementRecord(
           </div>
           <dl className="eng-stats">
             <div className="eng-sector"><dt>WHAT IT IS</dt><dd>{sector ?? "——"}</dd></div>
-            <div><dt>MCAP</dt><dd>{surface?.mcap ?? "——"}</dd></div>
-            <div><dt>HOLDERS</dt><dd>{surface?.holders ?? "——"}</dd></div>
-            <div><dt>AGE</dt><dd>{surface?.age ?? "——"}</dd></div>
-            <div><dt>24H</dt><dd>{surface?.change24h ?? "——"}</dd></div>
-            <div><dt>SOCIAL</dt><dd>{surface?.social ?? "——"}</dd></div>
+            {particularRows(surface, file, arrived).map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v ?? "——"}</dd></div>
+            ))}
           </dl>
         </div>
       </div>
@@ -415,11 +422,9 @@ export const EngagementRecord = React.forwardRef(function EngagementRecord(
             </div>
             <dl className="eng-stats">
               <div className="eng-sector"><dt>WHAT IT IS</dt><dd>{sector ?? "——"}</dd></div>
-              <div><dt>MCAP</dt><dd>{surface?.mcap ?? "——"}</dd></div>
-              <div><dt>HOLDERS</dt><dd>{surface?.holders ?? "——"}</dd></div>
-              <div><dt>AGE</dt><dd>{surface?.age ?? "——"}</dd></div>
-              <div><dt>24H</dt><dd>{surface?.change24h ?? "——"}</dd></div>
-              <div><dt>SOCIAL</dt><dd>{surface?.social ?? "——"}</dd></div>
+              {particularRows(surface, file, arrived).map(([k, v]) => (
+                <div key={k}><dt>{k}</dt><dd>{v ?? "——"}</dd></div>
+              ))}
             </dl>
           </div>
         </div>

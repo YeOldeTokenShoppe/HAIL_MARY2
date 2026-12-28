@@ -536,6 +536,7 @@ function variantOf(key, n) {
  */
 export function pitchOpening(deal) {
   if (!deal) return [];
+  if (deal.opening) return deal.opening;
   const vars = {
     name: deal.name,
     ticker: deal.ticker,

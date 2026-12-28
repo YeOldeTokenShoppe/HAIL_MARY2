@@ -196,6 +196,7 @@ export const SHAPE_TIP = {
 
 export function shapeTip(claim, salt = 0) {
   if (!claim) return "";
+  if (claim.tip) return claim.tip;
   const bank = SHAPE_TIP[claim.shape];
   if (!bank) return "";
   return bank[(claim.id.length + salt) % bank.length];
@@ -479,10 +480,12 @@ export const BRIEFING_SHORT =
 /**
  * @param short  true for the one-line version (a replay from the help control
  *               on a player who has already sat through the long one).
+ * @param pitching  what the bot wants backed, when it isn't a crypto project.
  * @returns {string[]} one utterance per line, spoken and shown in that order —
  *               the same shape `pitchOpening` returns, so a surface can drive
  *               both beats through one code path.
  */
-export function briefing(short = false) {
-  return short ? [BRIEFING_SHORT] : [...BRIEFING];
+export function briefing(short = false, pitching = null) {
+  if (short) return [BRIEFING_SHORT];
+  return pitching ? BRIEFING.map((line) => line.replace("a crypto project", pitching)) : [...BRIEFING];
 }

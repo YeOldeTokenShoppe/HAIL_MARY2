@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { instanceDeal, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
+import { dealForSitting, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
 import { BACKING, PITCHER, SEATS, SEAT_LANE, SPENDABLE_SEATS, LANES } from "@/game/terminal-traders/press/questions";
 import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pitcherAside, seatMeta } from "@/game/terminal-traders/press/desk";
 import { pitcherVoice } from "@/game/terminal-traders/press/pitchers";
@@ -29,7 +29,7 @@ import { createFlatEvidenceScreen } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow,
   ConvictionGauge,
-  Meter, Nav, readDwellMs, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Meter, Nav, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 import TerminalModuleHeader from "../TerminalModuleHeader";
 
@@ -99,7 +99,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     return Number.isFinite(forced) && forced > 0 ? forced : rollSeed();
   });
   const deal = useMemo(
-    () => dealOverride || instanceDeal(seed), [dealOverride, seed]);
+    () => dealOverride || dealForSitting(seed), [dealOverride, seed]);
 
   const [run, setRun] = useState(() => createRun(deal));
   const [slider, setSlider] = useState(0);
@@ -270,8 +270,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const [briefDone, setBriefDone] = useState(false);
   const [briefed, setBriefed] = useState(false);
   const briefLines = useMemo(
-    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short") : []),
-    [briefMode]);
+    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short", deal.pitching) : []),
+    [briefMode, deal.pitching]);
 
   useEffect(() => {
     const m = briefingMode();
@@ -451,6 +451,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
      where the reports came from. A chain superseded mid-fetch aborts its own
      request rather than arriving late over the chain that replaced it. */
   const speakLine = useCallback(async (voice, text, seat = null, signal = undefined) => {
+    // A case being tried out is read, not heard: hold each line long enough to read it.
+    if (deal.silent) { await holdToRead(text, signal); return; }
     if (voice === VIRGIL.voice) { await speakVirgilLine(text, { signal }); return; }
     if (seat && hasDeskFace(seat) && await speakOnDeskFace(seat, text, { signal })) return;
     /* A SEAT WITH A PLAYER GOES THROUGH IT — same trade the cat makes, and for
@@ -462,7 +464,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
        sitepal config — it has a rig with real viseme plates. */
     if (seat && seatHasPortal(seat)) { await speakSeatLine(seat, text); return; }
     await speakAdviserLine(voice, text, { signal });
-  }, []);
+  }, [deal.silent]);
 
   /* EVERY WAY A LINE CAN BE CUT OFF has to reach BOTH mouths. The portal is a
      separate mechanism from the <audio>/buffer path — stopAdviserAudio knows
@@ -1119,6 +1121,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
                 ticker={identity ? deal.ticker : null}
                 chain={identity ? deal.chain : null}
                 sector={identity ? deal.sector : null}
+                file={deal.file}
                 ref={recordRef} clientRef={clientRef}
                 particularsRef={particularsRef}
                 stampRetainedRef={stampRetainedRef}
@@ -1494,7 +1497,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
       {/* ---------- the call ---------- */}
       {run.phase === PHASE.ALLOCATION && (
         <div className="pf-scroll center">
-          <div className="pf-label">YOUR CALL — {deal.ticker}</div>
+          <div className="pf-label">YOUR CALL — {deal.ticker || deal.name}</div>
                     {/* THE ENDS NAME WHAT THE SLIDER MEASURES (2026-08-03). They read
               SHORT · FLAT · LONG, which promised a position with a SIZE — and
               the control has never taken one: sliderToP maps the handle to
@@ -1584,7 +1587,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             </div>
             {deal.archetypeTell && <p className="pf-tell">{deal.archetypeTell}</p>}
             <p className="pf-copy sm dim">
-              Same shape, different token. Learn it and you get every one of these.
+              Same shape, different {deal.ticker ? "token" : "business"}. Learn it and you get every one of these.
             </p>
           </div>
 
