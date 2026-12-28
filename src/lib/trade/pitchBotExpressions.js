@@ -111,6 +111,8 @@ const state = {
   /** which expression LAYER goes dark while the viseme mouth is talking. */
   visemeSuppresses: null,
   visemeIndex: 0,
+  /** A mouth that changes shape and takes the viseme plates' place. See pitchBotLips. */
+  drawnMouth: null,
   /** last frame's shared `speaking`, so the handover still reports one change. */
   wasSpeaking: false,
 
@@ -626,6 +628,7 @@ function resolveExpression() {
 function renderFace() {
   if (state.layers.size === 0) return;
 
+  if (state.drawnMouth) state.drawnMouth.visible = !state.suppressed;
   if (state.suppressed) {
     for (const byName of state.layers.values()) {
       for (const nodes of byName.values()) {
@@ -681,11 +684,17 @@ function renderFace() {
     }
   }
 
-  const vState = visemesLive ? state.visemeSpec?.states?.[state.visemeIndex]?.name : null;
+  const vState = visemesLive && !state.drawnMouth ? state.visemeSpec?.states?.[state.visemeIndex]?.name : null;
   for (const [name, nodes] of state.visemes) {
     const on = name === vState;
     for (let i = 0; i < nodes.length; i++) nodes[i].visible = on;
   }
+}
+
+/** Hand the mouth to a mesh of its own (or back to the plates, with null). */
+export function setPitchBotDrawnMouth(mesh) {
+  state.drawnMouth = mesh;
+  renderFace();
 }
 
 /* ── PER-FRAME ─────────────────────────────────────────────────────────────── */
@@ -850,6 +859,7 @@ export function disposePitchBotExpressions() {
   state.visemeSpec = null;
   state.visemeSuppresses = null;
   state.visemeIndex = 0;
+  state.drawnMouth = null;
   state.wasSpeaking = false;
   state.blinkSpec = null;
   state.blinkUntil = 0;

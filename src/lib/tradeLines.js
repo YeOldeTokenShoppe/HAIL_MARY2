@@ -72,7 +72,7 @@ const pitchBotLines = () => {
 const BOT_LINES = pitchBotLines();
 // One of its three bodies: `code` is its name in api/counsel-voice, and these are its settings there.
 const pitchBot = (code, voice, style) => ({
-  code, noTiming: true, voice: { voice }, lines: BOT_LINES, greetings: { lobby: [] },
+  code, timingFile: true, voice: { voice }, lines: BOT_LINES, greetings: { lobby: [] },
   settings: { stability: 0.6, similarity_boost: 0.75, style, use_speaker_boost: true },
 });
 

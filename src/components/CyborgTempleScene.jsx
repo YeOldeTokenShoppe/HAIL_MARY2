@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import {
-  mountPitchBot, tickPitchBotBillboard, disposePitchBotBillboard, getPitchBotFraming,
+  mountPitchBot, unmountPitchBot, tickPitchBotBillboard, disposePitchBotBillboard, getPitchBotFraming,
 } from "@/lib/trade/pitchBotScene";
 import { tickPitchBotFace, setPitchBotFaceHidden } from "@/lib/trade/pitchBotExpressions";
-import { tickPitchBotFacePanel, setPitchBotPanelHidden } from "@/lib/trade/pitchBotFacePanel";
+import { onPitcherChange } from "@/game/terminal-traders/press/pitchers";
+import { playBowIfDue } from "@/lib/trade/pitchBotBow";
+import { tickPitchBotMonitor, setPitchBotMonitorHidden } from "@/lib/trade/pitchBotMonitor";
+import { tickPitchBotLips } from "@/lib/trade/pitchBotLips";
+import { tickPitchBotFaceScreen } from "@/lib/trade/pitchBotFaceScreen";
 import { tickPitchBotFaceState } from "@/lib/trade/pitchBotFaceState";
 import { TEMPLE_ANCHOR_NAME } from "@/lib/templePresence";
 import {
@@ -2929,6 +2933,17 @@ const CyborgTempleScene = ({
   // exist. Clear it on unmount or a remount ticks stale uniforms forever.
   useEffect(() => () => { disposePitchBotHolo(); disposePitchBotBillboard(); }, []);
 
+  // A NEW BOT FOR THE NEXT DEAL. pitchers.js picks him when a deal ends; he loads here while the player is
+  // at the desk. If the room itself is still loading, it will load the right one when it gets there.
+  useEffect(() => onPitcherChange(() => {
+    if (!loadPitchBotRef.current) return;
+    unmountPitchBot({ mixersRef, actionsRef });
+    pitchBotRef.current = null;
+    setPitchBotReady(false);
+    framingRef.current = getPitchBotFraming();
+    loadPitchBotRef.current();
+  }), []);
+
   /* THE PITCHER IS ONLY IN THE ROOM WHILE THERE IS A PITCH.
    *
    * It loaded visible and stood in the beam on the lobby screen with no game
@@ -3146,6 +3161,11 @@ const CyborgTempleScene = ({
     const actions = actionsRef.current?.PitchBot;
     if (!actions) return;
     const wantTalking = !!speechActive;
+    const cutBowShort = wantTalking ? playBowIfDue(actions) : null; // It goes on to `talking` by itself.
+    if (cutBowShort) {
+      if (pitchBotAnimStateRef.current) pitchBotAnimStateRef.current.currentAnimation = "talking";
+      return cutBowShort;
+    }
     const to = wantTalking ? actions.talking : actions.idle;
     const from = wantTalking ? actions.idle : actions.talking;
     if (!to) return;
@@ -3615,6 +3635,7 @@ const CyborgTempleScene = ({
   // touches the face plate, so a pressure-band texture swap can never fight the
   // mixer.
   const pitchBotRef = useRef(null);
+  const loadPitchBotRef = useRef(null); // Loads the bot for the current deal, once the room is there.
   const pitchBotAnimStateRef = useRef({
     currentAnimation: 'idle',
     lastSwitchTime: 0,
@@ -4742,13 +4763,14 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       // half-stated here, and comparing rigs is a reload rather than an edit to
       // this file. To force one rig while building, set PITCH_BOT_PIN — passing
       // `variant` here would silently outrank both the query and the pin.
-      mountPitchBot({
+      loadPitchBotRef.current = () => mountPitchBot({
         gltfLoader,
         parent: templeScene,
         mixersRef,
         actionsRef,
         onReady: (bot) => { pitchBotRef.current = bot; setPitchBotReady(true); },
       });
+      loadPitchBotRef.current();
 
       // Helper function to clean animation tracks - only remove truly problematic tracks
       const cleanAnimationTracks = (animation, targetObject) => {
@@ -7789,7 +7811,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     // in an empty beam a beat before the figure. Driven from here rather than
     // inside either module because this is the one place that already ticks both.
     setPitchBotFaceHidden(!cast.bodyDense);
-    setPitchBotPanelHidden(!cast.bodyDense);
+    setPitchBotMonitorHidden(!cast.bodyDense);
     // Face the camera, yaw only. No-op until the bot loads.
     tickPitchBotBillboard(state.camera);
     // THE LED FACE FOLLOWS THE CLIP — v2's rig only. It reads which action
@@ -7803,9 +7825,9 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     // where both are live, which reads as a sluggish mouth and logs nothing.
     tickPitchBotFaceState();
     tickPitchBotFace();
-    // The panel rig's equivalent. No-ops unless the loaded glb had a Face_Panel,
-    // so both can run unconditionally for as long as the two rigs coexist.
-    tickPitchBotFacePanel(delta);
+    tickPitchBotFaceScreen(); // Body 1's.
+    tickPitchBotLips(); // Body 3's.
+    tickPitchBotMonitor(); // Body 2's.
 
     // Update all character mixers independently
     if (mixersRef.current) {

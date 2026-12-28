@@ -24,17 +24,35 @@ export function recordingOf(recordings, character, { audio, text }) {
   };
 }
 
-// The saved sound of a line, for a character whose mouth is not drawn by this folder, or null.
+// A saved line for a character whose mouth is not drawn by this folder, or null.
+// `alignment` is null if its timing isn't saved. The timing has a file of its own beside the sound,
+// because the pitch bots have so many lines that keeping it in index.json would slow the first one.
 const indexes = {};
-export async function savedVoice(character, text) {
+export async function savedLine(character, text) {
   try {
     const saved = await (indexes[character] ??= loadRecordings(character));
     const found = Object.entries(saved).find(([, line]) => line.text === text);
     if (!found) return null;
-    const response = await fetch(`/voice/${character}/${found[0]}.mp3?v=${found[1].take}`);
-    return response.ok ? await response.arrayBuffer() : null;
+    const [name, { take, timed }] = found;
+    const file = `/voice/${character}/${name}`;
+    const timing = timed === take ? fetch(`${file}.json?v=${take}`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+    const response = await fetch(`${file}.mp3?v=${take}`);
+    if (!response.ok) return null;
+    const bytes = await response.arrayBuffer();
+    const letters = await timing;
+    return {
+      bytes,
+      alignment: letters && {
+        characters: letters.characters,
+        character_start_times_seconds: letters.starts,
+        character_end_times_seconds: letters.ends,
+      },
+    };
   } catch {
     delete indexes[character]; // Try again next time.
     return null;
   }
 }
+
+// Just the sound.
+export const savedVoice = async (character, text) => (await savedLine(character, text))?.bytes ?? null;

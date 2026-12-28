@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import TerminalBoot from "./TerminalBoot";
 import CaseTable from "./case-table/CaseTable";
 import PressFlat from "./press/PressFlat";
+import { nextPitcher } from "@/game/terminal-traders/press/pitchers";
 import MobileTalkShow from "./MobileTalkShow";
 import MobileNeuron from "./MobileNeuron";
 import { preloadTalkShow } from "./TalkShowScene";
@@ -164,7 +165,7 @@ export default function MobileTerminalGame({ active = true, onExit, templeStage 
       ) : screen === "lttv" ? (
         <MobileTalkShow onExit={() => setScreen("boot")} />
       ) : screen === "vc" ? (
-        <PressFlat onExit={() => setScreen("boot")} />
+        <PressFlat onExit={() => { nextPitcher(); setScreen("boot"); }} />
       ) : screen === "neuron" ? (
         <MobileNeuron onExit={() => setScreen("boot")} />
       ) : screen === "placeholder" ? (

@@ -21,6 +21,7 @@ import DeskFaceTile from "./DeskFaceTile";
 import SitePalPortalTile from "./SitePalPortalTile";
 import { playUnicornBeat, stopUnicornBeat } from "@/lib/trade/playUnicornBeat";
 import { setPitchBotPressure, getPitchBotVoice } from "@/lib/trade/pitchBotScene";
+import { askForBow, ARRIVAL_MS } from "@/lib/trade/pitchBotBow";
 import { setUnicornGlow } from "@/lib/trade/unicornGlow";
 import {
   EngagementRecord, runArrival, endArrival, skipArrival, prefersReducedMotion, SFX,
@@ -90,16 +91,12 @@ const PITCHER_AGENT = "PitchBot";
  * so `?pitchbot=v2` swaps the body and the throat together; a hard-coded code
  * would have put the second bot's face on the first bot's voice.
  *
- * MODULE SCOPE IS DELIBERATE AND SAFE. The variant is resolved from the query
- * string once per page load, and swapping rigs already requires a reload, so
- * this has exactly the lifetime the thing it describes does. Under SSR there is
- * no `window`, resolvePitchBotVariant returns the default, and the browser copy
- * of the module — the only one that ever plays audio — resolves it properly.
+ * READ ONCE PER DEAL, inside the component. A new deal brings a new bot (pitchers.js), and each deal
+ * is its own mount, so this lasts exactly as long as the bot does.
  *
  * PressFlat stays on "PB" and does NOT import this: that surface has no 3D and
  * no rig, so pulling lib/trade/pitchBotScene in would drag three.js onto the
  * mobile path to answer a question it never asks. */
-const VOICE = getPitchBotVoice();
 
 // Minimum time any one utterance holds the camera. Only bites when audio is
 // unavailable — see the note in sayTurn.
@@ -127,6 +124,8 @@ export default function PressSession({
   onFloorChange,
   onExit,
 }) {
+  // Read for each deal, because each deal has its own bot. See the note above.
+  const [VOICE] = useState(() => getPitchBotVoice());
   // A FRESH DEAL EVERY TIME YOU SIT DOWN. Picked once per mount, so the beat
   // are telling the truth: nobody decided this before you got here.
   //
@@ -368,7 +367,9 @@ export default function PressSession({
   // Report the floor to the host so the room can stage for it (the pitch bot's
   // visibility hangs off this). Its own effect so the callback identity can't
   // drag the camera effect's deps around.
+  const floorAt = useRef(0); // When the beam started building the bot.
   useEffect(() => {
+    if (onFloor) floorAt.current = performance.now();
     onFloorChange?.(onFloor);
     return () => onFloorChange?.(false);
   }, [onFloor, onFloorChange]);
@@ -877,9 +878,11 @@ export default function PressSession({
     // waved off. With ?brief=off it is already true on the first frame.
     if (!onFloor || !briefed || opened || !openingLines.length) return;
     let alive = true;
+    // He bows, once he has arrived, and then speaks. 0 for a bot with no bow.
+    const leadMs = askForBow(Math.max(0, floorAt.current + ARRIVAL_MS - performance.now()));
     (async () => {
       await sayTurn(
-        openingLines.map((text) => ({ voice: VOICE, text, agent: PITCHER_AGENT })),
+        openingLines.map((text, i) => ({ voice: VOICE, text, agent: PITCHER_AGENT, leadMs: i === 0 ? leadMs : 0 })),
         { onPart: (i) => { if (alive) setOpeningAt(i); }, dwell: readDwellMs });
       // IT STOPS HERE. `opened` is now the player's to flip — see beginPitch.
       // The effect's own guard is still `opened`, so this cannot re-run against

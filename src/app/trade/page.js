@@ -67,6 +67,7 @@ import { stopDeskFaces } from '@/lib/talkingFace/deskFace';
 import { EUGENE_LOBBY_GREETINGS, EUGENE_WAVE_GREETINGS } from '@/lib/tradeLines';
 import { triggerUnicornWave } from '@/lib/trade/unicornWave';
 import { clipMenuForDirector, clipById } from '@/lib/trade/reactionBank';
+import { nextPitcher } from '@/game/terminal-traders/press/pitchers';
 import { useRouter } from 'next/navigation';
 
 // Mounts the SitePal embed offscreen so CyborgTempleScene can crop it
@@ -1294,6 +1295,12 @@ export default function CyborgTemple() {
   // permanently restaged — neon dark in an empty lobby. Deriving the reset from
   // pressMode means no exit path has to remember to do it.
   useEffect(() => { if (!pressMode) setPitchStarted(false); }, [pressMode]);
+  // However a deal ends, the next one gets a different pitch bot.
+  const wasPressMode = useRef(false);
+  useEffect(() => {
+    if (wasPressMode.current && !pressMode) nextPitcher();
+    wasPressMode.current = pressMode;
+  }, [pressMode]);
   const [pressFocus, setPressFocus] = useState(null);
   const [pressSpeaking, setPressSpeaking] = useState(false);
   const [pressReveal, setPressReveal] = useState(null);

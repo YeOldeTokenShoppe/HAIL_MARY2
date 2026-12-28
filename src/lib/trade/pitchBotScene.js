@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import {
   applyPitchBotHolo, PITCH_BOT_HOLO, startPitchBotCast, pitchBotCastState,
-  tunePitchBotHolo,
+  tunePitchBotHolo, disposePitchBotHolo, cancelPitchBotCast,
 } from "./pitchBotHolo";
 import {
   initPitchBotExpressions, setPitchBotExpression, getPitchBotExpression,
@@ -12,9 +12,9 @@ import {
   getPitchBotMouth, getPitchBotFaceState, blinkPitchBot,
   measurePitchBotHeight, PITCH_BOT_DEFAULT_EXPRESSION,
 } from "./pitchBotExpressions";
-import {
-  initPitchBotFacePanel, hasPitchBotFacePanel, disposePitchBotFacePanel,
-} from "./pitchBotFacePanel";
+import { initPitchBotMonitor, disposePitchBotMonitor } from "./pitchBotMonitor";
+import { initPitchBotLips, disposePitchBotLips } from "./pitchBotLips";
+import { initPitchBotFaceScreen, disposePitchBotFaceScreen } from "./pitchBotFaceScreen";
 import { disposePitchBotFaceState, getPitchBotFaceStateReport } from "./pitchBotFaceState";
 import { rollPitcher, resolvePitcherId, assignPitcher, PITCHER_ROSTER } from "@/game/terminal-traders/press/pitchers";
 
@@ -239,184 +239,35 @@ export const PITCH_BOT_VARIANTS = {
     holo: PITCH_BOT_HOLO,
     /** Canonical name -> the clip that actually carries it in THIS file. */
     clips: { idle: "idle", talking: "talking" },
-    /** No LED faces on this rig; its plate is a pressure display. */
+    /** No LED faces on this rig: its face is one picture, and only the mouth moves. */
     expressions: null,
+    /** Which mesh has that picture. See pitchBotFaceScreen. */
+    faceScreen: { mesh: "SM_Chr_Kid_Robot_Face_01" },
     /** Speaker code in api/counsel-voice's VOICES map. */
     voice: "PB",
     /** In the cast — eligible for auto-assignment. See PITCH_BOT_ROSTER. */
     inRoster: true,
   },
 
-  /** Mixamo robot with a switchable LED face. Added 2026-08-02. */
+  /**
+   * The monitor-headed robot: a slim ScifiRobots_11 from Synty's Sidekick tool, with Mixamo clips.
+   * It took the place of an LED-faced robot on Dec 27, 2026; notes here from before then that say v2
+   * mean that one. It is in git, with its face (pitchBotFacePanel), up to commit e9aa75b.
+   */
   v2: {
     ...PITCH_BOT_STAGING,
-    label: "pitchbot2 (LED face)",
-    // VERSIONED, unlike v1, because this asset has never been through the CDN and
-    // App Hosting has previously cached a TRUNCATED glb with no error — every load
-    // then stalls byte-exact and forever (it took /trade down on 2026-08-01; see
-    // TEMPLE_MODEL_URL in CyborgTempleScene). The suffix is part of the edge cache
-    // key: bump it on every re-export so a poisoned entry can never be the thing
-    // that is served. The stall watchdog below is the second half of that defence.
-    // v=2 for the 2026-08-02 split-face re-import. BUMP THIS ON EVERY RE-EXPORT:
-    // the suffix is part of the edge cache key, and the failure it guards against
-    // is not a stale face but a TRUNCATED glb served forever from cache.
-    // v=4 (2026-08-06): re-exported with the Face_Panel display replacing the 27
-    // plates. BUMP THIS ON EVERY RE-EXPORT — the bytes changed under an unchanged
-    // URL and both the browser cache and the CDN kept serving the old rig, which
-    // presents as a rig that loads fine and simply ignores the new code.
-    url: "/models/pitchbot2.glb?v=5",
-    /**
-     * SOLVED, NOT AUTHORED. The height this rig should occupy, in the same local
-     * units as `position` and `scale` — mountPitchBot measures the loaded bind
-     * pose and derives the scale from it (see fitScaleToHeight).
-     *
-     * WHY NOT JUST A SCALE. This rig is a Mixamo export: the armature carries the
-     * convention 0.01 and the body spans ~1.8 units, against v1's 1.207. Copying
-     * v1's 0.31 across would stage a bot half again too tall, and hand-converting
-     * it means multiplying three numbers from two files — exactly the paper
-     * derivation that has gone stale every previous time in this subsystem. A
-     * height is measurable and stays true across a re-export that rescales the rig.
-     *
-     * IT IS NOT v1's HEIGHT, and the first pass got that wrong. Matching the two
-     * rigs' measured heights is the obvious fit rule and it stages a bot that is
-     * plainly too big (author, 2026-08-02: "need to scale it way down"). The
-     * numbers say the match was real — v1 measures 0.4514 world, v2 at the
-     * matched height measured 0.4166, i.e. already the SHORTER of the two — so
-     * the error is not arithmetic. It is that height is the wrong quantity:
-     * v1 is a chibi robot, most of it head, and v2 is a realistically
-     * proportioned adult humanoid with a small head and wide shoulders. At equal
-     * height the second reads as a much larger creature, because the head is what
-     * the eye scales everything else against.
-     *
-     * So this is an ART NUMBER, judged in the room, not a derived one. Dial it
-     * live and paste what you land on:
-     *
-     *     __pitchBotFit(0.18)     // returns the fitHeight and the scale it solves to
-     *     __pitchBotFit()         // read the current fit without changing it
-     */
-    fitHeight: 0.3,
-    /** Used only if the measurement fails; roughly fitHeight / 1.806. */
-    scale: 0.73,
-    holo: {
-      ...PITCH_BOT_HOLO,
-      // SAME PREPASS AS v3. This rig has no hair, but it has the same two-mesh
-      // body — shell plus ball-joint articulation — so it shows the neck through
-      // the chin in exactly the same way. `side` stays inherited (DoubleSide):
-      // FrontSide was applied here briefly on 2026-08-02 on no evidence and taken
-      // back off, and the prepass makes it unnecessary anyway.
-      depthPrepass: true,
-      // THE LED FACE KEEPS ITS OWN MATERIAL — same rule as v1's plate, same
-      // reason: it is the surface that has to read as a screen, and dissolving it
-      // into the body's cyan wash is how you lose it. Here it matters twice over,
-      // because that material is also the only thing in the rig bright enough to
-      // bloom (emissive 0.25/0.95/1 at intensity 4, against the /trade Bloom pass's
-      // 0.3 luminance threshold). Wash it and the glow goes with it.
-      // Face_Panel_MAT joined on 2026-08-06 with the display panel. NOTE THIS LIST
-      // REPLACES the default rather than extending it — spreading PITCH_BOT_HOLO
-      // above does not save you, because `exclude` is overwritten wholesale — so a
-      // material added to the default there is NOT excluded here. The panel is
-      // MeshBasicMaterial, and the wash is not merely wrong on it: the injection
-      // reads `normal` and `vViewPosition`, which an unlit shader does not declare,
-      // so the fragment shader fails to COMPILE and the face renders pure black.
-      exclude: ["Expression_LED_MAT", "Face_Panel_MAT"],
-    },
-    clips: { idle: "Stand_Idle", talking: "Talking", bow: "Formal_Bow" },
-    /**
-     * THE FACE SPEC. Declarative on purpose: what the face is allowed to say is
-     * a game rule (VC_GAME.md §1 rule 3), so it should be readable in one place
-     * as data rather than inferred from calls scattered through a session.
-     */
-    expressions: {
-      default: PITCH_BOT_DEFAULT_EXPRESSION,
-      /**
-       * TWO LAYERS as of the 2026-08-02 re-import, which split this rig's face
-       * the same way v3's is: `_Eyes` and `_Mouth` per expression, plus a viseme
-       * group. It shipped as ONE fused plate per expression and could therefore
-       * neither blink nor talk.
-       *
-       * THE SUFFIX IS NOT COSMETIC. With the old single-layer config
-       * (`suffix: ""`) the capture group matches greedily up to the optional
-       * `_N`, so `Adult_Male_Face_Angry_Eyes` yields the expression name
-       * "Angry_Eyes" — sixteen bogus expressions, none of them called "Neutral",
-       * and a byPressure map below that silently matches nothing. The face would
-       * load, show something, and never react to a band.
-       */
-      layers: [
-        { key: "brows", prefix: "Adult_Male_Face_", suffix: "_Brows" },
-        { key: "eyes", prefix: "Adult_Male_Face_", suffix: "_Eyes" },
-        { key: "mouth", prefix: "Adult_Male_Face_", suffix: "_Mouth" },
-      ],
-      /**
-       * THE READOUT. pressure().band -> face, and this is the ONLY channel that
-       * may carry anything about how the pitch is going. pressure() is computed
-       * from `run.outcomes` alone, so this shows the player their own findings
-       * back — auditable, and provably not a tell. See the tier note in
-       * pitchBotExpressions before adding any other source.
-       *
-       * The band names are pressRun.js's PRESSURE constants, and the readings are
-       * its own descriptions of them: BACKED is "he gets to enjoy that", CORNERED
-       * is "selling into a room that has stopped believing him".
-       *
-       * Frustrated rather than Angry for CORNERED — a paid closer who is losing
-       * the room reads as exasperated, and Angry reads as threatening, which is a
-       * different character. Swap the two if the room wants more teeth.
-       */
-      byPressure: {
-        cool: "Neutral",
-        backed: "Happy",
-        rattled: "Confuse",
-        cornered: "Frustrated",
-      },
-      /**
-       * AMBIENCE, and outranked by the band. Content-free by construction: it
-       * tracks whether audio is playing, which the player can already hear.
-       * `Formal_Bow` gets Usual — the rig's formal-neutral rather than its blank
-       * one.
-       */
-      byClip: { idle: "Neutral", talking: "Happy", bow: "Usual" },
-      /**
-       * BLINK, borrowing Happy's eyes — the same convention v3 uses, and these
-       * two rigs come from the same LED-face art pack.
-       *
-       * UNVERIFIED ON THIS RIG: v3's Happy_Eyes were confirmed to be closed arcs;
-       * v2's have not been looked at. If a blink here reads as a momentary grin
-       * rather than shut eyes, that plate is not the same drawing — set
-       * `blink: null` or point `using` at whichever plate is. __pitchBotBlink()
-       * fires one on demand.
-       */
-      blink: { layer: "eyes", using: "Happy", holdMs: 100, everyMs: [2600, 6800] },
-    },
-    /**
-     * ITS OWN THROAT. Speaker code in api/counsel-voice's VOICES map, where PB2
-     * is `eNTStk21PJptqo0CKZTG` (env override ELEVENLABS_VOICE_PITCHBOT2).
-     *
-     * Per-rig rather than global for the same reason the clips are: swapping the
-     * bot should swap everything that IS the bot. A shared voice would mean the
-     * body changed and the character didn't.
-     */
+    label: "pitchbot4 (monitor head)",
+    // Built from her pitchbot4.glb, with the eye put back, the two talks joined and the screen split out.
+    url: "/models/pitchbot4-site.glb?v=1",
+    fitHeight: 0.322, // 0.3 like v3, plus the antenna.
+    scale: 0.167,
+    holo: { ...PITCH_BOT_HOLO, depthPrepass: true },
+    clips: { idle: "idle", talking: "talking", bow: "bow" },
+    expressions: null,
+    /** The pieces of its face. See pitchBotMonitor. */
+    monitor: { screen: "Face_Screen", smile: "Face_Smile", eyes: ["Face_Eye_L", "Face_Eye_R"], bone: "head" },
     voice: "PB2",
-    /**
-     * THE TALKING MOUTH, arrived with the 2026-08-02 re-import. Three plates
-     * cycled by audio amplitude, taking over the `mouth` layer for the length of
-     * a line and handing it back when the line ends.
-     */
-    visemes: {
-      prefix: "Viseme_",
-      suppresses: "mouth",
-      voice: "PB2",
-    },
-    /**
-     * EMPTY, AND THAT IS THE FINDING. *_Joints was hidden here on 2026-08-02 on
-     * the theory that it was internal structure the shell enclosed. It is not: it
-     * is the ball-joint ARTICULATION — the abdomen, waist and neck spheres — so
-     * hiding it deleted the midsection and left the head floating. On a
-     * ball-jointed doll the waist IS a sphere.
-     *
-     * Nothing on these rigs is safe to hide. Self-overlap is solved by the depth
-     * prepass in the holo config instead.
-     */
     hideParts: [],
-    /** In the cast — eligible for auto-assignment. See PITCH_BOT_ROSTER. */
     inRoster: true,
   },
 
@@ -549,6 +400,8 @@ export const PITCH_BOT_VARIANTS = {
       suppresses: "mouth",
       voice: "PB3",
     },
+    /** Her mouth is drawn where this plate is, in place of all three. Remove this for the plates. */
+    lips: { over: "Viseme_Closed" },
     /**
      * ITS OWN THROAT. `VYtAZPRhkK9OruILpVBz` (env override
      * ELEVENLABS_VOICE_PITCHBOT3), registered 2026-08-02.
@@ -561,7 +414,7 @@ export const PITCH_BOT_VARIANTS = {
      * Two of those three fail SILENTLY, with the bot cheerfully talking.
      */
     voice: "PB3",
-    /** Nothing to hide — see the note on v2's hideParts. */
+    /** Nothing to hide — the joints are the articulation, not hidden structure. */
     hideParts: [],
     /**
      * IN THE CAST as of 2026-08-02, when PB3 was registered — the only thing that
@@ -667,6 +520,33 @@ const _lookTarget = new THREE.Vector3();
 let _billboardState = null;
 /** The live rig: root, actions and the variant that produced them. */
 let _mounted = null;
+/** Goes up with every mount and removal, so a model that loads too late is thrown away. */
+let _turn = 0;
+
+const throwAway = (root) => root.traverse((o) => {
+  if (!o.isMesh) return;
+  o.geometry?.dispose();
+  for (const material of [o.material].flat()) {
+    if (!material) continue;
+    for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+    material.dispose();
+  }
+});
+
+/** Takes the bot out of the room, ready for another. */
+export function unmountPitchBot({ mixersRef, actionsRef }) {
+  _turn += 1;
+  const bot = _mounted?.bot;
+  mixersRef?.current?.PitchBot?.stopAllAction();
+  if (mixersRef?.current) delete mixersRef.current.PitchBot;
+  if (actionsRef?.current) delete actionsRef.current.PitchBot;
+  cancelPitchBotCast(); // In case the player left while he was still being built.
+  disposePitchBotHolo();
+  disposePitchBotBillboard();
+  if (!bot) return;
+  bot.removeFromParent();
+  throwAway(bot);
+}
 
 /**
  * Point the bot at the camera, yaw only. Call once per frame.
@@ -695,7 +575,9 @@ export function disposePitchBotBillboard() {
   _billboardState = null;
   _mounted = null;
   disposePitchBotExpressions();
-  disposePitchBotFacePanel();
+  disposePitchBotFaceScreen();
+  disposePitchBotLips();
+  disposePitchBotMonitor();
   // AFTER both renderers — each unregisters itself from the shared state, and
   // wiping it first would leave those registrations behind.
   disposePitchBotFaceState();
@@ -808,6 +690,7 @@ export function mountPitchBot({
 }) {
   const c = getPitchBotConfig(variant, cfg);
   if (!gltfLoader || !parent) return;
+  const turn = ++_turn;
 
   loadWithStallWatchdog(
     gltfLoader,
@@ -815,6 +698,7 @@ export function mountPitchBot({
     c.variant,
     (gltf) => {
       const bot = gltf.scene;
+      if (turn !== _turn) { throwAway(bot); return; } // Another bot was asked for while this one loaded.
       bot.name = "PitchBot_Root";
       bot.position.set(...c.position);
       bot.rotation.set(...c.rotation);
@@ -873,12 +757,9 @@ export function mountPitchBot({
       // it has been once (see alignPitchBotPlates).
       if (faceCount || visemeCount) alignPitchBotPlates(c.expressions?.alignTo || null);
 
-      // THE PANEL RIG, if this is one. Returns 0 the moment the glb has no
-      // Face_Panel mesh, so every plate rig above is untouched — the two face
-      // implementations are selected by what the FILE contains, not by a variant
-      // flag, which means a rig can be re-exported from plates to panel without a
-      // matching code change landing in the same commit.
-      initPitchBotFacePanel(bot, { ...(c.facePanel || {}), voice: c.facePanel?.voice || c.voice });
+      initPitchBotFaceScreen(bot, c.faceScreen, c.voice);
+      initPitchBotLips(bot, c.lips);
+      initPitchBotMonitor(bot, c.monitor, c.voice);
 
       // SIZE. Solve from the measured rig when the variant asked for a height,
       // else take its literal scale.
@@ -1216,7 +1097,7 @@ function installDebugHandles(bot, c) {
     // getPitchBotFaceState reports the plate renderer, which has nothing loaded.
     const shared = getPitchBotFaceStateReport();
     const out = {
-      variant: c.variant, panel: hasPitchBotFacePanel(),
+      variant: c.variant,
       ...getPitchBotFaceState(),
       // PLATE STATE FIRST, SHARED AS THE FALLBACK. getPitchBotFaceState reports the
       // plate renderer, which on a panel rig has nothing loaded and answers `null`

@@ -7,8 +7,10 @@
 // posts its own talk-ended. No selectPortal, nothing to disambiguate.
 // See main2_triple_portrait_panel for why one-frame-per-character exists.
 
-import { setAdviserMouth, resetAdviserMouths } from "./adviserMouth";
-import { savedVoice } from "./talkingFace/recordings.js";
+import { setAdviserMouth, setMouthShape, resetAdviserMouths } from "./adviserMouth";
+import { cuesFromAlignment } from "./talkingFace/cues.mjs";
+import { followCues, followLoudness } from "./talkingFace/performer.js";
+import { savedLine } from "./talkingFace/recordings.js";
 import { speechify } from "./trade/speechify.js";
 
 // Voices. Engine 7 = SitePal's built-in TTS (numbered voices, optional
@@ -409,7 +411,8 @@ export async function speakAdviserLine(speaker, text, { signal, apparition } = {
 
   // Lines that never change are saved (tradeLines.js), so they need no ElevenLabs call.
   const folder = SAVED_VOICES[speaker];
-  let bytes = folder ? await savedVoice(folder, folder === "eugene" ? speechify(text) : text) : null;
+  const saved = folder ? await savedLine(folder, folder === "eugene" ? speechify(text) : text) : null;
+  let bytes = saved?.bytes;
   if (signal?.aborted) return false;
   if (!bytes) try {
     const res = await fetch("/api/counsel-voice", {
@@ -449,7 +452,14 @@ export async function speakAdviserLine(speaker, text, { signal, apparition } = {
       const level = speakingLevel(audioBuf);
       const volume = ctx.createGain();
       // The bots' lines were recorded at very different volumes: bring them closer together.
-      if (folder?.startsWith("pitchbot")) volume.gain.value = evenGain(audioBuf, level);
+      const isBot = folder?.startsWith("pitchbot");
+      if (isBot) volume.gain.value = evenGain(audioBuf, level);
+      // Their lips follow the letters if the line's timing is saved, or else how loud and bright it sounds.
+      let startsAt = Infinity;
+      const heard = () => ctx.currentTime - startsAt - (ctx.outputLatency || 0);
+      const mouth = !isBot ? null
+        : saved?.alignment ? followCues(cuesFromAlignment(saved.alignment), heard)
+        : followLoudness(ctx, src);
       analyser.connect(volume);
       volume.connect(ctx.destination);
 
@@ -470,6 +480,7 @@ export async function speakAdviserLine(speaker, text, { signal, apparition } = {
         }
         const rms = Math.sqrt(sum / data.length);
         setAdviserMouth(speaker, Math.min(1, rms / level));
+        if (mouth) setMouthShape(speaker, mouth());
         raf = requestAnimationFrame(tick);
       };
       tick();
@@ -482,11 +493,13 @@ export async function speakAdviserLine(speaker, text, { signal, apparition } = {
           resolve();
         };
         src.onended = resolve;
+        startsAt = ctx.currentTime;
         try { src.start(0); } catch { resolve(); }
       });
 
       cancelAnimationFrame(raf);
       setAdviserMouth(speaker, 0);
+      setMouthShape(speaker, null);
       if (isCurrent()) activeAdviserLine = null;
       return true;
     } catch (err) {

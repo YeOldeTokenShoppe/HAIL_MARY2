@@ -88,9 +88,9 @@ export const PITCHER_FALLBACK = "v2";
  * The flat surface renders the staged rig's actual glb when this is true, so its
  * mouth is the one the artist authored instead of one drawn over a still (see
  * PressBotStage). It is a plain flag rather than a test for viseme meshes on
- * purpose: v2 and v3 drive their faces with PLATES, and v1's face is a texture,
- * so "has visemes" is the mechanism of two rigs and not the question being
- * asked. Flip v1 when its texture-swap face exists.
+ * purpose: each rig moves its face in its own way (v1's is a picture that
+ * lib/trade/pitchBotFaceScreen redraws), so "has visemes" is not the question
+ * being asked.
  *
  * IT LIVES HERE, WITH IDENTITY, so PressFigure can ask without importing
  * lib/trade/pitchBotScene — that module imports three, and the whole reason this
@@ -113,13 +113,44 @@ export const PITCHER_FALLBACK = "v2";
  * in the room, and swapping rigs changes it.
  */
 export const PITCHER_IDENTITY = {
-  v1: { portrait: "/pitchBot.webp", voice: "PB", stage: false, model: "PB-100" },
-  v2: { portrait: "/pitchBot2.webp", voice: "PB2", stage: true, model: "PB-220" },
+  v1: { portrait: "/pitchBot.webp", voice: "PB", stage: true, model: "PB-100" },
+  v2: { portrait: "/pitchBot4.webp?v=2", voice: "PB2", stage: true, model: "PB-240", bowMs: 1450 },
   v3: { portrait: "/pitchBot3.webp", voice: "PB3", stage: true, model: "PB-340" },
 };
 
-/** Cached so identity and geometry cannot roll separately within a page load. */
+/** The bot for the current deal. Cached so its picture, voice and body can't be rolled separately. */
 let _resolved = null;
+
+/* A NEW BOT FOR EVERY DEAL, never the same one twice in a row (Michelle, Dec 27, 2026). The next one is
+ * picked when a deal ENDS, so its model can load while the player is back at the desk. The last one is
+ * remembered in the browser, so a reload doesn't repeat it either. Nothing here knows the deal. */
+const LAST_KEY = "rl80_last_pitchbot";
+const changed = new Set();
+
+function rollNext(last) {
+  const others = PITCHER_ROSTER.filter((id) => id !== last);
+  const next = rollPitcher(others.length ? others : PITCHER_ROSTER);
+  try { window.localStorage.setItem(LAST_KEY, next); } catch { /* private browsing */ }
+  return next;
+}
+function lastSeen() {
+  try { return window.localStorage.getItem(LAST_KEY); } catch { return null; }
+}
+
+/** Call when a deal is over. */
+export function nextPitcher() {
+  if (typeof window === "undefined") return;
+  const before = resolvePitcherId();
+  _resolved = rollNext(before);
+  // `?pitchbot=` and PITCHER_PIN still win, and then nothing has changed.
+  if (resolvePitcherId() !== before) changed.forEach((tell) => tell());
+}
+
+/** Calls `tell` whenever the bot changes. Returns a function that stops it. */
+export function onPitcherChange(tell) {
+  changed.add(tell);
+  return () => changed.delete(tell);
+}
 
 /**
  * Which rig is staged. Precedence: explicit > `?pitchbot=` > PITCHER_PIN > roll.
@@ -143,7 +174,7 @@ export function resolvePitcherId(explicit = null) {
    * with the markup. The renderer only ever runs in a browser, so the server's
    * answer is a placeholder that is replaced the moment the client resolves. */
   if (typeof window === "undefined") return PITCHER_FALLBACK;
-  if (!_resolved) _resolved = rollPitcher(PITCHER_ROSTER);
+  if (!_resolved) _resolved = rollNext(lastSeen());
   return _resolved || PITCHER_FALLBACK;
 }
 
@@ -168,6 +199,11 @@ export function pitcherVoice(variant = null) {
 export function pitcherModel(variant = null) {
   return PITCHER_IDENTITY[resolvePitcherId(variant)]?.model
     ?? PITCHER_IDENTITY[PITCHER_FALLBACK].model;
+}
+
+/** How long the staged rig's bow lasts, until its face is up again. 0 if it has none. See lib/trade/pitchBotBow. */
+export function pitcherBowMs(variant = null) {
+  return PITCHER_IDENTITY[resolvePitcherId(variant)]?.bowMs ?? 0;
 }
 
 /** Can the staged rig be rendered live? See `stage` on PITCHER_IDENTITY. */

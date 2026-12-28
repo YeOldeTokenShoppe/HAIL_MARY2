@@ -109,10 +109,7 @@ export const PITCH_BOT_HOLO = {
   depthPrepass: false,
   /** Material names that keep their own look. The face plate is the pressure
    *  display; see the note above. */
-  // Face_Panel_MAT is the panel rig's screen (see lib/trade/pitchBotFacePanel).
-  // It is an unlit CanvasTexture repainted every frame; washing it would grade a
-  // light source as though it were a surface catching one.
-  exclude: ["lambert2.003", "Face_Panel_MAT"],
+  exclude: ["lambert2.003"],
 
   // ── THE CAST: the bot assembling up the projector beam ──────────────────────
   // VC_GAME.md §1 has said all along that "the projector casts the bot, its beam

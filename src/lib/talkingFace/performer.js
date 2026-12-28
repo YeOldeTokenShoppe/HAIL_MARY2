@@ -236,10 +236,10 @@ export function createPerformer({ sharedAudio } = {}) {
   };
 }
 
-const followCues = (cues, clock) => () => ({ ...mouthAt(cues, clock()), rate: 45 });
+export const followCues = (cues, clock) => () => ({ ...mouthAt(cues, clock()), rate: 45 });
 
 // Louder is more open; a brighter sound is a wider mouth.
-function followLoudness(audio, node) {
+export function followLoudness(audio, node) {
   const loud = audio.createAnalyser();
   loud.fftSize = 1024;
   const band = audio.createBiquadFilter();

@@ -15,6 +15,7 @@ import {
 } from "@/game/terminal-traders/press/pressRun";
 import { speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
 import { speakVirgilLine, stopVirgilLine } from "@/lib/trade/virgilVoice";
+import { askForBow } from "@/lib/trade/pitchBotBow";
 import { seatHasPortal, speakSeatLine, warmSeatPortal } from "@/lib/trade/seatVoice";
 import { hasDeskFace, speakOnDeskFace, stopDeskFaces } from "@/lib/talkingFace/deskFace";
 import PressFigure from "./PressFigure";
@@ -72,15 +73,11 @@ import TerminalModuleHeader from "../TerminalModuleHeader";
 // the same question. A pinned code here put the second and third bots' faces —
 // on the record, on the seat tile, on the feed — over the first bot's throat.
 //
-// MODULE SCOPE IS DELIBERATE AND SAFE, same as PressSession's copy: the rig is
-// resolved once per page load and swapping one already requires a reload, so
-// this has exactly the lifetime of the thing it names. Under SSR there is no
-// `window`, the resolver returns the fallback without rolling, and the browser
-// copy of the module — the only one that ever plays audio — resolves properly.
+// READ ONCE PER DEAL, inside the component, same as PressSession's copy: a new
+// deal brings a new bot (press/pitchers), and each deal is its own mount.
 //
 // The adviser half is NO LONGER silent: `sayTurn` voices the seat first in its
 // own key, then the pitcher — see the TWO VOICES PER PRESS note below.
-const VOICE = pitcherVoice();
 
 /* WHO HAS A SCREEN. Module scope because it is a fixed fact about the room, not
    a per-render value — it was a useMemo with an empty dep list, which is the
@@ -90,6 +87,8 @@ const BOARDS = [PITCHER, SEATS.MARISOL, SEATS.GR80, SEATS.EUGENE];
 const BOARDS_SET = new Set(BOARDS);
 
 export default function PressFlat({ deal: dealOverride = null, onExit }) {
+  // Read for each deal, because each deal has its own bot. See the note on the pitcher's voice, above.
+  const [VOICE] = useState(() => pitcherVoice());
   // A FRESH DEAL EVERY TIME YOU SIT DOWN — see the note in instanceDeal.js for
   // why the daily was built and cut. State, not a memo dependency, so the seed
   // is stable for the session instead of rerolling on every render.
@@ -615,8 +614,9 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     // on mount, so that path reaches the opening on the first frame as before.
     if (!onFloor || !briefed || opened || !openingLines.length) return;
     let alive = true;
+    const leadMs = askForBow(250); // He bows, then speaks. 0 for a bot with no bow.
     (async () => {
-      await sayTurn(openingLines.map((text) => ({ voice: VOICE, text })),
+      await sayTurn(openingLines.map((text, i) => ({ voice: VOICE, text, leadMs: i === 0 ? leadMs : 0 })),
                     { onPart: (i) => { if (alive) setOpeningAt(i); }, dwell: readDwellMs });
       // STOPS AT THE GATE — `opened` is beginPitch's to flip. The effect guard is
       // still `opened`, so this cannot re-enter while the button is up.

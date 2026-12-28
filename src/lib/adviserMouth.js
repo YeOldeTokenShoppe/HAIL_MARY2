@@ -58,7 +58,13 @@ export function setAdviserMouth(who, v) {
   adviserMouth[who] = Math.max(0, Math.min(1, Number(v) || 0));
 }
 
+// The same moment as a mouth shape, { open, wide, rate? } as in talkingFace/cues.mjs, for a face that
+// can do more than open and shut. Only the pitch bots have one (counselSpeech.js); null means quiet.
+export const mouthShape = {};
+export function setMouthShape(who, shape) { mouthShape[who] = shape; }
+
 /** Drop every mouth shut — used when a line is cut off or finishes. */
 export function resetAdviserMouths() {
   for (const k of Object.keys(adviserMouth)) adviserMouth[k] = 0;
+  for (const k of Object.keys(mouthShape)) mouthShape[k] = null;
 }

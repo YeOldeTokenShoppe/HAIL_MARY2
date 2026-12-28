@@ -11,8 +11,11 @@ import {
   setPitchBotExpression, disposePitchBotExpressions,
 } from "@/lib/trade/pitchBotExpressions";
 import {
-  initPitchBotFacePanel, tickPitchBotFacePanel, disposePitchBotFacePanel,
-} from "@/lib/trade/pitchBotFacePanel";
+  initPitchBotFaceScreen, tickPitchBotFaceScreen, disposePitchBotFaceScreen,
+} from "@/lib/trade/pitchBotFaceScreen";
+import { playBowIfDue } from "@/lib/trade/pitchBotBow";
+import { initPitchBotMonitor, tickPitchBotMonitor, disposePitchBotMonitor } from "@/lib/trade/pitchBotMonitor";
+import { initPitchBotLips, tickPitchBotLips, disposePitchBotLips } from "@/lib/trade/pitchBotLips";
 import { tickPitchBotFaceState, disposePitchBotFaceState } from "@/lib/trade/pitchBotFaceState";
 import { applyPitchBotHolo, tickPitchBotHolo, disposePitchBotHolo } from "@/lib/trade/pitchBotHolo";
 
@@ -36,23 +39,8 @@ import { applyPitchBotHolo, tickPitchBotHolo, disposePitchBotHolo } from "@/lib/
 // live rig would silently take the first one's face. That constraint is load
 // bearing here rather than incidental — do not mount two.
 //
-// V1 DOES NOT COME THROUGH HERE YET, and the reason is in the file rather than
-// in this component: it reports `0 expressions x 0 layer(s), 0 visemes` because
-// its face is a TEXTURE, not a set of plates. A 3D v1 today would move its body
-// and hold a painted smile — worse than the flat panel, which can at least draw
-// a mouth on it, so it stays there for now (author, 2026-08-02: "save v1 for
-// later").
-//
-// WHEN IT LANDS IT WILL SWAP IMAGE TEXTURES, NOT MESHES (author, same day), and
-// that is a different mechanism from everything in pitchBotExpressions — which
-// toggles `visible` on plates. desk.js already records the shape of it: the
-// plate (SM_Chr_Kid_Robot_Face_01) is unskinned and untouched by both clips, and
-// base colour and emissive share one image, so a face swap means setting `map`
-// AND `emissiveMap` together. THE SELECTOR WILL HAVE TO WIDEN WITH IT: PressFigure
-// currently asks "does this rig have a drivable face" via `stage` in
-// press/pitchers, which today means plates. Flip that flag when the texture path
-// exists — do not make it test for visemes, or v1 will read as ineligible
-// forever.
+// V1 COMES THROUGH HERE TOO (Dec 27, 2026). Its face is a picture rather than plates, and
+// lib/trade/pitchBotFaceScreen redraws the mouth on it.
 //
 // THE GPU BUDGET IS REAL BUT IT IS NOT THIS. What crashed iOS Safari on /trade
 // was the temple's R3F canvas and its EffectComposer left rendering BEHIND an
@@ -77,8 +65,10 @@ import { applyPitchBotHolo, tickPitchBotHolo, disposePitchBotHolo } from "@/lib/
  * immediately and returns the whole block.
  */
 const STAGE_FRAMING = {
-  // Humanoid, no hair: the head sits at the very top of its own box.
-  v2: { aimAt: 0.9, zoom: 1.6, lift: 0.02, yaw: 0.12 },
+  // Mostly head, with an antenna on top.
+  v1: { aimAt: 0.82, zoom: 1.55, lift: 0.02, yaw: 0.12 },
+  // The antenna owns the top of the box.
+  v2: { aimAt: 0.83, zoom: 1.6, lift: 0.02, yaw: 0.12 },
   // The hairdo owns the top ~10% of the box, so the face is lower in it.
   v3: { aimAt: 0.795, zoom: 1.5, lift: 0.02, yaw: 0.12 },
 };
@@ -193,11 +183,9 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
         // Eyes, mouths and visemes have to land on ONE plane or the mouth jumps
         // the moment it starts talking.
         alignPitchBotPlates(cfg.expressions?.alignTo || null);
-        // The panel rig's equivalent, and a no-op on any glb without a
-        // Face_Panel. BEFORE the holo wash, so applyPitchBotHolo sees the
-        // material this assigns and can honour its `exclude` list — patched
-        // after the fact, the screen gets washed as body surface.
-        initPitchBotFacePanel(root, { ...(cfg.facePanel || {}), voice: cfg.facePanel?.voice || cfg.voice });
+        initPitchBotFaceScreen(root, cfg.faceScreen, cfg.voice);
+        initPitchBotLips(root, cfg.lips);
+        initPitchBotMonitor(root, cfg.monitor, cfg.voice);
         applyPitchBotHolo(root, cfg.holo || {});
 
         scene.add(root);
@@ -293,7 +281,7 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
         rigRef.current = { actions, mixer };
         // `speaking` may already be true by the time a 900KB rig finishes
         // decoding — the opening starts talking the moment the floor opens.
-        applySpeaking(actions, speakingRef.current);
+        cutBowRef.current = applySpeaking(actions, speakingRef.current);
       },
       undefined,
       (err) => {
@@ -323,7 +311,9 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
       // CyborgTempleScene for why this is not folded into either tick.
       tickPitchBotFaceState();
       tickPitchBotFace();
-      tickPitchBotFacePanel(dt);
+      tickPitchBotFaceScreen();
+      tickPitchBotLips();
+      tickPitchBotMonitor();
       try { tickPitchBotHolo(clock.elapsedTime); } catch { /* wash is cosmetic */ }
       renderer.render(scene, camera);
     };
@@ -332,9 +322,12 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      cutBowRef.current?.();
       ro.disconnect();
       try { disposePitchBotExpressions(); } catch {}
-      try { disposePitchBotFacePanel(); } catch {}
+      try { disposePitchBotFaceScreen(); } catch {}
+      try { disposePitchBotLips(); } catch {}
+      try { disposePitchBotMonitor(); } catch {}
       // AFTER both renderers, never before: each unregisters itself from the
       // shared state, and wiping it first would leave those registrations behind.
       try { disposePitchBotFaceState(); } catch {}
@@ -373,10 +366,13 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
 
   /* ── it talks ── */
   const speakingRef = useRef(speaking);
+  const cutBowRef = useRef(null); // Ends a bow that is still going.
   useEffect(() => { speakingRef.current = speaking; }, [speaking]);
   useEffect(() => {
     const rig = rigRef.current;
-    if (rig) applySpeaking(rig.actions, speaking);
+    if (!rig) return;
+    cutBowRef.current?.();
+    cutBowRef.current = applySpeaking(rig.actions, speaking);
   }, [speaking]);
 
   /* ── the band drives the face, and nothing else may ── */
@@ -393,6 +389,8 @@ export default function PressBotStage({ speaking = false, band = "cool", onFail 
  * expression over at the visual midpoint instead of at either end.
  */
 function applySpeaking(actions, speaking) {
+  const cutBowShort = speaking ? playBowIfDue(actions) : null; // It goes on to `talking` by itself.
+  if (cutBowShort) return cutBowShort;
   const to = speaking ? actions.talking : actions.idle;
   const from = speaking ? actions.idle : actions.talking;
   if (!to) return;

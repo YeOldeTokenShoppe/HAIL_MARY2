@@ -89,7 +89,7 @@ const FULL_AT = 0.46;
  * HOW EACH SHELL SITS IN A SQUARE TILE, AND WHERE ITS MOUTH IS.
  *
  * The three portraits are framed differently in their own files — v1 is a 241px
- * chibi that is mostly head, v2 a 444px humanoid shot to the chest, v3 a 406x480
+ * chibi that is mostly head, v3 a 406x480
  * with a hairdo taller than its face — so one crop cannot serve all three.
  *
  * `mouth` IS IN PERCENT OF THE TILE, NOT OF THE SOURCE IMAGE, and that is the
@@ -116,13 +116,6 @@ const FEED_FRAMING = {
     // Chibi robot: a black screen for a face, so the plate is nearly invisible
     // against it — the easiest of the three to paint over.
     mouth: { x: 50.5, y: 54.5, w: 17, h: 7, open: 5.5, r: 45, plate: "#050d0c" },
-  },
-  v2: {
-    scale: 1.02, origin: "50% 38%",
-    // Humanoid: a pale cyan face with a small white bar for a mouth. The plate
-    // has to match a lit surface rather than a dark one, so it is the one most
-    // worth checking with the tuner.
-    mouth: { x: 46.5, y: 45.5, w: 11, h: 5, open: 4, r: 35, plate: "#9fd8d6" },
   },
   v3: {
     scale: 1.00, origin: "50% 40%",
@@ -353,7 +346,7 @@ export default function PressFigure({
         voice: voice || pitcherVoice(id),
         frame,
         // THE DRAWN MOUTH IS THE FALLBACK NOW, not the plan. A rig that can be
-        // staged live gets its authored face; only a rig that can't — v1 today —
+        // staged live gets its authored face; only a rig that can't (none, today)
         // gets a mouth painted over its portrait.
         mouth: canStage ? null : frame.mouth,
         onStage: canStage,

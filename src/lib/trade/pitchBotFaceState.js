@@ -1,4 +1,4 @@
-import { adviserMouth } from "../adviserMouth";
+import { adviserMouth, mouthShape } from "../adviserMouth";
 
 // WHAT THE FACE IS SAYING — renderer-agnostic. Extracted from pitchBotExpressions
 // on 2026-08-06, when a second renderer arrived.
@@ -88,6 +88,8 @@ const state = {
   voice: null,
   level: 0,
   raw: 0,
+  /** What the mouth is saying: { open, wide, rate? }. See adviserMouth's mouthShape. */
+  shape: { open: 0, wide: 0 },
   override: null,
   lastVoiceAt: 0,
   speaking: false,
@@ -238,9 +240,20 @@ export function setFaceMouthOverride(level) {
  */
 export function getFaceSpeech() {
   return {
-    level: state.level, raw: state.raw, speaking: state.speaking,
+    level: state.level, raw: state.raw, shape: state.shape, speaking: state.speaking,
     voice: state.voice, override: state.override,
   };
+}
+
+/** Eases `pose` ({ open, wide, last }) toward what is being said. For the mouths that change shape. */
+export function followMouth(pose) {
+  const t = now() / 1000;
+  const dt = Math.min(0.1, t - pose.last);
+  const { open, wide, rate } = state.shape;
+  const ease = (speed) => 1 - Math.exp(-speed * dt);
+  pose.open += (open - pose.open) * ease(rate ?? (open > pose.open ? 28 : 16));
+  pose.wide += (wide - pose.wide) * ease(18);
+  pose.last = t;
 }
 
 /* ── PER-FRAME ─────────────────────────────────────────────────────────────── */
@@ -266,6 +279,7 @@ export function tickPitchBotFaceState() {
     ? state.override
     : (state.voice ? adviserMouth[state.voice] || 0 : 0);
   state.raw = raw;
+  state.shape = (state.override == null && mouthShape[state.voice]) || { open: raw, wide: 0 };
   state.level += (raw - state.level) * PITCH_BOT_SPEECH.smoothing;
 
   const t = now();
@@ -350,6 +364,7 @@ export function disposePitchBotFaceState() {
   state.voice = null;
   state.level = 0;
   state.raw = 0;
+  state.shape = { open: 0, wide: 0 };
   state.override = null;
   state.lastVoiceAt = 0;
   state.speaking = false;
