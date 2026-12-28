@@ -94,7 +94,10 @@ export const TRADE_SPEAKERS = {
   },
   gr80: {
     voice: DESK[SEATS.GR80].sitepal.voice,
-    settings: { stability: 0.85, similarity_boost: 0.6, style: 0.1, use_speaker_boost: true },
+    // Recorded the way LT TV records him, so he is the same man in both places. Without the
+    // direction he loses his accent. See CAST in scripts/lt-tv-format.mjs.
+    model: "eleven_v3",
+    accent: "[soft Irish accent]",
     lines: pitchLines(SEATS.GR80),
     greetings: {
       lobby: [

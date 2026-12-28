@@ -444,9 +444,10 @@ Every Markets & Morality episode puts its title in the frame, before it plays, a
 ends. Nothing needs writing for that. An episode can add more in `content/lt-tv/episodes/<id>.json`,
 then `npm run lt:slate -- <id>`; no re-recording:
 
-- `titleCard`: `{ "emblem": "phone", "caller": "Brother" }` puts a ringing phone under the title.
+- `titleCard`: `{ "emblem": "phone", "caller": "Brother" }` puts a ringing phone under the title. `"wallet"` is the other picture so far.
 - `screens`: a list of cards. Each has a `segment` and a `line` counted from the start of it, then
   `kicker`, `headline`, and either `figure` with a `label`, or up to three short `lines`.
-  `{ "kind": "text", "from", "message" }` is a text message. Use only what the script says.
+  `{ "kind": "text", "from", "message" }` is a text message, and
+  `{ "kind": "license", "kicker", "name", "lines" }` a driver's license. Use only what the script says.
 
 The palms cover the bottom of the frame, so keep cards short. Cards never change the camera.

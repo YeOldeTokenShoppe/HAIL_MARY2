@@ -48,19 +48,31 @@ async function findKey() {
   return null;
 }
 
-async function record(key, voice, settings, text) {
+// A speaker can have a `model` of its own, and an `accent`: a direction in square brackets that
+// eleven_v3 acts on. (The usual model would read it out.) It isn't one of his words, so it is
+// taken back out of the timing.
+async function record(key, { voice, settings, model, accent }, text) {
   const response = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=${FORMAT}`,
     {
       method: "POST",
       headers: { "xi-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({ text, model_id: MODEL, voice_settings: settings }),
+      body: JSON.stringify({
+        text: accent ? `${accent} ${text}` : text,
+        model_id: model ?? MODEL,
+        ...(model ? {} : { voice_settings: settings }),
+      }),
       signal: AbortSignal.timeout(90_000),
     },
   );
   if (!response.ok) throw new Error(`ElevenLabs answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
   const { audio_base64: audio, alignment } = await response.json();
   if (!audio || !alignment?.characters?.length) throw new Error("ElevenLabs sent no audio or no timing");
+  if (accent) {
+    const from = alignment.characters.indexOf("]") + 1;
+    const words = alignment.characters.findIndex((letter, i) => i >= from && letter.trim());
+    for (const key in alignment) if (Array.isArray(alignment[key])) alignment[key] = alignment[key].slice(Math.max(0, words));
+  }
   return { audio: Buffer.from(audio, "base64"), alignment };
 }
 
@@ -79,7 +91,9 @@ for (const vendor of options.vendor ? [options.vendor] : speakers) {
   const folder = path.join(ROOT, "public", "voice", vendor);
   const indexFile = path.join(folder, "index.json");
   const index = existsSync(indexFile) ? JSON.parse(await readFile(indexFile, "utf8")) : {};
-  const markOf = (text) => createHash("sha256").update(JSON.stringify([spoken(text), voice, MODEL, settings])).digest("hex").slice(0, 12);
+  const markOf = (text) => createHash("sha256").update(JSON.stringify([
+    spoken(text), voice, config.model ?? MODEL, config.model ? config.accent : settings,
+  ])).digest("hex").slice(0, 12);
   const lines = linesOf(config);
   const todo = lines.filter(({ audio, text }) =>
     options.redo
@@ -87,7 +101,7 @@ for (const vendor of options.vendor ? [options.vendor] : speakers) {
       : index[audio]?.mark !== markOf(text) || !existsSync(path.join(folder, `${audio}.mp3`)),
   );
   if (todo.length || !options.redo) console.log(`${vendor}: ${todo.length} of ${lines.length} lines to record.`);
-  jobs.push({ noTiming: config.noTiming, voice, settings, folder, indexFile, index, markOf, todo });
+  jobs.push({ noTiming: config.noTiming, how: { voice, settings, model: config.model, accent: config.accent }, folder, indexFile, index, markOf, todo });
 }
 const all = jobs.flatMap(({ todo }) => todo);
 if (options.redo && !all.length) stop(`No line called "${options.redo}".`);
@@ -98,12 +112,12 @@ if (options["dry-run"]) {
 } else if (all.length) {
   const key = await findKey();
   if (!key) stop("ELEVENLABS_API_KEY isn't in .env.local or .env.");
-  for (const { noTiming, voice, settings, folder, indexFile, index, markOf, todo } of jobs) {
+  for (const { noTiming, how, folder, indexFile, index, markOf, todo } of jobs) {
     if (todo.length) await mkdir(folder, { recursive: true });
     for (const { audio: name, text } of todo) {
       let take;
       try {
-        take = await record(key, voice, settings, spoken(text));
+        take = await record(key, how, spoken(text));
       } catch (error) {
         stop(`Stopped at ${name}. ${error.message}\nFinished lines are saved; run this again to carry on.`);
       }

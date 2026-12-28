@@ -406,6 +406,138 @@ function drawPhone(ctx, x, y, lean, inside) {
   ctx.restore();
 }
 
+// A wallet with too much in it.
+function drawWallet(ctx) {
+  ctx.save();
+  ctx.translate(W / 2, 612);
+  ctx.rotate(-0.06);
+  for (const [x, lean, up] of [[-56, -0.16, 150], [48, 0.14, 156], [-4, -0.02, 172]]) {
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.rotate(lean);
+    ctx.fillStyle = "#0b2a1f";
+    ctx.beginPath();
+    ctx.roundRect(-62, -up, 124, 170, 8);
+    ctx.fill();
+    lit(ctx, INK.latest, 10, () => {
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(-62, -up, 124, 170, 8);
+      ctx.stroke();
+      ctx.font = '800 44px Orbitron, "Arial Black", sans-serif';
+      ctx.fillText("$", 0, -up + 42);
+    });
+    ctx.restore();
+  }
+  ctx.fillStyle = "#2a0d2c";
+  ctx.beginPath();
+  ctx.roundRect(-150, -70, 300, 180, 22);
+  ctx.fill();
+  lit(ctx, INK.format, 14, () => {
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(-150, -70, 300, 180, 22);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(74, -10, 90, 56, 16);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(104, 18, 9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.setLineDash([9, 9]);
+  ctx.strokeStyle = "rgba(239,98,220,0.5)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(-136, -56, 272, 152, 14);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRingingPhone(ctx, card) {
+  drawPhone(ctx, W / 2, 600, -0.1, () => {
+    lit(ctx, INK.body, 0, () => {
+      ctx.font = '700 25px Orbitron, "Arial Black", sans-serif';
+      ctx.fillText(String(card.caller || "").toUpperCase(), 0, -72);
+      ctx.font = "500 17px Orbitron, sans-serif";
+      ctx.fillText("calling", 0, -40);
+    });
+    for (const [side, ink] of [[-1, "#ff4a55"], [1, INK.latest]]) {
+      lit(ctx, ink, 10, () => { ctx.beginPath(); ctx.arc(side * 42, 74, 25, 0, Math.PI * 2); ctx.fill(); });
+    }
+  });
+  lit(ctx, INK.format, 12, () => {
+    ctx.lineWidth = 7;
+    for (const side of [-1, 1]) {
+      for (const r of [150, 180]) {
+        ctx.beginPath();
+        ctx.arc(W / 2, 600, r, side < 0 ? Math.PI - 0.42 : -0.42, side < 0 ? Math.PI + 0.42 : 0.42);
+        ctx.stroke();
+      }
+    }
+  });
+}
+
+// The pictures a title card can have under the title.
+const EMBLEMS = { phone: drawRingingPhone, wallet: drawWallet };
+
+// A driver's license: whose it is, and a few lines about them.
+function drawLicense(ctx, card) {
+  drawGround(ctx);
+  lit(ctx, INK.format, 12, () => {
+    ctx.font = '700 26px Orbitron, "Arial Black", sans-serif';
+    ctx.fillText(String(card.kicker || "").toUpperCase(), W / 2, 104);
+  });
+  ctx.fillStyle = "#0d1230";
+  ctx.beginPath();
+  ctx.roundRect(66, 160, W - 132, 500, 26);
+  ctx.fill();
+  lit(ctx, INK.title, 14, () => {
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(66, 160, W - 132, 500, 26);
+    ctx.stroke();
+    ctx.font = '700 24px Orbitron, "Arial Black", sans-serif';
+    ctx.fillText("DRIVER LICENSE", W / 2, 204);
+  });
+  // The terrible photo.
+  ctx.fillStyle = "#1c2450";
+  ctx.fillRect(W / 2 - 80, 236, 160, 176);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(W / 2 - 80, 236, 160, 176);
+  ctx.clip();
+  ctx.translate(W / 2 + 6, 330);
+  ctx.rotate(0.09);
+  ctx.fillStyle = INK.note;
+  ctx.beginPath();
+  ctx.ellipse(0, -10, 36, 46, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, 92, 78, 50, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#5a3a22";
+  ctx.beginPath();
+  ctx.ellipse(-2, -42, 42, 22, -0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = INK.bgBottom;
+  ctx.fillRect(-20, -14, 14, 3); // mid-blink
+  ctx.beginPath();
+  ctx.arc(14, -12, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(-2, 14, 9, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  const name = fitTitle(ctx, String(card.name || "").toUpperCase(), W - 180, 1, 46);
+  ctx.font = `800 ${name.size}px Orbitron, "Arial Black", sans-serif`;
+  lit(ctx, INK.latest, 14, () => ctx.fillText(name.lines[0], W / 2, 462));
+  ctx.font = "500 24px Orbitron, sans-serif";
+  ctx.fillStyle = INK.body;
+  (card.lines || []).slice(0, 3).forEach((line, i) => ctx.fillText(line, W / 2, 520 + i * 42));
+  finishCard(ctx, [], H);
+}
+
 // The name of the episode, up while it opens and whenever nothing is playing. Every episode of a
 // show without news graphics gets one. `emblem` is a small picture under the title.
 function drawEpisodeTitle(ctx, card) {
@@ -421,36 +553,14 @@ function drawEpisodeTitle(ctx, card) {
   ctx.fillStyle = INK.rule;
   ctx.fillRect(W / 2 - 70, 218, 140, 3);
 
-  const pictured = card.emblem === "phone";
+  const pictured = Boolean(EMBLEMS[card.emblem]);
   const { size, lines } = fitTitle(ctx, String(card.headline).toUpperCase(), W - 130, 3, pictured ? 46 : 66);
   const lineHeight = size * 1.14;
   const middle = pictured ? 322 : 400;
   lit(ctx, INK.title, 12, () => lines.forEach((line, i) =>
     ctx.fillText(line, W / 2, middle + (i - (lines.length - 1) / 2) * lineHeight)));
 
-  if (pictured) {
-    drawPhone(ctx, W / 2, 600, -0.1, () => {
-      lit(ctx, INK.body, 0, () => {
-        ctx.font = '700 25px Orbitron, "Arial Black", sans-serif';
-        ctx.fillText(String(card.caller || "").toUpperCase(), 0, -72);
-        ctx.font = "500 17px Orbitron, sans-serif";
-        ctx.fillText("calling", 0, -40);
-      });
-      for (const [side, ink] of [[-1, "#ff4a55"], [1, INK.latest]]) {
-        lit(ctx, ink, 10, () => { ctx.beginPath(); ctx.arc(side * 42, 74, 25, 0, Math.PI * 2); ctx.fill(); });
-      }
-    });
-    lit(ctx, INK.format, 12, () => {
-      ctx.lineWidth = 7;
-      for (const side of [-1, 1]) {
-        for (const r of [150, 180]) {
-          ctx.beginPath();
-          ctx.arc(W / 2, 600, r, side < 0 ? Math.PI - 0.42 : -0.42, side < 0 ? Math.PI + 0.42 : 0.42);
-          ctx.stroke();
-        }
-      }
-    });
-  }
+  if (pictured) EMBLEMS[card.emblem](ctx, card);
   finishCard(ctx, [], H);
 }
 
@@ -494,6 +604,7 @@ export function drawScreenCard(ctx, card) {
   if (card?.kind === "chapter") drawChapterCard(ctx, card);
   else if (card?.kind === "title") drawEpisodeTitle(ctx, card);
   else if (card?.kind === "text") drawTextMessage(ctx, card);
+  else if (card?.kind === "license") drawLicense(ctx, card);
   else drawCard(ctx, card);
 }
 

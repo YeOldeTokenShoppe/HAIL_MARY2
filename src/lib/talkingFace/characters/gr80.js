@@ -3,7 +3,7 @@
 
 export const gr80 = {
   id: "gr80",
-  volume: 2, // he records about 10 dB quieter than Connor; this makes up 6, so he stays soft-spoken
+  volume: 1, // his voice records about 3 dB under Connor, which is right for someone soft-spoken
   picture: "/images/gr80_face.webp",
   size: [1000, 1226],
   skin: "#8f8b87",

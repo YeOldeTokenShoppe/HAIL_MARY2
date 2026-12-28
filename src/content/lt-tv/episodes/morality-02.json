@@ -2,9 +2,9 @@
   "id": "morality-02",
   "showId": "morality",
   "number": "02",
-  "title": "Meme Season",
-  "summary": "When attention becomes an asset, the joke may be the honest part.",
-  "airDate": "2026-09-22",
+  "title": "Found Money",
+  "summary": "Connor found a wallet with four thousand dollars in it. He hasn't looked at the name. Saint GR80 thinks he should.",
+  "airDate": "2026-12-28",
   "leadIn": 2.5,
   "speakers": [
     "Connor",
@@ -51,93 +51,209 @@
     "Monk",
     "Connor",
     "Monk",
-    "Connor"
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk",
+    "Connor",
+    "Monk"
   ],
   "audienceLines": [
     0,
-    39,
-    44
+    1,
+    2,
+    3,
+    76,
+    77
   ],
   "cues": [
     {
-      "line": 2,
-      "offset": 6,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "A company writes it in the filing, plain English: these sha…"
+      "line": 6,
+      "offset": 2.5,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "And it's not hypothetical. I found it this morning. It's in…"
     },
     {
       "line": 6,
-      "offset": 4,
+      "offset": 3,
       "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "It names itself. This is a bet on attention, here is the pa…"
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "And it's not hypothetical. I found it this morning. It's in…"
     },
     {
-      "line": 10,
-      "offset": 7.5,
+      "line": 12,
+      "offset": 3,
+      "actor": "Monk",
+      "reaction": "headshakeDisappointment",
+      "duration": 4.33,
+      "note": "Because right now, it's found money. If I look, it's Gary's…"
+    },
+    {
+      "line": 18,
+      "offset": 7,
+      "actor": "Connor",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "No. Here's my case. Four thousand dollars just moved from a…"
+    },
+    {
+      "line": 20,
+      "offset": 5,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "A lesson! He'll never lose a wallet again. If I give it bac…"
+    },
+    {
+      "line": 24,
+      "offset": 0.2,
       "actor": "Connor",
       "reaction": "shrug",
       "duration": 4.33,
-      "note": "Because it's legible. The gambler has told me his horizon —…"
+      "note": "I looked around."
     },
     {
-      "line": 15,
-      "offset": 8,
+      "line": 28,
+      "offset": 0.1,
       "actor": "Connor",
-      "reaction": "headshakeDisappointment",
-      "duration": 4.33,
-      "note": "Knowing you are inside a joke is a status marker. It requir…"
-    },
-    {
-      "line": 19,
-      "offset": 5.5,
-      "actor": "Monk",
-      "reaction": "prayCrosschest",
-      "duration": 3.87,
-      "note": "The tone is the honesty. You are not wrong that nobody lied…"
-    },
-    {
-      "line": 23,
-      "offset": 5,
-      "actor": "Connor",
-      "reaction": "lookAround",
-      "duration": 7.6,
-      "note": "Management does the only responsible thing available to it.…"
-    },
-    {
-      "line": 27,
-      "offset": 4.5,
-      "actor": "Monk",
-      "reaction": "headshake",
-      "duration": 4.33,
-      "note": "That is the protection I would have written, and it hands t…"
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "Oh, that's good. I hate that."
     },
     {
       "line": 32,
-      "offset": 3,
-      "actor": "Monk",
-      "reaction": "headnodSubtle",
-      "duration": 4.33,
-      "note": "No.  Some of them knew, and the rest inherited the confiden…"
+      "offset": 4,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "You wear a robe. Nobody's ever seen your feet. You could be…"
     },
     {
-      "line": 38,
-      "offset": 2,
+      "line": 33,
+      "offset": 0.4,
+      "actor": "Monk",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "I am standing on a carpet."
+    },
+    {
+      "line": 46,
+      "offset": 0.5,
+      "actor": "Connor",
+      "reaction": "disgusted",
+      "duration": 2.5,
+      "note": "Outside, but well? That's the worst slogan I've ever heard!"
+    },
+    {
+      "line": 48,
+      "offset": 4,
+      "actor": "Connor",
+      "reaction": "smile",
+      "duration": 3,
+      "note": "I pay the rent. I sleep in a bed. And every time I see a bo…"
+    },
+    {
+      "line": 52,
+      "offset": 0.1,
+      "actor": "Connor",
+      "reaction": "headnodSubtle",
+      "duration": 4.33,
+      "note": "Go on."
+    },
+    {
+      "line": 54,
+      "offset": 0.2,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "So I'm right!"
+    },
+    {
+      "line": 60,
+      "offset": 1,
       "actor": "Connor",
       "reaction": "shrug",
       "duration": 4.33,
-      "note": "No. I'm the one who knows what time it is, which pays bette…"
+      "note": "It's always about somebody else. That's what makes it moral."
     },
     {
-      "line": 41,
-      "offset": 2.5,
+      "line": 64,
+      "offset": 4,
       "actor": "Connor",
-      "reaction": "headnod",
-      "duration": 4.33,
-      "note": "You are. Half a truth, honestly held, at the cheap end of t…"
+      "reaction": "surprised",
+      "duration": 2,
+      "note": "Brown hair. Five foot ten. Terrible photo. Oh."
+    },
+    {
+      "line": 68,
+      "offset": 0.5,
+      "actor": "Connor",
+      "reaction": "angry",
+      "duration": 2.5,
+      "note": "This isn't his money. This is my money! He's been walking a…"
+    },
+    {
+      "line": 70,
+      "offset": 5,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "Give it back? He owes me four thousand dollars, and I've go…"
+    },
+    {
+      "line": 72,
+      "offset": 0,
+      "actor": "Connor",
+      "reaction": "checkPhone",
+      "duration": 8.75,
+      "note": "Hang on. That's my phone. It's him! He says he's lost his w…"
+    },
+    {
+      "line": 76,
+      "offset": 1,
+      "actor": "Connor",
+      "reaction": "grin",
+      "duration": 2.5,
+      "note": "That he's in luck. That's Markets and Morality, and none of…"
+    },
+    {
+      "line": 77,
+      "offset": 0.6,
+      "actor": "Monk",
+      "reaction": "prayCrosschest",
+      "duration": 4.8,
+      "note": "The record needs another page."
     }
   ],
   "audio": {
@@ -146,92 +262,245 @@
   },
   "lineStarts": [
     0,
-    8.582,
-    14.052,
-    40.631,
-    55.091,
-    66.561,
-    71.791,
-    86.381,
-    89.315,
-    101.745,
-    104.095,
-    119.27,
-    126.61,
-    134.87,
-    144.553,
-    147.863,
-    163.493,
-    170.803,
-    183.642,
-    186.792,
-    195.86,
-    201.245,
-    215.835,
-    219.945,
-    231.095,
-    242.016,
-    245.966,
-    254.316,
-    260.426,
-    266.815,
-    273.165,
-    277.465,
-    283.255,
-    295.205,
-    296.725,
-    304.506,
-    306.077,
-    319.299,
-    322.429,
-    328.009,
-    336.27,
-    341.608,
-    348.118,
-    355.816,
-    358.122
+    7.71,
+    11.821,
+    23.795,
+    26.095,
+    28.734,
+    31.096,
+    36.646,
+    38.8,
+    40.981,
+    43.188,
+    46.95,
+    48.38,
+    58.463,
+    61.293,
+    69.317,
+    72.646,
+    76.276,
+    79.55,
+    89.9,
+    92.547,
+    101.777,
+    105.167,
+    108.027,
+    112.137,
+    113.916,
+    115.507,
+    118.009,
+    123.759,
+    126.993,
+    134.539,
+    141.769,
+    144.343,
+    150.524,
+    153.935,
+    158.925,
+    163.362,
+    165.982,
+    168.402,
+    178.724,
+    181.248,
+    184.02,
+    186.798,
+    192.908,
+    194.74,
+    197.078,
+    199.931,
+    206.063,
+    208.385,
+    214.568,
+    217.567,
+    223.455,
+    228.976,
+    230.724,
+    238.891,
+    240.601,
+    249.738,
+    253.436,
+    256.289,
+    258.399,
+    262.148,
+    267.218,
+    270.481,
+    274.561,
+    278.157,
+    283.331,
+    284.897,
+    286.678,
+    290.468,
+    296.313,
+    298.866,
+    308.22,
+    310.65,
+    315.694,
+    317.738,
+    320.808,
+    322.858,
+    333.103
   ],
-  "dialogueEnd": 368.002,
-  "sections": [
+  "lineEnds": [
+    6.96,
+    11.071,
+    23.045,
+    25.345,
+    27.984,
+    30.346,
+    35.896,
+    38.05,
+    40.281,
+    42.438,
+    46.2,
+    47.63,
+    57.713,
+    60.543,
+    68.567,
+    71.896,
+    75.526,
+    78.8,
+    89.15,
+    91.797,
+    101.027,
+    104.417,
+    107.327,
+    111.387,
+    113.166,
+    114.757,
+    117.259,
+    123.009,
+    126.243,
+    133.789,
+    141.019,
+    143.593,
+    149.774,
+    153.185,
+    158.175,
+    162.612,
+    165.282,
+    167.652,
+    177.974,
+    180.498,
+    183.27,
+    186.048,
+    192.158,
+    193.99,
+    196.328,
+    199.181,
+    205.313,
+    207.635,
+    213.818,
+    216.817,
+    222.755,
+    228.226,
+    229.974,
+    238.141,
+    239.851,
+    248.988,
+    252.686,
+    255.539,
+    257.649,
+    261.398,
+    266.468,
+    269.731,
+    273.861,
+    277.407,
+    282.581,
+    284.147,
+    285.928,
+    289.718,
+    295.563,
+    298.116,
+    307.47,
+    309.9,
+    314.944,
+    316.988,
+    320.058,
+    322.108,
+    332.353,
+    335.331
+  ],
+  "dialogueEnd": 335.931,
+  "voice": {
+    "audio": "/voice/lt-tv/morality-02/show.m4a?v=484aee3b",
+    "timing": "/voice/lt-tv/morality-02/timing.json?v=484aee3b"
+  },
+  "titleCard": {
+    "emblem": "wallet"
+  },
+  "screens": [
     {
-      "startsAt": 0,
-      "audio": {
-        "Connor": "lttv_mm_ep02_connor",
-        "Monk": "lttv_mm_ep02_gr80"
-      }
+      "line": 2,
+      "kicker": "Tonight",
+      "headline": "Do you give it back?",
+      "figure": "$4,000",
+      "label": "Nobody saw you"
     },
     {
-      "startsAt": 71.416,
-      "audio": {
-        "Connor": "lttv_mm_ep02_connor_s2",
-        "Monk": "lttv_mm_ep02_gr80_s2"
-      }
+      "line": 12,
+      "kicker": "Connor says",
+      "headline": "A name ruins everything",
+      "lines": [
+        "No name? Found money",
+        "A name? Gary's money"
+      ]
     },
     {
-      "startsAt": 147.488,
-      "audio": {
-        "Connor": "lttv_mm_ep02_connor_s3",
-        "Monk": "lttv_mm_ep02_gr80_s3"
-      }
+      "line": 27,
+      "kicker": "GR80 says",
+      "headline": "Who were you looking for?",
+      "lines": [
+        "The owner",
+        "Or a witness"
+      ]
     },
     {
-      "startsAt": 230.72,
-      "audio": {
-        "Connor": "lttv_mm_ep02_connor_s4",
-        "Monk": "lttv_mm_ep02_gr80_s4"
-      }
+      "line": 38,
+      "kicker": "Now try this",
+      "headline": "You're behind on the rent",
+      "lines": [
+        "Pay by Friday",
+        "The owner has a boat"
+      ]
     },
     {
-      "startsAt": 305.702,
-      "audio": {
-        "Connor": "lttv_mm_ep02_connor_s5",
-        "Monk": "lttv_mm_ep02_gr80_s5"
-      }
+      "line": 58,
+      "kicker": "For the record",
+      "headline": "Rent owed by Connor",
+      "figure": "$0",
+      "label": "He owns the building"
+    },
+    {
+      "line": 66,
+      "kind": "license",
+      "kicker": "The owner",
+      "name": "Brother",
+      "lines": [
+        "Hair: brown",
+        "Height: 5 ft 10",
+        "Photo: terrible"
+      ]
+    },
+    {
+      "line": 70,
+      "kicker": "The math",
+      "headline": "Connor's greatest day",
+      "lines": [
+        "Has: $4,000",
+        "Is owed: $4,000"
+      ]
+    },
+    {
+      "line": 74,
+      "kind": "text",
+      "kicker": "New message",
+      "from": "Brother",
+      "message": "Lost my wallet. Can you lend me $4,000?"
     }
   ],
   "producedFrom": {
     "record": "content/lt-tv/episodes/morality-02.json",
     "pipeline": "scripts/lt-rt-script.mjs",
-    "generatedAt": "2026-09-22T00:30:04.266Z"
+    "generatedAt": "2026-12-28T02:27:37.633Z"
   }
 }

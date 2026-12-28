@@ -21,6 +21,17 @@ Every vendor on `/hailmary`, and the rig crew, has a talking face and recorded v
 - **The pitch bot's** fixed lines (184, about 26,000 letters for each of its three bodies) can be saved with `--vendor pitchbot1`, `pitchbot2` and `pitchbot3`. Lines with a deal's name or numbers stay live. The files are named by their words, so the browser's network tab can't show whether a deal is a scam.
 - Eugene and the pitch bot have mouths of their own and never used SitePal. Eugene's written lines are saved too (`--vendor eugene`, played by `savedVoice` in `recordings.js`), so he only calls ElevenLabs for a line that isn't recorded.
 
+#### Next: the pitch bot's mouths (Michelle, Dec 27)
+
+She wants all three bodies' mouths animated on `/trade`. Nothing is built yet; look first and show her what each one does now.
+
+- Bodies: `pitch-bot.glb`, `pitchbot2.glb`, `pitchbot3.glb`, set up in `src/lib/trade/pitchBotScene.js`. `?pitchbot=v2` picks one. They show in the lobby scene (`CyborgTempleScene.jsx`) and in the game (`press/PressBotStage.jsx`).
+- There are two face systems. `pitchBotExpressions.js` swaps drawn plates: eyes, mouths, and a closed / mid / open talking mouth. `pitchBotFacePanel.js` with `pitchBotFaceArt.js` draws a face on a `Face_Panel` mesh, if the model has one, with a sound wave for a mouth. In the model files today: the first body has one plain face mesh and no mouth parts (`expressions: null`); the second has a `Face_Panel`, so a wave for a mouth; the third has drawn plates and the three-step talking mouth.
+- Mouths follow loudness only, through `adviserMouth.js` (voice keys PB, PB2, PB3).
+- All 184 fixed lines are saved for each body, but **without letter timing** (`noTiming` in `tradeLines.js`), because these mouths didn't use it. Lips that follow the letters need the timing: recording again is about 78,000 characters for all three, and Michelle runs it. Taking `noTiming` away does not by itself make the recorder redo a line. Lines with a deal's name or numbers are live and would still follow loudness.
+- Files are named by their words so nobody can tell a scam from the network tab. Keep that.
+- What worked for the others: `characters/*.js` with `renderer.js` for a painted face, and `brows.mjs` for eyebrows (see `characters/onSet.js` for a brow that slides over still eyes).
+
 To add a character: a straight-on picture of its face (about 1000 px wide, mouth easy to see) in `public/images/`; a file in `src/lib/talkingFace/characters/` (copy the closest one: `carny.js` explains every field, `rugs.js` and `crew.js` have tusks, `tattoos.js` covers one face on two models); an entry in `CHARACTERS` in `vendorFace.js`; and a look at `/dev/talking-face`. Then Michelle records it with `node scripts/talking-face-record.mjs --vendor <id>`; the key is in `.env`, and is never printed. `node --test scripts/talking-face-cues.test.mjs` checks the lines, expressions, captions and Spanish.
 
 Working rules: only this repo (HAIL_MARY2); don't change her models or pictures; she approves lines before recording; R-Lady in a script is spoken "our lady" and shown as RL80.
