@@ -21,9 +21,9 @@ const BODIES = {
   tonics: { model: "/models/Vendor_SnakeOilSalesman_Character.glb", clips: { idle: "idle", talk: "hard_sell" } },
   tattoos: { model: "/models/Vendor_TattooArtist_idle.glb", clips: { idle: "idle", talk: "idle" } },
   crew: { model: "/models/crew_goblin.glb?v=18", clips: { idle: "crew_neutralIdle", talk: "crew_talking" }, from: [1, 0, 0], without: ["Ballcap", "CowboyHat", "Prop_Tablet", "Tablet_Screen"] },
-  connor: { model: "/models/RL80_4anims_v00_lite.glb?v=2", only: "Demon_Empty", clips: { idle: "demon_idle", talk: "demon_idle" }, from: [1, 0, 0] },
-  gr80: { model: "/models/RL80_4anims_v00_lite.glb?v=2", only: "Monk_empty", clips: { idle: "idle_monk", talk: "idle_monk" }, from: [0, 0, 1] },
-  marisol: { model: "/models/RL80_4anims_v00_lite.glb?v=2", only: "Detective_Empty", clips: { idle: "detective_idle", talk: "detective_idle" }, from: [-1, 0, 0] },
+  connor: { model: "/models/RL80_4anims_v00_lite.glb?v=4", only: "Demon_Empty", clips: { idle: "demon_idle", talk: "demon_idle" }, from: [1, 0, 0] },
+  gr80: { model: "/models/RL80_4anims_v00_lite.glb?v=4", only: "Monk_empty", clips: { idle: "idle_monk", talk: "idle_monk" }, from: [0, 0, 1] },
+  marisol: { model: "/models/RL80_4anims_v00_lite.glb?v=4", only: "Detective_Empty", clips: { idle: "detective_idle", talk: "detective_idle" }, from: [-1, 0, 0] },
 };
 const linesOf = ({ greetings, sermons, lines }) => [...Object.values(greetings ?? {}).flat(), ...(sermons ?? []), ...(lines ?? [])];
 const SLIDERS = [

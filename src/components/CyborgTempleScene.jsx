@@ -39,8 +39,8 @@ import { createLaptopCrtScreen } from "@/components/laptopCrtScreen";
 // fetch neither resolved nor errored and /trade hung on the loader forever.
 // If that ever recurs, bump the version here. page.js's preload <link> imports
 // this so the cache warm stays on the same key as GLTFLoader's request.
-export const TEMPLE_MODEL_URL = "/models/RL80_4anims_v00_lite.glb?v=2";
-export const TEMPLE_MODEL_FALLBACK_URL = "/models/RL80_4anims_v00_opt.glb?v=2";
+export const TEMPLE_MODEL_URL = "/models/RL80_4anims_v00_lite.glb?v=4";
+export const TEMPLE_MODEL_FALLBACK_URL = "/models/RL80_4anims_v00_opt.glb?v=4";
 
 // Agent camera focus settings — module-level so the dev tuning panel
 // (CameraTuningPanel) can mutate values in place. The click handler reads
@@ -1166,7 +1166,7 @@ const CyborgTempleScene = ({
   const REACTION_PATTERNS = {
     Monk:      { aligned: /monk_cheering/i,    missed: /monk_standPray/i,      abstained: /monk_standPray/i,   council: [/monk_argue/i, /monk_standPray/i] },
     Demon:     { aligned: /demon_clapping/i,   missed: /demon_disappointed/i,  abstained: /demon_shrug/i,      council: [/demon_phone/i, /demon_shrug/i] },
-    Detective: { aligned: /detective_clap/i,   missed: /detective_defeat/i,    abstained: /detective_stand/i,  council: [/detective_argue/i, /detective_stand/i] },
+    Detective: { aligned: /detective_clap/i,   missed: [/detective_handsOnHips/i, /detective_defeat/i],    abstained: /detective_stand/i,  council: [/detective_argue/i, /detective_stand/i] },
     RL80:      { aligned: /unicorn_clapping/i, missed: /unicorn_disappointed/i, abstained: /unicorn_stand/i,    council: [/unicorn_argue/i, /unicorn_stand/i] },
     // Virgil sits up out of his loaf for the curtain call — same clip for every
     // outcome; the cat has no opinion on the verdict.
@@ -3231,6 +3231,9 @@ const CyborgTempleScene = ({
       // now mid-report to send them back to typing is the exact interruption the
       // focus exclusion exists to prevent.
       if (focusedRefs[agentId]?.current) return;
+      // Nor during the curtain call. Calling it quickly let the late "back to typing" land on top of the
+      // reaction: Marisol sat typing on air while the others clapped (Dec 27, 2026).
+      if (revealModeRef.current) return;
       /* PIN WHILE LISTENING, RELEASE WHEN BACK AT WORK.
        *
        * `releaseAfter: true` hands the character straight back to the random
@@ -6286,6 +6289,11 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
 
     // Helper: restore all characters from focus
     const restoreAllFromFocus = () => {
+      // The curtain call owns everyone's pose, so a click then only drops the focus. It restores them itself.
+      if (revealModeRef.current) {
+        for (const ref of [demonFocusedRef, monkFocusedRef, rl80FocusedRef, virgilFocusedRef, detectiveFocusedRef]) ref.current = false;
+        return;
+      }
       restoreDemonFromFocus();
       restoreMonkFromFocus();
       restoreRL80FromFocus();
@@ -9000,7 +9008,10 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       // turn eases in from wherever the reaction clip has her.
       detectiveHeadBoneRef._smoothedQuat = null;
     }
-    if (detectiveHeadBoneRef.current && (attentionFor('Detective') || revealFollowCam || (detectiveFocusedRef.current && shouldTrackHeadRef.current && !revealModeRef.current))) {
+    // Hands on hips is a head-down sigh, so on a wrong call her head is left to the animation.
+    const detLooksDown = revealModeRef.current === 'missed'
+      && Object.keys(actionsRef.current.Detective || {}).some((k) => /detective_handsOnHips/i.test(k));
+    if (detectiveHeadBoneRef.current && !detLooksDown && (attentionFor('Detective') || revealFollowCam || (detectiveFocusedRef.current && shouldTrackHeadRef.current && !revealModeRef.current))) {
       const head = detectiveHeadBoneRef.current;
 
       if (!detectiveHeadBoneRef._baseQuat) {
