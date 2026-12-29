@@ -1074,6 +1074,8 @@ export default function PressSession({
     const outcome = run.outcomes[flash.id];
     if (outcome && !flash.looked) {
       const board = screensRef.current[outcome.board];
+      // The bot and Connor share a monitor, so it is headed with whoever is reporting.
+      board?.setHeader(seatMeta(outcome.board).name.toUpperCase());
       if (outcome.receipt) board?.stamp(outcome.receipt);
       else if (outcome.nothingOnFile) board?.stampNothing(claim.subject);
       else board?.stayBlack();
