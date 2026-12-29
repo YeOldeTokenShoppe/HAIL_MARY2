@@ -230,8 +230,9 @@ that could leak an outcome.
 `pressure(run)` scores what the room has done to the pitcher — **NOTHING ON FILE
 +2**, **black board +1**, **partial +1**, **a real receipt −1** (you checked and
 it held up; it gets to enjoy that). Bands `COOL · BACKED · RATTLED · CORNERED`
-drive an aside before the next claim, a badge, the panel border, **and the bot's
-face shield** (§1).
+drive an aside before the next claim **and the bot's face shield** (§1). The badge
+(`RATTLED`) and the coloured border were cut on 2026-12-28: they judged the evidence
+for the player.
 
 **It cannot leak.** `pressure()` reads `run.outcomes` and nothing else — your own
 evidence summarised back at you. It still *correlates* with truth, because an

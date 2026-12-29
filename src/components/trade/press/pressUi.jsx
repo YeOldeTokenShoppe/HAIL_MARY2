@@ -167,7 +167,7 @@ export function OpeningBody({ lines = [], at = -1, onSkip = null, onBegin = null
   if (!lines.length) return null;
   const shown = done ? lines.length : Math.max(0, at + 1);
   return (
-    <div className="pu-claim pu-opening" data-mood="cool">
+    <div className="pu-claim pu-opening">
       <div className="pu-who">
         {(who ?? PITCH_BOT.name).toUpperCase()} <span className="pu-dim">{kicker}</span>
         {/* SKIP AND THE GATE ARE NEVER BOTH UP. Once the remarks are done there
@@ -256,21 +256,15 @@ export function answerNote(flash) {
  *   it inline, which is why this is a prop rather than a deletion.
  */
 export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [], count = null,
-                           pressure = null, aside = "", showVirgil = true, reveal = 2,
+                           aside = "", showVirgil = true, reveal = 2,
                            remaining = 0, earlier = 0, folded = false }) {
   if (!claim) return null;
   const owner = laneOwner(claim);
   const stale = !!owner && spent.includes(owner.id);
-  const band = pressure?.band || "cool";
   return (
-    <div className="pu-claim" data-mood={band}>
+    <div className="pu-claim">
       <div className="pu-who">
         {PITCH_BOT.name.toUpperCase()} <span className="pu-dim">— its client's deal</span>
-        {band !== "cool" && (
-          <span className={`pu-mood ${band}`}>
-            {band === "cornered" ? "CORNERED" : band === "rattled" ? "RATTLED" : "UNBOTHERED"}
-          </span>
-        )}
         {count && <span className="pu-count">{count}</span>}
       </div>
 
@@ -954,14 +948,9 @@ export const PRESS_UI_CSS = `
 
 .pu-dim { color:rgba(234,255,249,0.5); font-weight:normal; }
 
-/* HIS BORDER IS THE MOOD RING. Cool pink while he's comfortable, cooling to
-   cyan when you check him and he holds up, heating to amber then red as the
-   room turns. Cheapest possible read of "how is this going for him". */
-.pu-claim { border-left:2px solid #ff5f9e; padding:10px 14px;
-  transition:border-left-color .35s ease; }
-.pu-claim[data-mood="backed"]   { border-left-color:#2fd6d6; }
-.pu-claim[data-mood="rattled"]  { border-left-color:#ffd23a; }
-.pu-claim[data-mood="cornered"] { border-left-color:#ff2d2d; border-left-width:3px; }
+/* One colour, always. It used to change with how the answers were going, next to a RATTLED badge, and that
+   judged the evidence for the player (Michelle, Dec 28, 2026). */
+.pu-claim { border-left:2px solid #ff5f9e; padding:10px 14px; }
 /* WRAPS AS A ROW, NEVER MID-TOKEN. Every part of this line is a label, and a
    flex container that lets its items break internally turns them into
    nonsense at a phone's width: "PITCH / BOT", "— its client's / deal", and
@@ -972,10 +961,6 @@ export const PRESS_UI_CSS = `
 .pu-who { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px;
   white-space:nowrap;
   font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em; color:#ff5f9e; }
-.pu-mood { font-size:12px; letter-spacing:0.06em; padding:1px 5px; }
-.pu-mood.backed   { color:#02100e; background:#2fd6d6; }
-.pu-mood.rattled  { color:#02100e; background:#ffd23a; }
-.pu-mood.cornered { color:#fff; background:#ff2d2d; }
 .pu-aside { font-size:14px; line-height:1.4; font-style:italic; margin:7px 0 2px;
   padding-left:9px; border-left:2px solid rgba(255,255,255,0.18);
   color:rgba(234,255,249,0.62); }

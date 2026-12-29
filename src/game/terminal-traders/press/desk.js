@@ -382,38 +382,31 @@ export function laneSentence(claim, { spent = [], remaining = 0, earlier = 0 } =
 // what makes the flinching safe to author: it is a reaction to BEING CHECKED, not
 // to what is being hidden, and a player who learns to read nerves instead of
 // evidence is being taught the precise mistake this game exists to correct.
+// NONE OF THESE SAYS HOW THE ANSWER WENT (Michelle, Dec 28, 2026: "keep any clues subtle"). "That one held" and
+// "I know how that answer sounded" judged the evidence for the player, so they and their kind were cut. What is
+// left is temperament. Five to a list, and a line in two lists sits in the same place in both, so it never
+// repeats itself in one game. "Records" and "paperwork" are out too: they read as naming a lane.
 export const PITCHER_ASIDE = {
   backed: [
+    "Ask the next one. A hard question gives me something real to answer.",
+    "Keep pulling at it if you need to. I would rather earn the decision than rush it.",
     "Good check. Please keep going; strong projects should survive good questions.",
-    "That one held. I'm glad this desk verifies before it decides.",
-    "Exactly. You looked past the pitch and found the support underneath it.",
-    "Check it twice if you like. A sound answer should not change when you inspect it.",
     "Yes, that was in my notes. I had a smoother way of saying it in rehearsal.",
     "You found it before I got to the impressive part. That is mildly devastating, but useful.",
   ],
   rattled: [
-    // NOTE: "records" and "paperwork" are forbidden in this bank — RECORD is a
-    // lane and THE PAPERWORK is GR80's role label, so either word in the bot's
-    // mouth reads as it naming a lane. Pinned by an assertion.
-    "I'm not sure that gap carries the weight you're putting on it, but I hear the concern.",
-    "All right—let's slow down and separate what is missing from what is actually wrong.",
-    "That is an unanswered detail, not necessarily a broken business. Necessarily.",
-    "No young company is perfectly tidy. The question is whether this loose end reaches the core claim.",
+    "Ask the next one. A hard question gives me something real to answer.",
     "Keep pulling at it if you need to. I would rather earn the decision than rush it.",
-    "I know how that answer sounded. Give me a second; there is a less alarming way to explain it.",
+    "Careful teams avoid bad deals. Sometimes they also interrogate good ones until the opportunity is gone.",
     "That was supposed to be the reassuring slide. Fine. Let me try it without the slide.",
-    "You are very good at finding the sentence I hoped would stay in the appendix.",
     "Right. I'm not flustered. I'm reorganizing the pitch at speed, which is completely different.",
   ],
   cornered: [
-    "I can feel the room turning. Let me finish the case before you close the door.",
-    "Whatever you think of the inference, my client did ship a working product. That deserves some weight.",
-    "You want every caveat stated plainly. Fair enough—here is the less flattering version.",
-    "Careful teams avoid bad deals. Sometimes they also interrogate good ones until the opportunity is gone.",
     "Ask the next one. A hard question gives me something real to answer.",
-    "That came out badly. The claim is stronger than my last ten seconds made it sound.",
-    "I did not expect four people to notice the same footnote at once. Impressive. Uncomfortable, but impressive.",
+    "Keep pulling at it if you need to. I would rather earn the decision than rush it.",
+    "Careful teams avoid bad deals. Sometimes they also interrogate good ones until the opportunity is gone.",
     "All right, I'm frustrated. Not with the question—with how long it is taking me to give you the clean answer. Let me try once more.",
+    "Right. I'm not flustered. I'm reorganizing the pitch at speed, which is completely different.",
   ],
 };
 

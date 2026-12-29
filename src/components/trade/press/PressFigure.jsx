@@ -446,10 +446,9 @@ export default function PressFigure({
      plate to drive: with no mouth there is nothing to animate, so the loop does
      not start at all rather than starting and writing to nothing.
 
-     NOT RETIRED, AND DO NOT CONFUSE THEM WITH THIS: the border's mood ring
-     (pressure, not amplitude — §1 rule 3) and the ON AIR lamp and LIVE plate
-     (binary state, set once per utterance, never per frame). Those say who is
-     talking and how the pitch is going. Only the frame-by-frame mimicry went.
+     NOT RETIRED, AND DO NOT CONFUSE THEM WITH THIS: the ON AIR lamp and
+     LIVE plate (binary state, set once per utterance, never per frame). Those
+     say who is talking. Only the frame-by-frame mimicry went.
 
      THE SLOT THIS LEAVES OPEN IS SITEPAL — §6's "the analysts are the SitePal
      slot, deliberately unfilled". Twenty banked lines per seat is what would
@@ -488,8 +487,7 @@ export default function PressFigure({
 
   const m = cast.mouth;
   return (
-    <div className={`pf-feed ${speaking ? "live" : ""} ${className}`}
-         data-band={band} aria-hidden="true">
+    <div className={`pf-feed ${speaking ? "live" : ""} ${className}`} aria-hidden="true">
       <style>{CSS}</style>
       <div className="pf-feed-inner">
         {/* THE ACTUAL RIG. Its own LED viseme plates, driven by the same
@@ -712,17 +710,8 @@ export default function PressFigure({
 
 const CSS = `
 .pf-feed { position:relative; height:100%; aspect-ratio:1/1; flex:none;
-  border:1px solid rgba(47,214,214,0.35); background:#020f0d; overflow:hidden;
+  border:1px solid rgba(255,95,158,0.45); background:#020f0d; overflow:hidden;
   box-shadow:0 0 0 1px rgba(0,0,0,0.5) inset; transition:box-shadow .25s ease, border-color .35s ease; }
-/* THE BORDER IS THE MOOD RING, and it is the same ring pressUi puts down the
-   left edge of the claim (.pu-claim[data-mood]) with the same four colours —
-   the panel and the words under it are reading one number, so they had better
-   look like it. Cool pink while it is comfortable, cyan when you check it and
-   it holds up, amber then red as the room turns. */
-.pf-feed[data-band="cool"]     { border-color:rgba(255,95,158,0.45); }
-.pf-feed[data-band="backed"]   { border-color:rgba(47,214,214,0.55); }
-.pf-feed[data-band="rattled"]  { border-color:rgba(255,210,58,0.6); }
-.pf-feed[data-band="cornered"] { border-color:rgba(255,45,45,0.7); }
 .pf-feed.live { box-shadow:0 0 22px rgba(47,214,214,0.22), 0 0 0 1px rgba(0,0,0,0.5) inset; }
 .pf-feed-inner { position:absolute; inset:0; }
 .pf-reg { position:absolute; inset:0; }

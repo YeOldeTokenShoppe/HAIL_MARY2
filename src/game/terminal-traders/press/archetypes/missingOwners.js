@@ -83,7 +83,7 @@ export const SLOTS = [
     loadBearing: false,
     lead: "And it's growing.",
     fact: "It opened 18 new shops last year.",
-    spin: "Eighteen ribbons. I held the scissors for one of them.",
+    spin: "Eighteen ribbon cuttings. Once, they handed me the scissors. I'm a hologram. The scissors hit the floor.",
     tip: "Shops open, and shops close. We've only heard about one of those.",
     desk: "I counted the doors that opened last year, and the doors that shut. It's on my screen.",
     backing: BACKING.HARD,

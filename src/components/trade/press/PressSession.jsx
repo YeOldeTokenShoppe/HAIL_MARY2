@@ -1848,7 +1848,7 @@ export default function PressSession({
                     from pressUi — this file owns only WHERE the column sits. */}
                 <div className={`ps-fade ${claimVisible ? "in" : ""}`}>
                   <ClaimBody claim={claim} virgil={virgil}
-                             pressure={mood} aside={aside}
+                             aside={aside}
                              spent={run.advisersSpent}
                              /* HIS READ IS NOT PART OF THE CLAIM ON THIS SURFACE.
                                 It is rendered below with his feed — see the

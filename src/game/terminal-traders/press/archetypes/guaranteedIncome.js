@@ -15,7 +15,8 @@
 //      "I don't get it", about a fruit basket).
 //
 //   5. THE BOT IS A ROBOT. It has no school days, childhood or family, and it does have knees. Its jokes about
-//      itself are about batteries, chargers and standing around.
+//      itself are about batteries, chargers and standing around. It appears as a HOLOGRAM, so it never holds,
+//      carries, touches or shakes hands with anything (Michelle, Dec 28, 2026, about a pair of scissors).
 //
 // `dents: true` on a receipt means the record is complete but the pitch comes off worse for it, so the bot
 // doesn't say "that one held". Nothing on screen shows it.

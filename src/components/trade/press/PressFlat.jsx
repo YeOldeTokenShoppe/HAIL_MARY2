@@ -1448,7 +1448,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             {opened ? (
               answering ? null : (
                 <ClaimBody claim={claim} virgil={virgil} onToggleTips={() => setTips((t) => !t)}
-                           pressure={mood} aside={aside}
+                           aside={aside}
                            spent={run.advisersSpent}
                            count={`${run.claimIndex + 1} / ${deal.claims.length}`}
                            remaining={outlook.remaining} earlier={outlook.earlier}

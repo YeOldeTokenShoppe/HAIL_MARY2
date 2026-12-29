@@ -49,7 +49,7 @@ export const SLOTS = [
     loadBearing: true,
     lead: "Let's start on the bottom rung.",
     fact: "It sold $8 million worth of ladders last year.",
-    spin: "That's a great many ladders. Nobody has ever sold me one. I'm tall enough.",
+    spin: "This is a company on its way up. They made me say that.",
     tip: "Eight million dollars, from how many customers?",
     desk: "I put last year's sales in order, with the biggest customer first. It's on my screen.",
     backing: BACKING.HARD,
@@ -178,7 +178,7 @@ export const SLOTS = [
     desk: "I looked for that promise in the sale contract. What I found is on my screen.",
     backing: BACKING.HARD,
     generic: {
-      line: "She shook my hand on it. It was a very firm handshake. I still have the mark.",
+      line: "She said so, and I have the recording. I record everything. Most of it is about ladders.",
       receipt: { title: "THE PROMISE", partial: true, rows: [["She said so", "YES"], ["In the contract", "NOT STATED"]] },
     },
     rug: {
