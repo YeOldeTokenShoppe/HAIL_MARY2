@@ -45,7 +45,7 @@ import { TOPICS } from "@/game/terminal-traders/press/instanceDeal";
 
 /** The one definition of "is an interruption legal right now". */
 export function canPress(run, claim) {
-  return run.pressesLeft > 0 && !!claim && !run.outcomes[claim.id];
+  return !!claim && !run.outcomes[claim.id];
 }
 
 /**
@@ -255,12 +255,10 @@ export function answerNote(flash) {
  *   his words should not live a screen away from his face. The flat surface keeps
  *   it inline, which is why this is a prop rather than a deletion.
  */
-export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [], count = null,
+export function ClaimBody({ claim, virgil = null, onToggleTips = null, count = null,
                            aside = "", showVirgil = true, reveal = 2,
-                           remaining = 0, earlier = 0, folded = false }) {
+                           folded = false }) {
   if (!claim) return null;
-  const owner = laneOwner(claim);
-  const stale = !!owner && spent.includes(owner.id);
   return (
     <div className="pu-claim">
       <div className="pu-who">
@@ -338,8 +336,8 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [
           him having a throat: a cat you have muted who carries on talking six
           times a session reads as a broken toggle, not as a difficulty setting. */}
       {showVirgil && (
-        <VirgilRead claim={claim} virgil={virgil} spent={spent} onToggleTips={onToggleTips}
-                    reveal={reveal} remaining={remaining} earlier={earlier} />
+        <VirgilRead claim={claim} virgil={virgil} onToggleTips={onToggleTips}
+                    reveal={reveal} />
       )}
     </div>
   );
@@ -399,15 +397,12 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [
  * Defaults to 2 so any caller that does not thread it through — and the
  * post-claim states, where he has long since spoken — behaves as before.
  */
-export function VirgilRead({ claim, virgil = null, onToggleTips = null, spent = [],
+export function VirgilRead({ claim, virgil = null, onToggleTips = null,
                              portrait = true, status = null, statusOn = false,
-                             onReplayBrief = null, reveal = 2, remaining = 0, earlier = 0, folded = false }) {
-  if (!claim && !virgil?.agenda && !virgil?.tip) return null;
+                             onReplayBrief = null, reveal = 2, folded = false }) {
   if (!claim) return null;
   // Nothing of his has been said yet — the bot still has the floor.
   if (reveal < 1) return null;
-  const owner = laneOwner(claim);
-  const stale = !!owner && spent.includes(owner.id);
   return (
         <div className={`pu-virgil${portrait ? "" : " nopic"}`}>
           {portrait && (
@@ -467,31 +462,10 @@ export function VirgilRead({ claim, virgil = null, onToggleTips = null, spent = 
                 mutable; who goes deepest on a claim is the one fact the floor
                 cannot take away, so putting it behind "tips off" would delete
                 the input the seat decision runs on (§3). */}
-            {!folded && <span className="pu-virgil-lane" data-lane={stale ? "SPENT" : claim.lane}>
-              {laneSentence(claim, { spent, remaining, earlier })}
+            {!folded && <span className="pu-virgil-lane" data-lane={claim.lane}>
+              {laneSentence(claim)}
             </span>}
             {virgil?.tip && !folded && <span className="pu-virgil-tip">{virgil.tip}</span>}
-            {/* THE AGENDA IS CUT (author, 2026-08-05: "there is an extra block
-                of text in virgil's section that can be cut… that's just noise
-                in an already excessive amount of text to look at").
-
-                It was NEVER SPOKEN — only the tip and the next move are — so it
-                was pure page weight in the panel the overload report is about.
-                And in the case the author quoted it is a near-verbatim restating
-                of the lane line directly above it: "Marisol is spent, anyone
-                else gets the shallow version" against "Marisol has already taken
-                a deep look, anyone else can only give you a surface view."
-
-                WHAT WENT WITH IT, so it can be recovered deliberately rather
-                than rediscovered: the UNSPENT variant (virgil.js:265) carried a
-                count the lane line does not — "two more money questions after
-                this one" — which is the opportunity cost of spending a
-                specialist now versus saving them. If that is missed, the move is
-                to fold the count into laneSentence as a clause, not to restore a
-                second paragraph. The generator in virgil.js is left intact for
-                exactly that. §3's requirement is untouched either way: who goes
-                deepest and who is spent is the LANE line's job, and it is still
-                on the always-on side of the tips switch. */}
             {/* THE CONTROLS, LAST. Read → running order → what you can do about
                 it: the same order he says them in, so the panel and the voice
                 cannot disagree about which thought came first. Styled like the
@@ -644,15 +618,8 @@ export function AnswerChoice({ flash, onLook, onHear }) {
  * in this file and have the phone silently keep the old words. Same rule as
  * everything else in this module: one place, both surfaces.
  */
-export function SeatRow({ run, live, pressed, options, onPress, compact = false }) {
-  if (!live) {
-    return (
-      <div className="pu-spent">
-        {pressed ? "◼ YOU'VE HAD YOUR ANSWER ON THIS ONE."
-          : "▚ NO QUESTIONS LEFT — THE REST IS ON FAITH."}
-      </div>
-    );
-  }
+export function SeatRow({ live, pressed, options, onPress, compact = false }) {
+  if (!live) return pressed ? <div className="pu-spent">◼ YOU'VE HAD YOUR ANSWER ON THIS ONE.</div> : null;
   return (
     <div className="pu-seatblock">
       {/* THE ROW NEEDS A VERB AND A QUESTION.
@@ -684,7 +651,6 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
              nothing on screen had ever said it. */}
       <div className="pu-seats-h">
         ASK A FOLLOW-UP
-        <em>{run.pressesLeft} question{run.pressesLeft === 1 ? "" : "s"} left</em>
       </div>
       <div className={`pu-seats${compact ? " compact" : ""}`}>
         {options.map((o) => {
@@ -698,7 +664,7 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
                     className={`pu-seat ${boss ? "boss" : ""} ${o.deep ? "deep" : "shallow"} ${o.enabled ? "" : "off"}`}
                     disabled={!o.enabled}
                     title={boss
-                      ? `Press ${meta.name} — costs a question, never a specialist`
+                      ? `Ask ${meta.name}. It's the one selling you this.`
                       : o.deep
                         ? `Ask ${meta.name} — this is what they do`
                         : `Ask ${meta.name} anyway — you'll get the surface answer`}
@@ -726,8 +692,7 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
                   Challenging the seller is a different act from asking a
                   colleague, and the row should never have blurred them. */}
               <span className="pu-seat-sub">
-                {o.reason === "spent" ? (compact ? "used" : "Already used")
-                  : boss
+                {boss
                     // the pitcher owns no lane, so never deep
                     ? (compact ? "any time" : "Ask any time")
                     : (o.deep
@@ -870,20 +835,6 @@ export function ConvictionGauge({ value, onChange, min = -100, max = 100, step =
   );
 }
 
-/** Interruptions left. `children` is an extra badge slot — mobile counts the
- *  advisers there too, since it has no agenda rail to show them. */
-export function Meter({ run, presses, children }) {
-  return (
-    <div className="pu-meter" aria-label={`${run.pressesLeft} questions left`}>
-      {Array.from({ length: presses }).map((_, i) => (
-        <span key={i} className={i < run.pressesLeft ? "on" : ""} />
-      ))}
-      <em>QUESTIONS LEFT</em>
-      {children}
-    </div>
-  );
-}
-
 /**
  * On the last claim `advance` and `callIt` are the SAME transition
  * (pressRun.advance: next >= claims.length -> ALLOCATION), so two buttons there
@@ -1020,7 +971,6 @@ export const PRESS_UI_CSS = `
 .pu-virgil-lane[data-lane="SOCIAL"] { color:#d8f7ec; }
 /* the lane's owner is spent — this claim is now nobody's, and it should not
    read like a live instruction */
-.pu-virgil-lane[data-lane="SPENT"]  { color:#ffb493; }
 
 /* THE TRANSCRIPT. Deliberately quiet: it is a reference you consult, never
    something competing with the claim on the floor. Scrolls inside itself so it can
@@ -1162,8 +1112,6 @@ export const PRESS_UI_CSS = `
 .pu-seatblock { display:flex; flex-direction:column; gap:6px; }
 .pu-seats-h { display:flex; align-items:baseline; gap:8px;
   font:bold 13px/1.3 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em; color:#ffd23a; }
-.pu-seats-h em { font-style:normal; font-weight:normal; font-size:12.5px;
-  letter-spacing:0; color:rgba(234,255,249,0.55); margin-left:auto; }
 .pu-seats { display:flex; gap:6px; justify-content:flex-end; }
 .pu-seat { background:rgba(2,16,14,0.9); border:1px solid rgba(47,214,214,0.35); color:#eafff9;
   cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px;
@@ -1292,11 +1240,6 @@ export const PRESS_UI_CSS = `
 .pu-gauge-ends span:nth-child(2) { color:#ffd23a; }
 .pu-gauge-ends span:nth-child(3) { color:#7dffc4; }
 
-.pu-meter { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
-.pu-meter > span { width:10px; height:10px; border-radius:50%; border:1.5px solid rgba(255,45,111,0.6); }
-.pu-meter > span.on { background:#ff2d6f; box-shadow:0 0 8px rgba(255,45,111,0.8); }
-.pu-meter em { font-style:normal; font:bold 12px/1 'IoskeleyMono','Courier New',monospace;
-  letter-spacing:0.03em; color:rgba(234,255,249,0.66); margin-left:5px; }
 
 .pu-nav { display:flex; gap:8px; }
 .pu-nav > * { flex:1; }

@@ -11,9 +11,9 @@ import { loadFund, settleFund } from "@/game/terminal-traders/press/fund";
 import FundResult, { Count, FUND_CSS } from "./FundResult";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
-  PHASE, PRESSES, STAKE,
+  PHASE, STAKE,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, seatOptions, laneOutlook, pressure, seenRun,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, seatOptions, pressure, seenRun,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
 import { preloadSfx } from "@/lib/uiSfx";
@@ -36,7 +36,7 @@ import { createEvidenceScreen, SCREEN_AGENTS } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
-  Meter, Nav, Transcript, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Nav, Transcript, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 
 // THE PRESS — slice 1. Connor, six claims, three presses, over the LIVE room.
@@ -974,6 +974,30 @@ export default function PressSession({
   // If the voice is unavailable the beat still exists. Identical to PressFlat's
   // MIN_BEAT on purpose: one exchange, one tempo, on both surfaces.
   const MIN_BEAT = 1400;
+  const LAST_WORD = 600; // A breath after the answer, before the camera leaves them.
+
+  /* TO THE MONITOR OF WHOEVER WENT AND GOT IT, not to the person: the camera is already on them, because the press
+   * put it there. Screen1..4 are authored poses that frame each desk's main monitor (SCREEN_AGENTS).
+   *
+   * THE EVIDENCE LANDS HERE and no earlier. The monitor stands at the edge of the shot while they talk, and it used
+   * to show the answer before they had finished giving it.
+   *
+   * The bot has no monitor of its own. It shares Connor's, so the screen is headed with whoever is reporting. */
+  const showBoard = useCallback((outcome, subject, { stamp = true } = {}) => {
+    if (!outcome) return;
+    if (stamp) {
+      const board = screensRef.current[outcome.board];
+      board?.setHeader(seatMeta(outcome.board).name.toUpperCase());
+      if (outcome.receipt) board?.stamp(outcome.receipt);
+      else if (outcome.nothingOnFile) board?.stampNothing(subject);
+      else board?.stayBlack();
+    }
+    const station = outcome.board === PITCHER ? SPEAKER_STATION : seatMeta(outcome.board)?.station;
+    onFocusAgent?.((station && SCREEN_AGENTS[station])
+      || (outcome.board === PITCHER ? PITCHER_AGENT : seatMeta(outcome.board)?.agentId));
+    setScreenLook(true);   // get the column off the receipt — see screenLook
+    setFlash((f) => (f ? { ...f, looked: true } : f));
+  }, [onFocusAgent]);
 
   // One path, four seats. Every seat can be sent at every claim — the lane
   // decides DEPTH, not permission. Connor is reusable; the other three are one
@@ -1038,11 +1062,14 @@ export default function PressSession({
           seat: outcome.seat,
         }]),
       new Promise((r) => setTimeout(r, MIN_BEAT)),
-    ]).then(() => {
+    ]).then(() => new Promise((r) => setTimeout(r, LAST_WORD))).then(() => {
       if (replyFor.current !== owed) return;   // you moved on; the beat is void
       replyFor.current = null;
 
+      // THEN STRAIGHT TO THE EVIDENCE. There was a SEE WHAT LANDED button here, and it was one tap between the
+      // player and the thing they had just spent a question on (Michelle, Dec 28, 2026).
       setFlash((f) => (f && f.id === owed ? { ...f, stage: "choice" } : f));
+      showBoard(outcome, claim.subject);
 
       /* THEN THE CAT CLOSES THE BEAT. The exchange is over and nothing said so
          — see afterAnswer in virgil.js. A fresh sayTurn is safe here because the
@@ -1061,52 +1088,13 @@ export default function PressSession({
         }]);
       }
     });
-  }, [run, deal, claim, floorLive, sayTurn]);
+  }, [run, deal, claim, floorLive, sayTurn, showBoard]);
 
   /* ---- the two ways to spend the beat ---- */
-  // GO AND READ IT. The camera is already on whoever reported — this puts it back
-  // if HEAR has since taken it to the pitcher, and it is what marks the outcome
-  // as seen, which is the gate on the verdict note and the panel's colour.
+  // LOOK AGAIN. The first look happens by itself when the answer ends: see showBoard, and `press` above.
   const lookAtBoard = useCallback(() => {
-    if (!flash) return;
-    // IT LANDS WHEN YOU GO TO IT, on the monitor of whoever went and got it. Until then the screen stays dark: it
-    // stands at the edge of the shot while they talk, and it used to show the answer there.
-    const outcome = run.outcomes[flash.id];
-    if (outcome && !flash.looked) {
-      const board = screensRef.current[outcome.board];
-      // The bot and Connor share a monitor, so it is headed with whoever is reporting.
-      board?.setHeader(seatMeta(outcome.board).name.toUpperCase());
-      if (outcome.receipt) board?.stamp(outcome.receipt);
-      else if (outcome.nothingOnFile) board?.stampNothing(claim.subject);
-      else board?.stayBlack();
-    }
-    /* FLY TO THE SCREEN, NOT TO THE PERSON.
-     *
-     * This used to focus the reporting seat's own agent — which is where the
-     * camera already was, because the press put it there to watch them answer. So
-     * the button moved nothing and read as inert, even though the evidence had
-     * been stamped onto their monitor a moment earlier by the block above.
-     *
-     * Screen1..4 are authored poses that frame each desk's primary monitor; they
-     * have existed since the monitors became clickable, long before this game.
-     * SEE WHAT LANDED wants precisely that shot, so this is a lookup rather than
-     * new camera work — see SCREEN_AGENTS.
-     *
-     * THE PITCHER HAS NO SCREEN OF ITS OWN. Its board aliases Connor's (see the
-     * shared `made` map where the screens are created), so a press on the pitcher
-     * sends you to the Demon's monitor — which is where its receipt actually is.
-     *
-     * Falls back to the seat's agent if a station ever has no pose, because
-     * flying to the person is a worse shot but not a broken one. */
-    const station = flash.board === PITCHER
-      ? SPEAKER_STATION
-      : seatMeta(flash.board)?.station;
-    const screenAgent = station ? SCREEN_AGENTS[station] : null;
-    onFocusAgent?.(screenAgent
-      || (flash.board === PITCHER ? PITCHER_AGENT : seatMeta(flash.board)?.agentId));
-    setScreenLook(true);   // get the column off the receipt — see screenLook
-    setFlash((f) => (f ? { ...f, looked: true } : f));
-  }, [flash, run, claim, onFocusAgent]);
+    if (flash) showBoard(run.outcomes[flash.id], claim.subject, { stamp: !flash.looked });
+  }, [flash, run, claim, showBoard]);
 
   /* PUT THE CHOICE IN VIEW WHEN IT LANDS (author, 2026-08-05: "i had to scroll
    * up to find the button options for Marisol's work").
@@ -1221,12 +1209,6 @@ export default function PressSession({
   const finish = useCallback(() => setRun((r) => toAutopsy(r)), []);
 
   const options = useMemo(() => seatOptions(run, deal), [run, deal]);
-  // What's still coming in this lane — VIRGIL'S AGENDA, and the reason his read
-  // is not a restatement of the lane band. VC_GAME.md §3: it "converts the core
-  // decision from a coin flip into a decision" — spend the specialist now or
-  // never. It was Eugene's free read until the cat took the guidance role
-  // ([A§9], virgil.js). Lanes only: it cannot leak the branch.
-  const outlook = useMemo(() => laneOutlook(run, deal), [run, deal]);
   // How the pitch is going FOR HIM — a summary of outcomes you've already seen,
   // handed back as posture. The aside is held to the CLAIM so it can't change
   // mid-read; the mood band is live.
@@ -1271,16 +1253,10 @@ export default function PressSession({
   const lastClaim = run.claimIndex >= deal.claims.length - 1;
   const virgil = useMemo(
     () => (claim ? virgilRead(claim, {
-      owner: laneOwner(claim), spent: run.advisersSpent,
-      remaining: outlook.remaining, tips,
-      // The nudge needs the budget so it cannot tell you to spend a follow-up
-      // you no longer have, and the index so it rotates. See nextMove.
-      pressesLeft: run.pressesLeft, index: run.claimIndex,
-      // Once this claim has an outcome the nudge has to stop offering a press.
+      tips, index: run.claimIndex,
       answered: !!run.outcomes[claim.id], lastClaim,
     }) : null),
-    [claim, run.advisersSpent, outlook.remaining, tips, run.pressesLeft, run.claimIndex,
-     run.outcomes, lastClaim]);
+    [claim, tips, run.claimIndex, run.outcomes, lastClaim]);
   const readout = useMemo(() => callReadout(slider), [slider]);
   // The reveal headline. Four bands (callVerdict), not a sign test on the payout.
   const verdict = useMemo(() => callVerdict(run, deal), [run, deal]);
@@ -1331,19 +1307,6 @@ export default function PressSession({
               : deal.name
           )}
         </div>
-        {/* THE METER WAS IMPORTED AND NEVER RENDERED (author, 2026-08-05: "i
-            still don't see any reference anywhere to the profit cost for the
-            questions"). This file has had `Meter` in its import list the whole
-            time; PressFlat renders it, desktop never did. So the price of a
-            question — the one number that makes a question a DECISION rather
-            than a free action — existed, was correct, was tested, and was only
-            ever on the phone.
-
-            IN THE BAR, not the reading column: the column scrolls and is
-            ghosted while a screen is in focus, and a cost you have to go looking
-            for is the thing being fixed. ON THE FLOOR ONLY — before it there is
-            nothing to spend. */}
-        {onFloor && <Meter run={run} presses={PRESSES} />}
         <div className="ps-book">
           Your fund <b>{fundResult ? <Count from={fundResult.before} to={fundResult.after} /> : Math.round(run.book)}</b>
         </div>
@@ -1496,8 +1459,8 @@ export default function PressSession({
           {/* The first choice comes first. The three counts take its place once the file is open. */}
           {asksTopic && !rolling && !rolled ? <TopicPick topic={topic} onPick={pickTopic} /> : (
           <div className="ps-protocol" aria-label="Meeting protocol">
-            <div><b>03</b><span>QUESTIONS</span></div>
-            <div><b>04</b><span>ANALYSTS<i>ONE ANSWER EACH</i></span></div>
+            <div><b>{String(deal.claims.length).padStart(2, "0")}</b><span>POINTS<i>ASK ABOUT ANY OF THEM</i></span></div>
+            <div><b>04</b><span>ANALYSTS</span></div>
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
           )}
@@ -1851,7 +1814,6 @@ export default function PressSession({
                 <div className={`ps-fade ${claimVisible ? "in" : ""}`}>
                   <ClaimBody claim={claim} virgil={virgil}
                              aside={aside}
-                             spent={run.advisersSpent}
                              /* HIS READ IS NOT PART OF THE CLAIM ON THIS SURFACE.
                                 It is rendered below with his feed — see the
                                 .ps-virgil block. Leaving it here put his sentence
@@ -1951,8 +1913,7 @@ export default function PressSession({
                 />}
               </span>
               {opened && claim ? (
-                <VirgilRead claim={claim} virgil={virgil} spent={run.advisersSpent} reveal={virgilAt}
-                            remaining={outlook.remaining} earlier={outlook.earlier}
+                <VirgilRead claim={claim} virgil={virgil} reveal={virgilAt}
                             onToggleTips={() => setTips((t) => !t)}
                             portrait={false}
                             folded={!!pressed}
@@ -2000,7 +1961,7 @@ export default function PressSession({
           {/* The controls, grouped bottom-right and clear of the reading
               column on the left. */}
           <div className="ps-dock">
-            <SeatRow run={run} live={live} pressed={pressed} options={options}
+            <SeatRow live={live} pressed={pressed} options={options}
                      onPress={press} />
             <Nav lastClaim={lastClaim} pressed={pressed} onAdvance={advance} onCallIt={callIt} />
           </div>
@@ -2236,20 +2197,9 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 @keyframes psarm { 0%,100%{opacity:1} 50%{opacity:.72} }
 .ps-deal { font-weight:bold; letter-spacing:0.1em; }
 
-/* THE THREE STANDING NUMBERS, SIZED TO BE READ (author, 2026-08-05: "make the
-   Book and 'questions left' and 'stake' amount bigger").
-   BOOK and STAKE are the two quantities the whole game settles in, and QUESTIONS
-   LEFT is the budget every press spends — they had all been sized as bar
-   furniture, at 10 to 15px, next to a ticker in the same weight.
-   THE METER RULES ARE SCOPED TO .ps-bar ON PURPOSE. .pu-meter is shared with the
-   flat surface, where it sits beside the claim in a phone-width column rather
-   than alone in a 44px bar; growing it there would cost the claim its room.
-   Same markup, two contexts, and only this one has the space. */
+/* The running score: big enough to notice (Michelle, Dec 28, 2026). */
 .ps-book { font-size:16px; }
 .ps-book b { color:#ffd23a; font:800 30px/1 'Orbitron','IoskeleyMono',monospace; margin-left:9px; vertical-align:-4px; font-variant-numeric:tabular-nums; }
-.ps-bar .pu-meter { gap:6px; }
-.ps-bar .pu-meter > span { width:12px; height:12px; }
-.ps-bar .pu-meter em { font-size:13px; margin-left:7px; }
 
 /* THE FLOOR MARKUP LIVES IN pressUi.jsx AND IS STYLED THERE.
    What stays here is only what is TRUE OF THIS SURFACE: where the two blocks
@@ -2499,7 +2449,6 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   display:flex; flex-direction:column; align-items:stretch; gap:9px;
   padding:11px 12px; background:rgba(2,16,14,0.9);
   border:1px solid rgba(47,214,214,0.25); }
-.ps-dock .pu-meter { justify-content:flex-end; }
 
 .ps-against { position:absolute; left:18px; bottom:calc(var(--nav-clear) + 12px); width:min(380px, 34vw);
   padding:16px 18px; pointer-events:auto; background:rgba(2,16,14,.94); border:1px solid rgba(255,95,158,.5);

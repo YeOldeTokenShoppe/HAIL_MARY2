@@ -57,7 +57,7 @@ const HUB_OPTIONS = [
   // module header, which both became PITCH BOT — the hub was the last place
   // still calling it by the internal name. (Code still says "the VC game"
   // everywhere; that is the SUBSYSTEM, and it keeps its name.)
-  { key: "vc", label: "PITCH BOT", sub: "one deal. one pitch. three questions." },
+  { key: "vc", label: "PITCH BOT", sub: "one deal. one pitch. your call." },
   // NEURAL CATHEDRAL (2026-08-01) — ported from a CodePen by Techartist (MIT).
   // See MobileNeuron for the mobile changes and why it's affordable here.
   { key: "neuron", label: "NEURAL CATHEDRAL", sub: "bioelectric engine — tap to fire" },

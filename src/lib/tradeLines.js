@@ -5,7 +5,7 @@ import { ADVISER_LINES, countWord, DESK, PITCHER_ASIDE, PITCH_OPENING } from "..
 import { ARCHETYPES, CLAIMS_PLAYED, TEST_CASES } from "../game/terminal-traders/press/instanceDeal.js";
 import { SEATS } from "../game/terminal-traders/press/questions.js";
 import {
-  AFTER_ANSWER, AFTER_ANSWER_LAST, briefing, BRIEFING, NEXT_MOVE, NEXT_MOVE_SPENT, SHAPE_TIP, VIRGIL,
+  AFTER_ANSWER, AFTER_ANSWER_LAST, briefing, BRIEFING, NEXT_MOVE, SHAPE_TIP, VIRGIL,
 } from "../game/terminal-traders/press/virgil.js";
 import { speechify } from "./trade/speechify.js";
 
@@ -153,7 +153,7 @@ export const TRADE_SPEAKERS = {
       // Number 06 was a rule that is gone. The others keep their numbers, so their recordings still fit.
       ...BRIEFING.map((text, i) => ({ audio: `virgil_rules_0${i < 5 ? i + 1 : i + 2}`, text })),
       ...Object.entries(SHAPE_TIP).flatMap(([shape, tips]) => numbered(`virgil_tip_${shape.toLowerCase()}`, tips)),
-      ...numbered("virgil_next", [...NEXT_MOVE, ...NEXT_MOVE_SPENT]),
+      ...numbered("virgil_next", NEXT_MOVE),
       ...numbered("virgil_after", [...AFTER_ANSWER, ...AFTER_ANSWER_LAST]),
       ...CASES.flatMap(([id, { SLOTS, CLIENT }]) => [
         ...numbered(`virgil_rules_${id}`, briefing(CLIENT.pitching).filter((line) => !BRIEFING.includes(line))),

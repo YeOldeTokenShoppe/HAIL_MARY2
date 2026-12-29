@@ -7,9 +7,9 @@
 //
 // TWO INVARIANTS THAT ARE STRUCTURAL, NOT TUNED:
 //
-//   1. PRESSES is frozen at 3. Nothing ownable may read or write it. If you
-//      ever find yourself wanting a card that grants a fourth press, that is
-//      the design spiralling — say no.
+//   1. ANYONE CAN BE ASKED ABOUT ANYTHING, once per claim. There were three questions for six claims, and one
+//      deep check per specialist, until Dec 28, 2026 (Michelle: "let every claim be investigated"). A limit
+//      told players to leave things unchecked, which is the opposite of what this game teaches.
 //
 //   2. resolvePress() and settle() take NO collection and NO loadout. The one
 //      door the collection may ever open is a future
@@ -22,14 +22,11 @@ import { casePnl } from "../caseTable.js";
 import { BACKING, LANES, PITCHER, SEATS, SEAT_LANE, SPENDABLE_SEATS, inLane } from "./questions.js";
 import { adviserLine } from "./desk.js";
 
-export const PRESSES = 3;
 export const START_BOOK = 100;
 export const STAKE = 25; // matches TABLE_RULES.stake — the validated sim value
 
-/* ASKING COSTS NOTHING BUT THE QUESTION (Michelle, Dec 28, 2026). From Aug 5 each specialist also trimmed
-   the stake by 10%, so that an unused question was worth something. Players heard "checking costs you",
-   which is the opposite of what this game teaches, and "the pitch bot is free" sent them to the seller.
-   Three questions for six claims is the limit, and it is enough. */
+/* ASKING IS FREE (Michelle, Dec 28, 2026). From Aug 5 each specialist also trimmed the stake by 10%. Players
+   heard "checking costs you", and "the pitch bot is free" sent them to the seller. */
 
 export const PHASE = {
   FLOOR: "floor",             // characters advocating; presses are live
@@ -44,8 +41,7 @@ export const PHASE = {
  * ONE BUDGET, FOUR SEATS, AND THE LANE DECIDES DEPTH — NOT LEGALITY.
  * Any seat can be sent at any claim. In their lane you get the specialist
  * finding; outside it you get a true, shallow answer that mostly settles
- * nothing. The PITCHER is unlimited within the budget (it's the one selling, so
- * it's always in the room); all four seats are one use each.
+ * nothing.
  *
  * THE PITCHER OWNS NO LANE, so pressing it is always the shallow `generic`
  * block. That is what makes it free: you can always go back to the seller, and
@@ -108,13 +104,8 @@ export function createRun(deal, { book = START_BOOK } = {}) {
     dealId: deal.id,
     phase: PHASE.FLOOR,
     claimIndex: 0,          // which claim is on the floor right now
-    pressesLeft: PRESSES,
     chips: [],              // claims that have been spoken, in order
     outcomes: {},           // claimId -> resolvePress() result
-    // Advisers are the scarce resource, not cards. One use each, all session.
-    // This is the whole decision: GR80 has three valid targets in a
-    // backdoor-fork and one use, and the agenda rail tells you what's coming.
-    advisersSpent: [],
     book,
     call: null,             // { p, pnl } once allocated
     finished: false,
@@ -136,69 +127,20 @@ export function landClaim(run, deal) {
 /**
  * Press the claim currently on the floor. Live — this is only legal while
  * they're still talking, which is the entire point of the verb.
- * A press with no budget left, or off-floor, is a no-op (never an error).
+ * A second question on the same claim, or one off the floor, is a no-op (never an error).
  */
 export function press(run, deal, seat = PITCHER) {
   if (run.phase !== PHASE.FLOOR) return run;
-  if (run.pressesLeft <= 0) return run;
   const claim = currentClaim(run, deal);
   if (!claim) return run;
   if (run.outcomes[claim.id]) return run;                    // one per claim
-  // No lane check: every seat can be asked about every claim. The only refusals
-  // left are the two real resources — the budget, and each colleague's one use.
-  if (seat !== PITCHER && run.advisersSpent.includes(seat)) return run;
-
   const outcome = resolvePress(claim, seat);
   if (!outcome) return run;
 
   return {
     ...run,
-    pressesLeft: run.pressesLeft - 1,
-    // Asking a seat costs an interruption AND that seat. Two resources for one
-    // action is what makes the timing decision real — you can be out of GR80
-    // long before you're out of interruptions. Pressing the pitcher costs only
-    // the interruption, which is what keeps every verdict reachable.
-    advisersSpent: seat === PITCHER ? run.advisersSpent : [...run.advisersSpent, seat],
     outcomes: { ...run.outcomes, [claim.id]: outcome },
   };
-}
-
-/**
- * WHAT IS STILL COMING IN THIS LANE. Virgil's job (it was Eugene's until the
- * read moved to the cat), and the only piece of information on the floor that
- * nobody else supplies.
- *
- * The core decision this game claims to be about is *which claim inside a lane
- * deserves the one use* — and until this existed you made it BLIND. Sending
- * Marisol on the first money question you saw was indistinguishable from
- * sending her on the best one, because you had no idea whether a better one was
- * coming. That's not a decision, it's a coin flip with extra steps.
- *
- * LEAK-FREE BY CONSTRUCTION. It counts LANES ONLY — never backing, never
- * `discriminates`, never the branch. Lanes are public from second zero by
- * design (see VC_GAME.md §3), so this tells you how much runway you have and
- * nothing whatsoever about who's lying.
- *
- * On a SHAPE claim — nobody's lane — it reports how many settleable claims are
- * left instead, which is the same question one level up.
- */
-export function laneOutlook(run, deal) {
-  const claim = currentClaim(run, deal);
-  if (!claim) return { lane: null, remaining: 0 };
-  const later = deal.claims.slice(run.claimIndex + 1);
-  const remaining = claim.lane === LANES.SHAPE
-    ? later.filter((c) => c.lane !== LANES.SHAPE).length
-    : later.filter((c) => c.lane === claim.lane).length;
-  /* AND HOW MANY ARE BEHIND YOU. `remaining` alone cannot tell "the last money
-     question you'll get" from "the only money question in the pitch", and the
-     first phrasing on a single-claim lane asserts earlier ones that never
-     existed — laneSentence shipped that for four of six claims on seed 4 before
-     this was added. Same slice logic, other direction. */
-  const before = deal.claims.slice(0, run.claimIndex);
-  const earlier = claim.lane === LANES.SHAPE
-    ? before.filter((c) => c.lane !== LANES.SHAPE).length
-    : before.filter((c) => c.lane === claim.lane).length;
-  return { lane: claim.lane, remaining, earlier };
 }
 
 /* ---------------------------------------------------------------------- */
@@ -271,25 +213,18 @@ export function pressure(run) {
 /**
  * Who you can send right now, and what you'd get.
  *
- * `enabled` no longer encodes the lane — every seat is live until it's spent or
- * the budget is gone. `deep` is what the UI shows instead: sending the wrong
- * specialist is a legal, sometimes correct, and always slightly disappointing
- * move, which is a far better thing for a button to communicate than "no".
+ * Every seat is live until this claim has its answer. `deep` is what the UI shows: sending the wrong specialist is
+ * legal and always slightly disappointing, which is a better thing for a button to say than "no".
  */
 export function seatOptions(run, deal) {
   const claim = currentClaim(run, deal);
   const done = !!(claim && run.outcomes[claim.id]);
-  const broke = run.pressesLeft <= 0;
-  return [PITCHER, ...SPENDABLE_SEATS].map((seat) => {
-    const spent = seat !== PITCHER && run.advisersSpent.includes(seat);
-    return {
-      seat,
-      enabled: !done && !broke && !spent,
-      deep: inLane(seat, claim),
-      reason: broke ? "out" : done ? "answered" : spent ? "spent" : null,
-      lane: SEAT_LANE[seat] ?? null,
-    };
-  });
+  return [PITCHER, ...SPENDABLE_SEATS].map((seat) => ({
+    seat,
+    enabled: !done,
+    deep: inLane(seat, claim),
+    lane: SEAT_LANE[seat] ?? null,
+  }));
 }
 
 /** Let the speaker move on. Not pressing is a real, forfeiting choice. */
@@ -303,7 +238,7 @@ export function advance(run, deal) {
   return { ...landed, claimIndex: next };
 }
 
-/** Skip straight to the call — legal at any time; you keep your unspent presses. */
+/** Skip straight to the call — legal at any time; the points you haven't heard go unasked. */
 export function callIt(run, deal) {
   if (run.phase !== PHASE.FLOOR) return run;
   return { ...landClaim(run, deal), phase: PHASE.ALLOCATION };

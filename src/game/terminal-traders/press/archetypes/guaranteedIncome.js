@@ -60,7 +60,7 @@ export const CLIENT = {
 export const OPENING = (v) => [
   `Thank you for having me. I'm here for ${v.spoken}, ${v.sector}. Real buildings, real tenants, real doors. I've been through one.`,
   "I'm paid if you fund it. Every fact I give you is true. What it proves is for you and your team to decide.",
-  `${v.count} points, and time for three follow-ups. Take your best ones.`,
+  `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
 export const SLOTS = [
@@ -73,7 +73,7 @@ export const SLOTS = [
     loadBearing: true,
     lead: "Let's begin with the part everyone likes: the payments.",
     fact: "Every monthly payment has gone out on time for 48 months.",
-    spin: "Forty-eight in a row. I've known marriages with a worse record.",
+    spin: "Forty-eight in a row. I've been told to pause here for applause.",
     tip: "On time is not the same as earned. We still don't know what the payments are made of.",
     desk: "I went through last year's payments and marked where the money for each one came from. It's on my screen.",
     backing: BACKING.HARD,

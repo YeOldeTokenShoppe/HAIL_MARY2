@@ -24,11 +24,11 @@ minutes, a pattern you didn't have before. **Engaging and educational.**
 
 ## 1. The game
 
-**One deal. One pitch. Three interruptions. Four analysts at the desk, and a cat.**
+**One deal. One pitch. Every point can be questioned. Four analysts at the desk, and a cat.**
 
 A pitch bot pitches you a deal on its client's behalf. **Every fact stated is
-true.** What you judge is the inference sold on top of it. You interrupt **three
-times**, then call it — long, short, or flat — and then you get the truth.
+true.** What you judge is the inference sold on top of it. You may question
+**every claim, once each**, then call it — long, short, or flat — and then you get the truth.
 
 The teaching payload, in one line: **a good decision and a bad outcome are not
 the same mistake.** You are graded on whether you read the claims right, never on
@@ -50,7 +50,7 @@ THE PROJECTOR   centre of the desks  casts the bot. Its beam is the only    SHIP
                                      staging the pitcher gets.
    ↓
 FOUR ANALYSTS   at the desk, yours   Connor CHART · Marisol CHAIN          SHIPPED
-                one use each         GR80 RECORD · Eugene SOCIAL
+                any claim            GR80 RECORD · Eugene SOCIAL
    ↓
 VIRGIL          on the desk          your guide. Cannot be sent anywhere.  PARTIAL
    ↓
@@ -136,7 +136,7 @@ is happening; the agent owns it when something is.
 | **THE DEAL** | The deal sheet: a terminal dossier. Name, ticker, chain, surface stats. |
 | **THE OPENING** | `HEAR THE PITCH ▸` — the bot takes the frame and introduces itself before it sells anything: who it is here for, **that it is paid only if you fund this**, and how many points are coming. Skippable. The commission line is where the player learns the rule §1 states — nothing it says is false — so the session reads as an offer, not a lie hunt. |
 | **THE FLOOR** | Six claims, one at a time. Each carries `FACT` (always true) + `SPIN` (the inference), a **lane band** naming who goes deepest, and **Virgil's read**. |
-| **THE PRESS** | Three interruptions. Ask anyone about anything — the lane decides how deep they get, not whether they answer. The analyst reports, then **you choose**: `SEE WHAT LANDED` (their screen) or `HEAR ITS RESPONSE` (the seller's spin). Neither is compulsory. |
+| **THE PRESS** | One question on every claim, no limit (2026-12-28). Ask anyone about anything — the lane decides how deep they get, not whether they answer. The analyst reports, then **you're taken to their screen** (2026-12-28; it used to be a `SEE WHAT LANDED` button). From there you can let the bot respond. That part is optional. |
 | **THE CALL** | One slider, `SHORT ← FLAT → LONG`. Plain-English readout including what you lose if wrong. |
 | **RESOLUTION** | Truth: what the claims turned out to be, then what became of the venture (§4, fates). On desktop the four stand up and play their real reactions; the summary is a lower third so it never covers them. When a good call had a bad outcome, one further line says so. |
 | **POST-DEAL ANALYSIS** | READ (did you press where the answer could have changed your mind) + YOUR FUND (the running score), every chip flipped, **and the pattern named**. |
@@ -151,11 +151,9 @@ is happening; the agent owns it when something is.
 **claim**, and the honest home for "nobody can settle this" now that every lane
 has an owner.
 
-The absence is something **you go and look at**, on both surfaces: the reporter
-stops, the board changes silently, and the verdict lands only when you arrive —
-a pane swap on mobile (the `ITS SCREEN` tab pulses *cyan*; gold is the receipt
-colour and pulsing gold would announce a receipt before you'd seen one), a camera
-hold on desktop. Not looking is allowed — the same forfeiting choice as not
+The evidence lands **when you reach the screen**, on both surfaces: the reporter
+stops, then you are taken there, a camera move on desktop and a pane swap on
+mobile. Moving on before they finish skips it, the same forfeiting choice as not
 pressing `[A§18]`, and so is never hearing the reply.
 
 **Nothing may name the outcome before the reveal.** Verdict copy, border colour
@@ -168,21 +166,17 @@ and each is explicitly gated.
 
 | Seat | Lane | Subject | Budget |
 |---|---|---|---|
-| **Connor** | `CHART` | THE CHART — price, windows, momentum | one use |
-| **Detective Marisol** | `CHAIN` | THE MONEY — money movement, wallet ages, unlocks | one use, all session |
-| **Saint GR80** | `RECORD` | REPUTATION — what the documents actually say | one use |
-| **Eugene** | `SOCIAL` | THE STORY — narrative, reputation, who vouches for whom | one use |
+| **Connor** | `CHART` | THE CHART — price, windows, momentum | any claim |
+| **Detective Marisol** | `CHAIN` | THE MONEY — money movement, wallet ages, unlocks | any claim |
+| **Saint GR80** | `RECORD` | REPUTATION — what the documents actually say | any claim |
+| **Eugene** | `SOCIAL` | THE STORY — narrative, reputation, who vouches for whom | any claim |
 | **Virgil** | — | THE CAT · YOUR GUIDE | not a seat |
 
 **Expertise is a gradient, not a gate** `[A§10]`. Anyone can be asked about
 anything; the lane decides **depth** — in lane you get the claim's `sharp` block
 (the specialist finding, with the caveat the speaker hadn't volunteered), off
 lane the `generic` block (true, shallow, settles little, and they say so out
-loud). So the decision is **"is this claim worth my one specialist, or will a
-shallow look do"** — which the UI cannot answer for you.
-
-Asking costs **both** an interruption and that colleague. A spent specialist
-doesn't close a claim, it **caps** it, and every surface must say so.
+loud).
 
 **A shallow look can never prove a negative.** `NOTHING ON FILE` requires both
 that you asked someone who isn't the pitcher *and* that it was their area — an
@@ -195,8 +189,9 @@ is pinned by `mustKeep` in `instanceDeal`. Without it, 95 of 200 yield-mirage
 seeds left a specialist with no deep target all session — sendable, so nothing
 looks broken, but silently decorative.
 
-**Asking costs nothing but the question** (Dec 28, 2026). A specialist no longer trims the stake by 10%: it
-taught players that checking costs them. Three questions for six claims is the limit.
+**Asking is free, and every claim can be asked about** (Michelle, Dec 28, 2026). There used to be three
+questions for six claims, one deep check per specialist, and for a while a 10% cost. All three told players to
+leave things unchecked. It is still one question per claim.
 
 **The row header is `ASK A FOLLOW-UP`** `[A§11]`. Nobody leaves their desk; on a
 press it's the **camera** that crosses the room. A press never opens a new
@@ -212,10 +207,7 @@ game must be fully playable and scoreable with him muted — which is exactly wh
 muting him is offered `[A§9]`. He says two things, returned **separately**, never
 concatenated into one italic sentence:
 
-- **THE AGENDA — always on.** *"Last money question you'll get. Deep look now, or
-  never."* Nobody else supplies this, and it converts the core decision from a
-  coin flip into a decision. Leak-free by construction: `laneOutlook` counts
-  lanes only — never backing, never `discriminates`, never the branch.
+- **WHOSE CLAIM IT IS — always on.** *"This one's about the money, and that's Detective Marisol's specialty."*
 - **THE TIP — off switch, and that is the point.** What *kind* of weak argument
   this is, never whether the claim is true. *"Virgil stops chiming in"* is a
   difficulty setting in a way "turn off Eugene" never could be.
@@ -238,7 +230,7 @@ for the player.
 evidence summarised back at you. It still *correlates* with truth, because an
 honest deal yields fewer catches; that correlation is information you earned.
 
-The 23 asides are archetype-agnostic and live in `desk.js`. No aside may name a
+The asides are archetype-agnostic and live in `desk.js`. No aside may name a
 fact, a lane or an outcome — "records" and "paperwork" are forbidden words there,
 being a lane and a role label.
 
@@ -421,7 +413,7 @@ you can't say how confident to be.
    slider.** A conviction-coupled stake is provably improper (peaks at `-4d/3`
    where honest is `-d`); a loss floor breaks it the same way; so does anything
    that adds luck to the score.
-3. **`PRESSES = 3` is frozen.** Nothing ownable may read or write it.
+3. **Every claim can be asked about, once.** Nothing ownable may add or remove a question.
 4. **One door to the collection.** `resolvePress` and the settle path take no
    collection and no loadout parameter, ever.
 5. **No surface stat leaks the outcome.** Listing stats are asserted uncorrelated

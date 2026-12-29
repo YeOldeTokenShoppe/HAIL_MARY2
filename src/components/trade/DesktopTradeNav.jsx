@@ -84,7 +84,7 @@ export default function DesktopTradeNav({
       {!onTv && (
         <div className={`dtn-floor${hidden ? " off" : ""}`} inert={hidden || undefined}>
           <Partition plate="Pitch Bot" photo={bot} title="Hear a pitch"
-                     line={fund === null ? "One deal, three questions, your call." : <>Your fund: <strong>{fund}</strong></>} onClick={onPlay} />
+                     line={fund === null ? "One deal, six points, your call." : <>Your fund: <strong>{fund}</strong></>} onClick={onPlay} />
           {featured.map(({ show, episode, index }) => (
             <Partition key={show.id} plate="LT TV" photo={PHOTOS[show.id]} title={show.title} fresh={isNew(episode)}
                        line={[episode.title, minutes(episode.runtime)].filter(Boolean).join(", ")}

@@ -12,9 +12,9 @@ import { loadFund, settleFund } from "@/game/terminal-traders/press/fund";
 import FundResult, { Count, FUND_CSS } from "./FundResult";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
-  PHASE, PRESSES,
+  PHASE,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt, seatOptions,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, laneOutlook, pressure, seenRun,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, pressure, seenRun,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
 import { hasSavedLine, speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
@@ -33,7 +33,7 @@ import { createFlatEvidenceScreen } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
-  Meter, Nav, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Nav, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 import TerminalModuleHeader from "../TerminalModuleHeader";
 
@@ -305,12 +305,6 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   // Who can be sent at the claim on the floor, and why not. Straight from the
   // controller so the button states can never disagree with the rules.
   const options = useMemo(() => seatOptions(run, deal), [run, deal]);
-  // What's still coming in this lane — VIRGIL'S AGENDA, and the reason his read
-  // is not a restatement of the lane band. VC_GAME.md §3: it "converts the core
-  // decision from a coin flip into a decision" — spend the specialist now or
-  // never. It was Eugene's free read until the cat took the guidance role
-  // ([A§9], virgil.js). Lanes only: it cannot leak the branch.
-  const outlook = useMemo(() => laneOutlook(run, deal), [run, deal]);
   // How the pitch is going FOR HIM — a summary of outcomes you've already seen,
   // handed back as posture. The aside is held to the CLAIM so it can't change
   // mid-read; the mood band is live.
@@ -356,7 +350,6 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     return owner && seatHasPortal(owner.id) ? owner.id : null;
   }, [claim]);
   const lastClaim = run.claimIndex >= deal.claims.length - 1;
-  const advisersLeft = SPENDABLE_SEATS.filter((x) => !run.advisersSpent.includes(x)).length;
   // VIRGIL, NOT A SEAT. The guidance is the cat's: free, automatic, and never a
   // press — he reads the shape of every claim and points at whose lane it is,
   // never at whether it is true, and he never stamps a receipt, so he cannot
@@ -368,16 +361,10 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const [tips, setTips] = useState(true);
   const virgil = useMemo(
     () => (claim ? virgilRead(claim, {
-      owner: laneOwner(claim), spent: run.advisersSpent,
-      remaining: outlook.remaining, tips,
-      // The nudge needs the budget so it cannot tell you to spend a follow-up
-      // you no longer have, and the index so it rotates. See nextMove.
-      pressesLeft: run.pressesLeft, index: run.claimIndex,
-      // Once this claim has an outcome the nudge has to stop offering a press.
+      tips, index: run.claimIndex,
       answered: !!run.outcomes[claim.id], lastClaim,
     }) : null),
-    [claim, run.advisersSpent, outlook.remaining, tips, run.pressesLeft, run.claimIndex,
-     run.outcomes, lastClaim]);
+    [claim, tips, run.claimIndex, run.outcomes, lastClaim]);
 
   /* ---- the evidence screen, as an actual on-screen terminal ---- */
   // One board per seat that can be sent. Only one is on screen at a time; the
@@ -909,7 +896,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
            THE STRIP IS THE DISMISS. It is already a two-tab control the player
            has been using all session; adding a close button would be a third
            way to do what FEED does. */
-        if (outcome.receipt) {
+        if (outcome.receipt || outcome.nothingOnFile) {
           setPane("screen");
           setLookPending(false);
           setFlash((f) => (f && f.id === owed ? { ...f, looked: true } : f));
@@ -1107,8 +1094,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               three counts take its place once the file is open. */}
           {asksTopic && !rolling && !rolled ? <TopicPick compact topic={topic} onPick={pickTopic} /> : (
           <div className="pf-protocol" aria-label="Meeting protocol">
-            <div><b>03</b><span>QUESTIONS</span></div>
-            <div><b>04</b><span>ANALYSTS<i>ONE ANSWER EACH</i></span></div>
+            <div><b>{String(deal.claims.length).padStart(2, "0")}</b><span>POINTS<i>ASK ABOUT ANY OF THEM</i></span></div>
+            <div><b>04</b><span>ANALYSTS</span></div>
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
           )}
@@ -1449,9 +1436,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               answering ? null : (
                 <ClaimBody claim={claim} virgil={virgil} onToggleTips={() => setTips((t) => !t)}
                            aside={aside}
-                           spent={run.advisersSpent}
                            count={`${run.claimIndex + 1} / ${deal.claims.length}`}
-                           remaining={outlook.remaining} earlier={outlook.earlier}
                            reveal={virgilAt} folded={choosing} />
               )
             ) : !briefed ? (
@@ -1502,10 +1487,6 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               one-use analyst on a greeting. */}
           {floorLive && (
           <div className="pf-dock">
-            <Meter run={run} presses={PRESSES}>
-              <b>{advisersLeft} ADVISER{advisersLeft === 1 ? "" : "S"}</b>
-            </Meter>
-
             {/* THE ROW APPEARS WHEN IT IS TIME TO CHOOSE, AND NOT BEFORE
                 (author, 2026-08-04: "only show the character buttons when it
                 is time to pick a character to consult or to call the deal").
@@ -1527,7 +1508,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
                 COMPACT, because this dock is pinned and the reading column is
                 what pays for anything added to it; see SeatRow's own note. */}
             {!speaking && !answering && (
-              <SeatRow run={run} live={live} pressed={pressed} options={options}
+              <SeatRow live={live} pressed={pressed} options={options}
                        onPress={press} compact />
             )}
 
@@ -2220,13 +2201,9 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    rides along in the meter's child slot */
 .pf-read .pu-claim { margin:0 12px; }
 .pf-read .pu-answer { margin:10px 12px 0; }
-.pf-dock .pu-meter { margin-bottom:8px; }
 /* keeps the desk accounted for in the beats where the seat row isn't shown */
-.pf-dock .pu-meter b { margin-left:auto; font-size:12px; letter-spacing:0;
-  color:rgba(47,214,214,0.75); }
 .pf-dock .pu-nav { margin-top:8px; }
 /* The meter above already counts them. */
-.pf-dock .pu-seats-h em { display:none; }
 .pf-read .pu-fact { font-size:17px; }
 /* .pf-dock .pu-seats IS DELIBERATELY UNSTYLED FROM HERE. It used to carry
    flex-wrap:wrap, and that is what broke the height contract: five 104px tiles

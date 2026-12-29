@@ -33,7 +33,7 @@ export const CLIENT = {
 export const OPENING = (v) => [
   `Thank you for having me. I'm here for ${v.spoken}, ${v.sector}. They wash dogs, and they'd like to wash a great many more. I've met one of the dogs.`,
   "I'm paid if you fund it. Every fact I give you is true. What it proves is for you and your team to decide.",
-  `${v.count} points, and time for three follow-ups. Take your best ones.`,
+  `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
 export const SLOTS = [

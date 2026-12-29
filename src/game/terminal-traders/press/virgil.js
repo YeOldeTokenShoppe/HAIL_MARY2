@@ -29,8 +29,6 @@
 // Nothing here is imported by pressRun. The game must be fully playable and
 // fully scoreable with him muted — which is exactly why muting him is offered.
 
-import { LANES, SEATS } from "./questions.js";
-import { LANE_NOUN, countWord } from "./desk.js";
 
 // THE ROLE LINE IS THE WHOLE PITCH FOR HIM (author, 2026-07-28: "Virgil - the
 // cat - your guide"). The four seats get a subject — THE TAPE, THE MONEY, THE
@@ -203,70 +201,6 @@ export function shapeTip(claim, salt = 0) {
 
 /* ---------------------------------------------------------------------- */
 
-// LANE_NOUN AND countWord MOVED TO desk.js, next to LANE_LABEL, when
-// laneSentence became their second consumer — two per-lane string tables in two
-// files is how they drift apart. The note on why both numbers are authored (the
-// plural is not always a trailing "s") went with them.
-//
-// CHART WAS "question about the tape" UNTIL 2026-07-28, when ticker-tape slang
-// failed invariant 6 on the author (see LANE_LABEL in desk.js). It is now a
-// plain compound like CHAIN and RECORD, which also drops it out of the
-// head-noun case — SOCIAL is the only lane still in there, and it is the reason
-// that case still needs its assertion.
-
-/**
- * HOW MUCH RUNWAY IS LEFT IN THIS LANE — the half that stays ON.
- *
- * This is the only information on the floor nobody else supplies, and it is
- * what turns the core decision from a coin flip into a decision: spend your one
- * specialist here, or hold them for a better claim in the same lane. Measured:
- * on backdoor-fork's first claim it reads "last one you'll get" in 2000 of 2000
- * seeds, and holding there forfeits the deal's decisive deep look.
- *
- * LEAK-FREE BY CONSTRUCTION. `remaining` comes from pressRun.laneOutlook, which
- * counts LANES ONLY — never backing, never discriminates, never the branch.
- * Lanes are public from second zero by design.
- */
-export function agenda(claim, { owner = null, spent = [], remaining = 0 } = {}) {
-  if (!claim) return "";
-
-  // A claim nobody specialises in (LANES.SHAPE). The useful question moves up a
-  // level: how much of the rest of this pitch can anybody go deep on?
-  if (!owner) {
-    return remaining === 0
-      ? "Nobody owns this kind of check, and no claims come after it. Ask for a general view now or let this one pass unchecked."
-      : `Nobody owns this kind of check. Specialist-owned claims still ahead: ${countWord(remaining)}. A follow-up later may get a deeper answer.`;
-  }
-
-  const [one, many] = LANE_NOUN[claim.lane] ?? ["question", "questions"];
-  const noun = remaining === 1 ? one : many;
-
-  if (spent.includes(owner.id)) {
-    return remaining === 0
-      ? `This is the last claim, and ${owner.name} has already taken a deep look. You can still ask someone else for a surface view.`
-      : `${countWord(remaining)} more ${noun} after this, but ${owner.name} has already taken a deep look. Anyone else can only give you a surface view.`;
-  }
-  if (remaining === 0) return `This is your last ${one}. Ask ${owner.name} for the deep check now, or lose the chance to use that expertise.`;
-  /* EVERY AGENDA LINE NAMES THE DECISION, NOT JUST THE COUNT.
-     This branch used to return the count alone — "One more question about the
-     story after this one." — and the author called it pointless twice, which
-     it was: it is the only one of the four that states a fact without saying
-     what the fact costs you. Its three siblings all finish the thought ("Deep
-     look now, or never", "only shallow looks left", "was already spent"), and
-     that second clause is the entire reason §3 calls the agenda the half that
-     converts the seat choice "from a coin flip into a decision".
-     What this case means is the opposite of the remaining === 0 one: there IS
-     another shot at this lane, so holding the specialist is not a forfeit —
-     which is precisely the thing a player cannot work out from the rail. */
-  return `${countWord(remaining)} more ${noun} after this one. ${owner.name} can examine this claim deeply or remain available for a later one.`;
-}
-
-/**
- * Virgil's two lines. The agenda always; the tip only while he's helping.
- * Returns them SEPARATELY — they are a resource readout and a flavour line, and
- * concatenating them into one italic sentence is what trained the eye to skip
- * the block and miss the actionable half.
- */
 /* ---------------------------------------------------------------------- */
 
 /**
@@ -284,34 +218,18 @@ export function agenda(claim, { owner = null, spent = [], remaining = 0 } = {}) 
  * cat playing the game for you, and would have to see the branch to be right.
  * Nothing in here reads the deal.
  *
- * AND IT MAY NOT INSTRUCT AN IMPOSSIBLE MOVE. Once `pressesLeft` hits zero there
- * is no follow-up to spend and the line has to say so — the desk has shipped
- * that bug twice in other copy (the lane band named a SPENT adviser as the way
- * through, and Virgil's own agenda pointed at one), and both times it was an
- * instruction the controller rejects as a no-op. See laneSentence in desk.js.
+ * Every claim can be asked about, so these are always true.
  */
 export const NEXT_MOVE = [
   "Ask one of your teammates to look into that, or put it to the pitch bot yourself.",
-  "Send a teammate after it, or press the pitch bot. Either way, it's one of your questions.",
+  "Send a teammate after it, or press the pitch bot. Or let it go and move on.",
   "One of your team can check that, or you can press the pitch bot for more.",
   "Put it to a teammate, or ask the pitch bot to say more about it.",
 ];
 
-/** No follow-ups left. Says what is true instead of what is impossible. */
-export const NEXT_MOVE_SPENT = [
-  "That's your follow-ups gone. What's on the table is what you'll decide on.",
-  "No questions left. From here you're reading what you already have.",
-];
-
-/**
- * @param pressesLeft  run.pressesLeft. Zero switches to the spent bank.
- * @param index        the claim index, so the bank rotates and he cannot say the
- *                     same thing twice running — the identical rule, and the
- *                     identical bug, as pitcherAside in desk.js.
- */
-export function nextMove({ pressesLeft = 0, index = 0 } = {}) {
-  const bank = pressesLeft > 0 ? NEXT_MOVE : NEXT_MOVE_SPENT;
-  return bank[((index % bank.length) + bank.length) % bank.length];
+/** @param index  the claim index, so he can't say the same thing twice running. */
+export function nextMove(index = 0) {
+  return NEXT_MOVE[((index % NEXT_MOVE.length) + NEXT_MOVE.length) % NEXT_MOVE.length];
 }
 
 /**
@@ -357,35 +275,14 @@ export function afterAnswer({ lastClaim = false, index = 0 } = {}) {
 }
 
 /**
- * Virgil's lines. The agenda always; the tip and the nudge only while he's
- * helping. Returned SEPARATELY — see the note above on why the agenda and the
- * tip are not one sentence, and the nudge is a third job again: it is neither a
- * resource readout nor a read of the claim, it is the controls.
- *
- * `nextMove` IS GATED ON `tips` like the tip is. The design's phrasing for the
- * switch is "Virgil stops chiming in", and a muted cat who still talks you
- * through the controls six times a session is the broken-toggle reading that
- * note exists to prevent. The AGENDA text is the half that never turns off.
+ * Virgil's lines, kept apart because they do different jobs: the tip names the weak spot in the claim, and
+ * `nextMove` is the controls. Before an answer it says what you can ask. After one, it says how to move on.
+ * Both go quiet when the player turns his tips off.
  */
-export function virgilRead(claim, { owner = null, spent = [], remaining = 0, tips = true,
-                                    pressesLeft = null, index = 0,
-                                    answered = false, lastClaim = false } = {}) {
+export function virgilRead(claim, { tips = true, index = 0, answered = false, lastClaim = false } = {}) {
   return {
-    agenda: agenda(claim, { owner, spent, remaining }),
     tip: tips ? shapeTip(claim) : "",
-    /* ONE SLOT, TWO SENTENCES, CHOSEN BY WHETHER THE CLAIM HAS BEEN ANSWERED.
-       Before: the moves you have. After: the move that ends the beat.
-       IT HAS TO SWITCH. A claim takes one press, so once you have spent it
-       "ask a teammate, or put it to the pitch bot" is an instruction for a move
-       the controller now rejects — left on screen it is the third instance of
-       the bug the lane band and the agenda both shipped, and the only one that
-       is wrong the entire time the answer is being read.
-       The SPOKEN afterAnswer line fires from the surfaces at the instant the
-       finding lands; this is the same sentence persisting on the panel. */
-    // null pressesLeft = a caller that has not opted in (tests, older surfaces).
-    nextMove: !tips || pressesLeft == null ? ""
-      : answered ? afterAnswer({ lastClaim, index })
-        : nextMove({ pressesLeft, index }),
+    nextMove: !tips ? "" : answered ? afterAnswer({ lastClaim, index }) : nextMove(index),
   };
 }
 
@@ -400,8 +297,8 @@ export function virgilRead(claim, { owner = null, spent = [], remaining = 0, tip
  * explain the rules without it reading as either an instruction manual or a
  * character breaking role.
  *
- * WHAT IT MAY SAY: the objective, who the specialists are, the follow-up budget,
- * the one-deep-check-each rule, and what the final control does. All five are
+ * WHAT IT MAY SAY: the objective, who the specialists are, that every
+ * claim can be asked about, and what the final control does. All four are
  * facts about the GAME.
  *
  * WHAT IT MAY NOT SAY: anything about this deal. It is authored blind and is
@@ -427,9 +324,9 @@ export const BRIEFING = [
   // he is worth listening to because he has watched this happen before.
   "I'm Virgil, your guide. I sit on this desk all day and watch every pitch that comes through it, so I know how they work.",
   "That pitch bot wants you to back a crypto project. Your job is to decide whether its case holds up.",
-  "You'll hear six claims. After any three of them, you may ask a follow-up and have one teammate examine the claim more closely.",
+  "You'll hear six claims. After each one, you can ask a follow-up and have a teammate examine the claim more closely.",
   "Connor checks charts. Marisol follows money. GR80 reads documents and reputations. Eugene traces the story and the people telling it.",
-  "Ask the matching specialist for the deepest check. Anyone can offer a quick outside view, but each teammate can only do one deep check.",
+  "Ask the matching specialist for the deepest check. Anyone else can offer a quick outside view.",
   "At the end, use the scale to back the project, bet against its case, or pass. The farther you move it, the more you can win or lose.",
   "Don't judge the pitch bot by charm or nerves. Those can mislead you. Judge the evidence your team can actually find.",
   // THE HAND-OFF. The briefing used to end on the line above and the gate button
