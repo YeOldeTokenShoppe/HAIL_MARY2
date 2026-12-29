@@ -2374,6 +2374,7 @@
 			import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 			import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 			import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+			import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 			import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 			import { Reflector } from 'three/addons/objects/Reflector.js';
 			
@@ -3419,7 +3420,7 @@ totalEmissiveRadiance += vec3(1.0, 0.84, 0.45) * _shimmer * 0.6;`);
 
 			let container;
 			let camera, scene, renderer, controls;
-			let composer, bloomPass;
+			let composer, bloomPass, underwaterWavePass;
 			let mousedown = false;
 			// "Coin in hand" model: a tap on the water always tosses whatever
 			// coin you're holding. heldGoldCoin is set on donationComplete
@@ -3695,6 +3696,11 @@ const mark = goldLanded.marker;
 			window.underwaterMinAlpha = underwaterMinAlpha;     // live tuning
 			window.underwaterMaxAlpha = underwaterMaxAlpha;     // live tuning
 			window.underwaterFullDepth = underwaterFullDepth;   // live tuning
+			// Underwater undulation: the whole view sways while the eye is under (see setupPostProcessing).
+			window.underwaterWaveAmount = 0.6;   // live tuning: sway size, 0 = off
+			window.underwaterWaveScale = 6.0;    // live tuning: higher = more, smaller waves
+			window.underwaterWaveSpeed = 1.0;    // live tuning
+			const underwaterWaveCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
 			// --- Normal-distorted refraction (water.js render-target pass) -------------
 			// Each frame the scene is rendered ONCE with the water hidden into refractRT;
 			// the water shader samples that "under-water" view bent by the surface normal,
@@ -4813,6 +4819,9 @@ const mark = goldLanded.marker;
 				uw.add( window, 'underwaterMinAlpha', 0, 1, 0.01 ).name( 'min (at surface)' ).listen();
 				uw.add( window, 'underwaterMaxAlpha', 0, 1, 0.01 ).name( 'max (deep)' ).listen();
 				uw.add( window, 'underwaterFullDepth', 0.1, 3, 0.05 ).name( 'full-tint depth' ).listen();
+				uw.add( window, 'underwaterWaveAmount', 0, 2, 0.05 ).name( 'wave amount' ).listen();
+				uw.add( window, 'underwaterWaveScale', 1, 20, 0.5 ).name( 'wave scale ↑=smaller' ).listen();
+				uw.add( window, 'underwaterWaveSpeed', 0, 4, 0.1 ).name( 'wave speed' ).listen();
 
 				const sp = fxGui.addFolder( 'Coin splash droplets' );
 				sp.add( window, 'splashDropScale', 0, 3, 0.1 ).name( 'amount ×' ).listen();
@@ -7806,6 +7815,40 @@ const mark = goldLanded.marker;
 				const renderPass = new RenderPass(scene, camera);
 				composer.addPass(renderPass);
 				
+				// Underwater undulation. Same waves as the WaterEffect in react-postprocessing,
+				// written for three's own composer. Must stay BEFORE bloom: bloom's final draw
+				// to the screen is what applies the tone mapping. Off (free) above water.
+				underwaterWavePass = new ShaderPass({
+					uniforms: {
+						tDiffuse: { value: null },
+						uTime:    { value: 0 },
+						uAmount:  { value: 0 },
+						uScale:   { value: 6 },
+					},
+					vertexShader: `
+						varying vec2 vUv;
+						void main() {
+							vUv = uv;
+							gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+						}`,
+					fragmentShader: `
+						uniform sampler2D tDiffuse;
+						uniform float uTime, uAmount, uScale;
+						varying vec2 vUv;
+						void main() {
+							float amp = 0.015 * uAmount;
+							float x = vUv.y * uScale + uTime * 0.7;
+							float y = vUv.x * uScale + uTime * 0.3;
+							// Pull in by the sway size so the waves never sample past the frame edge.
+							vec2 p = mix( vec2( amp ), vec2( 1.0 - amp ), vUv );
+							p.x += cos( x + y ) * amp * cos( y );
+							p.y += sin( x - y ) * amp * cos( y );
+							gl_FragColor = texture2D( tDiffuse, p );
+						}`,
+				});
+				underwaterWavePass.enabled = false;
+				composer.addPass(underwaterWavePass);
+
 				// Bloom pass (always active)
 				const resolution = new THREE.Vector2(window.innerWidth, window.innerHeight);
 				bloomPass = new UnrealBloomPass(
@@ -11463,6 +11506,19 @@ const mark = goldLanded.marker;
                 }
             }
 
+            // Is the camera's VIEW inside the pool? Separate from isWithinFountainWater (the
+            // coin-landing circle): the stone rim is see-through from inside, so an eye that
+            // slips into it still sees the pool. This octagon is the rim's outer face, as
+            // measured on the model. It tests where the view starts (the near plane), not the
+            // eye, so looking out at the dry plaza from the rim stays clear.
+            const _poolViewPt = new THREE.Vector3();
+            function isViewInsidePool() {
+                const apothem = 1.36, cx = 0.05, cz = -0.015;
+                camera.getWorldDirection(_poolViewPt).multiplyScalar(camera.near).add(camera.position);
+                const x = Math.abs(_poolViewPt.x - cx), z = Math.abs(_poolViewPt.z - cz);
+                return Math.max(x, z, (x + z) * Math.SQRT1_2) < apothem;
+            }
+
             function isWithinFountainWater(position) {
                 // Get distance from center of fountain
                 const centerX = 0;
@@ -12182,7 +12238,7 @@ const mark = goldLanded.marker;
 				// Underwater only if the eye is below the surface AND actually over the pool —
 				// otherwise zooming to a coin resting on the dry ledge/plaza (which sits below
 				// the surface height, but outside the water) wrongly tinted the view blue.
-				const _camUnderwater = _depth > 0 && isWithinFountainWater(camera.position);
+				const _camUnderwater = _depth > 0 && isViewInsidePool();
 				// Free-look owns the overlay in every phase EXCEPT the two the coin-cam state
 				// machine drives itself ('underwater' on, 'returning' off) — so they never
 				// fight, and a stale blue tint can't survive into a coin-cam toss.
@@ -12199,6 +12255,17 @@ const mark = goldLanded.marker;
 					const _a = _camUnderwater ? (_minA + (_maxA - _minA) * _t) : 0.0;
 					underwaterOverlay.style.display = 'block';
 					underwaterOverlay.style.backgroundColor = 'rgba(0, 100, 200, ' + _a.toFixed(3) + ')';
+				}
+
+				// Undulation: eases in as the eye goes under (free-look and coin-cam), out as it surfaces.
+				if (underwaterWavePass) {
+					const u = underwaterWavePass.uniforms;
+					const _under = _camUnderwater || cameraPhase === 'underwater';
+					const _goal = (_under && !underwaterWaveCalm.matches) ? window.underwaterWaveAmount : 0;
+					u.uAmount.value += (_goal - u.uAmount.value) * (1 - Math.exp(-5 * deltaTime));
+					u.uTime.value += deltaTime * window.underwaterWaveSpeed;
+					u.uScale.value = window.underwaterWaveScale;
+					underwaterWavePass.enabled = u.uAmount.value > 0.002;
 				}
 
 				// Floor-projected caustics advance every frame (light map is bound below).
