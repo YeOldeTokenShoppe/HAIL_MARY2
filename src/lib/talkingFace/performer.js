@@ -22,7 +22,8 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 // `sharedAudio` returns an AudioContext to use instead of making one. Phones allow only a few.
 export function createPerformer({ sharedAudio } = {}) {
   const pose = { open: 0, wide: 0, blink: 0, curve: 0, brow: 0, tilt: 0, cock: 0, rot: 0, nod: 0, breath: 0 };
-  const settings = { mouth: 1, sway: 1, hold: 0, echo: 0, volume: 1 };
+  // `nod` is how much the head and brows move with the voice. The slow idle sway is separate.
+  const settings = { mouth: 1, sway: 1, nod: 1, hold: 0, echo: 0, volume: 1 };
   const listeners = new Set();
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let context = null;
@@ -204,14 +205,14 @@ export function createPerformer({ sharedAudio } = {}) {
     const extra = still ? null : browsNow?.();
     const room = 1 - 0.7 * Math.min(1, Math.max(Math.abs(face.brow), Math.abs(face.tilt), Math.abs(face.curve)));
     for (const key in brows) brows[key] += ((extra?.[key] ?? 0) * room - brows[key]) * ease(extra?.rate ?? 8, dt);
-    pose.brow = face.brow + brows.brow + (still ? 0 : energy * 0.25);
+    pose.brow = face.brow + brows.brow + (still ? 0 : settings.nod * energy * 0.25);
     pose.tilt = face.tilt + brows.tilt;
     pose.cock = brows.cock;
     pose.openDrawn = Math.min(1.2, pose.open * settings.mouth);
 
     const sway = still ? 0 : settings.sway;
-    pose.rot = sway * (0.012 * Math.sin(t * 0.7) + 0.006 * Math.sin(t * 1.9 + 1) + energy * 0.014 * Math.sin(t * 3.1));
-    pose.nod = sway * (energy * 6 + pose.open * 2);
+    pose.rot = sway * (0.012 * Math.sin(t * 0.7) + 0.006 * Math.sin(t * 1.9 + 1) + settings.nod * energy * 0.014 * Math.sin(t * 3.1));
+    pose.nod = sway * settings.nod * (energy * 6 + pose.open * 2);
     pose.breath = sway * 0.004 * (0.5 + 0.5 * Math.sin(t * 1.3));
     return pose;
   };

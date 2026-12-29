@@ -58,6 +58,7 @@ export function startFace(vendorId, sharedAudio = vendorAudio, { recorded = true
   if (!character) return face;
   performer.settings.mouth = character.mouthSize ?? 1;
   performer.settings.volume = character.volume ?? 1;
+  performer.settings.nod = character.nod ?? 1;
   if (!character.mesh) return face; // a flat picture: DeskFaceTile draws it
   const canvas = meshCanvas(character);
   face.canvas = canvas;

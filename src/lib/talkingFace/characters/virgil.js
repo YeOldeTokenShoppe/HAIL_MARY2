@@ -3,6 +3,7 @@
 
 export const virgil = {
   id: "virgil",
+  nod: 0, // Only his mouth moves when he talks. His head bobbed on every syllable (Michelle, Dec 28, 2026).
   skin: "#02100e",
   // What his face does while he says each line in press/virgil.js. The rest he says straight.
   acting: {
@@ -10,7 +11,6 @@ export const virgil = {
     virgil_rules_02: [["", "scowl"], ["Your job", "neutral"]],
     virgil_rules_08: [["", "scowl"], ["Judge the", "neutral"]],
     virgil_rules_09: [["", "smile"]],
-    virgil_next_05: [["", "frown"]],
     virgil_after_04: [["", "neutral"], ["When you're", "smile"]],
   },
   portrait: {

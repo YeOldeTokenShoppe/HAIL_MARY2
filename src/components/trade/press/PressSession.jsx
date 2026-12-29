@@ -709,7 +709,8 @@ export default function PressSession({
     if (signal?.aborted) return;
     if (voice === "EU") {
       // Same hooks the lobby passes, so the horn glow comes along with the jaw.
-      await playUnicornBeat({ line: text }, { setGlow: setUnicornGlow });
+      // The echo is for the lobby. In here he sits at the desk with everyone else.
+      await playUnicornBeat({ line: text }, { setGlow: setUnicornGlow, echo: 0 });
       return;
     }
     /* VIRGIL IS THE SECOND EXCEPTION, and a different KIND of one. Eugene's

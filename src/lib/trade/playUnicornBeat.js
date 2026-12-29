@@ -18,6 +18,7 @@
 //   setSpeaker('Unicorn')  spotlight/label
 //   setGlow(0..1)      horn emissive intensity — read this in your R3F frame loop
 //   playAnim(name)     crossfade the unicorn mixer to a body gesture
+//   echo               how much of the lobby's big room is around the voice; 0 for none
 //   audioCtx           optional shared AudioContext (reuse the page's single ctx)
 
 import { lobbyRoom } from '@/lib/talkingFace/echo';
@@ -69,7 +70,7 @@ export function stopUnicornBeat() {
 }
 
 export async function playUnicornBeat(beat, hooks = {}) {
-  const { setCaption, setSpeaker, setGlow, playAnim, audioCtx } = hooks;
+  const { setCaption, setSpeaker, setGlow, playAnim, audioCtx, echo = 0.45 } = hooks;
   const line = (beat && beat.line) || '';
 
   // Interrupt any in-flight beat, then claim the active slot. isCurrent() gates
@@ -140,21 +141,23 @@ export async function playUnicornBeat(beat, hooks = {}) {
     return;
   }
 
-  // Build the graph: source → [dry + reverb] → analyser → destination.
+  // Build the graph: source → [dry + echo] → analyser → destination.
   try { if (ctx.state === 'suspended') await ctx.resume(); } catch {}
 
   const src = ctx.createBufferSource();
   src.buffer = audioBuf;
 
   const dry = ctx.createGain(); dry.gain.value = 0.85;
-  const wet = ctx.createGain(); wet.gain.value = 0.45;
-  const convolver = ctx.createConvolver();
-  convolver.buffer = lobbyRoom(ctx);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 256;
 
   src.connect(dry).connect(analyser);
-  src.connect(convolver).connect(wet).connect(analyser);
+  if (echo > 0) {
+    const wet = ctx.createGain(); wet.gain.value = echo;
+    const convolver = ctx.createConvolver();
+    convolver.buffer = lobbyRoom(ctx);
+    src.connect(convolver).connect(wet).connect(analyser);
+  }
   analyser.connect(ctx.destination);
 
   // Drive the horn glow from the audio RMS each frame.
