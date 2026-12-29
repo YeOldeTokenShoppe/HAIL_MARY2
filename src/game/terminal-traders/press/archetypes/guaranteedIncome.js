@@ -58,7 +58,7 @@ export const CLIENT = {
 };
 
 export const OPENING = (v) => [
-  `Thank you for having me. I'm here for ${v.spoken}, ${v.sector}. Real buildings, real tenants, real doors. I've knocked on one.`,
+  `Thank you for having me. I'm here for ${v.spoken}, ${v.sector}. Real buildings, real tenants, real doors. I've been through one.`,
   "I'm paid if you fund it. Every fact I give you is true. What it proves is for you and your team to decide.",
   `${v.count} points, and time for three follow-ups. Take your best ones.`,
 ];

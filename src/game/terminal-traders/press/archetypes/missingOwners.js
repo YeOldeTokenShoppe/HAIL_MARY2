@@ -4,9 +4,6 @@
 import { SHAPES, BACKING, LANES } from "../questions.js";
 export { PRIORS, AUDITORS } from "../identities.js";
 
-/** Still being worded, so the recorder leaves it alone and it is never dealt. Delete this line to record it. */
-export const DRAFT = true;
-
 export const ARCHETYPE_ID = "missing-owners";
 export const ARCHETYPE_LABEL = "THE ONES WHO CLOSED AREN'T IN THE BROCHURE";
 export const ARCHETYPE_TELL = "Anyone can show you the people it worked for. Ask how many started, and what happened to the rest.";

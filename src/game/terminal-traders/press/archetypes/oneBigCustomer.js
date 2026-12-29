@@ -4,9 +4,6 @@
 import { SHAPES, BACKING, LANES } from "../questions.js";
 export { PRIORS, AUDITORS } from "../identities.js";
 
-/** Still being worded, so the recorder leaves it alone and it is never dealt. Delete this line to record it. */
-export const DRAFT = true;
-
 export const ARCHETYPE_ID = "one-big-customer";
 export const ARCHETYPE_LABEL = "ONE CUSTOMER WAS HOLDING THE LADDER";
 export const ARCHETYPE_TELL = "Big sales can stand on one leg. Ask how many customers there are, and what happens if the biggest one leaves.";
