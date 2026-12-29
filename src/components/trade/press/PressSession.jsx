@@ -7,6 +7,8 @@ import { BACKING, PITCHER, SEATS, SPENDABLE_SEATS, LANES } from "@/game/terminal
 import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pitcherAside, seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL, virgilRead, briefing,
          afterAnswer as virgilAfterAnswer } from "@/game/terminal-traders/press/virgil";
+import { loadFund, settleFund } from "@/game/terminal-traders/press/fund";
+import FundResult, { Count, FUND_CSS } from "./FundResult";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES, STAKE,
@@ -157,12 +159,13 @@ export default function PressSession({
     setCast(deal.pitcher ?? null);
   }, [deal]);
 
-  const [run, setRun] = useState(() => createRun(deal));
+  const [run, setRun] = useState(() => createRun(deal, { book: loadFund().fund }));
+  const [fundResult, setFundResult] = useState(null); // What the call did to it. See fund.js.
   // Only offered before the file is opened, so there is no run to lose yet.
   const pickTopic = useCallback((next) => {
     saveTopic(next);
     setTopic(next);
-    setRun(createRun(dealForSitting(seed, next)));
+    setRun(createRun(dealForSitting(seed, next), { book: loadFund().fund }));
   }, [seed]);
   const [slider, setSlider] = useState(0);
   const [flash, setFlash] = useState(null); // the spoken answer to a press
@@ -1203,7 +1206,16 @@ export default function PressSession({
     setRun((r) => doCallIt(r, deal));
   }, [deal, silence]);
 
-  const lockCall = useCallback(() => setRun((r) => doAllocate(r, deal, slider)), [deal, slider]);
+  // Once per deal: a second click before the screen changes must not count twice.
+  const settledRef = useRef(false);
+  const lockCall = useCallback(() => {
+    if (settledRef.current || run.phase !== PHASE.ALLOCATION) return;
+    settledRef.current = true;
+    const next = doAllocate(run, deal, slider);
+    const result = settleFund(next.call, deal.truth);
+    setFundResult(result);
+    setRun({ ...next, book: result.after });
+  }, [run, deal, slider]);
   const finish = useCallback(() => setRun((r) => toAutopsy(r)), []);
 
   const options = useMemo(() => seatOptions(run, deal), [run, deal]);
@@ -1281,7 +1293,7 @@ export default function PressSession({
   /* ------------------------------------------------------------------ */
   return (
     <div className="ps-root">
-      <style>{CSS}</style>
+      <style>{CSS}{FUND_CSS}</style>
 
       {/* ---------- top bar: always visible, never blocks the room ---------- */}
       <div className="ps-bar">
@@ -1331,7 +1343,7 @@ export default function PressSession({
             nothing to spend. */}
         {onFloor && <Meter run={run} presses={PRESSES} />}
         <div className="ps-book">
-          BOOK <b>{Math.round(run.book)}</b>
+          Your fund <b>{fundResult ? <Count from={fundResult.before} to={fundResult.after} /> : Math.round(run.book)}</b>
         </div>
       </div>
 
@@ -2064,6 +2076,7 @@ export default function PressSession({
               <div className="ps-lower-note">{settlementNote(run, deal)}</div>
             )}
           </div>
+          <FundResult result={fundResult} />
           <button className="ps-lower-go" onClick={finish}>WHAT WAS ACTUALLY SAID ▸</button>
         </div>
       )}
@@ -2094,7 +2107,7 @@ export default function PressSession({
           <div className="ps-au-body">
             <div className="ps-scores">
               <div><span className="ps-dim">READ</span><b>{read.hit}/{read.spent || 0}</b></div>
-              <div><span className="ps-dim">BOOK</span><b>{Math.round(run.book)}</b></div>
+              <div><span className="ps-dim">YOUR FUND</span><b>{Math.round(run.book)}</b></div>
             </div>
             <div className="ps-readnote">{read.note}</div>
 
@@ -2230,8 +2243,8 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    flat surface, where it sits beside the claim in a phone-width column rather
    than alone in a 44px bar; growing it there would cost the claim its room.
    Same markup, two contexts, and only this one has the space. */
-.ps-book { font-size:14px; }
-.ps-book b { color:#ffd23a; font-size:20px; margin-left:7px; }
+.ps-book { font-size:16px; }
+.ps-book b { color:#ffd23a; font:800 30px/1 'Orbitron','IoskeleyMono',monospace; margin-left:9px; vertical-align:-4px; font-variant-numeric:tabular-nums; }
 .ps-bar .pu-meter { gap:6px; }
 .ps-bar .pu-meter > span { width:12px; height:12px; }
 .ps-bar .pu-meter em { font-size:13px; margin-left:7px; }
@@ -2871,7 +2884,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   backdrop-filter:blur(3px); border-top:2px solid rgba(47,214,214,0.55);
   animation:pslower .32s ease both; }
 @keyframes pslower { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-.ps-lower-pnl { font-size:44px; font-weight:bold; letter-spacing:0.03em; flex:none;
+.ps-lower-pnl { font-size:60px; font-weight:bold; letter-spacing:0.03em; flex:none;
   min-width:118px; text-align:center; }
 .ps-lower-pnl.up { color:#4dffaa; text-shadow:0 0 22px rgba(77,255,170,0.5); }
 .ps-lower-pnl.down { color:#ff5f6f; text-shadow:0 0 22px rgba(255,95,111,0.5); }

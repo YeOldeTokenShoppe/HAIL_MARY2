@@ -5,6 +5,7 @@
 // Phones have TradeNavMenu instead. While a pitch is on, none of this shows: a stray click used to end the game.
 import React, { useEffect, useRef, useState } from "react";
 import { onPitcherChange, pitcherPortrait } from "@/game/terminal-traders/press/pitchers";
+import { loadFund, pitchesHeard } from "@/game/terminal-traders/press/fund";
 import { SHOWS } from "@/content/lt-tv";
 import useNewEpisodes from "./useNewEpisodes";
 
@@ -51,7 +52,13 @@ export default function DesktopTradeNav({
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("pointerdown", away); window.removeEventListener("keydown", esc); };
   }, [open]);
-  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
+  // Read again each time they come back to the lobby. A first-time visitor sees what the game is instead.
+  const [fund, setFund] = useState(null);
+  useEffect(() => {
+    if (hidden) { setOpen(false); return; }
+    const saved = loadFund();
+    setFund(pitchesHeard(saved) ? saved.fund : null);
+  }, [hidden]);
 
   return (
     <>
@@ -77,7 +84,7 @@ export default function DesktopTradeNav({
       {!onTv && (
         <div className={`dtn-floor${hidden ? " off" : ""}`} inert={hidden || undefined}>
           <Partition plate="Pitch Bot" photo={bot} title="Hear a pitch"
-                     line="One deal, three questions, your call." onClick={onPlay} />
+                     line={fund === null ? "One deal, three questions, your call." : <>Your fund: <strong>{fund}</strong></>} onClick={onPlay} />
           {featured.map(({ show, episode, index }) => (
             <Partition key={show.id} plate="LT TV" photo={PHOTOS[show.id]} title={show.title} fresh={isNew(episode)}
                        line={[episode.title, minutes(episode.runtime)].filter(Boolean).join(", ")}
@@ -139,6 +146,7 @@ const CSS = `
   font:700 12px/1.3 'Gill Sans','Gill Sans MT',Calibri,sans-serif; }
 .dtn-wall b { display:block; margin:8px 0 4px; font:700 18px/1.15 'Orbitron',sans-serif; text-wrap:balance; }
 .dtn-line { display:block; color:#dbe5ef; font:14px/1.35 'IoskeleyMono','Courier New',monospace; }
+.dtn-line strong { color:#ffd23a; font:800 20px/1 'Orbitron',sans-serif; }
 .dtn.off, .dtn-floor.off { opacity:0; pointer-events:none; }
 .dtn-floor.off * { pointer-events:none; }
 @media (max-width:1080px) { .dtn-photo { width:66px; height:66px; } .dtn-wall { gap:11px; padding:10px; } .dtn-wall b { font-size:15px; } .dtn-line { font-size:13px; } }

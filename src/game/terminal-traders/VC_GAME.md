@@ -139,7 +139,7 @@ is happening; the agent owns it when something is.
 | **THE PRESS** | Three interruptions. Ask anyone about anything — the lane decides how deep they get, not whether they answer. The analyst reports, then **you choose**: `SEE WHAT LANDED` (their screen) or `HEAR ITS RESPONSE` (the seller's spin). Neither is compulsory. |
 | **THE CALL** | One slider, `SHORT ← FLAT → LONG`. Plain-English readout including what you lose if wrong. |
 | **RESOLUTION** | Truth: what the claims turned out to be, then what became of the venture (§4, fates). On desktop the four stand up and play their real reactions; the summary is a lower third so it never covers them. When a good call had a bad outcome, one further line says so. |
-| **POST-DEAL ANALYSIS** | READ (did you press where the answer could have changed your mind) + BOOK (P&L), every chip flipped, **and the pattern named**. |
+| **POST-DEAL ANALYSIS** | READ (did you press where the answer could have changed your mind) + YOUR FUND (the running score), every chip flipped, **and the pattern named**. |
 
 | Press outcome | You hear | The board |
 |---|---|---|
@@ -635,6 +635,9 @@ is done — derived from the face plate at focus time by `getPitchBotFocusSettin
    only for the old coin-trophy plan and nothing renders it, so dropping it stops
    `instanceDeal.js:15` importing `getCardById`, which `questions.js:6` forbids.
 5. **Persist the collection and your own book** as a personal curve. Not a ranking.
+   The book half is `SHIPPED` (2026-12-28) as **Your fund**, in `press/fund.js`: starts at 100, carries over
+   between cases, saved in the browser. At zero it closes and a new one opens with 100; the best is kept.
+   A pass counts as a pass, not a miss. Shown in the game, at the ending and on the lobby's Pitch Bot panel.
 6. **Let Virgil be wrong.** The tips are an oracle today, which makes them a hint
    system with a face on it. A pattern-matcher who misreads at the archetype's own
    exception rate is a character — leak-safe while his confidence tracks the base

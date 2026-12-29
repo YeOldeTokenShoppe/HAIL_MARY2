@@ -12,6 +12,7 @@ export default function TerminalModuleHeader({
   code,
   accent = "#2fd6d6",
   active = false,
+  bigCode = false,
   onBack,
 }) {
   return (
@@ -26,7 +27,7 @@ export default function TerminalModuleHeader({
       </div>
 
       <div className="tmh-actions">
-        <div className={`tmh-status ${active ? "is-active" : ""}`}>
+        <div className={`tmh-status ${active ? "is-active" : ""} ${bigCode ? "is-big" : ""}`}>
           <i aria-hidden="true" />
           <span>{code}</span>
         </div>
@@ -84,6 +85,9 @@ export default function TerminalModuleHeader({
           display: flex; align-items: center; gap: 6px; padding: 0 10px;
           color: #74aaa4; font-size: 8px; letter-spacing: 0.15em;
         }
+        .tmh-status.is-big { color: #d8f5ef; font-size: 12px; letter-spacing: 0; }
+        .tmh-status.is-big i { display: none; }
+        .tmh-status.is-big b { margin-left: 5px; color: #ffd23a; font: 800 22px/1 'Orbitron', monospace; vertical-align: -3px; }
         .tmh-status i {
           width: 6px; height: 6px; border-radius: 50%;
           background: #24564f; box-shadow: 0 0 0 1px rgba(77,255,170,0.1);

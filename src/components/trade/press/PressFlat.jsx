@@ -8,6 +8,8 @@ import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pit
 import { castPitcher, pitcherVoice } from "@/game/terminal-traders/press/pitchers";
 import { VIRGIL, virgilRead, briefing,
          afterAnswer as virgilAfterAnswer } from "@/game/terminal-traders/press/virgil";
+import { loadFund, settleFund } from "@/game/terminal-traders/press/fund";
+import FundResult, { Count, FUND_CSS } from "./FundResult";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES,
@@ -115,12 +117,13 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     setCast(deal.pitcher ?? null);
   }, [deal]);
 
-  const [run, setRun] = useState(() => createRun(deal));
+  const [run, setRun] = useState(() => createRun(deal, { book: loadFund().fund }));
+  const [fundResult, setFundResult] = useState(null); // What the call did to it. See fund.js.
   // Only offered before the file is opened, so there is no run to lose yet.
   const pickTopic = useCallback((next) => {
     saveTopic(next);
     setTopic(next);
-    setRun(createRun(dealForSitting(seed, next)));
+    setRun(createRun(dealForSitting(seed, next), { book: loadFund().fund }));
   }, [seed]);
   const [slider, setSlider] = useState(0);
   const [flash, setFlash] = useState(null);
@@ -975,7 +978,16 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     setLookPending(false);
     setRun((r) => doCallIt(r, deal));
   }, [deal, stopVoice]);
-  const lockCall = useCallback(() => setRun((r) => doAllocate(r, deal, slider)), [deal, slider]);
+  // Once per deal: a second click before the screen changes must not count twice.
+  const settledRef = useRef(false);
+  const lockCall = useCallback(() => {
+    if (settledRef.current || run.phase !== PHASE.ALLOCATION) return;
+    settledRef.current = true;
+    const next = doAllocate(run, deal, slider);
+    const result = settleFund(next.call, deal.truth);
+    setFundResult(result);
+    setRun({ ...next, book: result.after });
+  }, [run, deal, slider]);
   const finish = useCallback(() => setRun((r) => toAutopsy(r)), []);
 
   // The start tap is the ONLY user gesture we're guaranteed, so it unlocks the
@@ -995,12 +1007,13 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   /* ------------------------------------------------------------------ */
   return (
     <div className={`pf-wrap${started ? " is-started" : ""}`}>
-      <style>{CSS}</style>
+      <style>{CSS}{FUND_CSS}</style>
 
       <TerminalModuleHeader
         channel="PITCH BOT"
         mode="DEAL SIM"
-        code={`BOOK ${Math.round(run.book)}`}
+        code={<>Your fund <b>{fundResult ? <Count from={fundResult.before} to={fundResult.after} /> : Math.round(run.book)}</b></>}
+        bigCode
         accent="#ffd23a"
         active
         onBack={onExit}
@@ -1563,6 +1576,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             {run.call.pnl > 0 ? "+" : ""}{Math.round(run.call.pnl)}
           </div>
           <div className="pf-label">{verdict ? verdict.label : ""}</div>
+          <FundResult result={fundResult} />
           {/* THE BET, BEFORE THE STORY. What the player committed to, in their
               own stated conviction, next to what it was worth — then the deal's
               own account of what happened, then the settlement note. */}
@@ -1592,7 +1606,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           <div className="pf-label">POST-DEAL ANALYSIS</div>
           <div className="pf-scores">
             <div><em>READ</em><b>{read.hit}/{read.spent || 0}</b></div>
-            <div><em>BOOK</em><b>{Math.round(run.book)}</b></div>
+            <div><em>YOUR FUND</em><b>{Math.round(run.book)}</b></div>
           </div>
           {/* THE PATTERN. See the note on the desktop panel: this led with a
               DIFFERENT token's name under a headline claiming the player had
@@ -2292,6 +2306,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    claiming a result the player declined to have. */
 .pf-pnl.flat { color:rgba(234,255,249,0.55); text-shadow:none; }
 
+.pf-scroll .fund { max-width:none; margin:12px 0 16px; padding:14px 10px; border:1px solid rgba(255,210,58,.35); }
 .pf-scores { display:flex; gap:24px; margin:4px 0 12px; }
 .pf-scores em { font-style:normal; font-size:11px; letter-spacing:.02em; display:block;
   color:rgba(234,255,249,0.5); }
