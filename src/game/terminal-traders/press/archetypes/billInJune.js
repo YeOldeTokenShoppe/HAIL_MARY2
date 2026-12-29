@@ -113,7 +113,7 @@ export const SLOTS = [
     loadBearing: false,
     lead: "And once they join, they're in love.",
     fact: "Nine in ten new customers say they plan to stay.",
-    spin: "Nine in ten. People usually ask me when I'm leaving.",
+    spin: "That's an enviable retention rate in any industry.",
     tip: "People say one thing and do another. We can count the second one.",
     desk: "I took everyone who joined last January and checked who was still there in July. It's on my screen.",
     backing: BACKING.HARD,

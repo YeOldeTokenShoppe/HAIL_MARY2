@@ -31,15 +31,16 @@ export const ARCHETYPE_IDS = Object.keys(ARCHETYPES);
 /** How many claims a pitch has. */
 export const CLAIMS_PLAYED = 6;
 
-/* THE MAIN STREET CASES: pitches that aren't crypto. While TOPICS_OPEN is false they open only from a
- * link: /trade?case=marlowe, plus &version=honest or &version=crooked to choose the ending. A line that
+/* THE MAIN STREET CASES: pitches that aren't crypto. Players reach them through the topic question
+ * below, or one can be opened from a link: /trade?case=marlowe, plus &version=honest or &version=crooked to choose the ending. A line that
  * isn't recorded is read on screen instead of being sent to the live voice, so playing one costs
  * nothing. See `recordedOnly`. A case that exports DRAFT = true is left out of the recorder's list (lib/tradeLines). */
 export const TEST_CASES = { marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE };
 
 /* THE TOPIC QUESTION on the opening screen. Players choose what the pitch is about, and never which deal
- * they get. It is hidden until this is true; /trade?topics=1 shows it for trying out. */
-export const TOPICS_OPEN = false;
+ * they get. On since Dec 28, 2026. Set this to false to hide it again: everyone then gets crypto, and
+ * /trade?topics=1 still shows it. */
+export const TOPICS_OPEN = true;
 export const TOPICS = [
   { id: "crypto", name: "Crypto", note: "Tokens, vaults and promises. Learn what to check." },
   { id: "main", name: "Main Street", note: "Property, restaurants and startups. No crypto at all." },
@@ -90,6 +91,11 @@ export function dealForSitting(seed, topic = null) {
   const version = linked ? { honest: "legit", crooked: "rug" }[inLink("version")] ?? null : null;
   return { ...instanceDeal(seed, id, version), caseId: id };
 }
+
+/* A pattern is named after one ending: "The inspector never saw the kitchen" is false of an honest restaurant.
+ * Most are named after the crooked one. The post-deal screen says which it was. */
+const patternFits = (id, branch) =>
+  id === SUPPLYCLIFF.ARCHETYPE_ID || branch === (id === ANONREAL.ARCHETYPE_ID ? "legit" : "rug");
 
 /** Backing is a property of the CLAIM, not of the branch — see slotBacking. */
 export const backingOf = (slot) => slot.backing ?? slot.rug?.backing ?? null;
@@ -309,6 +315,8 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
     // The player-facing name of the pattern. `archetype` is a code slug and was
     // being printed on the post-deal screen; this is what the UI shows.
     archetypeLabel: A.ARCHETYPE_LABEL || pickedId,
+    // Is the pattern's name true of this deal? See patternFits.
+    patternFits: patternFits(pickedId, branch),
     // What would have given it away — the one thing the post-deal screen can
     // teach that the player's own deal can't, because it generalises.
     archetypeTell: A.ARCHETYPE_TELL || "",

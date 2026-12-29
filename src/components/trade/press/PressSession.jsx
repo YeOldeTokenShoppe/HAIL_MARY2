@@ -2108,7 +2108,7 @@ export default function PressSession({
                 <div className="ps-pattern-label">THE PATTERN</div>
                 <div className="ps-pattern-name">{deal.archetypeLabel}</div>
                 <div className="ps-pattern-was">
-                  {deal.name} was one of these.
+                  {deal.name} {deal.patternFits ? "was one of these." : "looked like it might be one of these. It wasn't."}
                 </div>
 
                 {/* THE TELL, NOT A SECOND TOKEN. This block used to print the

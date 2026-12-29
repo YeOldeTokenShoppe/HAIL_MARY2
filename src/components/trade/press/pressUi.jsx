@@ -74,7 +74,7 @@ export function holdToRead(text, signal) {
   });
 }
 
-/** The topic question on the opening screen. Hidden for now: see TOPICS_OPEN in instanceDeal.js. */
+/** The topic question on the opening screen. See TOPICS_OPEN in instanceDeal.js. */
 export function TopicPick({ topic, onPick, compact = false }) {
   return (
     <fieldset className={`topic-pick${compact ? " compact" : ""}`}>

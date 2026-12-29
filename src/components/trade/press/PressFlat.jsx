@@ -1602,7 +1602,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           <div className="pf-pattern">
             <div className="pf-label">THE PATTERN</div>
             <div className="pf-pattern-kicker">
-              {deal.archetypeLabel} — {deal.name} was one of these.
+              {deal.archetypeLabel} — {deal.name} {deal.patternFits ? "was one of these." : "looked like it might be one of these. It wasn't."}
             </div>
             {deal.archetypeTell && <p className="pf-tell">{deal.archetypeTell}</p>}
             <p className="pf-copy sm dim">
