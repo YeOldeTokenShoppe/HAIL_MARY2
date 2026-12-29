@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { makeAuraSmokeMaterial } from "@/lib/auraSmokeMaterial";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Text, useGLTF, useAnimations } from "@react-three/drei";
 import { extendKTX2, releaseKTX2Workers } from "@/lib/ktx2";
@@ -57,7 +58,7 @@ import { ownFace, ownFaceCharacter } from "@/lib/talkingFace/vendorFace";
 // dev server revalidates on every request regardless of the query string, so the
 // fresh file always won locally, while the CDN kept serving whatever it had
 // cached under the unchanged `?v=ktx2` key. BUMP THIS on every rebuild.
-const STRIP_MODEL_V = "28";
+const STRIP_MODEL_V = "30";
 // The preacher's GLB (Vendor_Chaplain_Character.glb) — bump after every re-export of it.
 export const CHAPEL_ASSET_V = 4;
 // The vendor character GLBs (VENDOR_CATALOG model / poseModels / companionModel).
@@ -207,7 +208,15 @@ export const VENDOR_CATALOG = [
     // Crystal ball: faint emissive sheen + a small violet light. (Set
     // moodDim: true here to also dim the world lights while she's focused —
     // the theatrical night-séance look; currently off, daylight stays.)
-    glowMesh: "SM_Prop_Crystal_Ball_01", glowColor: "#8a63e8",
+    // glowShader: "aura" = Aura Smoke (lib/auraSmokeMaterial.js); remove it for
+    // the original violet swirl. ?ball=swirl / ?ball=aura compares them live.
+    glowMesh: "SM_Prop_Crystal_Ball_01", glowColor: "#8a63e8", glowShader: "aura",
+    // Visiting her means taking the empty seat: the camera frames `prop` (the
+    // ball) instead of her face. dist / lift are in ball radii (lift raises the
+    // look-at so she stays in frame above the ball); tilt looks down onto the
+    // table. `clicks` are strip props that start the visit, as clicking her does.
+    seat: { prop: "SM_Prop_Crystal_Ball_01", dist: 6.5, lift: 0.75, tilt: 0.12,
+      clicks: ["SM_Prop_Crystal_Ball_01", "SM_Prop_Table_02_Cloth_01"] },
     // Key into VENDOR_SITEPAL_CONFIG: on focus her SitePal avatar is cropped
     // onto Face1 (Face2, the painted face, hides) and she speaks a greeting.
     sitepal: "fortunes" },
@@ -1342,7 +1351,10 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
       // The glass primitive ("crystal" material) gets the animated swirl;
       // the stand and any other parts get the plain emissive clone.
       if (mats.some((m) => /crystal|glass/i.test(m?.name || ""))) {
-        const swirl = makeSwirlMaterial(o, vendor.glowColor || "#c79bff");
+        const pick = new URLSearchParams(window.location.search).get("ball") || vendor.glowShader;
+        const swirl = pick === "aura"
+          ? makeAuraSmokeMaterial(o)
+          : makeSwirlMaterial(o, vendor.glowColor || "#c79bff");
         g.swirl = swirl;
         g.mats.push(swirl);
         o.material = swirl;
@@ -1367,7 +1379,7 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
       g.mats.forEach((m) => { try { m.dispose(); } catch (e) {} });
       g.mats = []; g.targets = []; g.light = null; g.swirl = null;
     };
-  }, [scene, stripScene, vendor.glowMesh, vendor.glowColor]);
+  }, [scene, stripScene, vendor.glowMesh, vendor.glowColor, vendor.glowShader]);
 
   // SitePal projection state: proj face (receives the avatar crop) + regular
   // face (hidden while projecting). Texture/material are built lazily on
@@ -1448,7 +1460,7 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
     const g = glowRef.current;
     if (g.mats.length) {
       const tNow = state.clock.elapsedTime;
-      if (g.swirl) g.swirl.uniforms.uTime.value = tNow;
+      if (g.swirl) g.swirl.uniforms.uTime.value = tNow * (g.swirl.userData.speed ?? 1);
       const flicker = 0.75 + 0.17 * Math.sin(tNow * 1.7) + 0.08 * Math.sin(tNow * 2.93 + 1.3);
       g.mats.forEach((m) => {
         if (!m.isShaderMaterial) m.emissiveIntensity = (GLOW_EMISSIVE_BASE + GLOW_EMISSIVE_AMP) * flicker;
@@ -1820,6 +1832,28 @@ const VENDOR_NO_OFFSET = /* @__PURE__ */ Object.freeze([0, 0, 0]);
 
 // (The "…" talk bubbles over unmet voiced vendors were removed 2026-10-11.)
 
+// While the visitor is seated (vendor.seat), clicks do nothing: a small unseen
+// shell rides the camera and is the first thing every pointer ray meets, so
+// neither the character, the wagon nor the field beyond the windows can end the
+// visit. Drag-to-look still works (OrbitControls listens on the DOM). Leaving is
+// the nav bar's job: BOARDWALK, the chevrons, Escape.
+const stopEvent = (e) => e.stopPropagation();
+function SeatClickShield() {
+  const ref = useRef();
+  useEffect(() => { document.body.style.cursor = "auto"; }, []);
+  useFrame(({ camera }) => {
+    const m = ref.current;
+    // The strip rides inside a raised parent (the mesa), so world → parent.
+    if (m) m.parent.worldToLocal(m.position.copy(camera.position));
+  });
+  return (
+    <mesh ref={ref} frustumCulled={false} onClick={stopEvent} onPointerOver={stopEvent} onPointerMove={stopEvent}>
+      <sphereGeometry args={[0.02, 12, 8]} />
+      <meshBasicMaterial side={THREE.BackSide} colorWrite={false} depthWrite={false} depthTest={false} />
+    </mesh>
+  );
+}
+
 function VendorStall({ vendor: baseVendor, stripScene, stripRotY, framingUnit, propObj, onVendorClick, onFocusObject, onZoomOut, onFocusChange }) {
   // Fold this session's pose framing over the vendor so the close-up matches
   // whichever pose was actually drawn.
@@ -1919,7 +1953,18 @@ function VendorStall({ vendor: baseVendor, stripScene, stripRotY, framingUnit, p
     if (vendor.moodDim) window.dispatchEvent(new CustomEvent("vendor-mood", { detail: { active: true } }));
     if (!onFocusObject || !rootRef.current) return;
     const normal = approachDirWorld(vendor, new THREE.Vector3(), stripRotY);
-    if (headRef.current) {
+    const seatProp = vendor.seat ? findByBaseName(stripScene, vendor.seat.prop) : null;
+    if (seatProp) {
+      const box = new THREE.Box3().setFromObject(seatProp);
+      const look = box.getCenter(new THREE.Vector3());
+      const radius = (box.max.x - box.min.x) / 2;
+      look.y = box.max.y - radius + vendor.seat.lift * radius;
+      normal.y += vendor.seat.tilt;
+      normal.normalize();
+      const dist = vendor.seat.dist * radius;
+      // The seat is closer than the default OrbitControls floor allows.
+      onFocusObject(look, normal, dist, dist * 0.6);
+    } else if (headRef.current) {
       const headPos = new THREE.Vector3();
       headRef.current.getWorldPosition(headPos);
       // faceLift moves the look-at point (frame center) up/down the body.
@@ -4645,6 +4690,18 @@ export default function CommercialStrip({ worldW, worldD, cellSize = 1, envPrese
       boothClickRef.current(e);
       return;
     }
+    // Props that belong to a vendor's seat (the fortune teller's ball and
+    // tablecloth) start her visit.
+    const seatVendor = vendors.find((v) => v.seat?.clicks.some((name) => {
+      const root = findByBaseName(stripScene, name);
+      for (let o = e.object; o; o = o.parent) if (o === root) return true;
+      return false;
+    }));
+    if (seatVendor) {
+      releaseFocused();
+      window.dispatchEvent(new CustomEvent("hm-vendor-enter", { detail: { id: seatVendor.id } }));
+      return;
+    }
     // The photo boards get their own close-up instead of the deck stop.
     const closeup = propCloseupFor(e.object);
     if (closeup) { flyToPropCloseup(closeup); return; }
@@ -4750,6 +4807,8 @@ export default function CommercialStrip({ worldW, worldD, cellSize = 1, envPrese
           festoon strands and drives one uniform. Outside the group with the
           other material-only effects. */}
       <StringLights stripScene={stripScene} envPreset={envPreset} />
+      {/* Outside the scaled strip group: its radius is in world units. */}
+      {vendors.some((v) => v.seat && v.id === focus?.id) && <SeatClickShield />}
       <group ref={stripGroupRef} position={fit.position} rotation={[0, STRIP_ROT_Y, 0]} scale={fit.scale}>
         {/* Only the strip GLB is wrapped, deliberately. The vendor stalls and
             BulbRig's beam/pool cones are SIBLINGS of this group, so neither

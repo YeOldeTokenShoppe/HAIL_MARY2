@@ -21,7 +21,7 @@ try {
   // extensionsRequired), so the decoder is mandatory — without it the load
   // fails before any KTX2 texture is ever touched.
   const gltf = new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
-  gltf.load("/models/CommercialStrip3_opt2k_ktx2.glb", (g) => {
+  gltf.load("/models/Commercial_Strip8_opt_ktx2.glb", (g) => {
     let textured = 0, total = 0;
     g.scene.traverse((o) => {
       if (o.isMesh) { const mats = [].concat(o.material); mats.forEach((m) => { total++; if (m && m.map && m.map.image) textured++; }); }
