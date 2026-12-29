@@ -154,6 +154,28 @@ function rollOutcome(rand, outcomes) {
 /** Mixed into the seed so the premise rides its own stream. See vars.sector. */
 const SECTOR_SALT = 0x6a09e667;
 
+const MIX_SALT = 0x4d495845;
+
+/**
+ * Which side findings come back bad, for a case that mixes them: `always` these, and `howMany`
+ * (one of these numbers, drawn at random) `from` those. Only the deciding claim is tied to the truth, so
+ * a player has to judge which finding matters instead of counting the bad ones. Returns null for a case that
+ * doesn't mix: there, every finding matches the truth. On a stream of its own, so nothing else shifts.
+ */
+export function mixFindings(A, branch, playedIds, seed) {
+  const plan = A.MIXED?.[branch];
+  if (!plan) return null;
+  const rand = mulberry32((seed ^ MIX_SALT) >>> 0);
+  const { always = [], from, howMany } = plan;
+  const inPlay = (ids) => ids.filter((id) => playedIds.includes(id));
+  const bad = new Set(inPlay(always));
+  const pool = inPlay(from);
+  // A deal with nothing wrong in it would give itself away.
+  const wanted = Math.max(howMany[Math.floor(rand() * howMany.length)], bad.size ? 0 : 1);
+  for (let left = wanted; left > 0 && pool.length; left--) bad.add(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  return bad;
+}
+
 export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
   const rand = mulberry32(seed >>> 0);
   // Which READ you're facing is itself part of the shuffle. Pass an id to pin
@@ -275,8 +297,11 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
   // Keep authored order — the pitch has a rhythm and shuffling it reads wrong.
   const played = A.SLOTS.filter((s) => chosen.has(s.id));
 
+  const mixed = mixFindings(A, branch, [...chosen], seed);
+  const findingOf = (slot) => (!mixed || slot.loadBearing ? branch : mixed.has(slot.id) ? "rug" : "legit");
+
   const claims = played.map((slot) => {
-    const b = slot[branch];
+    const b = slot[findingOf(slot)];
     return {
       id: slot.id,
       speaker: "demon",
@@ -289,7 +314,8 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
       // Does pressing this claim tell you WHICH BRANCH you're in? Derived from
       // the authored data rather than hand-tagged, so it can never drift out of
       // sync with the prose. Never sent to the FLOOR — autopsy only.
-      discriminates: slotDiscriminates(slot),
+      // In a mixed case only the deciding claim does: the others can come back either way.
+      discriminates: mixed ? !!slot.loadBearing : slotDiscriminates(slot),
       // loadBearing only means anything when there IS something to find.
       loadBearing: !!slot.loadBearing,
       // THE FRAMING SENTENCE THE SELLER OPENS THE POINT WITH. Slot-level and
@@ -354,7 +380,9 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
       price: vars.price, change24h: vars.change24h, social: vars.social,
     },
     claims,
-    autopsy: A.AUTOPSY[branch],
+    autopsy: Object.fromEntries(A.SLOTS.map((slot) => [slot.id, A.AUTOPSY[findingOf(slot)][slot.id]])),
+    // One claim decides it, and the rest are there to be weighed. See mixFindings.
+    mixed: !!mixed,
     // WHAT BECAME OF IT — legit only, and narration only. See fates.js and §7
     // item 7: the archetype's legit line says the CLAIMS held, the fate says
     // what happened to the venture, and they are different axes. A rug branch

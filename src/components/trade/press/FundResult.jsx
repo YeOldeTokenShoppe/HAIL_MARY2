@@ -59,4 +59,5 @@ export const FUND_CSS = `
 .fund.down .fund-sum b { color:#ff7a88; text-shadow:0 0 26px rgba(255,95,111,.5); }
 .fund-record { text-wrap:balance; font-size:14px; line-height:1.4; color:#eafff9; }
 .fund-best { text-wrap:balance; font-size:13px; line-height:1.4; color:rgba(234,255,249,.7); }
+.au-decider { display:inline-block; margin-bottom:6px; padding:2px 8px; background:#ffd23a; color:#1a1300; font-size:13px; font-weight:bold; }
 `;

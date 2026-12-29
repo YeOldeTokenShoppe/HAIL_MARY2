@@ -36,72 +36,23 @@ export const OPENING = (v) => [
   `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
+/**
+ * WHAT COMES BACK BAD. `owners` always tells the truth about the deal. Everything else is a side finding: its bad
+ * version is the one written under `rug` and its good one is under `legit`, and either can turn up in either kind
+ * of deal, as long as it could really be so (Michelle, Dec 28, 2026: "so it's too easy now?"). See mixFindings.
+ *
+ *   bank      takes the owner's house either way. Harsh, and it says nothing about the business.
+ *   area      a good company can have a mean contract, and a bad one can have a generous one.
+ *   income, busiest, openings
+ *             can look healthy in a bad deal, because the closed shops aren't in them. In a good deal they never
+ *             look bad: 54 owners in 60 couldn't be making a living.
+ */
+export const MIXED = {
+  rug: { always: ["bank"], from: ["income", "busiest", "openings", "area"], howMany: [0, 1] },
+  legit: { always: ["bank"], from: ["area"], howMany: [0, 1, 1, 1, 1] },
+};
+
 export const SLOTS = [
-  {
-    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
-    id: "owners",
-    lane: LANES.SOCIAL,
-    subject: "THE HAPPY OWNERS",
-    shape: SHAPES.SURVIVORSHIP,
-    loadBearing: true,
-    lead: "Let me introduce some very happy people.",
-    fact: "The 20 shop owners in the brochure earn $90,000 a year on average.",
-    spin: "They're all smiling. One of them is holding a poodle.",
-    tip: "Twenty people in a brochure. Who chose them?",
-    desk: "I called every owner they've ever had, not only the ones in the brochure. It's on my screen.",
-    backing: BACKING.HARD,
-    rug: {
-      generic: {
-        line: "They chose their best 20. Sixty shops have opened, and 26 have closed. The closed ones aren't in the brochure. It's hard to smile in front of a closed shop.",
-        receipt: { title: "THE OWNERS", dents: true, rows: [["In the brochure", "THE BEST 20"], ["Shops opened", "60"], ["Shops closed", "26"]] },
-      },
-      sharp: {
-        line: "Of all 60 owners, 22 make a living from it. The rest are losing money, or have closed. One of them kept the poodle.",
-        receipt: { title: "ALL 60 OWNERS", dents: true, rows: [["Make a living", "22 OF 60"], ["Shops closed", "26"]] },
-      },
-    },
-    legit: {
-      generic: {
-        line: "They chose 20 at random. Sixty shops have opened, and three have closed. The closed ones have a page of their own at the back. Nobody's smiling on that page.",
-        receipt: { title: "THE OWNERS", rows: [["In the brochure", "20 AT RANDOM"], ["Shops opened", "60"], ["Shops closed", "3"]] },
-      },
-      sharp: {
-        line: "Of all 60 owners, 54 make a living from it. The rest are losing money, or have closed. One of them kept the poodle.",
-        receipt: { title: "ALL 60 OWNERS", rows: [["Make a living", "54 OF 60"], ["Shops closed", "3"]] },
-      },
-    },
-  },
-
-  {
-    id: "openings",
-    lane: LANES.CHART,
-    subject: "NEW SHOPS",
-    shape: SHAPES.SELECTIVE_WINDOW,
-    loadBearing: false,
-    lead: "And it's growing.",
-    fact: "It opened 18 new shops last year.",
-    spin: "Eighteen ribbon cuttings. Once, they handed me the scissors. I'm a hologram. The scissors hit the floor.",
-    tip: "Shops open, and shops close. We've only heard about one of those.",
-    desk: "I counted the doors that opened last year, and the doors that shut. It's on my screen.",
-    backing: BACKING.HARD,
-    generic: {
-      line: "Eighteen opened, and I have the photographs. I was asked to talk about openings. If you'd like to talk about closings, that's a different photographer.",
-      receipt: { title: "LAST YEAR", partial: true, rows: [["Shops opened", "18"], ["Shops closed", "NOT STATED"]] },
-    },
-    rug: {
-      sharp: {
-        line: "Eighteen opened, and 15 closed. So it's bigger by three. That's a lot of ribbon for three shops.",
-        receipt: { title: "LAST YEAR", dents: true, rows: [["Shops opened", "18"], ["Shops closed", "15"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "Eighteen opened, and one closed. So it's bigger by 17. That's a lot of ribbon, and they've kept all of it.",
-        receipt: { title: "LAST YEAR", rows: [["Shops opened", "18"], ["Shops closed", "1"]] },
-      },
-    },
-  },
-
   {
     id: "income",
     lane: LANES.CHAIN,
@@ -142,7 +93,7 @@ export const SLOTS = [
     fact: "The busiest shop washes 40 dogs a day.",
     spin: "Forty wet dogs. I'm not allowed in the room.",
     tip: "That's the busiest one. I'd like to hear about an ordinary one.",
-    desk: "I went through the appointment books for every shop, including the quiet ones. It's on my screen.",
+    desk: "I went through the appointment books for every shop that's still open, even the quiet ones. It's on my screen.",
     backing: BACKING.HARD,
     generic: {
       line: "That's the busiest shop, on a Saturday, after rain. I was asked for the best number I had, and that's the best number I had.",
@@ -151,13 +102,78 @@ export const SLOTS = [
     rug: {
       sharp: {
         line: "An ordinary shop washes six dogs a day, and needs 15 to pay the rent. The staff know all of the dogs by name. They have the time.",
-        receipt: { title: "AN ORDINARY SHOP", dents: true, rows: [["Dogs washed", "6 A DAY"], ["Needed for the rent", "15 A DAY"]] },
+        receipt: { title: "AN ORDINARY SHOP", dents: true, rows: [["Dogs washed", "6 A DAY"], ["Needed for the rent", "15 A DAY"], ["Shops counted", "ONLY OPEN ONES"]] },
       },
     },
     legit: {
       sharp: {
         line: "An ordinary shop washes 22 dogs a day, and needs 15 to pay the rent. The staff know all of the dogs by name. The owners, not so much.",
-        receipt: { title: "AN ORDINARY SHOP", rows: [["Dogs washed", "22 A DAY"], ["Needed for the rent", "15 A DAY"]] },
+        receipt: { title: "AN ORDINARY SHOP", rows: [["Dogs washed", "22 A DAY"], ["Needed for the rent", "15 A DAY"], ["Shops counted", "ONLY OPEN ONES"]] },
+      },
+    },
+  },
+
+  {
+    id: "openings",
+    lane: LANES.CHART,
+    subject: "NEW SHOPS",
+    shape: SHAPES.SELECTIVE_WINDOW,
+    loadBearing: false,
+    lead: "And it's growing.",
+    fact: "It opened 18 new shops last year.",
+    spin: "Eighteen ribbon cuttings. Once, they handed me the scissors. I'm a hologram. The scissors hit the floor.",
+    tip: "Shops open, and shops close. We've only heard about one of those.",
+    desk: "I counted the doors that opened last year, and the doors that shut. It's on my screen.",
+    backing: BACKING.HARD,
+    generic: {
+      line: "Eighteen opened, and I have the photographs. I was asked to talk about openings. If you'd like to talk about closings, that's a different photographer.",
+      receipt: { title: "LAST YEAR", partial: true, rows: [["Shops opened", "18"], ["Shops closed", "NOT STATED"]] },
+    },
+    rug: {
+      sharp: {
+        line: "Eighteen opened, and 15 closed. So it's bigger by three. That's a lot of ribbon for three shops.",
+        receipt: { title: "LAST YEAR", dents: true, rows: [["Shops opened", "18"], ["Shops closed", "15"]] },
+      },
+    },
+    legit: {
+      sharp: {
+        line: "Eighteen opened, and one closed. So it's bigger by 17. That's a lot of ribbon, and they've kept all of it.",
+        receipt: { title: "LAST YEAR", rows: [["Shops opened", "18"], ["Shops closed", "1"]] },
+      },
+    },
+  },
+
+  {
+    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
+    id: "owners",
+    lane: LANES.SOCIAL,
+    subject: "THE HAPPY OWNERS",
+    shape: SHAPES.SURVIVORSHIP,
+    loadBearing: true,
+    lead: "Let me introduce some very happy people.",
+    fact: "The 20 shop owners in the brochure earn $90,000 a year on average.",
+    spin: "They're all smiling. One of them is holding a poodle.",
+    tip: "Twenty people in a brochure. Who chose them?",
+    desk: "I called every owner they've ever had, not only the ones in the brochure. It's on my screen.",
+    backing: BACKING.HARD,
+    rug: {
+      generic: {
+        line: "They chose their best 20. Sixty shops have opened, and 26 have closed. The closed ones aren't in the brochure. It's hard to smile in front of a closed shop.",
+        receipt: { title: "THE OWNERS", dents: true, rows: [["In the brochure", "THE BEST 20"], ["Shops opened", "60"], ["Shops closed", "26"]] },
+      },
+      sharp: {
+        line: "Of all 60 owners, 22 make a living from it. The rest are losing money, or have closed. One of them kept the poodle.",
+        receipt: { title: "ALL 60 OWNERS", dents: true, rows: [["Make a living", "22 OF 60"], ["Shops closed", "26"]] },
+      },
+    },
+    legit: {
+      generic: {
+        line: "They chose 20 at random. Sixty shops have opened, and three have closed. The closed ones have a page of their own at the back. Nobody's smiling on that page.",
+        receipt: { title: "THE OWNERS", rows: [["In the brochure", "20 AT RANDOM"], ["Shops opened", "60"], ["Shops closed", "3"]] },
+      },
+      sharp: {
+        line: "Of all 60 owners, 54 make a living from it. The rest are losing money, or have closed. One of them kept the poodle.",
+        receipt: { title: "ALL 60 OWNERS", rows: [["Make a living", "54 OF 60"], ["Shops closed", "3"]] },
       },
     },
   },
@@ -260,16 +276,16 @@ export const AUTOPSY = {
     openings: "TRUE COUNT, HALF THE STORY — 18 shops opened. Fifteen closed in the same year.",
     income: "TRUE PROFIT, WRONG BUSINESS — it made its money by selling shops, not by washing dogs. That stops when people stop joining.",
     busiest: "TRUE SHOP, PICKED SHOP — one shop was that busy. An ordinary one couldn't pay its rent.",
-    area: "TRUE PROMISE, TINY SIZE — the area was protected. It was two streets wide.",
-    bank: "TRUE LOANS, SAFE FOR THE BANK — it wasn't betting on the shops. It had the owners' houses.",
+    area: "TRUE PROMISE, TINY SIZE — the area was two streets wide. That's a mean contract. It isn't proof of a bad business.",
+    bank: "TRUE LOANS, SAFE FOR THE BANK — it had the owners' houses, so it had no reason to care how the shops did.",
     dog: "TRUE, AND BESIDE THE POINT — he did have a bath. A dog can get clean at a good business or a bad one.",
   },
   legit: {
     owners: "SUPPORTED — the 20 were chosen at random, and most of the others were doing fine too.",
-    openings: "SUPPORTED — 18 shops opened, and only one closed.",
+    openings: "TRUE FOR LAST YEAR — 18 shops opened, and only one closed. It doesn't say how many had closed before that.",
     income: "SUPPORTED — nearly all of its money came from washing dogs.",
-    busiest: "SUPPORTED — even an ordinary shop washed more than enough dogs to pay the rent.",
-    area: "SUPPORTED — the area was big enough to mean something.",
+    busiest: "TRUE OF THE OPEN ONES — an ordinary shop that was still open could pay its rent. The closed ones weren't counted.",
+    area: "SUPPORTED — the area was big enough to mean something. It couldn't tell you whether the shops made money.",
     bank: "SUPPORTED — the bank checked the accounts and took the risk itself.",
     dog: "TRUE, AND BESIDE THE POINT — he did have a bath. A dog can get clean at a good business or a bad one.",
   },

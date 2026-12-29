@@ -36,38 +36,43 @@ export const OPENING = (v) => [
   `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
+/**
+ * WHAT COMES BACK BAD. See rule 6 in guaranteedIncome.js, and mixFindings.
+ *   profit, orders   look healthy for as long as the one big customer keeps buying. In a good deal they never look
+ *                    bad: at that price, it wouldn't be one.
+ */
+export const MIXED = {
+  rug: { from: ["newspaper", "profit", "orders", "factory", "staying"], howMany: [1, 2] },
+  legit: { from: ["newspaper", "factory", "staying"], howMany: [1, 2, 3] },
+};
+
 export const SLOTS = [
   {
-    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
-    id: "customers",
-    lane: LANES.CHART,
-    subject: "THE SALES",
-    shape: SHAPES.SELECTIVE_WINDOW,
-    loadBearing: true,
-    lead: "Let's start on the bottom rung.",
-    fact: "It sold $8 million worth of ladders last year.",
-    spin: "This is a company on its way up. They made me say that.",
-    tip: "Eight million dollars, from how many customers?",
-    desk: "I put last year's sales in order, with the biggest customer first. It's on my screen.",
+    id: "newspaper",
+    lane: LANES.SOCIAL,
+    subject: "THE NEWSPAPER",
+    shape: SHAPES.BORROWED_CREDIBILITY,
+    loadBearing: false,
+    lead: "The whole town is fond of them.",
+    fact: "The local newspaper called it \"the town's favorite business\".",
+    spin: "In a headline. With a photograph. Everyone had been ironed.",
+    tip: "The town's favorite, according to whom?",
+    desk: "I found the newspaper, and asked how it decided. It's on my screen.",
     backing: BACKING.HARD,
+    generic: {
+      line: "It's a real newspaper, and I have the page here. The bottom of it has been folded under. I'm sure that's just how it folds.",
+      receipt: { title: "THE HEADLINE", partial: true, rows: [["Printed", "YES"], ["Who decided", "NOT STATED"]] },
+    },
     rug: {
-      generic: {
-        line: "More than half of that went to one customer, a chain of hardware stores. There are eight others. All eight would fit on one ladder.",
-        receipt: { title: "WHO BUYS THEM", dents: true, rows: [["Customers", "9"], ["Biggest one buys", "MORE THAN HALF"]] },
-      },
       sharp: {
-        line: "One chain of stores buys 70% of the ladders, and its contract ends in March. Everybody here knows the name of that buyer's dog.",
-        receipt: { title: "THE BIGGEST CUSTOMER", dents: true, rows: [["Buys", "70% OF THE LADDERS"], ["Contract", "ENDS IN MARCH"]] },
+        line: "It was an advertisement. The company paid $1,200, and wrote the headline itself. It says so at the bottom, under the fold.",
+        receipt: { title: "THE HEADLINE", dents: true, rows: [["Who decided", "THE COMPANY"], ["It paid", "$1,200"]] },
       },
     },
     legit: {
-      generic: {
-        line: "No customer bought more than a tenth of that. There are 140 of them. They would not all fit on one ladder.",
-        receipt: { title: "WHO BUYS THEM", rows: [["Customers", "140"], ["Biggest one buys", "LESS THAN A TENTH"]] },
-      },
       sharp: {
-        line: "The biggest customer buys 8% of the ladders, and has done for 20 years. Everybody here knows the name of that buyer's dog.",
-        receipt: { title: "THE BIGGEST CUSTOMER", rows: [["Buys", "8% OF THE LADDERS"], ["Has been buying for", "20 YEARS"]] },
+        line: "It was a vote. Four thousand readers took part, and the company didn't pay for anything. It says so at the bottom, under the fold.",
+        receipt: { title: "THE HEADLINE", rows: [["Who decided", "4,000 READERS"], ["It paid", "NOTHING"]] },
       },
     },
   },
@@ -103,31 +108,36 @@ export const SLOTS = [
   },
 
   {
-    id: "factory",
-    lane: LANES.RECORD,
-    subject: "THE FACTORY",
-    shape: SHAPES.BORROWED_CREDIBILITY,
-    loadBearing: false,
-    lead: "You'd be getting a building, too.",
-    fact: "The company owns its factory, and it's fully paid for.",
-    spin: "I walked around it. It took most of the afternoon.",
-    tip: "A factory is a building, and what's inside it. We've heard about the building.",
-    desk: "I looked up who owns the building, and then I checked the age of every machine in it. It's on my screen.",
+    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
+    id: "customers",
+    lane: LANES.CHART,
+    subject: "THE SALES",
+    shape: SHAPES.SELECTIVE_WINDOW,
+    loadBearing: true,
+    lead: "Next rung up: the sales.",
+    fact: "It sold $8 million worth of ladders last year.",
+    spin: "This is a company on its way up. They made me say that.",
+    tip: "Eight million dollars, from how many customers?",
+    desk: "I put last year's sales in order, with the biggest customer first. It's on my screen.",
     backing: BACKING.HARD,
-    generic: {
-      line: "The building is paid for, every brick. Nobody mentioned the machines inside it. I noticed that, because I'm a machine.",
-      receipt: { title: "THE FACTORY", partial: true, rows: [["Building", "PAID FOR"], ["Machines inside", "NOT STATED"]] },
-    },
     rug: {
+      generic: {
+        line: "More than half of that went to one customer, a chain of hardware stores. There are eight others. All eight would fit on one ladder.",
+        receipt: { title: "WHO BUYS THEM", dents: true, rows: [["Customers", "9"], ["Biggest one buys", "MORE THAN HALF"]] },
+      },
       sharp: {
-        line: "The machines inside are from 1974, and new ones would cost $2 million. One of them only starts if you kick it. I looked away.",
-        receipt: { title: "INSIDE THE FACTORY", dents: true, rows: [["Machines", "FROM 1974"], ["Cost to replace", "$2 MILLION"]] },
+        line: "One chain of stores buys 70% of the ladders, and its contract ends in March. Everybody here knows the name of that buyer's dog.",
+        receipt: { title: "THE BIGGEST CUSTOMER", dents: true, rows: [["Buys", "70% OF THE LADDERS"], ["Contract", "ENDS IN MARCH"]] },
       },
     },
     legit: {
+      generic: {
+        line: "No customer bought more than a tenth of that. There are 140 of them. They would not all fit on one ladder.",
+        receipt: { title: "WHO BUYS THEM", rows: [["Customers", "140"], ["Biggest one buys", "LESS THAN A TENTH"]] },
+      },
       sharp: {
-        line: "The machines inside are three years old, and they're paid for as well. One of them says good morning. I said it back.",
-        receipt: { title: "INSIDE THE FACTORY", rows: [["Machines", "3 YEARS OLD"], ["Still owed on them", "NOTHING"]] },
+        line: "The biggest customer buys 8% of the ladders, and has done for 20 years. Everybody here knows the name of that buyer's dog.",
+        receipt: { title: "THE BIGGEST CUSTOMER", rows: [["Buys", "8% OF THE LADDERS"], ["Has been buying for", "20 YEARS"]] },
       },
     },
   },
@@ -163,6 +173,36 @@ export const SLOTS = [
   },
 
   {
+    id: "factory",
+    lane: LANES.RECORD,
+    subject: "THE FACTORY",
+    shape: SHAPES.BORROWED_CREDIBILITY,
+    loadBearing: false,
+    lead: "You'd be getting a building, too.",
+    fact: "The company owns its factory, and it's fully paid for.",
+    spin: "I walked around it. It took most of the afternoon.",
+    tip: "A factory is a building, and what's inside it. We've heard about the building.",
+    desk: "I looked up who owns the building, and then I checked the age of every machine in it. It's on my screen.",
+    backing: BACKING.HARD,
+    generic: {
+      line: "The building is paid for, every brick. Nobody mentioned the machines inside it. I noticed that, because I'm a machine.",
+      receipt: { title: "THE FACTORY", partial: true, rows: [["Building", "PAID FOR"], ["Machines inside", "NOT STATED"]] },
+    },
+    rug: {
+      sharp: {
+        line: "The machines inside are from 1974, and new ones would cost $2 million. One of them only starts if you kick it. I looked away.",
+        receipt: { title: "INSIDE THE FACTORY", dents: true, rows: [["Machines", "FROM 1974"], ["Cost to replace", "$2 MILLION"]] },
+      },
+    },
+    legit: {
+      sharp: {
+        line: "The machines inside are three years old, and they're paid for as well. One of them says good morning. I said it back.",
+        receipt: { title: "INSIDE THE FACTORY", rows: [["Machines", "3 YEARS OLD"], ["Still owed on them", "NOTHING"]] },
+      },
+    },
+  },
+
+  {
     id: "staying",
     lane: LANES.RECORD,
     subject: "STAYING TO HELP",
@@ -188,36 +228,6 @@ export const SLOTS = [
       sharp: {
         line: "It's in the contract, and she isn't fully paid until the year is up. She's bought a house in Portugal. She says it can wait.",
         receipt: { title: "THE PROMISE", rows: [["In the contract", "YES"], ["If she leaves", "SHE ISN'T FULLY PAID"]] },
-      },
-    },
-  },
-
-  {
-    id: "newspaper",
-    lane: LANES.SOCIAL,
-    subject: "THE NEWSPAPER",
-    shape: SHAPES.BORROWED_CREDIBILITY,
-    loadBearing: false,
-    lead: "The whole town is fond of them.",
-    fact: "The local newspaper called it \"the town's favorite business\".",
-    spin: "In a headline. With a photograph. Everyone had been ironed.",
-    tip: "The town's favorite, according to whom?",
-    desk: "I found the newspaper, and asked how it decided. It's on my screen.",
-    backing: BACKING.HARD,
-    generic: {
-      line: "It's a real newspaper, and I have the page here. The bottom of it has been folded under. I'm sure that's just how it folds.",
-      receipt: { title: "THE HEADLINE", partial: true, rows: [["Printed", "YES"], ["Who decided", "NOT STATED"]] },
-    },
-    rug: {
-      sharp: {
-        line: "It was an advertisement. The company paid $1,200, and wrote the headline itself. It says so at the bottom, under the fold.",
-        receipt: { title: "THE HEADLINE", dents: true, rows: [["Who decided", "THE COMPANY"], ["It paid", "$1,200"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "It was a vote. Four thousand readers took part, and the company didn't pay for anything. It says so at the bottom, under the fold.",
-        receipt: { title: "THE HEADLINE", rows: [["Who decided", "4,000 READERS"], ["It paid", "NOTHING"]] },
       },
     },
   },
@@ -258,7 +268,7 @@ export const AUTOPSY = {
   rug: {
     customers: "TRUE TOTAL, ONE BUYER — the sales were real. Seventy percent of them went to a single customer, whose contract was about to end.",
     profit: "TRUE PROFIT, UNPAID WORK — it looked bigger because the sisters worked for nothing. A new owner would have had to pay somebody.",
-    factory: "TRUE BUILDING, TIRED MACHINES — the factory was paid for. What was inside it needed $2 million spending on it.",
+    factory: "TRUE BUILDING, TIRED MACHINES — the factory was paid for. What was inside it needed $2 million spending on it. That's a cost to plan for, not a reason the sales would stop.",
     orders: "TRUE MONTH, WRONG COMPARISON — ladders always sell in spring. This spring was worse than the last one.",
     staying: "TRUE PROMISE, NOTHING BEHIND IT — she did say it. It wasn't in the contract.",
     newspaper: "TRUE HEADLINE, PAID FOR — it was printed. The company bought it, and wrote it.",

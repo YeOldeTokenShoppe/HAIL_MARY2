@@ -1586,7 +1586,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               are legit. */}
           <div className="pf-label">POST-DEAL ANALYSIS</div>
           <div className="pf-scores">
-            <div><em>READ</em><b>{read.hit}/{read.spent || 0}</b></div>
+            <div><em>{read.label}</em><b>{read.score}</b></div>
             <div><em>YOUR FUND</em><b>{Math.round(run.book)}</b></div>
           </div>
           {/* THE PATTERN. See the note on the desktop panel: this led with a
@@ -1626,10 +1626,13 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               already holds a run. Open by default when nothing was pressed,
               because a collapsed section is not an audit. */}
           {(() => {
-            const pressed = deal.claims.filter((c) => run.outcomes[c.id]);
-            const rest = deal.claims.filter((c) => !run.outcomes[c.id]);
+            // The one that decided it always shows, asked about or not.
+            const shown = (c) => run.outcomes[c.id] || (deal.mixed && c.loadBearing && Object.keys(run.outcomes).length > 0);
+            const pressed = deal.claims.filter(shown);
+            const rest = deal.claims.filter((c) => !shown(c));
             const row = (c) => (
               <div key={c.id} className={`pf-au ${run.outcomes[c.id] ? "pressed" : ""}`}>
+                {deal.mixed && c.loadBearing && <div className="au-decider">This decided it</div>}
                 <div className="pf-au-fact">{c.fact}</div>
                 <div className="pf-au-verdict">{deal.autopsy[c.id]}</div>
               </div>

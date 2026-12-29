@@ -39,6 +39,16 @@ export const OPENING = (v) => [
   `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
+/**
+ * WHAT COMES BACK BAD. See rule 6 in guaranteedIncome.js, and mixFindings.
+ *   customers, staying   can look healthy while the bill is on its way: a business people love can still run out of
+ *                        money. In a good deal they never look bad, or it wouldn't be one.
+ */
+export const MIXED = {
+  rug: { from: ["customers", "founder", "staying", "hotel", "investor"], howMany: [1, 2] },
+  legit: { from: ["founder", "hotel", "investor"], howMany: [1, 2, 3] },
+};
+
 export const SLOTS = [
   {
     id: "customers",
@@ -66,6 +76,36 @@ export const SLOTS = [
       sharp: {
         line: "Eight thousand of them pay the full price. The other 1,000 are on a one-dollar trial. They are paying customers. They're paying a dollar.",
         receipt: { title: "WHAT THEY PAY", rows: [["Full price, $29", "8,000"], ["Trial price, $1", "1,000"]] },
+      },
+    },
+  },
+
+  {
+    id: "founder",
+    lane: LANES.RECORD,
+    subject: "THE FOUNDER'S LAST COMPANY",
+    shape: SHAPES.BORROWED_CREDIBILITY,
+    loadBearing: false,
+    lead: "Let me tell you who's running it.",
+    fact: "The founder built a company before this one, and sold it.",
+    spin: "Built it. Sold it. There was a cake.",
+    tip: "Sold can be good news or bad news. It depends on the price.",
+    desk: "I found the sale in the public records, and what her investors got back. It's on my screen.",
+    backing: BACKING.HARD,
+    generic: {
+      line: "The sale is on the public record, and I've read it. The price isn't on the page. I asked her about it, and she told me about the cake.",
+      receipt: { title: "HER LAST COMPANY", partial: true, rows: [["Sold", "YES"], ["Price", "NOT STATED"]] },
+    },
+    rug: {
+      sharp: {
+        line: "Investors put in $9 million, and it sold for $2 million. So most of their money was gone. The cake was lemon.",
+        receipt: { title: "HER LAST COMPANY", dents: true, rows: [["Investors put in", "$9 MILLION"], ["It sold for", "$2 MILLION"]] },
+      },
+    },
+    legit: {
+      sharp: {
+        line: "Investors put in $2 million, and it sold for $9 million. So they were all quite pleased. The cake was lemon.",
+        receipt: { title: "HER LAST COMPANY", rows: [["Investors put in", "$2 MILLION"], ["It sold for", "$9 MILLION"]] },
       },
     },
   },
@@ -131,36 +171,6 @@ export const SLOTS = [
       sharp: {
         line: "Six months later, eight in ten were still customers. The others left. They were very polite about it, and one of them left a towel.",
         receipt: { title: "SIX MONTHS LATER", rows: [["Said they'd stay", "9 IN 10"], ["Still there", "8 IN 10"]] },
-      },
-    },
-  },
-
-  {
-    id: "founder",
-    lane: LANES.RECORD,
-    subject: "THE FOUNDER'S LAST COMPANY",
-    shape: SHAPES.BORROWED_CREDIBILITY,
-    loadBearing: false,
-    lead: "Let me tell you who's running it.",
-    fact: "The founder built a company before this one, and sold it.",
-    spin: "Built it. Sold it. There was a cake.",
-    tip: "Sold can be good news or bad news. It depends on the price.",
-    desk: "I found the sale in the public records, and what her investors got back. It's on my screen.",
-    backing: BACKING.HARD,
-    generic: {
-      line: "The sale is on the public record, and I've read it. The price isn't on the page. I asked her about it, and she told me about the cake.",
-      receipt: { title: "HER LAST COMPANY", partial: true, rows: [["Sold", "YES"], ["Price", "NOT STATED"]] },
-    },
-    rug: {
-      sharp: {
-        line: "Investors put in $9 million, and it sold for $2 million. So most of their money was gone. The cake was lemon.",
-        receipt: { title: "HER LAST COMPANY", dents: true, rows: [["Investors put in", "$9 MILLION"], ["It sold for", "$2 MILLION"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "Investors put in $2 million, and it sold for $9 million. So they were all quite pleased. The cake was lemon.",
-        receipt: { title: "HER LAST COMPANY", rows: [["Investors put in", "$2 MILLION"], ["It sold for", "$9 MILLION"]] },
       },
     },
   },
@@ -259,8 +269,8 @@ export const AUTOPSY = {
     customers: "TRUE COUNT, TINY PAYMENTS — all 9,000 were paying. Most of them were paying a dollar.",
     june: "TRUE DATE, HIDDEN SIZE — there was nothing to pay until June. Then there was $4 million to pay, and most of your $5 million would have gone on it.",
     staying: "TRUE SURVEY, WRONG DAY — people meant it when they joined. Six months later, most of them had gone.",
-    founder: "TRUE SALE, POOR PRICE — she did sell her last company, for far less than investors had put into it.",
-    hotel: "TRUE SIGNATURE, EMPTY PROMISE — the hotels had only agreed to have a meeting.",
+    founder: "TRUE SALE, POOR PRICE — she did sell her last company, for far less than investors had put into it. That was the last company, not this one.",
+    hotel: "TRUE SIGNATURE, EMPTY PROMISE — the hotels had only agreed to have a meeting. It didn't need the hotels to survive.",
     investor: "TRUE NAME, SMALL CHANGE — she did put money in. It was $5,000, and she hadn't seen the accounts.",
     magazine: "TRUE, AND BESIDE THE POINT — the magazine did choose it. It was for being interesting, which good and bad businesses can both be.",
   },

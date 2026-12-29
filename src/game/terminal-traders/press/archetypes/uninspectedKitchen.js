@@ -38,38 +38,43 @@ export const OPENING = (v) => [
   `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
+/**
+ * WHAT COMES BACK BAD. See rule 6 in guaranteedIncome.js, and mixFindings.
+ *   sales, costs   can look healthy while the kitchen fails its inspections. In a good deal they never look bad:
+ *                  a chain that loses money after the rent is a bad deal whatever the inspector says.
+ */
+export const MIXED = {
+  rug: { from: ["saturday", "sales", "costs", "founders", "reviews"], howMany: [1, 2] },
+  legit: { from: ["saturday", "founders", "reviews"], howMany: [1, 2, 3] },
+};
+
 export const SLOTS = [
   {
-    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
-    id: "inspection",
-    lane: LANES.RECORD,
-    subject: "THE HEALTH INSPECTION",
-    shape: SHAPES.BORROWED_CREDIBILITY,
-    loadBearing: true,
-    lead: "Let's begin with the letter on the door.",
-    fact: "All 14 restaurants have an A from the health inspector.",
-    spin: "Fourteen A's. All I was ever given is a serial number.",
-    tip: "An inspection only covers the rooms it visited. Where is the food cooked?",
-    desk: "I pulled the inspection files, and then I went looking for the kitchen. It's all on my screen.",
+    id: "saturday",
+    lane: LANES.CHART,
+    subject: "HOW BUSY IT IS",
+    shape: SHAPES.SELECTIVE_WINDOW,
+    loadBearing: false,
+    lead: "Try getting a table. I did.",
+    fact: "Last Saturday night, every table was taken.",
+    spin: "I had to stand. I always stand, but this time I noticed.",
+    tip: "Saturday is one night. There are six others, and the rent is due for all of them.",
+    desk: "I counted the full tables on every night of the week. The quiet ones are on my screen too.",
     backing: BACKING.HARD,
+    generic: {
+      line: "That was Saturday, and Saturday went very well. I was asked to talk about Saturday. I'm aware of the other days.",
+      receipt: { title: "TABLES TAKEN", partial: true, rows: [["Saturday", "ALL OF THEM"], ["Other nights", "NOT STATED"]] },
+    },
     rug: {
-      generic: {
-        line: "The inspector visited all 14 restaurants. The cooking is done somewhere else, in one central kitchen, and that isn't on the list. I noticed. I was hoping to be the only one.",
-        receipt: { title: "WHAT WAS INSPECTED", dents: true, rows: [["Restaurants", "14 OF 14"], ["Food is cooked in", "ONE CENTRAL KITCHEN"], ["That kitchen", "NOT ON THE LIST"]] },
-      },
       sharp: {
-        line: "The inspector has been to the central kitchen twice, and it failed both times. All the food leaves from there at five every morning, in a van. The van is very clean.",
-        receipt: { title: "THE CENTRAL KITCHEN", dents: true, rows: [["Food cooked there", "ALL OF IT"], ["Last two visits", "FAILED BOTH"]] },
+        line: "On a Tuesday, two tables in ten are taken. I was at one of them. I don't eat. I just didn't want them to feel bad.",
+        receipt: { title: "TABLES TAKEN", dents: true, rows: [["Saturday", "10 IN 10"], ["Tuesday", "2 IN 10"]] },
       },
     },
     legit: {
-      generic: {
-        line: "The inspector visited all 14 restaurants. The cooking is done somewhere else, in one central kitchen, and that's on the list too. I noticed. I was hoping somebody would ask.",
-        receipt: { title: "WHAT WAS INSPECTED", rows: [["Restaurants", "14 OF 14"], ["Food is cooked in", "ONE CENTRAL KITCHEN"], ["That kitchen", "ON THE LIST"]] },
-      },
       sharp: {
-        line: "The inspector has been to the central kitchen twice, and it passed both times. All the food leaves from there at five every morning, in a van. The van is very clean.",
-        receipt: { title: "THE CENTRAL KITCHEN", rows: [["Food cooked there", "ALL OF IT"], ["Last two visits", "PASSED BOTH"]] },
+        line: "On a Tuesday, eight tables in ten are taken. I was at one of them. I don't eat. I just wanted to feel included.",
+        receipt: { title: "TABLES TAKEN", rows: [["Saturday", "10 IN 10"], ["Tuesday", "8 IN 10"]] },
       },
     },
   },
@@ -100,6 +105,41 @@ export const SLOTS = [
       sharp: {
         line: "None of the restaurants opened this year. The same 14 were open last year, and they sold 22% more. It's like getting taller by growing. I've read about it.",
         receipt: { title: "SALES THIS YEAR", rows: [["Opened this year", "0 OF 14"], ["Whole chain", "UP 22%"], ["Same restaurants", "UP 22%"]] },
+      },
+    },
+  },
+
+  {
+    // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
+    id: "inspection",
+    lane: LANES.RECORD,
+    subject: "THE HEALTH INSPECTION",
+    shape: SHAPES.BORROWED_CREDIBILITY,
+    loadBearing: true,
+    lead: "Then there's the letter on the door.",
+    fact: "All 14 restaurants have an A from the health inspector.",
+    spin: "Fourteen A's. All I was ever given is a serial number.",
+    tip: "An inspection only covers the rooms it visited. Where is the food cooked?",
+    desk: "I pulled the inspection files, and then I went looking for the kitchen. It's all on my screen.",
+    backing: BACKING.HARD,
+    rug: {
+      generic: {
+        line: "The inspector visited all 14 restaurants. The cooking is done somewhere else, in one central kitchen, and that isn't on the list. I noticed. I was hoping to be the only one.",
+        receipt: { title: "WHAT WAS INSPECTED", dents: true, rows: [["Restaurants", "14 OF 14"], ["Food is cooked in", "ONE CENTRAL KITCHEN"], ["That kitchen", "NOT ON THE LIST"]] },
+      },
+      sharp: {
+        line: "The inspector has been to the central kitchen twice, and it failed both times. All the food leaves from there at five every morning, in a van. The van is very clean.",
+        receipt: { title: "THE CENTRAL KITCHEN", dents: true, rows: [["Food cooked there", "ALL OF IT"], ["Last two visits", "FAILED BOTH"]] },
+      },
+    },
+    legit: {
+      generic: {
+        line: "The inspector visited all 14 restaurants. The cooking is done somewhere else, in one central kitchen, and that's on the list too. I noticed. I was hoping somebody would ask.",
+        receipt: { title: "WHAT WAS INSPECTED", rows: [["Restaurants", "14 OF 14"], ["Food is cooked in", "ONE CENTRAL KITCHEN"], ["That kitchen", "ON THE LIST"]] },
+      },
+      sharp: {
+        line: "The inspector has been to the central kitchen twice, and it passed both times. All the food leaves from there at five every morning, in a van. The van is very clean.",
+        receipt: { title: "THE CENTRAL KITCHEN", rows: [["Food cooked there", "ALL OF IT"], ["Last two visits", "PASSED BOTH"]] },
       },
     },
   },
@@ -160,36 +200,6 @@ export const SLOTS = [
       sharp: {
         line: "They put in $400,000, and they've never taken any of it out. One of them would like a boat. He's already named it \"Soup of the Day\".",
         receipt: { title: "THE FOUNDERS' MONEY", rows: [["Put in", "$400,000"], ["Taken out", "NOTHING"]] },
-      },
-    },
-  },
-
-  {
-    id: "saturday",
-    lane: LANES.CHART,
-    subject: "HOW BUSY IT IS",
-    shape: SHAPES.SELECTIVE_WINDOW,
-    loadBearing: false,
-    lead: "Try getting a table. I did.",
-    fact: "Last Saturday night, every table was taken.",
-    spin: "I had to stand. I always stand, but this time I noticed.",
-    tip: "Saturday is one night. There are six others, and the rent is due for all of them.",
-    desk: "I counted the full tables on every night of the week. The quiet ones are on my screen too.",
-    backing: BACKING.HARD,
-    generic: {
-      line: "That was Saturday, and Saturday went very well. I was asked to talk about Saturday. I'm aware of the other days.",
-      receipt: { title: "TABLES TAKEN", partial: true, rows: [["Saturday", "ALL OF THEM"], ["Other nights", "NOT STATED"]] },
-    },
-    rug: {
-      sharp: {
-        line: "On a Tuesday, two tables in ten are taken. I was at one of them. I don't eat. I just didn't want them to feel bad.",
-        receipt: { title: "TABLES TAKEN", dents: true, rows: [["Saturday", "10 IN 10"], ["Tuesday", "2 IN 10"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "On a Tuesday, eight tables in ten are taken. I was at one of them. I don't eat. I just wanted to feel included.",
-        receipt: { title: "TABLES TAKEN", rows: [["Saturday", "10 IN 10"], ["Tuesday", "8 IN 10"]] },
       },
     },
   },
@@ -258,8 +268,8 @@ export const AUTOPSY = {
     inspection: "TRUE GRADE, WRONG ROOM — every restaurant earned its A. The kitchen that cooks all the food had failed twice.",
     sales: "TRUE TOTAL, HIDDEN DROP — the chain sold more because it had more restaurants. The older ones were selling less.",
     costs: "TRUE, WITH A BILL MISSING — food and staff were covered. After the rent, nine of the 14 lost money.",
-    founders: "TRUE GOING IN, SILENT COMING OUT — they put in $400,000, then took out more than twice that.",
-    saturday: "TRUE NIGHT, PICKED NIGHT — Saturday was full. On a Tuesday, most of the tables were empty.",
+    founders: "TRUE GOING IN, SILENT COMING OUT — they put in $400,000, then took out more than twice that. Owners may do that. It just means they've less to lose than you.",
+    saturday: "TRUE NIGHT, PICKED NIGHT — Saturday was full. On a Tuesday, most of the tables were empty. Plenty of good restaurants have a quiet Tuesday.",
     reviews: "TRUE SCORE, HIDDEN REASON — the stars were real. A good many of them were paid for in dessert.",
     actor: "TRUE, AND BESIDE THE POINT — he does eat there. That can happen at a good business or a bad one.",
   },

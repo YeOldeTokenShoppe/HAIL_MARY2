@@ -18,6 +18,11 @@
 //      itself are about batteries, chargers and standing around. It appears as a HOLOGRAM, so it never holds,
 //      carries, touches or shakes hands with anything (Michelle, Dec 28, 2026, about a pair of scissors).
 //
+//   6. ONE FINDING DECIDES IT, AND THE REST ARE MIXED. If every finding is bad in a bad deal and good in a good one,
+//      the first answer gives the game away. A case exports MIXED to say which side findings may come back bad in
+//      which kind of deal, and every mix must be possible in real life. The deciding claim isn't the first one.
+//      An honest deal only gets flaws it could survive, or losing on it would feel unfair.
+//
 // `dents: true` on a receipt means the record is complete but the pitch comes off worse for it, so the bot
 // doesn't say "that one held". Nothing on screen shows it.
 //
@@ -63,7 +68,77 @@ export const OPENING = (v) => [
   `${v.count} points, and you can ask about every one. I have nowhere else to be.`,
 ];
 
+/**
+ * WHAT COMES BACK BAD. See rule 6 in guaranteedIncome.js, and mixFindings.
+ *   exit      a fund living on new money can pay people out promptly, right up to the day it can't. An honest one
+ *             never leaves them waiting here: that would be reason enough to stay away.
+ */
+export const MIXED = {
+  rug: { from: ["occupancy", "appraisal", "guarantee", "exit", "referrals"], howMany: [1, 2] },
+  legit: { from: ["occupancy", "appraisal", "guarantee", "referrals"], howMany: [1, 2, 3] },
+};
+
 export const SLOTS = [
+  {
+    id: "occupancy",
+    lane: LANES.CHART,
+    subject: "HOW FULL IT IS",
+    shape: SHAPES.SELECTIVE_WINDOW,
+    loadBearing: false,
+    lead: "Buildings are only as good as the people in them.",
+    fact: "94% of available apartments are rented.",
+    spin: "I'd rent one myself, if I ever slept.",
+    tip: "A percentage is a share of something. Ask what was counted, and what was left out.",
+    desk: "I pulled the rent list for all 240 apartments and checked who is being counted. Take a look.",
+    backing: BACKING.SOFT,
+    generic: {
+      line: "That's this month's figure, from the fund's own rent list. \"Available\" is their word. I just say it with confidence.",
+      receipt: { title: "APARTMENTS RENTED", partial: true, rows: [["Period", "THIS MONTH"], ["Source", "THE FUND'S LIST"], ["\"Available\" means", "NOT STATED"]] },
+    },
+    rug: {
+      sharp: {
+        line: "\"Available\" leaves out 61 apartments closed for repairs. Count every door and it's 70%. They've been closed for two years. That's a long time to fix a sink.",
+        receipt: { title: "APARTMENTS RENTED", partial: true, rows: [["Of those counted", "94%"], ["Of all 240", "70%"], ["Left out", "61, IN REPAIR"]] },
+      },
+    },
+    legit: {
+      sharp: {
+        line: "\"Available\" means all 240 apartments. The worst month in four years was 88%. That includes the one with the smell. We don't talk about the smell.",
+        receipt: { title: "APARTMENTS RENTED", rows: [["Of those counted", "94%"], ["Of all 240", "94%"], ["Worst month", "88%"]] },
+      },
+    },
+  },
+
+  {
+    id: "appraisal",
+    lane: LANES.RECORD,
+    subject: "WHAT IT'S WORTH",
+    shape: SHAPES.BORROWED_CREDIBILITY,
+    loadBearing: false,
+    lead: "And beneath it all, bricks.",
+    fact: "A licensed appraiser valued the buildings at $19 million.",
+    spin: "You can visit them. You can lean on one.",
+    tip: "The license is real. What matters is what the appraiser was asked to assume.",
+    desk: "I read all eighty pages, including the assumptions. The part that matters is on my screen.",
+    backing: BACKING.SOFT,
+    generic: {
+      line: "The appraiser is licensed and the report is real. It runs to eighty pages. The assumptions are on page 71, where assumptions like to live.",
+      receipt: { title: "THE APPRAISAL", partial: true, rows: [["Appraiser", "LICENSED"], ["Report", "80 PAGES"], ["Assumptions", "PAGE 71"]] },
+    },
+    rug: {
+      sharp: {
+        line: "Page 71 values them as if every building had been renovated. Two of the eleven have been. One of the others is still waiting for a roof.",
+        receipt: { title: "PAGE 71", partial: true, rows: [["Valued", "AS IF RENOVATED"], ["Renovated so far", "2 OF 11"], ["Second opinion", "NONE"]] },
+      },
+    },
+    legit: {
+      sharp: {
+        line: "Page 71 values them exactly as they stand, leaks included. The bank sent its own appraiser and came within 3%. They've been arguing about that 3% ever since.",
+        receipt: { title: "PAGE 71", rows: [["Valued", "AS THEY STAND"], ["Second opinion", "WITHIN 3%"], ["Asked for by", "THE BANK"]] },
+      },
+    },
+  },
+
   {
     // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
     id: "source",
@@ -71,7 +146,7 @@ export const SLOTS = [
     subject: "WHERE THE PAYMENTS COME FROM",
     shape: SHAPES.UNSOURCED,
     loadBearing: true,
-    lead: "Let's begin with the part everyone likes: the payments.",
+    lead: "Then there's the part everyone likes: the payments.",
     fact: "Every monthly payment has gone out on time for 48 months.",
     spin: "Forty-eight in a row. I've been told to pause here for applause.",
     tip: "On time is not the same as earned. We still don't know what the payments are made of.",
@@ -130,36 +205,6 @@ export const SLOTS = [
   },
 
   {
-    id: "occupancy",
-    lane: LANES.CHART,
-    subject: "HOW FULL IT IS",
-    shape: SHAPES.SELECTIVE_WINDOW,
-    loadBearing: false,
-    lead: "Buildings are only as good as the people in them.",
-    fact: "94% of available apartments are rented.",
-    spin: "I'd rent one myself, if I ever slept.",
-    tip: "A percentage is a share of something. Ask what was counted, and what was left out.",
-    desk: "I pulled the rent list for all 240 apartments and checked who is being counted. Take a look.",
-    backing: BACKING.SOFT,
-    generic: {
-      line: "That's this month's figure, from the fund's own rent list. \"Available\" is their word. I just say it with confidence.",
-      receipt: { title: "APARTMENTS RENTED", partial: true, rows: [["Period", "THIS MONTH"], ["Source", "THE FUND'S LIST"], ["\"Available\" means", "NOT STATED"]] },
-    },
-    rug: {
-      sharp: {
-        line: "\"Available\" leaves out 61 apartments closed for repairs. Count every door and it's 70%. They've been closed for two years. That's a long time to fix a sink.",
-        receipt: { title: "APARTMENTS RENTED", partial: true, rows: [["Of those counted", "94%"], ["Of all 240", "70%"], ["Left out", "61, IN REPAIR"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "\"Available\" means all 240 apartments. The worst month in four years was 88%. That includes the one with the smell. We don't talk about the smell.",
-        receipt: { title: "APARTMENTS RENTED", rows: [["Of those counted", "94%"], ["Of all 240", "94%"], ["Worst month", "88%"]] },
-      },
-    },
-  },
-
-  {
     id: "exit",
     lane: LANES.CHAIN,
     subject: "GETTING YOUR MONEY BACK",
@@ -185,36 +230,6 @@ export const SLOTS = [
       sharp: {
         line: "Last year 22 people asked, and all of them were paid. The slowest took 58 days. He got every penny, and he still tells people about the 58 days.",
         receipt: { title: "MONEY BACK LAST YEAR", rows: [["People who asked", "22"], ["Paid so far", "22 OF 22"], ["Longest wait", "58 DAYS, PAID"]] },
-      },
-    },
-  },
-
-  {
-    id: "appraisal",
-    lane: LANES.RECORD,
-    subject: "WHAT IT'S WORTH",
-    shape: SHAPES.BORROWED_CREDIBILITY,
-    loadBearing: false,
-    lead: "And beneath it all, bricks.",
-    fact: "A licensed appraiser valued the buildings at $19 million.",
-    spin: "You can visit them. You can lean on one.",
-    tip: "The license is real. What matters is what the appraiser was asked to assume.",
-    desk: "I read all eighty pages, including the assumptions. The part that matters is on my screen.",
-    backing: BACKING.SOFT,
-    generic: {
-      line: "The appraiser is licensed and the report is real. It runs to eighty pages. The assumptions are on page 71, where assumptions like to live.",
-      receipt: { title: "THE APPRAISAL", partial: true, rows: [["Appraiser", "LICENSED"], ["Report", "80 PAGES"], ["Assumptions", "PAGE 71"]] },
-    },
-    rug: {
-      sharp: {
-        line: "Page 71 values them as if every building had been renovated. Two of the eleven have been. One of the others is still waiting for a roof.",
-        receipt: { title: "PAGE 71", partial: true, rows: [["Valued", "AS IF RENOVATED"], ["Renovated so far", "2 OF 11"], ["Second opinion", "NONE"]] },
-      },
-    },
-    legit: {
-      sharp: {
-        line: "Page 71 values them exactly as they stand, leaks included. The bank sent its own appraiser and came within 3%. They've been arguing about that 3% ever since.",
-        receipt: { title: "PAGE 71", rows: [["Valued", "AS THEY STAND"], ["Second opinion", "WITHIN 3%"], ["Asked for by", "THE BANK"]] },
       },
     },
   },
@@ -281,18 +296,18 @@ function AWARD() {
 export const AUTOPSY = {
   rug: {
     source: "TRUE RECORD, WRONG CONCLUSION — every payment was on time, but rent covered less than half of them. New investors covered the rest.",
-    guarantee: "TRUE PROMISE, NOTHING BEHIND IT — the guarantee was in writing. The company that signed it could have paid for eleven days.",
-    occupancy: "TRUE NUMBER, PICKED COUNT — 94% was right for the apartments they chose to count. A quarter of them were left out.",
+    guarantee: "TRUE PROMISE, NOTHING BEHIND IT — the guarantee was in writing. The company that signed it could have paid for eleven days. That only matters when the rent falls short.",
+    occupancy: "TRUE NUMBER, PICKED COUNT — 94% was right for the apartments they chose to count. A quarter of them were left out. What matters is whether the rent still covered the payments.",
     exit: "TRUE RIGHT, POOR RESULT — anyone could ask. Five of the 22 who did had been paid.",
     appraisal: "TRUE REPORT, IMAGINARY BUILDINGS — $19 million was the value after work that mostly hadn't been done.",
-    referrals: "TRUE REFERRALS, HIDDEN REASON — friends did recommend it. They were paid to, and hadn't said so.",
+    referrals: "TRUE REFERRALS, HIDDEN REASON — friends did recommend it. They were paid to, and hadn't said so. That's shabby. It isn't proof of anything worse.",
     award: "TRUE, AND BESIDE THE POINT — the award was real. It was for growing quickly, which honest and crooked funds can both do.",
   },
   legit: {
     source: "SUPPORTED — rent covered every payment, and new money was kept in its own account.",
     guarantee: "SUPPORTED, FOR A YEAR — a guarantee has a size. This one was twelve months, held where the fund couldn't touch it.",
     occupancy: "SUPPORTED — every apartment was counted, and the bad months were on the chart too.",
-    exit: "SUPPORTED — everyone who asked for their money back got it.",
+    exit: "TRUE RIGHT, PROMPTLY PAID — everyone who asked got their money back. It doesn't say whose money they were paid with.",
     appraisal: "SUPPORTED — two appraisers looked at the buildings as they stood, and nearly agreed.",
     referrals: "SUPPORTED — nobody was paid to recommend it, and they were honest about the newsletter.",
     award: "TRUE, AND BESIDE THE POINT — the award was real. It was for growing quickly, which honest and crooked funds can both do.",

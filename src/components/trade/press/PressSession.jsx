@@ -2069,7 +2069,7 @@ export default function PressSession({
           <div className="ps-panel-h">POST-DEAL ANALYSIS</div>
           <div className="ps-au-body">
             <div className="ps-scores">
-              <div><span className="ps-dim">READ</span><b>{read.hit}/{read.spent || 0}</b></div>
+              <div><span className="ps-dim">{read.label}</span><b>{read.score}</b></div>
               <div><span className="ps-dim">YOUR FUND</span><b>{Math.round(run.book)}</b></div>
             </div>
             <div className="ps-readnote">{read.note}</div>
@@ -2130,6 +2130,7 @@ export default function PressSession({
             </div>
             {deal.claims.map((c) => (
               <div key={c.id} className={`ps-au ${run.outcomes[c.id] ? "pressed" : ""}`}>
+                {deal.mixed && c.loadBearing && <div className="au-decider">This decided it</div>}
                 <div className="ps-au-fact">{c.fact}</div>
                 <div className="ps-au-verdict">{deal.autopsy[c.id]}</div>
                 {run.outcomes[c.id] && <div className="ps-au-you">You asked about this.</div>}

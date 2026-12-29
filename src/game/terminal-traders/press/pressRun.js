@@ -509,16 +509,24 @@ export function coverageScore(run, deal) {
      at p = 0.5 is exactly 0 whatever the truth is. So FLAT is not a small bet, it
      is the absence of one, and the copy has to say so. */
   const passed = run?.call?.direction === "FLAT";
+  const decider = deal.mixed ? deal.claims.find((c) => c.loadBearing) : null;
   const note = spent === 0
     ? (passed
       ? "You asked nothing and backed nothing. The deal went past you untouched."
       : "You took all of it on faith.")
+    : decider
+      ? (covered.length
+        ? "You asked about the one that decided it."
+        : "You didn't ask about the one that decided it.")
     : covered.length === 0
       ? `You asked ${spent}, and none of them could have changed your mind.`
       : `${covered.length} of your ${spent} landed where the answer actually differed.`;
 
   return {
     hit: covered.length,
+    // What the debrief prints above the note.
+    label: decider ? "ASKED" : "READ",
+    score: decider ? `${spent}/${deal.claims.length}` : `${covered.length}/${spent}`,
     spent,
     wasted,
     available: discriminating.length,
