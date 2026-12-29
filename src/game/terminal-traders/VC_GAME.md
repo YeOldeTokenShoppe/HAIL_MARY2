@@ -156,6 +156,10 @@ stops, then you are taken there, a camera move on desktop and a pane swap on
 mobile. Moving on before they finish skips it, the same forfeiting choice as not
 pressing `[A§18]`, and so is never hearing the reply.
 
+**Every row of a finding is drawn as a picture** (2026-12-28), worked out from its value in
+`press/evidencePictures.js`: icons for "22 OF 60", bars for money, a calendar for "JUNE". It draws nothing the
+row doesn't say, and never colors a value good or bad.
+
 **Nothing may name the outcome before the reveal.** Verdict copy, border colour
 and tab badge are all derivable the instant you press, so each leaks by default
 and each is explicitly gated.

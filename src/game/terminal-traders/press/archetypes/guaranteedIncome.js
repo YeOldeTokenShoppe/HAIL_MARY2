@@ -111,6 +111,7 @@ export const SLOTS = [
 
   {
     id: "appraisal",
+    icon: "shop",
     lane: LANES.RECORD,
     subject: "WHAT IT'S WORTH",
     shape: SHAPES.BORROWED_CREDIBILITY,
@@ -206,6 +207,7 @@ export const SLOTS = [
 
   {
     id: "exit",
+    icon: "person",
     lane: LANES.CHAIN,
     subject: "GETTING YOUR MONEY BACK",
     shape: SHAPES.SURVIVORSHIP,
@@ -236,6 +238,7 @@ export const SLOTS = [
 
   {
     id: "referrals",
+    icon: "person",
     lane: LANES.SOCIAL,
     subject: "WHO RECOMMENDS IT",
     shape: SHAPES.POSITIONED,

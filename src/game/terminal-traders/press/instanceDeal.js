@@ -154,6 +154,9 @@ function rollOutcome(rand, outcomes) {
 /** Mixed into the seed so the premise rides its own stream. See vars.sector. */
 const SECTOR_SALT = 0x6a09e667;
 
+/** What a claim counts in (shops, people, tables), for the pictures on the evidence screens. */
+const withIcon = (block, icon) => (icon && block?.receipt ? { ...block, receipt: { ...block.receipt, icon } } : block);
+
 const MIX_SALT = 0x4d495845;
 
 /**
@@ -333,7 +336,7 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
       // construction rather than caught by assertion. The per-branch fallback
       // exists for exactly one case: the loadBearing claim, which invariant 1
       // requires stay reachable on a free press and therefore MUST discriminate.
-      press: { generic: slot.generic ?? b.generic, sharp: b.sharp },
+      press: { generic: withIcon(slot.generic ?? b.generic, slot.icon), sharp: withIcon(b.sharp, slot.icon) },
       // Optional, and the same in both branches: this claim's own lines for Virgil and the matching analyst.
       tip: slot.tip ?? null,
       desk: slot.desk ?? null,

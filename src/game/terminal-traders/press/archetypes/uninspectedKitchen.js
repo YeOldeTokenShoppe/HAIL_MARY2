@@ -51,6 +51,7 @@ export const MIXED = {
 export const SLOTS = [
   {
     id: "saturday",
+    icon: "table",
     lane: LANES.CHART,
     subject: "HOW BUSY IT IS",
     shape: SHAPES.SELECTIVE_WINDOW,
@@ -81,6 +82,7 @@ export const SLOTS = [
 
   {
     id: "sales",
+    icon: "shop",
     lane: LANES.CHART,
     subject: "SALES ARE UP",
     shape: SHAPES.SELECTIVE_WINDOW,
@@ -112,6 +114,7 @@ export const SLOTS = [
   {
     // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
     id: "inspection",
+    icon: "shop",
     lane: LANES.RECORD,
     subject: "THE HEALTH INSPECTION",
     shape: SHAPES.BORROWED_CREDIBILITY,
@@ -146,6 +149,7 @@ export const SLOTS = [
 
   {
     id: "costs",
+    icon: "shop",
     lane: LANES.CHAIN,
     subject: "WHAT'S LEFT OVER",
     shape: SHAPES.UNSOURCED,

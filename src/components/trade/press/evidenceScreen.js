@@ -18,6 +18,8 @@
 //   stayBlack()    -> the board is conspicuously, deliberately empty
 //   release()      -> give the screen back to the ambient painters
 
+import { drawPicture, fit, readRows, saysItself } from "./evidencePictures.js";
+
 // Same map EvidenceScreens.jsx uses — one canvas + texture global per seat.
 export const SCREEN_TARGETS = {
   monk: { canvas: "__screen1Canvas", texture: "__screen1Texture" },
@@ -49,13 +51,6 @@ const CY = "#2fd6d6";
 const CY_DIM = "rgba(47,214,214,0.30)";
 const GOLD = "#ffd23a";
 const WHITE = "#eafff9";
-
-/* A VALUE THE ROW ALREADY STATES AS A PERCENTAGE. Only a bare percent — "62%",
-   "0%" — is a scale this board is allowed to draw, because only a percent
-   carries its own denominator. "3", "2 FUNDS", "4Y 2M" and "TRAILING 30D" are
-   all real values with no axis to put them on, and inventing one for them is
-   the difference between rendering data and decorating it. */
-const PCT = /^(\d{1,3}(?:\.\d+)?)%$/;
 
 /* GRATICULE — chrome, and deliberately the only thing on this board that fills
    space without meaning anything. It is what makes an instrument read as an
@@ -126,7 +121,7 @@ function cropTicks(ctx, x, y, w, h, colour, len = 9) {
  */
 export function createFlatEvidenceScreen(canvas, { header = "EVIDENCE", fps = 2 } = {}) {
   return makeScreen({
-    header, fps,
+    header, fps, wait: 150, foot: 0,
     getCanvas: () => canvas || null,
     getTexture: () => null,          // nothing to flag needsUpdate on
     claim: () => {},                 // no ambient painter to yield here
@@ -138,6 +133,8 @@ export function createEvidenceScreen({ station = "demon", header = "EVIDENCE", f
   const target = SCREEN_TARGETS[station];
   return makeScreen({
     header, fps,
+    wait: 900,  // the camera is still on its way
+    foot: 28,   // a laptop stands in front of the bottom of these, so nothing goes there
     getCanvas: () => (typeof window === "undefined" ? null : window[target.canvas] || null),
     getTexture: () => (typeof window === "undefined" ? null : window[target.texture] || null),
     // Take the screen — every ambient painter checks this flag and yields.
@@ -146,7 +143,7 @@ export function createEvidenceScreen({ station = "demon", header = "EVIDENCE", f
   });
 }
 
-function makeScreen({ header: header0, fps, getCanvas, getTexture, claim, release }) {
+function makeScreen({ header: header0, fps, wait, foot, getCanvas, getTexture, claim, release }) {
   let header = header0;
   let receipt = null;
   // An ACTIVE negative: somebody was sent, searched, and came back with an
@@ -156,6 +153,8 @@ function makeScreen({ header: header0, fps, getCanvas, getTexture, claim, releas
   // own picture.
   let empty = null;   // { title, query }
   let tick = 0;
+  let shown = 1;      // how far the pictures have drawn themselves in, 0 to 1
+  let frame = null;
   let live = true;
 
   function draw() {
@@ -236,54 +235,41 @@ function makeScreen({ header: header0, fps, getCanvas, getTexture, claim, releas
       ctx.fillStyle = receipt.partial ? "#bfeede" : GOLD;
       ctx.fillText(`${receipt.partial ? "◍" : "◼"} ${String(receipt.title || "RECEIPT").toUpperCase()}`, x + 12, y + 22);
 
-      const top = y + 44, avail = y + bh - 14 - top;
-      const rowH = rows.length ? avail / rows.length : avail;
+      // ONE PICTURE PER ROW, worked out from the value itself. See evidencePictures.js.
+      const read = readRows(rows);
+      const top = y + 40, avail = y + bh - 8 - foot - top;
+      // A field of sixty icons needs more room than one bar.
+      const weigh = read.map((r) => ((r.of ?? (r.as === "icons" ? r.max : 0)) > 24 ? 2 : 1));
+      const share = avail / (weigh.reduce((a, b) => a + b, 0) || 1);
+      const countIn = read.map((r, i) => (r.kind === "part" || r.as === "icons"
+        ? fit(r.of ?? r.max, bw - 28, share * weigh[i] - 27).size : 99));
+      const size = Math.min(...countIn);
+      let ry = top;
       rows.forEach(([label, value], i) => {
-        const ry = top + i * rowH;
-        const base = ry + 17;
+        const rowH = share * weigh[i], base = ry + 15, space = rowH - 27;
         const L = String(label).toUpperCase(), V = String(value);
-
-        // Index gutter — derived from position, states nothing new, and is what
-        // makes a list read as a numbered readout instead of a caption pair.
-        ctx.font = "11px 'Courier New', monospace";
-        ctx.fillStyle = "rgba(47,214,214,0.45)";
-        ctx.fillText(String(i + 1).padStart(2, "0"), x + 12, base);
-
+        const roomy = space >= 14;
         ctx.font = "14px 'Courier New', monospace";
-        ctx.fillStyle = "rgba(234,255,249,0.62)";
-        ctx.fillText(L, x + 34, base);
+        ctx.fillStyle = "rgba(234,255,249,0.72)";
+        ctx.fillText(L, x + 14, base);
         const lw = ctx.measureText(L).width;
 
-        ctx.font = "bold 16px 'Courier New', monospace";
-        ctx.fillStyle = WHITE;
-        const vw = ctx.measureText(V).width;
-        ctx.textAlign = "right";
-        ctx.fillText(V, x + bw - 12, base);
-        ctx.textAlign = "left";
-
-        // Leader dots — the oldest trick in tabular print, and what makes a
-        // label and a value at opposite edges read as ONE row.
-        const dotFrom = x + 34 + lw + 8, dotTo = x + bw - 12 - vw - 8;
-        ctx.fillStyle = "rgba(47,214,214,0.22)";
-        for (let dx = dotFrom; dx < dotTo; dx += 5) ctx.fillRect(dx, base - 4, 1, 1);
-
-        // THE TRACK ONLY EXISTS WHERE THERE IS A SCALE. A dim rail under every
-        // row would read as an empty gauge — i.e. as ZERO — on the categorical
-        // rows, and zero is a number this board was never given. So a percentage
-        // gets a track and a fill; everything else gets a hairline that is
-        // plainly a separator (1px at 8%, not 5px at 16%).
-        const m = PCT.exec(V);
-        const ty = ry + 26;
-        if (m) {
-          const frac = Math.max(0, Math.min(1, parseFloat(m[1]) / 100));
-          ctx.fillStyle = "rgba(47,214,214,0.16)";
-          ctx.fillRect(x + 34, ty, bw - 46, 5);
-          ctx.fillStyle = receipt.partial ? "#bfeede" : GOLD;
-          ctx.fillRect(x + 34, ty, (bw - 46) * frac, 5);
-        } else if (i < rows.length - 1) {
-          ctx.fillStyle = "rgba(234,255,249,0.08)";
-          ctx.fillRect(x + 34, ty + 2, bw - 46, 1);
+        const gap = i === 0 ? receipt.gap ?? null : null;
+        if (!roomy || gap !== null || !saysItself(read[i])) {
+          ctx.font = "bold 17px 'Courier New', monospace";
+          ctx.fillStyle = WHITE;
+          const vw = ctx.measureText(V).width;
+          ctx.fillText(V, x + bw - 14 - vw, base);
+          ctx.fillStyle = "rgba(47,214,214,0.22)";
+          for (let dx = x + 22 + lw; dx < x + bw - 22 - vw; dx += 5) ctx.fillRect(dx, base - 4, 1, 1);
         }
+        if (roomy) {
+          // Row by row, top to bottom.
+          const t = Math.max(0, Math.min(1, shown * rows.length - i));
+          drawPicture(ctx, read[i], V, { x: x + 14, y: ry + 21, w: bw - 28, h: space, t: 1 - (1 - t) ** 3,
+            name: receipt.icon, gap, size });
+        }
+        ry += rowH;
       });
     } else if (empty) {
       // Same footprint as a receipt so the eye reads "a result arrived", but
@@ -385,8 +371,22 @@ function makeScreen({ header: header0, fps, getCanvas, getTexture, claim, releas
   const timer = setInterval(() => { tick++; draw(); }, Math.round(1000 / fps));
   draw(); // VideoScreens may mount after us; the interval retries until it lands.
 
+  /** The pictures draw themselves in, once the camera has arrived. Everything is there at once for anyone who asked
+   *  their computer for less motion. */
+  function drawIn() {
+    clearInterval(frame);
+    if (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) { shown = 1; return; }
+    const from = performance.now() + wait, ms = 1300;
+    shown = 0;
+    frame = setInterval(() => {
+      shown = Math.max(0, Math.min(1, (performance.now() - from) / ms));
+      draw();
+      if (shown === 1) clearInterval(frame);
+    }, 40);
+  }
+
   return {
-    stamp(next) { receipt = next || null; empty = null; draw(); },
+    stamp(next) { receipt = next || null; empty = null; if (receipt) drawIn(); draw(); },
     /** An adviser looked and found nothing. Not the same as a blank board. */
     stampNothing(query) { receipt = null; empty = { query: query || "" }; draw(); },
     stayBlack() { receipt = null; empty = null; draw(); },
@@ -398,6 +398,7 @@ function makeScreen({ header: header0, fps, getCanvas, getTexture, claim, releas
     dispose() {
       live = false;
       clearInterval(timer);
+      clearInterval(frame);
       this.release();
     },
   };

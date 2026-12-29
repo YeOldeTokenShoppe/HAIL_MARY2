@@ -110,6 +110,7 @@ export const SLOTS = [
   {
     // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
     id: "customers",
+    icon: "person",
     lane: LANES.CHART,
     subject: "THE SALES",
     shape: SHAPES.SELECTIVE_WINDOW,

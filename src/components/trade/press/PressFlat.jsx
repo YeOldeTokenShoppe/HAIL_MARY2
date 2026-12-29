@@ -861,6 +861,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
         // looked for, which is a different and stronger thing than Connor's
         // board simply staying dark.
         const board = screensRef.current[outcome.board];
+        // The bot and Connor share a screen here too, so it is headed with whoever is reporting.
+        board?.setHeader(seatMeta(outcome.board).name.toUpperCase());
         if (outcome.receipt) board?.stamp(outcome.receipt);
         else if (outcome.nothingOnFile) board?.stampNothing(claim.subject);
         else board?.stayBlack();

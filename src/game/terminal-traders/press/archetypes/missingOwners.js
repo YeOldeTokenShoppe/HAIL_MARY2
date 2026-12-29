@@ -85,6 +85,7 @@ export const SLOTS = [
 
   {
     id: "busiest",
+    icon: "dog",
     lane: LANES.CHART,
     subject: "HOW BUSY IT GETS",
     shape: SHAPES.SELECTIVE_WINDOW,
@@ -115,6 +116,7 @@ export const SLOTS = [
 
   {
     id: "openings",
+    icon: "shop",
     lane: LANES.CHART,
     subject: "NEW SHOPS",
     shape: SHAPES.SELECTIVE_WINDOW,
@@ -146,6 +148,7 @@ export const SLOTS = [
   {
     // The deciding claim: asking the pitch bot is enough to solve it, so its answer differs.
     id: "owners",
+    icon: "shop",
     lane: LANES.SOCIAL,
     subject: "THE HAPPY OWNERS",
     shape: SHAPES.SURVIVORSHIP,
@@ -180,6 +183,7 @@ export const SLOTS = [
 
   {
     id: "area",
+    icon: "shop",
     lane: LANES.RECORD,
     subject: "THE PROTECTED AREA",
     shape: SHAPES.BORROWED_CREDIBILITY,
@@ -197,13 +201,13 @@ export const SLOTS = [
     rug: {
       sharp: {
         line: "The protected area is two streets wide. One owner can see the next Thistle & Wag from his window. They wave.",
-        receipt: { title: "THE PROTECTED AREA", dents: true, rows: [["How big it is", "TWO STREETS"], ["Nearest other shop", "ACROSS THE ROAD"]] },
+        receipt: { title: "THE PROTECTED AREA", dents: true, gap: 0.08, rows: [["How big it is", "TWO STREETS"], ["Nearest other shop", "ACROSS THE ROAD"]] },
       },
     },
     legit: {
       sharp: {
         line: "The protected area is ten miles wide. No owner has ever seen another Thistle & Wag from his window. They send cards.",
-        receipt: { title: "THE PROTECTED AREA", rows: [["How big it is", "TEN MILES"], ["Nearest other shop", "14 MILES AWAY"]] },
+        receipt: { title: "THE PROTECTED AREA", gap: 1, rows: [["How big it is", "TEN MILES"], ["Nearest other shop", "14 MILES AWAY"]] },
       },
     },
   },

@@ -147,6 +147,7 @@ export const SLOTS = [
 
   {
     id: "staying",
+    icon: "person",
     lane: LANES.CHART,
     subject: "DO THEY STAY?",
     shape: SHAPES.SURVIVORSHIP,

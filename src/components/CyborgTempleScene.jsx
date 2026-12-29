@@ -138,14 +138,15 @@ export const AGENT_CAMERA_SETTINGS = {
     lookAtPos: new THREE.Vector3(0, 1.9, 0),
     orbitCenter: null,
   },
+  // Screen1 and Screen2 look down over the laptop, which used to cover the bottom of the evidence.
   Screen1: {
-    cameraPos: new THREE.Vector3(-0.87, -0.4, -0.76),
-    lookAtPos: new THREE.Vector3(-0.48, -0.27, 0.775),
+    cameraPos: new THREE.Vector3(-0.87, -0.32, -0.76),
+    lookAtPos: new THREE.Vector3(-0.48, -0.4, 0.775),
     orbitCenter: null,
   },
   Screen2: {
-    cameraPos: new THREE.Vector3(-0.81, -0.375, 0.84),
-    lookAtPos: new THREE.Vector3(1.57, -0.25, 0.205),
+    cameraPos: new THREE.Vector3(-0.81, -0.285, 0.84),
+    lookAtPos: new THREE.Vector3(1.57, -0.53, 0.205),
     orbitCenter: null,
   },
   Screen3: {
@@ -155,7 +156,7 @@ export const AGENT_CAMERA_SETTINGS = {
   },
   Screen4: {
     cameraPos: new THREE.Vector3(0.765, -0.36, 0.66),
-    lookAtPos: new THREE.Vector3(0.595, -0.35, -0.005),
+    lookAtPos: new THREE.Vector3(0.595, -0.32, -0.005),
     orbitCenter: null,
   },
   // ScreenA-D are the secondary (council-chat) monitors. Initial values
