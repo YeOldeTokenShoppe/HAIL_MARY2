@@ -195,6 +195,9 @@ is pinned by `mustKeep` in `instanceDeal`. Without it, 95 of 200 yield-mirage
 seeds left a specialist with no deep target all session — sendable, so nothing
 looks broken, but silently decorative.
 
+**Asking costs nothing but the question** (Dec 28, 2026). A specialist no longer trims the stake by 10%: it
+taught players that checking costs them. Three questions for six claims is the limit.
+
 **The row header is `ASK A FOLLOW-UP`** `[A§11]`. Nobody leaves their desk; on a
 press it's the **camera** that crosses the room. A press never opens a new
 subject — it interrogates the claim just made from a sharper angle. And it must

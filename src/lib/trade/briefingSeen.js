@@ -6,9 +6,10 @@
 // does not need to hear it again, and a game that makes them is a game they stop
 // starting.
 //
-// SO THE LONG VERSION IS A FIRST-RUN BEAT and the one-line version is what a
-// returning player gets. Both live in virgil.js; this module owns only the
-// question of WHICH, because that question is about the browser rather than
+// SO IT IS A FIRST-RUN BEAT, and a returning player goes straight to the pitch bot
+// (Michelle, Dec 28, 2026; until then they got the one-line version). "Run the rules
+// again" is there while the bot introduces itself. The lines live in virgil.js; this
+// module owns only the question of WHETHER, because that question is about the browser rather than
 // about the game, and press/virgil.js is pure by design — it reads run state and
 // returns strings, and nothing in it may touch a Web API.
 //
@@ -23,14 +24,13 @@ const KEY = "ct_briefed_v1";
 /**
  * WHICH BRIEFING THIS SITTING GETS.
  *
- * @returns {"long"|"short"|"off"}
+ * @returns {"long"|"off"}
  *
  * `?brief=` overrides everything and is the reason it exists — the first-run
  * beat is otherwise a one-shot you have to clear storage to see again, which
  * makes it the least testable thing in the session:
  *
  *   ?brief=long    the full six-line briefing, however many times you've played
- *   ?brief=short   the one-line version
  *   ?brief=off     straight to the pitch bot, no cat
  *
  * Beaten by nothing. A malformed query string falls through to the stored answer
@@ -41,11 +41,10 @@ export function briefingMode() {
   try {
     const q = new URLSearchParams(window.location.search).get("brief");
     if (q === "long" || q === "1") return "long";
-    if (q === "short") return "short";
     if (q === "off" || q === "0") return "off";
   } catch { /* not worth taking the room down for */ }
   try {
-    return window.localStorage.getItem(KEY) ? "short" : "long";
+    return window.localStorage.getItem(KEY) ? "off" : "long";
   } catch {
     // Private mode, or storage disabled. Erring toward the LONG version is the
     // right failure: a returning player hears the rules again, which is mildly
@@ -58,7 +57,7 @@ export function briefingMode() {
 /**
  * Remember that they've heard it.
  *
- * Called when the briefing is FINISHED OR SKIPPED, not when it starts — skipping
+ * Called when he has FINISHED SPEAKING, or is SKIPPED, not when he starts — skipping
  * is still a decision about the briefing, and a player who skips it does not want
  * it again next time. Cheap and idempotent.
  */

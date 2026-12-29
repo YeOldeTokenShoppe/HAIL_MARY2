@@ -1,19 +1,21 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { dealForSitting, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  dealForSitting, noteDealt, rollSeed, savedTopic, saveTopic, topicsShown,
+} from "@/game/terminal-traders/press/instanceDeal";
 import { BACKING, PITCHER, SEATS, SEAT_LANE, SPENDABLE_SEATS, LANES } from "@/game/terminal-traders/press/questions";
 import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pitcherAside, seatMeta } from "@/game/terminal-traders/press/desk";
-import { pitcherVoice } from "@/game/terminal-traders/press/pitchers";
+import { castPitcher, pitcherVoice } from "@/game/terminal-traders/press/pitchers";
 import { VIRGIL, virgilRead, briefing,
          afterAnswer as virgilAfterAnswer } from "@/game/terminal-traders/press/virgil";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt, seatOptions,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, stakeFor, stakeNote, callVerdict, betRestated, coverageScore, laneOutlook, pressure,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, laneOutlook, pressure,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
-import { speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
+import { hasSavedLine, speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
 import { speakVirgilLine, stopVirgilLine } from "@/lib/trade/virgilVoice";
 import { askForBow } from "@/lib/trade/pitchBotBow";
 import { seatHasPortal, speakSeatLine, warmSeatPortal } from "@/lib/trade/seatVoice";
@@ -27,7 +29,7 @@ import {
 } from "./engagement";
 import { createFlatEvidenceScreen } from "./evidenceScreen";
 import {
-  canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow,
+  canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
   Meter, Nav, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
@@ -88,7 +90,7 @@ const BOARDS_SET = new Set(BOARDS);
 
 export default function PressFlat({ deal: dealOverride = null, onExit }) {
   // Read for each deal, because each deal has its own bot. See the note on the pitcher's voice, above.
-  const [VOICE] = useState(() => pitcherVoice());
+  const voiceRef = useRef(null);
   // A FRESH DEAL EVERY TIME YOU SIT DOWN — see the note in instanceDeal.js for
   // why the daily was built and cut. State, not a memo dependency, so the seed
   // is stable for the session instead of rerolling on every render.
@@ -98,10 +100,28 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
       : NaN;
     return Number.isFinite(forced) && forced > 0 ? forced : rollSeed();
   });
+  // The topic question. `asksTopic` is false until TOPICS_OPEN, or ?topics=1. See instanceDeal.js.
+  const [asksTopic] = useState(() => !dealOverride && topicsShown());
+  const [topic, setTopic] = useState(savedTopic);
   const deal = useMemo(
-    () => dealOverride || dealForSitting(seed), [dealOverride, seed]);
+    () => dealOverride || dealForSitting(seed, topic), [dealOverride, seed, topic]);
+
+  // A Main Street case brings its own bot. Before the first paint, so the wrong face never shows; the state
+  // is there to redraw the picture. Leaving the deal hands the job back (nextPitcher).
+  const [, setCast] = useState(null);
+  useLayoutEffect(() => {
+    castPitcher(deal.pitcher);
+    voiceRef.current = pitcherVoice();
+    setCast(deal.pitcher ?? null);
+  }, [deal]);
 
   const [run, setRun] = useState(() => createRun(deal));
+  // Only offered before the file is opened, so there is no run to lose yet.
+  const pickTopic = useCallback((next) => {
+    saveTopic(next);
+    setTopic(next);
+    setRun(createRun(dealForSitting(seed, next)));
+  }, [seed]);
   const [slider, setSlider] = useState(0);
   const [flash, setFlash] = useState(null);
   const [started, setStarted] = useState(false);
@@ -215,7 +235,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const runRoll = useCallback(() => {
     if (rolling || rolled) return;
     // The file is being opened either way — the caseload counts it either way.
-    if (!fileCommitted.current) { fileCommitted.current = true; commitFileNo(); }
+    if (!fileCommitted.current) { fileCommitted.current = true; commitFileNo(); noteDealt(deal); }
     if (prefersReducedMotion()) { setSettled(true); setRolled(true); return; }
 
     // Pin to the top first — the record is up there, and an arrival you
@@ -234,7 +254,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     });
     if (!tl) { setRolling(false); setSettled(true); setRolled(true); return; }
     tlRef.current = tl;
-  }, [rolling, rolled]);
+  }, [rolling, rolled, deal]);
 
   const skipRoll = useCallback(() => {
     if (rolling) skipArrival(tlRef.current);
@@ -270,7 +290,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const [briefDone, setBriefDone] = useState(false);
   const [briefed, setBriefed] = useState(false);
   const briefLines = useMemo(
-    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short", deal.pitching) : []),
+    () => (briefMode && briefMode !== "off" ? briefing(deal.pitching) : []),
     [briefMode, deal.pitching]);
 
   useEffect(() => {
@@ -295,7 +315,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const aside = useMemo(
     () => pitcherAside(mood.band, claim, run.claimIndex),
     [mood.band, claim, run.claimIndex]);
-  const readout = useMemo(() => callReadout(slider, stakeFor(run)), [slider, run]);
+  const readout = useMemo(() => callReadout(slider), [slider]);
   // The reveal headline. Four bands (callVerdict), not a sign test on the payout.
   const verdict = useMemo(() => callVerdict(run, deal), [run, deal]);
   const read = useMemo(() => coverageScore(run, deal), [run, deal]);
@@ -451,8 +471,9 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
      where the reports came from. A chain superseded mid-fetch aborts its own
      request rather than arriving late over the chain that replaced it. */
   const speakLine = useCallback(async (voice, text, seat = null, signal = undefined) => {
-    // A case being tried out is read, not heard: hold each line long enough to read it.
-    if (deal.silent) { await holdToRead(text, signal); return; }
+    // In a case being tried out, a line that isn't recorded yet is read, not heard.
+    if (deal.recordedOnly && !(await hasSavedLine(voice, text, seat))) { await holdToRead(text, signal); return; }
+    if (signal?.aborted) return;
     if (voice === VIRGIL.voice) { await speakVirgilLine(text, { signal }); return; }
     if (seat && hasDeskFace(seat) && await speakOnDeskFace(seat, text, { signal })) return;
     /* A SEAT WITH A PLAYER GOES THROUGH IT — same trade the cat makes, and for
@@ -464,7 +485,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
        sitepal config — it has a rig with real viseme plates. */
     if (seat && seatHasPortal(seat)) { await speakSeatLine(seat, text); return; }
     await speakAdviserLine(voice, text, { signal });
-  }, [deal.silent]);
+  }, [deal.recordedOnly]);
 
   /* EVERY WAY A LINE CAN BE CUT OFF has to reach BOTH mouths. The portal is a
      separate mechanism from the <audio>/buffer path — stopAdviserAudio knows
@@ -548,7 +569,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
         // `seat` is optional and defaults to the pitcher, so the opening and the
         // claim spins need no change — only a press, or the cat, names somebody
         // else.
-        setSpeakingAs(p.voice || VOICE);
+        setSpeakingAs(p.voice || voiceRef.current);
         setOnCamera(p.seat || PITCHER);
         // THE GAP BEFORE THIS VOICE. Re-checked after the wait: two or three
         // seconds is long enough for a press to have landed, and resuming into a
@@ -563,7 +584,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
         // must not appear during it. Only the face arrives early.
         onPart?.(i);
         const startedAt = Date.now();
-        try { await speakLine(p.voice || VOICE, p.text, p.seat, ctl.signal); }
+        try { await speakLine(p.voice || voiceRef.current, p.text, p.seat, ctl.signal); }
         catch { /* voice is enrichment, never a gate on play */ }
         /* THE BACKSTOP. The signal closes the network window; this closes what is
            left of it — decode time, and the portal path, which takes no signal.
@@ -606,7 +627,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           ...(i === 0 ? { leadMs: VIRGIL_BEAT_MS } : null),
         })),
         { onPart: (i) => { if (alive) setBriefAt(i); }, dwell: readDwellMs });
-      if (alive) setBriefDone(true);
+      if (alive) { setBriefDone(true); markBriefingSeen(); }
     })();
     return () => { alive = false; };
   }, [onFloor, briefed, briefLines, sayTurn]);
@@ -618,7 +639,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     let alive = true;
     const leadMs = askForBow(250); // He bows, then speaks. 0 for a bot with no bow.
     (async () => {
-      await sayTurn(openingLines.map((text, i) => ({ voice: VOICE, text, leadMs: i === 0 ? leadMs : 0 })),
+      await sayTurn(openingLines.map((text, i) => ({ voice: voiceRef.current, text, leadMs: i === 0 ? leadMs : 0 })),
                     { onPart: (i) => { if (alive) setOpeningAt(i); }, dwell: readDwellMs });
       // STOPS AT THE GATE — `opened` is beginPitch's to flip. The effect guard is
       // still `opened`, so this cannot re-enter while the button is up.
@@ -702,13 +723,13 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
         // THE FRAMING LINE FIRST, then the argument — see the long note at the
         // matching effect in PressSession. Both surfaces speak the claim the same
         // way or they drift on what the bot sounds like.
-        { voice: VOICE, text: claim.lead },
+        { voice: voiceRef.current, text: claim.lead },
         // AND THE CHECKABLE PART OUT LOUD — see the long note at the matching
         // effect in PressSession for why it was always the bot's line and why
         // the FACT tag still does the separating. Both surfaces speak the claim
         // the same way or they drift on what the bot sounds like.
-        { voice: VOICE, text: claim.fact },
-        { voice: VOICE, text: claim.spin },
+        { voice: voiceRef.current, text: claim.fact },
+        { voice: voiceRef.current, text: claim.spin },
         // leadMs: he lets the bot finish before he says his piece. Same number as
         // PressSession, from the same constant, for the same reason the tip is.
         { voice: VIRGIL.voice, text: tips ? virgil?.tip : "", seat: VIRGIL.id,
@@ -832,7 +853,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
          a substitute for mounting it a claim early; see portalSeat. */
       (solo ? Promise.resolve() : warmSeatPortal(outcome.seat))
         .then(() => sayTurn([solo
-          ? { voice: VOICE, text: outcome.connorSays, seat: PITCHER }
+          ? { voice: voiceRef.current, text: outcome.connorSays, seat: PITCHER }
           : { voice: seatMeta(outcome.seat)?.voice, text: outcome.adviserSays,
               seat: outcome.seat }])),
       new Promise((r) => setTimeout(r, MIN_BEAT)),
@@ -920,7 +941,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   // happen by itself the moment the adviser stopped.
   const hearReply = useCallback(() => {
     if (!flash?.line) return;
-    sayTurn([{ voice: VOICE, text: flash.line }]);
+    sayTurn([{ voice: voiceRef.current, text: flash.line }]);
     setFlash((f) => (f ? { ...f, heard: true } : f));
   }, [flash, sayTurn]);
 
@@ -1069,6 +1090,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             <div><b>04</b><span>ANALYSTS<i>ONE ANSWER EACH</i></span></div>
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
+          {/* Up here, because further down it would be under the sticky button. */}
+          {asksTopic && !rolling && !rolled && <TopicPick compact topic={topic} onPick={pickTopic} />}
 
           {/* BAND 3 — THE RECORD, INSIDE ITS DEAL FILE. Picked fresh for this
               sitting; you can't ask for a different one without leaving and coming
@@ -1225,11 +1248,11 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           {/* ONE BUTTON — a LOCAL/DAILY split lived here briefly and was cut.
               See the note in instanceDeal.js. */}
           <div className="pf-cta-row">
-            <button className="pf-btn primary" disabled={rolling}
+            <button className="pf-btn primary" disabled={rolling || (asksTopic && !topic)}
                     onClick={rolled ? begin : runRoll}>
               {/* See the note on this line in PressSession — SEND IT IN was
                   strange wording ("it" named nothing), [A§11] and [A§20]. */}
-              {rolled ? "HEAR THE PITCH ▸" : rolling ? "OPENING…" : "REVIEW THIS DEAL ▸"}
+              {rolled ? "HEAR THE PITCH ▸" : rolling ? "OPENING…" : asksTopic && !topic ? "CHOOSE A TOPIC FIRST" : "REVIEW THIS DEAL ▸"}
             </button>
           </div>
         </div>
@@ -1324,7 +1347,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
                   `band` is the ONLY thing about how the pitch is going that may
                   reach the face — the same rule desktop's LED expressions are
                   under (VC_GAME.md §1 rule 3). */}
-              <PressFigure speaking={speaking} voice={speakingAs || VOICE}
+              <PressFigure speaking={speaking} voice={speakingAs || voiceRef.current}
                            who={onCamera} band={mood.band}
                            portalSeat={portalSeat} />
             </div>
@@ -1518,10 +1541,6 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           <ConvictionGauge value={slider} onChange={setSlider} />
           <div className="pf-saying">{readout.saying}</div>
           <div className="pf-risk">{readout.risk}</div>
-          {/* Same footnote as desktop's .ps-stakenote, same reason — one run,
-              two presentations, and the surface that explains where the size
-              went may not be only one of them. See stakeNote. */}
-          <div className="pf-stakenote">{stakeNote(run)}</div>
           <button className="pf-btn primary" onClick={lockCall}>LOCK IT IN</button>
         </div>
       )}
@@ -2252,10 +2271,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-saying { font-size:15px; line-height:1.4; margin-top:16px; }
 /* line-height, because a 12px box around 12px type clips the descenders of the
    one line on this screen that names what you stand to lose. */
-.pf-risk { font-size:12px; line-height:1.4; color:#ffd23a; margin-top:7px; }
-/* The footnote to the two numbers above it, not a third number — see .ps-stakenote. */
-.pf-stakenote { font-size:10.5px; line-height:1.5; color:rgba(191,238,222,0.62);
-  margin-top:9px; padding-top:7px; border-top:1px solid rgba(47,214,214,0.18); }
+.pf-risk { font-size:12px; line-height:1.4; color:#ffd23a; margin-top:7px; margin-bottom:14px; }
 .pf-pnl { font-size:52px; font-weight:bold; }
 .pf-pnl.up { color:#4dffaa; text-shadow:0 0 24px rgba(77,255,170,0.5); }
 .pf-pnl.down { color:#ff5f6f; text-shadow:0 0 24px rgba(255,95,111,0.5); }

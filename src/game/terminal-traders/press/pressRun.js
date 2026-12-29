@@ -26,61 +26,10 @@ export const PRESSES = 3;
 export const START_BOOK = 100;
 export const STAKE = 25; // matches TABLE_RULES.stake — the validated sim value
 
-/* THE PRICE OF ASKING (author, 2026-08-05: "should the questions be used at a
-   price vs. not using them at all - any incentive or disincentives there?").
-
-   THE PROBLEM IT SOLVES. A hard cap with no cost is an ALLOCATION puzzle, not an
-   economy: an unspent press was worth exactly zero, so every rational player
-   spent all three every time and the only live decision was WHERE, never
-   WHETHER. The game's own autopsy promises "same shape, different token — learn
-   it and you get every one of these", and until now recognising the shape from
-   the prospectus alone paid nothing.
-
-   Each question spent trims the stake. Call cold and you play for full size.
-
-   IT SCALES THE WHOLE PAYOUT, NOT THE UPSIDE, AND THAT IS THE ENTIRE POINT.
-   The first proposal was to shrink the win and leave the loss — which is the
-   same defect as the coupled stake the note on sliderToP rejects, in mirror
-   image. Scale wins by k and leave losses, and the expected-value optimum moves
-   to p* = kq/(1-q+kq), which for k<1 sits BELOW the player's true belief q: it
-   pays you to understate, and it makes PASS (untouched at zero) look better the
-   more you investigated. Exactly backwards.
-   A positive scalar on BOTH branches leaves the argmax alone, so this stays a
-   proper scoring rule — verify-press-run's PROPERNESS block still passes, and it
-   is the reason this is a factor on `stake` and not a term anywhere else.
-
-   WHAT IT COSTS YOU IS VARIANCE, NOT EDGE. Because both branches shrink
-   together, asking never raises your risk — it lowers the size of the swing in
-   both directions. That is what diligence actually buys, and it means a cautious
-   player is never taxed for being careful; they just win smaller when they were
-   already right.
-
-   INVARIANT 1 IS INTACT: PRESSES is still frozen at 3 and nothing ownable reads
-   or writes it. This prices the budget, it does not grant a fourth press — if a
-   card ever tries to buy the stake back, that is the spiral the invariant names.
-   press() also still touches neither STAKE nor PRESSES; the coupling lives here
-   and in callReadout, which is what keeps the harness's seat-path check true. */
-export const PRESS_COST = 0.1;
-
-/**
- * The stake this run is playing for, after the SPECIALISTS it has spent.
- *
- * IT COUNTS advisersSpent, NOT pressesLeft, AND THAT IS LOAD-BEARING. press()
- * decrements pressesLeft unconditionally — the pitcher costs a question like
- * anyone else — but it leaves advisersSpent alone, which is the only sense in
- * which the pitcher is "free". Virgil says so out loud on the floor ("press the
- * pitch bot — asking it is always free"), so pricing on pressesLeft would have
- * made that line false the day this shipped, and [A§13] is explicit that copy
- * cannot paper over a mechanic that disagrees with it.
- *
- * Keying on the specialists also sharpens the thing the pitcher is FOR: the one
- * source that costs you no size is the one being paid to close you. Ask it as
- * often as your questions allow; it is free because it is compromised.
- */
-export function stakeFor(run) {
-  const spent = run && Array.isArray(run.advisersSpent) ? run.advisersSpent.length : 0;
-  return STAKE * (1 - PRESS_COST * Math.max(0, Math.min(PRESSES, spent)));
-}
+/* ASKING COSTS NOTHING BUT THE QUESTION (Michelle, Dec 28, 2026). From Aug 5 each specialist also trimmed
+   the stake by 10%, so that an unused question was worth something. Players heard "checking costs you",
+   which is the opposite of what this game teaches, and "the pitch bot is free" sent them to the seller.
+   Three questions for six claims is the limit, and it is enough. */
 
 export const PHASE = {
   FLOOR: "floor",             // characters advocating; presses are live
@@ -378,8 +327,7 @@ export function sliderToP(v) {
 export function allocate(run, deal, v) {
   if (run.phase !== PHASE.ALLOCATION) return run;
   const p = sliderToP(v);
-  // stakeFor(run), not STAKE — the questions already spent have priced this call.
-  const pnl = casePnl(p, deal.truth, stakeFor(run));
+  const pnl = casePnl(p, deal.truth, STAKE);
   return {
     ...run,
     call: { v, p, pnl, direction: v === 0 ? "FLAT" : v < 0 ? "SHORT" : "LONG" },
@@ -400,10 +348,6 @@ export function toAutopsy(run) {
 // Plain language, no finance literacy required, no visible math. The loss
 // line is stated up front because the whole lesson is that being confident
 // and wrong is expensive.
-// `stake` defaults to the full STAKE so a caller with no run in hand still gets
-// a sane readout, but both surfaces pass stakeFor(run) — a readout that quoted
-// numbers the resolver would not pay is the mechanic/copy mismatch [A§13] warns
-// about, and here it would be the game lying about the bet.
 /* The one conviction ladder, so the pre-commit readout and the retrospective
    restatement cannot drift into describing the same slider two ways. */
 function convictionWord(p) {
@@ -413,7 +357,7 @@ function convictionWord(p) {
       : "leaning";
 }
 
-export function callReadout(v, stake = STAKE) {
+export function callReadout(v) {
   const p = sliderToP(v);
   const pct = Math.round(p * 100);
   if (v === 0) return { saying: "You're passing on this one.", risk: "You win nothing and lose nothing." };
@@ -455,8 +399,8 @@ export function callReadout(v, stake = STAKE) {
     ? (p > 0.5 ? "You're leaning against this one." : "You're leaning toward this one.")
     : `You're ${sure} this one ${p > 0.5 ? "comes apart" : "holds up"}.`;
 
-  const win = casePnl(p, p > 0.5 ? 1 : 0, stake);
-  const lose = casePnl(p, p > 0.5 ? 0 : 1, stake);
+  const win = casePnl(p, p > 0.5 ? 1 : 0, STAKE);
+  const lose = casePnl(p, p > 0.5 ? 0 : 1, STAKE);
   return {
     saying,
     risk: `Right, you make ${Math.round(win)}. Wrong, you lose ${Math.abs(Math.round(lose))}.`,
@@ -474,46 +418,12 @@ export function callReadout(v, stake = STAKE) {
  * The flaw is structural, not a tuning error. Any figure quoted at a conviction
  * the player has not chosen yet will disagree with the one they get, and casePnl
  * is quadratic in the error, so there is no reference point that makes the two
- * agree for every player. The readout it fed now shows stakeFor(run) instead —
- * the quantity the call screen's numbers are DERIVED from, which cannot
- * contradict them.
+ * agree for every player. The readout it fed is gone.
  *
  * Recoverable from git if a forward-looking price is ever wanted again. If it
  * is, quote it as a RATIO (the one part of this that was conviction-independent)
  * and never as an absolute.
  */
-
-/** Trim a stake for display: 25, 22.5, 20, 17.5 — never 22.50 and never 25.0. */
-export const money = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-
-/**
- * WHERE THE SIZE WENT — the sentence the call screen was missing.
- *
- * The player reaches the slider, reads "Right, you make 10. Wrong, you lose 14",
- * and has no way to know those numbers started at a full stake and were trimmed
- * by their own questions. Every other readout of the decay reports it while it
- * is happening; this one is retrospective and states the arithmetic.
- *
- * SHOWN EVEN WHEN NOTHING HAS BEEN SPENT. A cost you only hear about after you
- * have paid it is a trap, and the zero case is the one that teaches the rule
- * while it can still change a decision.
- *
- * SPECIALISTS, NOT QUESTIONS, for the reason stakeFor gives: pressing the pitch
- * bot is free of size, Virgil says so out loud, and a sentence here that counted
- * questions would make that line false.
- */
-export function stakeNote(run) {
-  const spent = Array.isArray(run?.advisersSpent) ? run.advisersSpent.length : 0;
-  const pct = Math.round(PRESS_COST * 100);
-  if (spent <= 0) {
-    return `Full stake ${money(STAKE)} — you consulted no specialists. Each one would have cost ${pct}% of it.`;
-  }
-  // "at 10% of the stake EACH" is wrong at one, and one is the commonest case.
-  const tail = spent === 1
-    ? `1 specialist, at ${pct}% of the stake`
-    : `${spent} specialists, at ${pct}% of the stake each`;
-  return `Stake ${money(STAKE)} → ${money(stakeFor(run))}: you consulted ${tail}.`;
-}
 
 /**
  * HOW THE CALL IS NAMED — four bands, replacing a sign test on the payout.
@@ -569,9 +479,8 @@ export function callVerdict(run, deal) {
 export function betRestated(run, deal) {
   if (!run || !run.call || run.call.v === 0 || !deal) return null;
   const { p } = run.call;
-  const stake = stakeFor(run);
-  const paid = Math.abs(Math.round(casePnl(p, p > 0.5 ? 1 : 0, stake)));
-  const cost = Math.abs(Math.round(casePnl(p, p > 0.5 ? 0 : 1, stake)));
+  const paid = Math.abs(Math.round(casePnl(p, p > 0.5 ? 1 : 0, STAKE)));
+  const cost = Math.abs(Math.round(casePnl(p, p > 0.5 ? 0 : 1, STAKE)));
   const side = p > 0.5 ? "it would come apart" : "it would hold up";
   return `You said: ${convictionWord(p)} ${side}. That bet paid ${paid} if you were right and cost ${cost} if you weren't.`;
 }

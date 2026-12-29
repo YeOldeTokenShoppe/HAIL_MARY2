@@ -114,7 +114,7 @@ export const PITCHER_FALLBACK = "v2";
  */
 export const PITCHER_IDENTITY = {
   v1: { portrait: "/pitchBot.webp", voice: "PB", stage: true, model: "PB-100" },
-  v2: { portrait: "/pitchBot4.webp?v=2", voice: "PB2", stage: true, model: "PB-240", bowMs: 1450 },
+  v2: { portrait: "/pitchBot4.webp?v=3", voice: "PB2", stage: true, model: "PB-240", bowMs: 1450 },
   v3: { portrait: "/pitchBot3.webp", voice: "PB3", stage: true, model: "PB-340" },
 };
 
@@ -124,6 +124,18 @@ let _resolved = null;
 /* A NEW BOT FOR EVERY DEAL, never the same one twice in a row (Michelle, Dec 27, 2026). The next one is
  * picked when a deal ENDS, so its model can load while the player is back at the desk. The last one is
  * remembered in the browser, so a reload doesn't repeat it either. Nothing here knows the deal. */
+/* A NEW CASE HAS ONE BOT OF ITS OWN (Michelle, Dec 28, 2026), so it is recorded once and not three times.
+ * Marlowe & Finch came first and has all three. It says nothing about the ending: the same bot pitches the honest and the crooked version. It wins
+ * over `?pitchbot=`, because no other bot has those lines. */
+let _cast = null;
+
+/** Gives the deal its own bot, or with null hands back the one that was rolled. */
+export function castPitcher(id = null) {
+  const before = resolvePitcherId();
+  _cast = PITCHER_IDENTITY[id] ? id : null;
+  if (resolvePitcherId() !== before) changed.forEach((tell) => tell());
+}
+
 const LAST_KEY = "rl80_last_pitchbot";
 const changed = new Set();
 
@@ -141,6 +153,7 @@ function lastSeen() {
 export function nextPitcher() {
   if (typeof window === "undefined") return;
   const before = resolvePitcherId();
+  _cast = null;
   _resolved = rollNext(before);
   // `?pitchbot=` and PITCHER_PIN still win, and then nothing has changed.
   if (resolvePitcherId() !== before) changed.forEach((tell) => tell());
@@ -153,7 +166,7 @@ export function onPitcherChange(tell) {
 }
 
 /**
- * Which rig is staged. Precedence: explicit > `?pitchbot=` > PITCHER_PIN > roll.
+ * Which rig is staged. Precedence: explicit > the case's own > `?pitchbot=` > PITCHER_PIN > roll.
  *
  * ONE RESOLVER FOR BOTH LAYERS. pitchBotScene delegates to this rather than
  * repeating the precedence, because two copies of "which bot is on" is a bug
@@ -161,6 +174,7 @@ export function onPitcherChange(tell) {
  */
 export function resolvePitcherId(explicit = null) {
   if (explicit && PITCHER_IDENTITY[explicit]) return explicit;
+  if (_cast) return _cast;
   if (typeof window !== "undefined") {
     try {
       const q = new URLSearchParams(window.location.search).get("pitchbot");

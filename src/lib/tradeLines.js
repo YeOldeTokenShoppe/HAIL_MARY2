@@ -1,11 +1,11 @@
 // What the /trade desk says in its own recorded voices. scripts/talking-face-record.mjs reads this.
 // A line plays from its recording only while the words still match; change one and record again.
 
-import { ADVISER_LINES, DESK, PITCHER_ASIDE, PITCH_OPENING } from "../game/terminal-traders/press/desk.js";
-import { ARCHETYPES } from "../game/terminal-traders/press/instanceDeal.js";
+import { ADVISER_LINES, countWord, DESK, PITCHER_ASIDE, PITCH_OPENING } from "../game/terminal-traders/press/desk.js";
+import { ARCHETYPES, CLAIMS_PLAYED, TEST_CASES } from "../game/terminal-traders/press/instanceDeal.js";
 import { SEATS } from "../game/terminal-traders/press/questions.js";
 import {
-  AFTER_ANSWER, AFTER_ANSWER_LAST, BRIEFING, BRIEFING_SHORT, NEXT_MOVE, NEXT_MOVE_SPENT, SHAPE_TIP, VIRGIL,
+  AFTER_ANSWER, AFTER_ANSWER_LAST, briefing, BRIEFING, NEXT_MOVE, NEXT_MOVE_SPENT, SHAPE_TIP, VIRGIL,
 } from "../game/terminal-traders/press/virgil.js";
 import { speechify } from "./trade/speechify.js";
 
@@ -36,10 +36,18 @@ export const EUGENE_LOBBY_GREETINGS = [
   'Every rug wears a story. I look for the seams.',
 ];
 
+// Cases with a client of their own, whose name never changes, so every line of theirs can be recorded.
+// A draft isn't listed: its words may still change, and recording costs money.
+const CASES = Object.entries(TEST_CASES).filter(([, kase]) => !kase.DRAFT);
+
 // The Pitch Bot answers live in desk.js, so there is one copy of them.
-const pitchLines = (seat) => ["found", "partial", "nothing", "shallow"].map((kind) => ({
-  audio: `${seat}_pitch_${kind}`, text: ADVISER_LINES[seat][kind],
-}));
+const pitchLines = (seat) => [
+  ...["found", "partial", "nothing", "shallow"].map((kind) => ({
+    audio: `${seat}_pitch_${kind}`, text: ADVISER_LINES[seat][kind],
+  })),
+  ...CASES.flatMap(([id, { SLOTS }]) => SLOTS.filter((slot) => slot.desk && slot.lane === DESK[seat].lane)
+    .map((slot) => ({ audio: `${seat}_${id}_${slot.id}`, text: slot.desk }))),
+];
 
 // Eugene has a mouth of his own (playUnicornBeat.js), so only his voice is saved, to spare a call to
 // ElevenLabs each time. It is saved as he says it, not as it is written: see speechify.js.
@@ -59,20 +67,23 @@ const fileName = (text) => {
   for (const letter of text) hash = (Math.imul(hash, 33) ^ letter.codePointAt(0)) >>> 0;
   return `bot_${hash.toString(36)}`;
 };
-const pitchBotLines = () => {
+const pitchBotLines = (id) => {
+  // A case with a bot of its own is recorded for that bot only. One without is recorded for all three.
+  const cases = CASES.map(([, kase]) => kase).filter(({ PITCHER }) => !PITCHER || PITCHER === id);
   const said = [...PITCH_OPENING.map((parts) => parts[1]()), ...Object.values(PITCHER_ASIDE).flat()];
-  for (const { SLOTS } of Object.values(ARCHETYPES)) {
+  for (const { OPENING, CLIENT } of cases) said.push(...OPENING({ ...CLIENT, count: countWord(CLAIMS_PLAYED) }));
+  for (const { SLOTS, CLIENT } of [...Object.values(ARCHETYPES), ...cases]) {
+    const say = (line) => (CLIENT && typeof line === "function" ? line(CLIENT) : line);
     for (const { lead, fact, spin, ...answers } of SLOTS) {
-      said.push(lead, fact, spin);
+      said.push(...[lead, fact, spin].map(say));
       for (const { generic, sharp } of [answers, answers.rug ?? {}, answers.legit ?? {}]) said.push(generic?.line, sharp?.line);
     }
   }
   return [...new Set(said)].filter((text) => typeof text === "string").map((text) => ({ audio: fileName(text), text }));
 };
-const BOT_LINES = pitchBotLines();
-// One of its three bodies: `code` is its name in api/counsel-voice, and these are its settings there.
-const pitchBot = (code, voice, style) => ({
-  code, timingFile: true, voice: { voice }, lines: BOT_LINES, greetings: { lobby: [] },
+// One of its three bodies: `id` is its name in press/pitchers, `code` is its name in api/counsel-voice, and these are its settings there.
+const pitchBot = (id, code, voice, style) => ({
+  code, timingFile: true, voice: { voice }, lines: pitchBotLines(id), greetings: { lobby: [] },
   settings: { stability: 0.6, similarity_boost: 0.75, style, use_speaker_boost: true },
 });
 
@@ -139,15 +150,19 @@ export const TRADE_SPEAKERS = {
     voice: VIRGIL.sitepal.voice,
     settings: { stability: 0.7, similarity_boost: 0.75, style: 0.3, use_speaker_boost: true },
     lines: [
-      ...numbered("virgil_rules", BRIEFING),
-      { audio: "virgil_rules_short", text: BRIEFING_SHORT },
+      // Number 06 was a rule that is gone. The others keep their numbers, so their recordings still fit.
+      ...BRIEFING.map((text, i) => ({ audio: `virgil_rules_0${i < 5 ? i + 1 : i + 2}`, text })),
       ...Object.entries(SHAPE_TIP).flatMap(([shape, tips]) => numbered(`virgil_tip_${shape.toLowerCase()}`, tips)),
       ...numbered("virgil_next", [...NEXT_MOVE, ...NEXT_MOVE_SPENT]),
       ...numbered("virgil_after", [...AFTER_ANSWER, ...AFTER_ANSWER_LAST]),
+      ...CASES.flatMap(([id, { SLOTS, CLIENT }]) => [
+        ...numbered(`virgil_rules_${id}`, briefing(CLIENT.pitching).filter((line) => !BRIEFING.includes(line))),
+        ...SLOTS.map((slot) => ({ audio: `virgil_tip_${id}_${slot.id}`, text: slot.tip })),
+      ]),
     ],
     greetings: { lobby: [] },
   },
-  pitchbot1: pitchBot("PB", "iCVkdoGNYLTCRiLXC3Iu", 0.45),
-  pitchbot2: pitchBot("PB2", "eNTStk21PJptqo0CKZTG", 0.6),
-  pitchbot3: pitchBot("PB3", "VYtAZPRhkK9OruILpVBz", 0.45),
+  pitchbot1: pitchBot("v1", "PB", "iCVkdoGNYLTCRiLXC3Iu", 0.45),
+  pitchbot2: pitchBot("v2", "PB2", "eNTStk21PJptqo0CKZTG", 0.6),
+  pitchbot3: pitchBot("v3", "PB3", "VYtAZPRhkK9OruILpVBz", 0.45),
 };

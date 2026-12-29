@@ -13,6 +13,8 @@ import * as MIRAGE from "./archetypes/yieldMirage.js";
 import * as ANONREAL from "./archetypes/anonButReal.js";
 import * as SUPPLYCLIFF from "./archetypes/supplyCliff.js";
 import * as GUARANTEED from "./archetypes/guaranteedIncome.js";
+import * as KITCHEN from "./archetypes/uninspectedKitchen.js";
+import * as JUNE from "./archetypes/billInJune.js";
 import { IDENTITIES, CHAINS, SECTORS } from "./identities.js";
 import { rollFate, fateLine } from "./fates.js";
 import { getCardById } from "../cards.js";
@@ -26,19 +28,67 @@ export const ARCHETYPES = {
   [SUPPLYCLIFF.ARCHETYPE_ID]: SUPPLYCLIFF,
 };
 export const ARCHETYPE_IDS = Object.keys(ARCHETYPES);
+/** How many claims a pitch has. */
+export const CLAIMS_PLAYED = 6;
 
-/* CASES BEING TRIED OUT. They open from a link and are never dealt at random: /trade?case=marlowe, plus
- * &version=honest or &version=crooked to choose the ending. Kept out of ARCHETYPES on purpose, because
- * the voice recorder (lib/tradeLines) records everything in there. A test case isn't voiced: the lines
- * are read on screen, so changing one costs nothing. */
-export const TEST_CASES = { marlowe: GUARANTEED };
+/* THE MAIN STREET CASES: pitches that aren't crypto. While TOPICS_OPEN is false they open only from a
+ * link: /trade?case=marlowe, plus &version=honest or &version=crooked to choose the ending. A line that
+ * isn't recorded is read on screen instead of being sent to the live voice, so playing one costs
+ * nothing. See `recordedOnly`. A case that exports DRAFT = true is left out of the recorder's list (lib/tradeLines). */
+export const TEST_CASES = { marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE };
 
-/** The deal for this sitting: the case named in the link, or a random one. */
-export function dealForSitting(seed) {
-  const q = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
-  const id = q?.get("case")?.toLowerCase();
-  if (!id || !Object.hasOwn(TEST_CASES, id)) return instanceDeal(seed);
-  return instanceDeal(seed, id, { honest: "legit", crooked: "rug" }[q.get("version")?.toLowerCase()] ?? null);
+/* THE TOPIC QUESTION on the opening screen. Players choose what the pitch is about, and never which deal
+ * they get. It is hidden until this is true; /trade?topics=1 shows it for trying out. */
+export const TOPICS_OPEN = false;
+export const TOPICS = [
+  { id: "crypto", name: "Crypto", note: "Tokens, vaults and promises. Learn what to check." },
+  { id: "main", name: "Main Street", note: "Property, restaurants and startups. No crypto at all." },
+  { id: "surprise", name: "Surprise me", note: "Could be either." },
+];
+
+const inLink = (name) => (typeof window === "undefined" ? null
+  : new URLSearchParams(window.location.search).get(name)?.toLowerCase() ?? null);
+const caseInLink = () => {
+  const id = inLink("case");
+  return id && Object.hasOwn(TEST_CASES, id) ? id : null;
+};
+/** A link to one case has already chosen, so it isn't asked. */
+export const topicsShown = () => (TOPICS_OPEN || inLink("topics") === "1") && !caseInLink();
+
+// What this browser remembers: the topic, and the last Main Street case, so it isn't dealt twice running.
+const TOPIC_KEY = "rl80_pitch_topic";
+const LAST_CASE_KEY = "rl80_pitch_last_case";
+const recall = (key) => { try { return window.localStorage.getItem(key); } catch { return null; } };
+const remember = (key, value) => { try { window.localStorage.setItem(key, value); } catch { /* private browsing */ } };
+/** The topic they chose last time, or null if they haven't been asked. */
+export function savedTopic() {
+  if (typeof window === "undefined" || !topicsShown()) return null;
+  const saved = recall(TOPIC_KEY);
+  return TOPICS.some((topic) => topic.id === saved) ? saved : null;
+}
+export const saveTopic = (id) => remember(TOPIC_KEY, id);
+/** Call when the file is opened. */
+export const noteDealt = (deal) => { if (deal.caseId) remember(LAST_CASE_KEY, deal.caseId); };
+
+// The topic and the case ride a stream of their own, so a pinned ?dealseed still gives the same deal.
+const TOPIC_SALT = 0x3c6ef372;
+
+/** Which Main Street case this seed gives for a topic, or null for a crypto deal. */
+export function caseForTopic(seed, topic, last = null) {
+  const rand = mulberry32((seed ^ TOPIC_SALT) >>> 0);
+  const main = rand() < 0.5;
+  if (topic !== "main" && !(topic === "surprise" && main)) return null;
+  const ids = Object.keys(TEST_CASES).filter((id) => id !== last);
+  return ids[Math.floor(rand() * ids.length)];
+}
+
+/** The deal for this sitting: the case named in the link, or a random one from the topic they chose. */
+export function dealForSitting(seed, topic = null) {
+  const linked = caseInLink();
+  const id = linked ?? (topicsShown() ? caseForTopic(seed, topic, recall(LAST_CASE_KEY)) : null);
+  if (!id) return instanceDeal(seed);
+  const version = linked ? { honest: "legit", crooked: "rug" }[inLink("version")] ?? null : null;
+  return { ...instanceDeal(seed, id, version), caseId: id };
 }
 
 /** Backing is a property of the CLAIM, not of the branch — see slotBacking. */
@@ -192,7 +242,7 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
   // and there is no discriminating slot in that lane to pin. Connor's job there
   // is to tell you price movement is not evidence, which is `[A§15]`'s lesson
   // and not a gap.
-  const PLAYED = 6;
+  const PLAYED = CLAIMS_PLAYED;
   const laneCounts = {};
   const laneDiscCounts = {};
   for (const s of A.SLOTS) {
@@ -278,9 +328,10 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
     sector: vars.sector,
     // Only a case that isn't crypto has these. See CLIENT in archetypes/guaranteedIncome.js.
     file: client?.file ?? null,
+    pitcher: A.PITCHER ?? null,
     pitching: client?.pitching ?? null,
     opening: A.OPENING ? A.OPENING({ ...vars, count: countWord(claims.length) }) : null,
-    silent: !!client,
+    recordedOnly: !!client,
     truth: rolled.truth,          // 1 = rug, 0 = legit
     outcome: branch,
     collapseDay: branch === "rug" ? vars.collapseDay : null,

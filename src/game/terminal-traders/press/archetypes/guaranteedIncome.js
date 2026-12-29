@@ -14,6 +14,9 @@
 //   4. A JOKE LANDS THE FIRST TIME YOU HEAR IT. If it needs working out, cut it (Michelle, Dec 28, 2026:
 //      "I don't get it", about a fruit basket).
 //
+//   5. THE BOT IS A ROBOT. It has no school days, childhood or family, and it does have knees. Its jokes about
+//      itself are about batteries, chargers and standing around.
+//
 // `dents: true` on a receipt means the record is complete but the pitch comes off worse for it, so the bot
 // doesn't say "that one held". Nothing on screen shows it.
 //
@@ -33,6 +36,9 @@ export const OUTCOMES = [
   { outcome: "rug", truth: 1, weight: 50 },
   { outcome: "legit", truth: 0, weight: 50 },
 ];
+
+// No PITCHER here: this case is recorded for all three bots, so they take turns. Every case after it has one
+// bot of its own (Michelle, Dec 28, 2026).
 
 /** What the deal file and the introductions say. The same in both versions. */
 export const CLIENT = {

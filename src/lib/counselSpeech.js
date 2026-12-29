@@ -10,7 +10,7 @@
 import { setAdviserMouth, setMouthShape, resetAdviserMouths } from "./adviserMouth";
 import { cuesFromAlignment } from "./talkingFace/cues.mjs";
 import { followCues, followLoudness } from "./talkingFace/performer.js";
-import { savedLine } from "./talkingFace/recordings.js";
+import { isRecorded, savedLine } from "./talkingFace/recordings.js";
 import { speechify } from "./trade/speechify.js";
 
 // Voices. Engine 7 = SitePal's built-in TTS (numbered voices, optional
@@ -398,6 +398,12 @@ export function unlockAdviserAudio() {
     if (p?.then) p.then(() => el.pause()).catch(() => {});
     el.dataset.unlocked = "1";
   } catch { /* not fatal — worst case the adviser lines are silent */ }
+}
+
+/** Is this line recorded? `seat` is for the analysts, who keep their recordings under their seat's name. */
+export function hasSavedLine(speaker, text, seat = null) {
+  const folder = SAVED_VOICES[speaker] ?? seat;
+  return folder ? isRecorded(folder, folder === "eugene" ? speechify(text) : text) : Promise.resolve(false);
 }
 
 /**

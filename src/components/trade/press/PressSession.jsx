@@ -1,6 +1,8 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { dealForSitting, rollSeed } from "@/game/terminal-traders/press/instanceDeal";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  dealForSitting, noteDealt, rollSeed, savedTopic, saveTopic, topicsShown,
+} from "@/game/terminal-traders/press/instanceDeal";
 import { BACKING, PITCHER, SEATS, SPENDABLE_SEATS, LANES } from "@/game/terminal-traders/press/questions";
 import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pitcherAside, seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL, virgilRead, briefing,
@@ -9,18 +11,19 @@ import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES, STAKE,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, stakeFor, stakeNote, callVerdict, betRestated, coverageScore, seatOptions, laneOutlook, pressure,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, seatOptions, laneOutlook, pressure,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
 import { preloadSfx } from "@/lib/uiSfx";
-import { speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
+import { hasSavedLine, speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
 import { speakVirgilLine, stopVirgilLine, faceVirgilFront, virgilWatchPitcher, lineSeconds, VIRGIL_PORTAL_ID } from "@/lib/trade/virgilVoice";
 import { seatHasHostFace, speakSeatOnTempleHost, warmSeatHostFace } from "@/lib/trade/seatVoice";
 import { hasDeskFace, speakOnDeskFace, stopDeskFaces } from "@/lib/talkingFace/deskFace";
 import DeskFaceTile from "./DeskFaceTile";
 import SitePalPortalTile from "./SitePalPortalTile";
 import { playUnicornBeat, stopUnicornBeat } from "@/lib/trade/playUnicornBeat";
-import { setPitchBotPressure, getPitchBotVoice } from "@/lib/trade/pitchBotScene";
+import { setPitchBotPressure } from "@/lib/trade/pitchBotScene";
+import { castPitcher, pitcherVoice } from "@/game/terminal-traders/press/pitchers";
 import { askForBow, ARRIVAL_MS } from "@/lib/trade/pitchBotBow";
 import { setUnicornGlow } from "@/lib/trade/unicornGlow";
 import {
@@ -29,7 +32,7 @@ import {
 } from "./engagement";
 import { createEvidenceScreen, SCREEN_AGENTS } from "./evidenceScreen";
 import {
-  canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow,
+  canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
   Meter, Nav, Transcript, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
@@ -125,7 +128,7 @@ export default function PressSession({
   onExit,
 }) {
   // Read for each deal, because each deal has its own bot. See the note above.
-  const [VOICE] = useState(() => getPitchBotVoice());
+  const voiceRef = useRef(null);
   // A FRESH DEAL EVERY TIME YOU SIT DOWN. Picked once per mount, so the beat
   // are telling the truth: nobody decided this before you got here.
   //
@@ -139,10 +142,28 @@ export default function PressSession({
       : NaN;
     return Number.isFinite(forced) && forced > 0 ? forced : rollSeed();
   });
+  // The topic question. `asksTopic` is false until TOPICS_OPEN, or ?topics=1. See instanceDeal.js.
+  const [asksTopic] = useState(() => !dealOverride && topicsShown());
+  const [topic, setTopic] = useState(savedTopic);
   const deal = useMemo(
-    () => dealOverride || dealForSitting(seed), [dealOverride, seed]);
+    () => dealOverride || dealForSitting(seed, topic), [dealOverride, seed, topic]);
+
+  // A Main Street case brings its own bot. Before the first paint, so the wrong face never shows; the state
+  // is there to redraw the picture. Leaving the deal hands the job back (nextPitcher).
+  const [, setCast] = useState(null);
+  useLayoutEffect(() => {
+    castPitcher(deal.pitcher);
+    voiceRef.current = pitcherVoice();
+    setCast(deal.pitcher ?? null);
+  }, [deal]);
 
   const [run, setRun] = useState(() => createRun(deal));
+  // Only offered before the file is opened, so there is no run to lose yet.
+  const pickTopic = useCallback((next) => {
+    saveTopic(next);
+    setTopic(next);
+    setRun(createRun(dealForSitting(seed, next)));
+  }, [seed]);
   const [slider, setSlider] = useState(0);
   const [flash, setFlash] = useState(null); // the spoken answer to a press
   /* THE OVERLAY STANDS DOWN WHILE YOU ARE LOOKING AT A SCREEN (author,
@@ -324,7 +345,7 @@ export default function PressSession({
   // or has been waved off. It starts false and the "off" mode flips it on mount.
   const [briefed, setBriefed] = useState(false);
   const briefLines = useMemo(
-    () => (briefMode && briefMode !== "off" ? briefing(briefMode === "short", deal.pitching) : []),
+    () => (briefMode && briefMode !== "off" ? briefing(deal.pitching) : []),
     [briefMode, deal.pitching]);
 
   useEffect(() => {
@@ -414,7 +435,7 @@ export default function PressSession({
   // had been chewing through his lines all along, just tightly enough to read as
   // one continuous speaker.
   useEffect(() => {
-    onSpeechActive?.(onFloor && speaking && speakingAs === VOICE);
+    onSpeechActive?.(onFloor && speaking && speakingAs === voiceRef.current);
     return () => onSpeechActive?.(false);
   }, [onFloor, speaking, speakingAs, onSpeechActive]);
 
@@ -442,7 +463,7 @@ export default function PressSession({
   const runRoll = useCallback(() => {
     if (rolling || rolled) return;
     // The file is being opened either way — the caseload counts it either way.
-    if (!fileCommitted.current) { fileCommitted.current = true; commitFileNo(); }
+    if (!fileCommitted.current) { fileCommitted.current = true; commitFileNo(); noteDealt(deal); }
     // Someone who asked not to be moved gets the deal, not the choreography.
     if (prefersReducedMotion()) { setSettled(true); setRolled(true); return; }
 
@@ -460,7 +481,7 @@ export default function PressSession({
     // stranding the player on a button that does nothing.
     if (!tl) { setRolling(false); setSettled(true); setRolled(true); return; }
     tlRef.current = tl;
-  }, [rolling, rolled]);
+  }, [rolling, rolled, deal]);
 
   // Impatience is a legitimate input: a click anywhere mid-arrival completes it
   // instantly instead of making you sit through it.
@@ -566,7 +587,7 @@ export default function PressSession({
            and the skip token all work per utterance, and one 200-character line
            would hold the camera through a single unbroken breath. sayTurn drops
            parts with no text, so a slot without a lead is a no-op here. */
-        { voice: VOICE, text: claim.lead, agent: PITCHER_AGENT },
+        { voice: voiceRef.current, text: claim.lead, agent: PITCHER_AGENT },
         /* AND IT SAYS THE CHECKABLE PART OUT LOUD (author, 2026-08-05: "the
            claim fact shouldn't be withheld as text only").
 
@@ -592,8 +613,8 @@ export default function PressSession({
            Its own part, for the reason the lead is: the mouth, the dwell floor
            and the skip token all work per utterance. sayTurn drops parts with no
            text, so a slot with no fact stays a no-op. */
-        { voice: VOICE, text: claim.fact, agent: PITCHER_AGENT },
-        { voice: VOICE, text: claim.spin, agent: PITCHER_AGENT },
+        { voice: voiceRef.current, text: claim.fact, agent: PITCHER_AGENT },
+        { voice: voiceRef.current, text: claim.spin, agent: PITCHER_AGENT },
         /* NO `agent` ON HIS PART, deliberately — the one exception to this
            file's THE CAMERA FOLLOWS THE VOICE rule, and the rule's own logic is
            what makes it one. Cutting to a speaker is worth doing because you
@@ -680,8 +701,9 @@ export default function PressSession({
    * talk to a live player rather than the network); their stops are synchronous
    * and land inside `silence`. */
   const speakLine = useCallback(async (voice, text, seat = null, signal = undefined) => {
-    // A case being tried out is read, not heard: hold each line long enough to read it.
-    if (deal.silent) { await holdToRead(text, signal); return; }
+    // In a case being tried out, a line that isn't recorded yet is read, not heard.
+    if (deal.recordedOnly && !(await hasSavedLine(voice, text, seat))) { await holdToRead(text, signal); return; }
+    if (signal?.aborted) return;
     if (voice === "EU") {
       // Same hooks the lobby passes, so the horn glow comes along with the jaw.
       await playUnicornBeat({ line: text }, { setGlow: setUnicornGlow });
@@ -724,7 +746,7 @@ export default function PressSession({
       if (await speakSeatOnTempleHost(seat, text)) return;
     }
     await speakAdviserLine(voice, text, { signal });
-  }, [deal.silent]);
+  }, [deal.recordedOnly]);
 
   /**
    * @param opts.onPart  called with the index of each part AS IT STARTS. The
@@ -784,7 +806,7 @@ export default function PressSession({
         // utterance owns the frame while it plays, which is what "on a press it's
         // the camera that crosses the room" was always supposed to mean.
         if (p.agent) onFocusAgent?.(p.agent);
-        setSpeakingAs(p.voice || VOICE);
+        setSpeakingAs(p.voice || voiceRef.current);
         // THE GAP BEFORE THIS VOICE. Re-checked after the wait: two or three
         // seconds is long enough for a press to have landed, and resuming into a
         // superseded chain would put the cat over whoever interrupted him. The
@@ -809,14 +831,14 @@ export default function PressSession({
            centre stage would be wrong for all of them — see the studio's warning
            that gaze degrees are per-scene. Watching the analysts too is a real
            enhancement, but it needs a direction per seat, not this one. */
-        if ((p.voice || VOICE) === VOICE) {
+        if ((p.voice || voiceRef.current) === voiceRef.current) {
           try { virgilWatchPitcher({ seconds: lineSeconds(p.text) }); } catch {}
         }
         const startedAt = Date.now();
         // `seat` is optional and only a press ever sets it — the opening, the
         // claim spins and the pitcher's reactions have no seat and route to
         // their own rigs exactly as before.
-        try { await speakLine(p.voice || VOICE, p.text, p.seat, ctl.signal); }
+        try { await speakLine(p.voice || voiceRef.current, p.text, p.seat, ctl.signal); }
         catch { /* voice is enrichment, never a gate on play */ }
         /* THE BACKSTOP. The signal closes the network window; this closes what is
            left of it. speakAdviserLine still has to decode the bytes it already
@@ -870,7 +892,7 @@ export default function PressSession({
           ...(i === 0 ? { leadMs: VIRGIL_BEAT_MS } : null),
         })),
         { onPart: (i) => { if (alive) setBriefAt(i); }, dwell: readDwellMs });
-      if (alive) setBriefDone(true);
+      if (alive) { setBriefDone(true); markBriefingSeen(); }
     })();
     return () => { alive = false; };
   }, [onFloor, briefed, briefLines, sayTurn]);
@@ -884,7 +906,7 @@ export default function PressSession({
     const leadMs = askForBow(Math.max(0, floorAt.current + ARRIVAL_MS - performance.now()));
     (async () => {
       await sayTurn(
-        openingLines.map((text, i) => ({ voice: VOICE, text, agent: PITCHER_AGENT, leadMs: i === 0 ? leadMs : 0 })),
+        openingLines.map((text, i) => ({ voice: voiceRef.current, text, agent: PITCHER_AGENT, leadMs: i === 0 ? leadMs : 0 })),
         { onPart: (i) => { if (alive) setOpeningAt(i); }, dwell: readDwellMs });
       // IT STOPS HERE. `opened` is now the player's to flip — see beginPitch.
       // The effect's own guard is still `opened`, so this cannot re-run against
@@ -1003,7 +1025,7 @@ export default function PressSession({
     // pitcher's reaction; it now waits behind a button.
     Promise.all([
       sayTurn([solo
-        ? { voice: VOICE, text: outcome.connorSays, agent: PITCHER_AGENT }
+        ? { voice: voiceRef.current, text: outcome.connorSays, agent: PITCHER_AGENT }
         : {
           voice: seatMeta(outcome.seat)?.voice,
           text: outcome.adviserSays,
@@ -1151,7 +1173,7 @@ export default function PressSession({
     // screen is in focus any more — leaving it ghosted would hide the reply's
     // text for the whole time the reply is being spoken.
     setScreenLook(false);
-    sayTurn([{ voice: VOICE, text: flash.line, agent: PITCHER_AGENT }]);
+    sayTurn([{ voice: voiceRef.current, text: flash.line, agent: PITCHER_AGENT }]);
     setFlash((f) => (f ? { ...f, heard: true } : f));
   }, [flash, sayTurn]);
 
@@ -1246,7 +1268,7 @@ export default function PressSession({
     }) : null),
     [claim, run.advisersSpent, outlook.remaining, tips, run.pressesLeft, run.claimIndex,
      run.outcomes, lastClaim]);
-  const readout = useMemo(() => callReadout(slider, stakeFor(run)), [slider, run]);
+  const readout = useMemo(() => callReadout(slider), [slider]);
   // The reveal headline. Four bands (callVerdict), not a sign test on the payout.
   const verdict = useMemo(() => callVerdict(run, deal), [run, deal]);
   const read = useMemo(() => coverageScore(run, deal), [run, deal]);
@@ -1307,8 +1329,7 @@ export default function PressSession({
             IN THE BAR, not the reading column: the column scrolls and is
             ghosted while a screen is in focus, and a cost you have to go looking
             for is the thing being fixed. ON THE FLOOR ONLY — before it there is
-            nothing to spend, and at the call the panel's own stakeNote says
-            where the size already went. */}
+            nothing to spend. */}
         {onFloor && <Meter run={run} presses={PRESSES} />}
         <div className="ps-book">
           BOOK <b>{Math.round(run.book)}</b>
@@ -1612,9 +1633,12 @@ export default function PressSession({
               the bot took over the selling; then "an agent is here for a client
               who didn't come", cut the same day for pointing at the absence
               instead of the incentive. */}
-          <p className="ps-directive">
-            Every fact the pitch bot states is true...technically. But is the project viable? Consult with the team and decide whether to fund it or FUD it.
-          </p>
+          {/* The topic question stands here until the file is opened: there is no room for both. */}
+          {asksTopic && !rolling && !rolled ? <TopicPick topic={topic} onPick={pickTopic} /> : (
+            <p className="ps-directive">
+              Every fact the pitch bot states is true...technically. But is the project viable? Consult with the team and decide whether to fund it or FUD it.
+            </p>
+          )}
 
           {/* BAND 4 — THE DESK — IS GONE (author, 2026-08-05: "what i'd like to
               do is avoid scrolling to see everything").
@@ -1672,7 +1696,7 @@ export default function PressSession({
                         setStarted(true);
                       }
                       : runRoll}
-                    disabled={rolling}>
+                    disabled={rolling || (asksTopic && !topic)}>
               {/* "ROLL THE DEAL" / "ROLLING…" until 2026-07-29 — stale from the
                   dice cut, then "DECODING…" until the cipher went, then SEND IT IN
                   until the author read it back: "seems like strange wording to me".
@@ -1689,7 +1713,7 @@ export default function PressSession({
                   THIS DEAL is the action the rest of the bands describe, and
                   OPENING… is what happens to a sealed file. Kept identical to
                   PressFlat's on purpose; one beat, one set of words. */}
-              {rolled ? "HEAR THE PITCH ▸" : rolling ? "OPENING…" : "REVIEW THIS DEAL ▸"}
+              {rolled ? "HEAR THE PITCH ▸" : rolling ? "OPENING…" : asksTopic && !topic ? "CHOOSE A TOPIC FIRST" : "REVIEW THIS DEAL ▸"}
             </button>
           </div>
         </div>
@@ -1995,13 +2019,6 @@ export default function PressSession({
           <ConvictionGauge value={slider} onChange={setSlider} />
           <div className="ps-saying">{readout.saying}</div>
           <div className="ps-risk">{readout.risk}</div>
-          {/* WHERE THE SIZE WENT (author, 2026-08-05: "i do see the different
-              win/loss values, but… i don't know how i got to those values. I
-              don't know the questions i asked had some opportunity cost"). The
-              two numbers above are the whole point of the screen and they arrive
-              unexplained; the floor's meter prices the NEXT specialist and never
-              accounts for the ones already bought. See stakeNote. */}
-          <div className="ps-stakenote">{stakeNote(run)}</div>
           <button className="ps-lock" onClick={lockCall}>LOCK IT IN</button>
         </div>
       )}
@@ -2204,8 +2221,6 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .ps-bar .pu-meter { gap:6px; }
 .ps-bar .pu-meter > span { width:12px; height:12px; }
 .ps-bar .pu-meter em { font-size:12px; margin-left:7px; }
-.ps-bar .pu-meter .pu-price { font-size:12px; margin-left:9px; }
-.ps-bar .pu-meter .pu-price b { font-size:16px; margin-left:4px; }
 
 /* THE FLOOR MARKUP LIVES IN pressUi.jsx AND IS STYLED THERE.
    What stays here is only what is TRUE OF THIS SURFACE: where the two blocks
@@ -2858,12 +2873,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-slider-ends { display:flex; justify-content:space-between; font-size:10px;
   letter-spacing:0.12em; color:rgba(234,255,249,0.5); margin-top:4px; }
 .ps-saying { font-size:16px; margin-top:18px; }
-.ps-risk { font-size:12.5px; color:#ffd23a; margin-top:8px; }
-/* QUIETER THAN THE RISK LINE IT EXPLAINS. It is the footnote to the two numbers
-   above, not a third number competing with them — cyan-dim, a rule to tie it to
-   the line it annotates, and it must never pull the eye off the gauge. */
-.ps-stakenote { font-size:11px; line-height:1.5; color:rgba(191,238,222,0.62);
-  margin-top:10px; padding-top:8px; border-top:1px solid rgba(47,214,214,0.18); }
+.ps-risk { font-size:12.5px; color:#ffd23a; margin-top:8px; margin-bottom:14px; }
 .ps-lock { margin-top:4px; width:100%; background:none; border:1px solid #ffd23a;
   color:#ffd23a; font-size:13px; letter-spacing:0.12em; padding:13px; cursor:pointer; }
 .ps-pnl { font-size:44px; font-weight:bold; letter-spacing:0.04em; }

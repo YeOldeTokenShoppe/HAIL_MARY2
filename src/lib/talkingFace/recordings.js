@@ -54,5 +54,11 @@ export async function savedLine(character, text) {
   }
 }
 
+// Is this line saved, with these exact words?
+export async function isRecorded(character, text) {
+  const saved = await (indexes[character] ??= loadRecordings(character)).catch(() => ({}));
+  return Object.values(saved).some((line) => line.text === text);
+}
+
 // Just the sound.
 export const savedVoice = async (character, text) => (await savedLine(character, text))?.bytes ?? null;

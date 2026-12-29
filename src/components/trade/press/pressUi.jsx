@@ -3,7 +3,7 @@ import React from "react";
 import { BACKING, PITCHER, SEATS } from "@/game/terminal-traders/press/questions";
 import { DESK, PITCH_BOT, laneOwner, laneSentence, seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL } from "@/game/terminal-traders/press/virgil";
-import { PRESS_COST, money, stakeFor } from "@/game/terminal-traders/press/pressRun";
+import { TOPICS } from "@/game/terminal-traders/press/instanceDeal";
 
 /*
  * SHARED FLOOR UI — the reading column and the dock, authored once.
@@ -72,6 +72,23 @@ export function holdToRead(text, signal) {
     const timer = setTimeout(done, readDwellMs(text));
     signal?.addEventListener("abort", () => { clearTimeout(timer); done(); }, { once: true });
   });
+}
+
+/** The topic question on the opening screen. Hidden for now: see TOPICS_OPEN in instanceDeal.js. */
+export function TopicPick({ topic, onPick, compact = false }) {
+  return (
+    <fieldset className={`topic-pick${compact ? " compact" : ""}`}>
+      <legend>WHAT DO YOU WANT TO BE PITCHED?</legend>
+      <div>
+        {TOPICS.map(({ id, name, note }) => (
+          <button key={id} type="button" aria-pressed={topic === id} onClick={() => onPick(id)}>
+            <b>{name}</b>{!compact && <span>{note}</span>}
+          </button>
+        ))}
+      </div>
+      {compact && <p>{TOPICS.find(({ id }) => id === topic)?.note ?? "Your pick is remembered for next time."}</p>}
+    </fieldset>
+  );
 }
 
 /**
@@ -673,32 +690,6 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
         ASK A FOLLOW-UP
         <em>{run.pressesLeft} question{run.pressesLeft === 1 ? "" : "s"} left</em>
       </div>
-      {/* THE PRICE BELONGS TO THE CHOICE, NOT TO THE COUNTER (author, 2026-08-05:
-          "i see the reference but it is very very tiny at the top of the screen.
-          I don't think most players are going to see this").
-
-          It lived in Meter, which on desktop is a 44px status bar sharing a row
-          with the ticker and the book — 9px, dim, and read as a caption on a
-          strip nobody looks at during a decision. This row is where the decision
-          IS: the buttons directly below it are the specialists being priced, and
-          a cost printed anywhere else is a cost you find out about afterwards.
-          Meter keeps PLAYING FOR — what you are playing for is a status, and a
-          status bar is the right place for it. What it COSTS to change that is
-          this row's, and the two are no longer said twice at two sizes.
-
-          The pitcher clause is not decoration: the first button in the row below
-          is the pitch bot, and without it the sentence prices a button it does
-          not apply to. */}
-      {/* Gone once there is no specialist left to buy. A price quoted over a row
-          where every priced button is already spent describes a purchase that
-          cannot be made, and the row below says "already used" on each of them
-          itself. */}
-      {options.some((o) => o.seat !== PITCHER && o.enabled) && (
-        <div className="pu-seats-cost">
-          Each specialist costs <b>{Math.round(PRESS_COST * 100)}%</b> of your stake.
-          <span> The pitch bot is free.</span>
-        </div>
-      )}
       <div className={`pu-seats${compact ? " compact" : ""}`}>
         {options.map((o) => {
           // seatMeta, not DESK — the first option is the PITCHER, which is not
@@ -742,7 +733,7 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
                 {o.reason === "spent" ? (compact ? "used" : "already used")
                   : boss
                     // the pitcher owns no lane, so never deep
-                    ? (compact ? "free" : "press it · always free")
+                    ? (compact ? "any time" : "ask any time")
                     : (o.deep
                         ? (compact ? "▲ GOES DEEP" : "▲ ASK — GOES DEEP")
                         : (compact ? "surface only" : "ask anyway · surface only"))}
@@ -886,50 +877,12 @@ export function ConvictionGauge({ value, onChange, min = -100, max = 100, step =
 /** Interruptions left. `children` is an extra badge slot — mobile counts the
  *  advisers there too, since it has no agenda rail to show them. */
 export function Meter({ run, presses, children }) {
-  /* WHAT YOU HAVE LEFT AND WHAT IT IS WORTH — the two standing quantities, in
-     one place, because the meter is already the thing that answers "how many
-     have I got".
-     A price the player cannot see before spending is not an incentive, it is a
-     hidden penalty, and the whole point of pricing the budget (see PRESS_COST in
-     pressRun.js) is to make "is this claim worth a question?" a live decision.
-     THE COST OF THE NEXT ONE IS NO LONGER HERE. It moved to the seat row, which
-     is the row whose buttons it prices — this element is a status readout, and a
-     cost on a status bar is a cost you find out about afterwards. What is left
-     here is the stake itself: the standing quantity both the cost and the call
-     screen are expressed against. */
   return (
     <div className="pu-meter" aria-label={`${run.pressesLeft} questions left`}>
       {Array.from({ length: presses }).map((_, i) => (
         <span key={i} className={i < run.pressesLeft ? "on" : ""} />
       ))}
       <em>QUESTIONS LEFT</em>
-      {/* THE STAKE, NOT A SWING QUOTED AT A CONVICTION NOBODY CHOSE (author,
-          2026-08-05: "Top indicator said 'playing for 23' before I asked any
-          questions. I went to 'make the call' and the slider showed an upside of
-          25").
-
-          This read pressPrice().now, which is casePnl evaluated at PRICE_AT — a
-          FIXED reference conviction of "fairly sure". It was chosen so the floor
-          would speak in the same units as the call screen, and it achieved the
-          opposite: the player reaches the slider, puts it somewhere else, and the
-          number they were quoted is not the number they get. 23 against 25, with
-          nothing on either screen admitting the 23 was hypothetical.
-
-          The "±" was the second lie in the same four characters. At PRICE_AT the
-          downside is 47 against an upside of 23, and at full conviction it is
-          −75 against +25: casePnl is quadratic in the error, so the two sides are
-          never equal and the symmetry the glyph promises exists at no setting of
-          the control.
-
-          THE STAKE HAS NEITHER PROBLEM. It is what the call screen's two numbers
-          are derived FROM, it is what the specialists are priced against, and it
-          is already the word every other readout uses — the seat row's "10% of
-          your stake", stakeNote's "Stake 25 → 20", and Virgil's briefing line.
-          One quantity, one word, four surfaces, and the floor can no longer quote
-          a figure the call screen contradicts. */}
-      <i className="pu-price" title="Each specialist you consult trims the stake you play for.">
-        STAKE <b>{money(stakeFor(run))}</b>
-      </i>
       {children}
     </div>
   );
@@ -976,6 +929,27 @@ export function Nav({ lastClaim, pressed, onAdvance, onCallIt }) {
 /* ---------------------------------------------------------------------- */
 
 export const PRESS_UI_CSS = `
+.topic-pick { min-width:0; margin:12px 0 0; padding:0; border:0; }
+.topic-pick legend { padding:0 0 6px; color:#91b7b0; font-size:10px; letter-spacing:.11em; }
+.topic-pick > div { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.topic-pick button {
+  padding:9px 11px; text-align:left; font-family:inherit; cursor:pointer;
+  background:rgba(2,16,14,.8); border:1px solid rgba(255,210,58,.22); border-radius:3px; color:#b7d5cf;
+}
+.topic-pick button b { display:block; color:#ffd23a; font-size:13px; }
+.topic-pick button span { display:block; margin-top:3px; font-size:11px; line-height:1.35; }
+.topic-pick button:hover { border-color:rgba(255,210,58,.6); }
+.topic-pick button:focus-visible { outline:2px solid #2fd6d6; outline-offset:2px; }
+.topic-pick button[aria-pressed="true"] { border-color:#ffd23a; background:rgba(255,210,58,.13); }
+.topic-pick.compact { margin:9px 0; }
+.topic-pick.compact > div { gap:6px; }
+.topic-pick.compact button { padding:11px 4px; text-align:center; }
+.topic-pick.compact button b { font-size:12px; }
+.topic-pick p { margin:6px 0 0; color:#b7d5cf; font-size:10.5px; line-height:1.4; }
+@media (max-width:640px) {
+  .topic-pick:not(.compact) > div { grid-template-columns:1fr; gap:6px; }
+}
+
 .pu-dim { color:rgba(234,255,249,0.5); font-weight:normal; }
 
 /* HIS BORDER IS THE MOOD RING. Cool pink while he's comfortable, cooling to
@@ -1327,27 +1301,6 @@ export const PRESS_UI_CSS = `
 .pu-gauge-ends span:nth-child(2) { color:rgba(255,210,58,.7); }
 
 .pu-meter { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
-/* WHAT YOU ARE PLAYING FOR — a status, next to the counter it moves with.
-   It was 9px at 42% white on the reasoning that it must never out-shout the
-   claim; on desktop it landed in the top bar instead, where it out-shouts
-   nothing and simply could not be read (author, 2026-08-05: "very very tiny").
-   The number is gold because every other quantity of money on both surfaces is
-   gold — BOOK, the risk line, the stake note — and the label stays quiet. */
-.pu-meter .pu-price {
-  font-style:normal; font:10.5px/1 'Courier New',monospace; letter-spacing:.08em;
-  color:rgba(234,255,249,0.6); white-space:nowrap; margin-left:6px;
-}
-.pu-meter .pu-price b { color:#ffd23a; font-size:12px; margin-left:3px; }
-
-/* THE COST OF THE BUTTONS DIRECTLY BELOW IT. Sized to be read rather than
-   glanced at: this is the one line standing between a player and spending a
-   specialist they did not know had a price. Sentence case and a plain sentence,
-   because the row above it is already shouting in caps and a second all-caps
-   line reads as a label rather than as something to act on. */
-.pu-seats-cost { font:11.5px/1.5 'Courier New',monospace; color:rgba(234,255,249,0.72);
-  margin:0 0 7px; letter-spacing:.02em; }
-.pu-seats-cost b { color:#ffd23a; font-size:12.5px; letter-spacing:.04em; }
-.pu-seats-cost span { color:rgba(47,214,214,0.85); }
 .pu-meter > span { width:10px; height:10px; border-radius:50%; border:1.5px solid rgba(255,45,111,0.6); }
 .pu-meter > span.on { background:#ff2d6f; box-shadow:0 0 8px rgba(255,45,111,0.8); }
 .pu-meter em { font-style:normal; font:bold 10px/1 'Courier New',monospace;

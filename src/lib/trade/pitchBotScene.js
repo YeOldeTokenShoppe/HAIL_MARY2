@@ -257,8 +257,9 @@ export const PITCH_BOT_VARIANTS = {
   v2: {
     ...PITCH_BOT_STAGING,
     label: "pitchbot4 (monitor head)",
-    // Built from her pitchbot4.glb, with the eye put back, the two talks joined and the screen split out.
-    url: "/models/pitchbot4-site.glb?v=1",
+    // Built from her pitchbot4.glb: the eye put back, the two talks joined, the screen split out, the pad on its
+    // right shoulder taken off, and its feet planted in one place for all three clips.
+    url: "/models/pitchbot4-site.glb?v=2",
     fitHeight: 0.322, // 0.3 like v3, plus the antenna.
     scale: 0.167,
     holo: { ...PITCH_BOT_HOLO, depthPrepass: true },
