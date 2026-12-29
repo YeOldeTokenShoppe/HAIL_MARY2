@@ -257,7 +257,7 @@ export function answerNote(flash) {
  */
 export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [], count = null,
                            pressure = null, aside = "", showVirgil = true, reveal = 2,
-                           remaining = 0, earlier = 0 }) {
+                           remaining = 0, earlier = 0, folded = false }) {
   if (!claim) return null;
   const owner = laneOwner(claim);
   const stale = !!owner && spent.includes(owner.id);
@@ -278,7 +278,7 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [
           is derived from outcomes you have already seen, so it can't tell you
           anything you didn't earn. It's what gives the session an arc: the
           sixth claim should not be delivered like the first. */}
-      {aside && <div className="pu-aside">“{aside}”</div>}
+      {aside && !folded && <div className="pu-aside">“{aside}”</div>}
 
       {/* THE CLAIM IS NOW SUBJECT → FACT → SPIN, and it used to be spin → fact
           with no subject at all (2026-08-04: "there is no context to this
@@ -308,9 +308,10 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [
           the SPIN: it says what this point is about and claims nothing, which is
           what lets the fact underneath land as evidence rather than as a fragment.
           Slot-level, so it cannot differ between branches. */}
-      {claim.lead && <div className="pu-lead">“{claim.lead}”</div>}
+      {claim.lead && !folded && <div className="pu-lead">“{claim.lead}”</div>}
       <div className="pu-fact"><span className="pu-tag">FACT</span> {claim.fact}</div>
-      <div className="pu-spin">“{claim.spin}”</div>
+      {/* Once an answer is in, only the fact stays: it is what the answer is held up against. */}
+      {!folded && <div className="pu-spin">“{claim.spin}”</div>}
 
       {/* THE LANE BAND'S OWN BOX IS GONE (author, 2026-08-04: "a stray box with
           this text... maybe Virgil should speak this part"). It was a
@@ -406,7 +407,7 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, spent = [
  */
 export function VirgilRead({ claim, virgil = null, onToggleTips = null, spent = [],
                              portrait = true, status = null, statusOn = false,
-                             onReplayBrief = null, reveal = 2, remaining = 0, earlier = 0 }) {
+                             onReplayBrief = null, reveal = 2, remaining = 0, earlier = 0, folded = false }) {
   if (!claim && !virgil?.agenda && !virgil?.tip) return null;
   if (!claim) return null;
   // Nothing of his has been said yet — the bot still has the floor.
@@ -472,10 +473,10 @@ export function VirgilRead({ claim, virgil = null, onToggleTips = null, spent = 
                 mutable; who goes deepest on a claim is the one fact the floor
                 cannot take away, so putting it behind "tips off" would delete
                 the input the seat decision runs on (§3). */}
-            <span className="pu-virgil-lane" data-lane={stale ? "SPENT" : claim.lane}>
+            {!folded && <span className="pu-virgil-lane" data-lane={stale ? "SPENT" : claim.lane}>
               {laneSentence(claim, { spent, remaining, earlier })}
-            </span>
-            {virgil?.tip && <span className="pu-virgil-tip">{virgil.tip}</span>}
+            </span>}
+            {virgil?.tip && !folded && <span className="pu-virgil-tip">{virgil.tip}</span>}
             {/* THE AGENDA IS CUT (author, 2026-08-05: "there is an extra block
                 of text in virgil's section that can be cut… that's just noise
                 in an already excessive amount of text to look at").
@@ -538,7 +539,7 @@ export function VirgilRead({ claim, virgil = null, onToggleTips = null, spent = 
  * `children` is the choice row; each surface passes its own handlers because
  * "go and look" means a pane swap on one surface and a camera move on the other.
  */
-export function AnswerBody({ flash, children }) {
+export function AnswerBody({ flash, fact = null, children }) {
   if (!flash) return null;
   const held = flash.stage === "reporting";
   const looked = !!flash.looked;
@@ -554,7 +555,7 @@ export function AnswerBody({ flash, children }) {
           ever since. The distinction it leaves is the real one: you ASK a
           neutral colleague and you PRESS the one selling you the deal. */}
       <div className="pu-asked">
-        {flash.seat === PITCHER ? "YOU PRESSED" : "YOU ASKED"} — {flash.asked}
+        YOU ASKED — {flash.asked}
       </div>
 
       {flash.adviserSays && (
@@ -574,6 +575,7 @@ export function AnswerBody({ flash, children }) {
         <div className="pu-note waiting">▚ {talking.toUpperCase()} IS STILL TALKING…</div>
       ) : (
         <>
+          {fact && <div className="pu-against"><b>The bot said</b>{fact}</div>}
           {looked && <div className="pu-note">{answerNote(flash)}</div>}
           {children}
         </>
@@ -711,7 +713,7 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
                 ? <img className="pu-seat-face" src={meta.portrait} alt="" aria-hidden="true" />
                 : <span className="pu-seat-face pu-seat-glyph" aria-hidden="true">▣</span>}
               <span className="pu-seat-who">{meta.name}</span>
-              <span className="pu-seat-name">{meta.role}</span>
+              <span className="pu-seat-name">{boss ? "PAID TO SELL" : meta.role}</span>
               {/* Every live tile carries a VERB, because every one of them is a
                   legal move. The sub-label prices the move; it never forbids it.
 
@@ -730,13 +732,13 @@ export function SeatRow({ run, live, pressed, options, onPress, compact = false 
                   Challenging the seller is a different act from asking a
                   colleague, and the row should never have blurred them. */}
               <span className="pu-seat-sub">
-                {o.reason === "spent" ? (compact ? "used" : "already used")
+                {o.reason === "spent" ? (compact ? "used" : "Already used")
                   : boss
                     // the pitcher owns no lane, so never deep
-                    ? (compact ? "any time" : "ask any time")
+                    ? (compact ? "any time" : "Ask any time")
                     : (o.deep
-                        ? (compact ? "▲ GOES DEEP" : "▲ ASK — GOES DEEP")
-                        : (compact ? "surface only" : "ask anyway · surface only"))}
+                        ? (compact ? "goes deep" : "Goes deep")
+                        : (compact ? "quick look" : "Quick look only"))}
               </span>
             </button>
           );
@@ -869,7 +871,7 @@ export function ConvictionGauge({ value, onChange, min = -100, max = 100, step =
         aria-label={label}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      <div className="pu-gauge-ends"><span>FUD</span><span>PASS</span><span>FUND</span></div>
+      <div className="pu-gauge-ends"><span>Bet against</span><span>Pass</span><span>Fund it</span></div>
     </div>
   );
 }
@@ -930,22 +932,22 @@ export function Nav({ lastClaim, pressed, onAdvance, onCallIt }) {
 
 export const PRESS_UI_CSS = `
 .topic-pick { min-width:0; margin:12px 0 0; padding:0; border:0; }
-.topic-pick legend { padding:0 0 6px; color:#91b7b0; font-size:10px; letter-spacing:.11em; }
+.topic-pick legend { padding:0 0 6px; color:#91b7b0; font-size:12px; letter-spacing:.11em; }
 .topic-pick > div { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .topic-pick button {
   padding:9px 11px; text-align:left; font-family:inherit; cursor:pointer;
   background:rgba(2,16,14,.8); border:1px solid rgba(255,210,58,.22); border-radius:3px; color:#b7d5cf;
 }
-.topic-pick button b { display:block; color:#ffd23a; font-size:13px; }
-.topic-pick button span { display:block; margin-top:3px; font-size:11px; line-height:1.35; }
+.topic-pick button b { display:block; color:#ffd23a; font-size:15px; }
+.topic-pick button span { display:block; margin-top:3px; font-size:12.5px; line-height:1.35; }
 .topic-pick button:hover { border-color:rgba(255,210,58,.6); }
 .topic-pick button:focus-visible { outline:2px solid #2fd6d6; outline-offset:2px; }
 .topic-pick button[aria-pressed="true"] { border-color:#ffd23a; background:rgba(255,210,58,.13); }
 .topic-pick.compact { margin:9px 0; }
 .topic-pick.compact > div { gap:6px; }
 .topic-pick.compact button { padding:11px 4px; text-align:center; }
-.topic-pick.compact button b { font-size:12px; }
-.topic-pick p { margin:6px 0 0; color:#b7d5cf; font-size:10.5px; line-height:1.4; }
+.topic-pick.compact button b { font-size:13px; }
+.topic-pick p { margin:6px 0 0; color:#b7d5cf; font-size:12px; line-height:1.4; }
 @media (max-width:640px) {
   .topic-pick:not(.compact) > div { grid-template-columns:1fr; gap:6px; }
 }
@@ -969,12 +971,12 @@ export const PRESS_UI_CSS = `
    nothing overflows — it just breaks between labels instead of inside one. */
 .pu-who { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px;
   white-space:nowrap;
-  font:bold 9.5px/1.4 'Courier New',monospace; letter-spacing:0.13em; color:#ff5f9e; }
-.pu-mood { font-size:8.5px; letter-spacing:0.16em; padding:1px 5px; }
+  font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em; color:#ff5f9e; }
+.pu-mood { font-size:12px; letter-spacing:0.06em; padding:1px 5px; }
 .pu-mood.backed   { color:#02100e; background:#2fd6d6; }
 .pu-mood.rattled  { color:#02100e; background:#ffd23a; }
 .pu-mood.cornered { color:#fff; background:#ff2d2d; }
-.pu-aside { font-size:12.5px; line-height:1.4; font-style:italic; margin:7px 0 2px;
+.pu-aside { font-size:14px; line-height:1.4; font-style:italic; margin:7px 0 2px;
   padding-left:9px; border-left:2px solid rgba(255,255,255,0.18);
   color:rgba(234,255,249,0.62); }
 .pu-count { margin-left:auto; color:rgba(234,255,249,0.45); letter-spacing:0.1em; }
@@ -982,21 +984,21 @@ export const PRESS_UI_CSS = `
    a label, not a voice, so it must not compete with the sentence underneath it.
    Cyan ties it to the FACT tag it heads rather than to the pink speaker line. */
 .pu-subject { margin:8px 0 5px;
-  font:bold 9.5px/1.4 'Courier New',monospace; letter-spacing:0.15em;
+  font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em;
   color:rgba(47,214,214,0.85); }
 /* THE LEAD. Same voice as the spin and deliberately a step quieter than it —
    framing, not argument — so the eye runs lead → fact → spin and the loudest
    line is the one being judged. */
-.pu-lead { font-size:12.5px; line-height:1.42; margin:0 0 7px;
+.pu-lead { font-size:14px; line-height:1.42; margin:0 0 7px;
   color:rgba(234,255,249,0.72); }
 /* THE SPIN NOW FOLLOWS THE FACT, so its top margin closes the gap to the line it
    is built on and its bottom margin opens one before Virgil. */
-.pu-spin { font-size:14px; line-height:1.42; margin:9px 0 4px; }
+.pu-spin { font-size:15px; line-height:1.42; margin:9px 0 4px; }
 
 /* THE OPENING. Same block as a claim so the transition into claim 1 is a change
    of CONTENT, not a change of furniture — the border, the name line and the
    quoted voice all stay put and only what he is saying moves on. */
-.pu-open-line { font-size:14px; line-height:1.45; margin:9px 0 0;
+.pu-open-line { font-size:16px; line-height:1.45; margin:9px 0 0;
   color:rgba(234,255,249,0.72); }
 /* The line being spoken is the bright one; the ones already said stay readable
    but recede, so the eye lands where the voice is without the block flickering. */
@@ -1004,7 +1006,7 @@ export const PRESS_UI_CSS = `
 @keyframes puOpenIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
 .pu-skip { margin-left:auto; flex:none; cursor:pointer;
   background:none; border:1px solid rgba(234,255,249,0.28); color:rgba(234,255,249,0.6);
-  font:bold 8.5px/1 'Courier New',monospace; letter-spacing:0.13em; padding:3px 6px; }
+  font:bold 12px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:0.04em; padding:6px 9px; }
 .pu-skip:hover { border-color:rgba(234,255,249,0.55); color:#eafff9; }
 @media (prefers-reduced-motion:reduce) { .pu-open-line.now { animation:none; } }
 /* THE FACT BELONGS TO THE QUOTE ABOVE IT, and it did not look like it (author,
@@ -1016,17 +1018,17 @@ export const PRESS_UI_CSS = `
    utterance looked like a sentence and a widget.
    Indented under the quote with a hairline rule, it reads as what it is — the
    part of what the bot just said that you could actually go and check. */
-.pu-fact { font-size:11.5px; line-height:1.45; color:rgba(234,255,249,0.85);
-  margin-left:10px; padding-left:10px; border-left:1px solid rgba(47,214,214,0.28); }
-.pu-tag { font:bold 8.5px/1 'Courier New',monospace; letter-spacing:0.13em;
-  background:#2fd6d6; color:#02100e; padding:2px 4px; margin-right:5px; }
+.pu-fact { font-size:18px; line-height:1.4; color:#fff; font-weight:600;
+  margin-left:2px; padding-left:11px; border-left:3px solid #2fd6d6; }
+.pu-tag { font:bold 12px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em;
+  background:#2fd6d6; color:#02100e; vertical-align:2px; padding:3px 5px; margin-right:5px; }
 
 /* .pu-lane IS GONE WITH ITS BOX. It was a colour-coded panel with its own
    border, background and inset — a second framed block stacked on the cat's,
    both answering "who should look at this". The sentence lives inside Virgil
    now (.pu-virgil-lane), so it keeps the lane's COLOUR as type and drops the
    panel: one box, three lines, in one voice. */
-.pu-virgil-lane { font-size:12.5px; line-height:1.4; color:rgba(234,255,249,0.9); }
+.pu-virgil-lane { font-size:14px; line-height:1.4; color:rgba(234,255,249,0.9); }
 .pu-virgil-lane[data-lane="CHAIN"]  { color:#8ff0f0; }
 .pu-virgil-lane[data-lane="RECORD"] { color:#ffe487; }
 .pu-virgil-lane[data-lane="CHART"]  { color:#ffa8ca; }
@@ -1042,12 +1044,12 @@ export const PRESS_UI_CSS = `
 .pu-script { border-top:1px solid rgba(47,214,214,0.18); margin-top:10px;
   padding-top:8px; min-width:0; }
 .pu-script-h { display:flex; align-items:center; gap:8px;
-  font:bold 9px/1.3 'Courier New',monospace; letter-spacing:0.14em;
+  font:bold 12px/1.3 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em;
   color:rgba(47,214,214,0.8); }
 .pu-script-h em { font-style:normal; font-weight:normal; letter-spacing:0.08em;
   color:rgba(234,255,249,0.4); }
 .pu-script-toggle { margin-left:auto; background:none; border:none; cursor:pointer;
-  font:9px/1 'Courier New',monospace; letter-spacing:0.1em;
+  font:12px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:0.03em;
   color:rgba(47,214,214,0.7); text-decoration:underline; padding:2px 0; }
 .pu-script-list { list-style:none; margin:6px 0 0; padding:0;
   max-height:190px; overflow-y:auto; overscroll-behavior:contain; }
@@ -1055,13 +1057,13 @@ export const PRESS_UI_CSS = `
   border-top:1px dotted rgba(234,255,249,0.1); }
 .pu-script-item:first-child { border-top:none; }
 .pu-script-n { flex:none; width:14px; text-align:right;
-  font:bold 9px/1.5 'Courier New',monospace; color:rgba(255,210,58,0.55); }
+  font:bold 12px/1.5 'IoskeleyMono','Courier New',monospace; color:rgba(255,210,58,0.55); }
 .pu-script-body { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.pu-script-spin { font-size:11px; line-height:1.4; color:rgba(234,255,249,0.82); }
-.pu-script-fact { font-size:10px; line-height:1.4; color:rgba(234,255,249,0.55); }
-.pu-script-said { font-size:10px; line-height:1.4; color:rgba(191,238,222,0.72); }
+.pu-script-spin { font-size:13px; line-height:1.4; color:rgba(234,255,249,0.82); }
+.pu-script-fact { font-size:13px; line-height:1.4; color:rgba(234,255,249,0.55); }
+.pu-script-said { font-size:13px; line-height:1.4; color:rgba(191,238,222,0.72); }
 .pu-script-said b { color:#bfeede; font-weight:bold; }
-.pu-script-none { font-size:9.5px; font-style:italic;
+.pu-script-none { font-size:12px; font-style:italic;
   color:rgba(234,255,249,0.32); letter-spacing:0.04em; }
 
 /* The pitcher has no portrait yet, so its tile carries a glyph instead of a
@@ -1082,7 +1084,7 @@ export const PRESS_UI_CSS = `
 /* LIVE / ON AIR, for a surface that is running his player. currentColor drives
    the dot so the two can never disagree about the state. */
 .pu-virgil-live { display:inline-flex; align-items:center; gap:4px; flex:none;
-  font-size:8px; letter-spacing:0.14em; color:rgba(234,255,249,0.4);
+  font-size:12px; letter-spacing:0.04em; color:rgba(234,255,249,0.4);
   transition:color .3s ease; }
 .pu-virgil-live i { width:5px; height:5px; border-radius:50%; background:currentColor; }
 .pu-virgil-live.on { color:#ff5f9e; }
@@ -1090,10 +1092,10 @@ export const PRESS_UI_CSS = `
 @media (prefers-reduced-motion:reduce) { .pu-virgil-live { transition:none; } }
 .pu-virgil-text { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
 .pu-virgil-who { display:flex; align-items:baseline; gap:8px;
-  font:bold 10px/1.45 'Courier New',monospace; letter-spacing:0.11em; color:#bfeede; }
+  font:bold 12px/1.45 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em; color:#bfeede; }
 .pu-virgil-mute { margin-left:auto; background:none; border:1px solid rgba(191,238,222,0.3);
-  color:rgba(191,238,222,0.6); font:inherit; font-size:8.5px; letter-spacing:0.1em;
-  padding:1px 6px; cursor:pointer; }
+  color:rgba(191,238,222,0.6); font:inherit; font-size:12px; letter-spacing:0.02em;
+  padding:3px 8px; cursor:pointer; }
 .pu-virgil-mute:hover { color:#bfeede; border-color:rgba(191,238,222,0.6); }
 /* THE TIP LEADS AND CARRIES THE WEIGHT — see the render site for why the two
    swapped on 2026-08-04. It keeps the italic, because it is still a cat's
@@ -1104,25 +1106,29 @@ export const PRESS_UI_CSS = `
    two must never be concatenated (that is what trained the eye to skip both). */
 /* The controls he just named. Gold, because that is this UI's colour for the
    move that is yours to make (.pu-seats-h, the gate's cue). */
-.pu-virgil-next { font-size:11.5px; line-height:1.4; color:#ffd23a; }
-.pu-virgil-tip { font-size:12.5px; line-height:1.4; color:#d8f7ec;
+.pu-virgil-next { font-size:14px; line-height:1.4; color:#ffd23a; }
+.pu-virgil-tip { font-size:15px; line-height:1.4; color:#d8f7ec;
   font-weight:bold; font-style:italic; }
-.pu-virgil-agenda { font-size:11.5px; line-height:1.4; color:rgba(191,238,222,0.72); }
+.pu-virgil-agenda { font-size:13px; line-height:1.4; color:rgba(191,238,222,0.72); }
 
 .pu-answer { padding:10px 12px; background:rgba(4,20,15,0.97); border:1.5px solid #ffd23a; }
 .pu-answer.vibes { border-color:#7a8b86; }
 .pu-answer.nil { border-color:#ff9b6f; }
-.pu-asked { font:bold 8.5px/1.4 'Courier New',monospace; letter-spacing:0.11em;
+.pu-asked { font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace; letter-spacing:0.05em;
   color:rgba(234,255,249,0.5); margin-bottom:7px; }
 .pu-said { margin-bottom:7px; }
-.pu-said-who { display:block; font:bold 9px/1.4 'Courier New',monospace;
-  letter-spacing:0.12em; color:#2fd6d6; }
+.pu-said-who { display:block; font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace;
+  letter-spacing:0.06em; color:#2fd6d6; }
 .pu-said.connor .pu-said-who { color:#ff5f9e; }
-.pu-said-line { display:block; font-size:12.5px; line-height:1.45; font-style:italic; margin-top:2px; }
-.pu-note { font:bold 9.5px/1.45 'Courier New',monospace; letter-spacing:0.09em; color:#ffd23a; }
+.pu-said-line { display:block; font-size:15px; line-height:1.45; font-style:italic; margin-top:2px; }
+.pu-note { font:bold 12.5px/1.45 'IoskeleyMono','Courier New',monospace; letter-spacing:0.03em; color:#ffd23a; }
 .pu-answer.vibes .pu-note { color:#bfeede; }
 .pu-answer.nil .pu-note { color:#ff9b6f; }
 .pu-note.waiting { color:rgba(234,255,249,0.35); font-weight:normal; }
+
+/* What the answer is held up against. */
+.pu-against { margin:0 0 9px; padding-left:10px; border-left:3px solid #ff5f9e; font-size:15px; line-height:1.4; }
+.pu-against b { display:block; font-size:12px; color:#ff8fb4; }
 
 /* THE CHOICE. Two buttons, equal weight — neither is the default and the layout
    must not imply one. Stacked rather than side by side: on the flat surface's
@@ -1130,9 +1136,9 @@ export const PRESS_UI_CSS = `
    rows reads as two options where a half-width pair reads as confirm/cancel. */
 .pu-choice { display:flex; flex-direction:column; gap:6px; margin-top:9px; }
 .pu-choice-btn { display:block; width:100%; cursor:pointer; text-align:left;
-  padding:9px 10px; background:rgba(47,214,214,0.10);
+  padding:11px 12px; background:rgba(47,214,214,0.10);
   border:1px solid rgba(47,214,214,0.55); color:#2fd6d6;
-  font:bold 10px/1.2 'Courier New',monospace; letter-spacing:0.11em; }
+  font:bold 13px/1.2 'IoskeleyMono','Courier New',monospace; letter-spacing:0.04em; }
 .pu-choice-btn:hover { background:rgba(47,214,214,0.18); }
 /* THE SELLER'S HALF IS PINK, the evidence half cyan — the same two colours the
    claim border and the seat row already use for "the one selling" and "the ones
@@ -1146,9 +1152,9 @@ export const PRESS_UI_CSS = `
    was swallowing a 10px translucent bar, so this is louder on purpose and its
    cue names it as a MOVE rather than as an option. */
 .pu-gate { gap:5px; margin-top:12px; }
-.pu-gate-cue { font:bold 9px/1.3 'Courier New',monospace; letter-spacing:0.18em;
+.pu-gate-cue { font:bold 12px/1.3 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em;
   color:#ffd23a; }
-.pu-choice-btn.gate { padding:12px; font-size:11.5px;
+.pu-choice-btn.gate { padding:12px; font-size:14px;
   background:rgba(255,95,158,0.20); border-color:#ff5f9e; color:#ffd9e8;
   animation:pu-gate-pulse 1.9s ease-in-out infinite; }
 .pu-choice-btn.gate:hover { background:rgba(255,95,158,0.32); animation:none;
@@ -1170,13 +1176,13 @@ export const PRESS_UI_CSS = `
    It did not, and the game read as "press him or move on". */
 .pu-seatblock { display:flex; flex-direction:column; gap:6px; }
 .pu-seats-h { display:flex; align-items:baseline; gap:8px;
-  font:bold 10.5px/1.3 'Courier New',monospace; letter-spacing:0.14em; color:#ffd23a; }
-.pu-seats-h em { font-style:normal; font-weight:normal; font-size:9.5px;
-  letter-spacing:0.08em; color:rgba(234,255,249,0.55); margin-left:auto; }
+  font:bold 13px/1.3 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em; color:#ffd23a; }
+.pu-seats-h em { font-style:normal; font-weight:normal; font-size:12.5px;
+  letter-spacing:0; color:rgba(234,255,249,0.55); margin-left:auto; }
 .pu-seats { display:flex; gap:6px; justify-content:flex-end; }
 .pu-seat { background:rgba(2,16,14,0.9); border:1px solid rgba(47,214,214,0.35); color:#eafff9;
   cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px;
-  padding:8px 9px 7px; font:inherit; width:104px;
+  padding:8px 9px 7px; font:inherit; width:112px;
   transition:transform .12s ease, border-color .12s ease; }
 /* THE PORTRAIT, not a card face (see the note on the row above). Square and
    small: this is a button with a person on it, and the moment it gets big
@@ -1187,7 +1193,7 @@ export const PRESS_UI_CSS = `
   background:#020f0d; transition:border-color .12s ease; }
 .pu-seat.boss .pu-seat-face { border-color:rgba(255,45,111,0.55); }
 .pu-seat.deep:not(.off):not(:disabled) .pu-seat-face { border-color:#ffd23a; }
-.pu-seat-who { font:bold 9px/1.2 'Courier New',monospace; letter-spacing:0.06em;
+.pu-seat-who { font:bold 12.5px/1.2 'IoskeleyMono','Courier New',monospace; letter-spacing:0;
   color:rgba(234,255,249,0.9); text-align:center; }
 .pu-seat:hover:not(:disabled):not(.fixture) { transform:translateY(-3px); border-color:#2fd6d6; }
 .pu-seat.boss { border-color:rgba(255,45,111,0.6); background:rgba(60,6,28,0.55); }
@@ -1213,10 +1219,10 @@ export const PRESS_UI_CSS = `
    makes the player do a lookup the UI should have done. Card faces carried the
    name for free; portraits don't, and dropping it was the near-miss in this
    swap. */
-.pu-seat-name { font:9px/1.25 'Courier New',monospace; letter-spacing:0.11em;
+.pu-seat-name { font:12px/1.25 'IoskeleyMono','Courier New',monospace; letter-spacing:0.02em;
   color:rgba(234,255,249,0.6); }
 .pu-seat.boss .pu-seat-who { color:#ff5f9e; }
-.pu-seat-sub { font-size:9.5px; color:rgba(234,255,249,0.62); }
+.pu-seat-sub { font-size:12px; color:rgba(234,255,249,0.62); }
 .pu-seat.off .pu-seat-sub, .pu-seat:disabled .pu-seat-sub { color:rgba(255,155,111,0.9); }
 
 /* THE COMPACT ROW — one column per option, whatever the count. grid-auto-flow
@@ -1232,12 +1238,12 @@ export const PRESS_UI_CSS = `
 /* Two lines reserved for the name at this size too — "Detective Marisol" wraps
    and nobody else does, and a grid row is only as tall as its tallest tile, so
    without the reservation every other tile's role and verb sit a line high. */
-.pu-seats.compact .pu-seat-who { font-size:8px; line-height:1.15; letter-spacing:0.02em;
+.pu-seats.compact .pu-seat-who { font-size:11px; line-height:1.15; letter-spacing:-0.02em;
   min-height:2.3em; display:flex; align-items:center; }
-.pu-seats.compact .pu-seat-name { font-size:7px; letter-spacing:0.05em; text-align:center; }
-.pu-seats.compact .pu-seat-sub { font-size:8px; line-height:1.25; text-align:center; }
+.pu-seats.compact .pu-seat-name { font-size:10px; letter-spacing:0; text-align:center; }
+.pu-seats.compact .pu-seat-sub { font-size:10.5px; line-height:1.25; text-align:center; }
 
-.pu-spent { font:bold 9.5px/1.5 'Courier New',monospace; letter-spacing:0.1em;
+.pu-spent { font:bold 12.5px/1.5 'IoskeleyMono','Courier New',monospace; letter-spacing:0.03em;
   color:rgba(191,238,222,0.7); padding:12px 4px; text-align:center;
   border:1px dashed rgba(191,238,222,0.28); }
 
@@ -1294,24 +1300,25 @@ export const PRESS_UI_CSS = `
 /* ENGRAVED ON THE FACE, not floating under it — the ends are part of the
    instrument, so they take the scale's own colour and letterspacing. */
 .pu-gauge-ends {
-  display:flex; justify-content:space-between; margin-top:-2px;
-  font:bold 9px/1 'Courier New',monospace; letter-spacing:.18em;
-  color:rgba(200,229,223,.5);
+  display:flex; justify-content:space-between; margin-top:4px;
+  font:bold 14px/1.2 'IoskeleyMono','Courier New',monospace; letter-spacing:0;
+  color:#ff8fb4;
 }
-.pu-gauge-ends span:nth-child(2) { color:rgba(255,210,58,.7); }
+.pu-gauge-ends span:nth-child(2) { color:#ffd23a; }
+.pu-gauge-ends span:nth-child(3) { color:#7dffc4; }
 
 .pu-meter { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
 .pu-meter > span { width:10px; height:10px; border-radius:50%; border:1.5px solid rgba(255,45,111,0.6); }
 .pu-meter > span.on { background:#ff2d6f; box-shadow:0 0 8px rgba(255,45,111,0.8); }
-.pu-meter em { font-style:normal; font:bold 10px/1 'Courier New',monospace;
-  letter-spacing:0.11em; color:rgba(234,255,249,0.66); margin-left:5px; }
+.pu-meter em { font-style:normal; font:bold 12px/1 'IoskeleyMono','Courier New',monospace;
+  letter-spacing:0.03em; color:rgba(234,255,249,0.66); margin-left:5px; }
 
 .pu-nav { display:flex; gap:8px; }
 .pu-nav > * { flex:1; }
 /* The nav is the DECLINE path: what you do when you spend nothing. It used to
    be the only button-shaped thing on screen, which is why the desk went unread. */
 .pu-btn { background:none; border:1px solid rgba(47,214,214,0.3); color:rgba(47,214,214,0.8);
-  font:inherit; font-size:11px; letter-spacing:0.09em; padding:9px 14px; cursor:pointer;
+  font:inherit; font-size:14px; letter-spacing:0.03em; padding:11px 14px; cursor:pointer;
   text-align:center; }
 .pu-btn.amber { border-color:rgba(255,210,58,0.55); color:#ffd23a; }
 .pu-btn.primary { border-color:#2fd6d6; background:rgba(47,214,214,0.14); color:#eafff9; font-weight:bold; }

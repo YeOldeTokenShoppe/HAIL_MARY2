@@ -28,7 +28,7 @@ const SERVICES = [
     id: "vc-game",
     eyebrow: "PLAY",
     title: "PITCH BOT",
-    desc: "One deal. One pitch. Three interruptions.",
+    desc: "One deal. One pitch. Three questions.",
     accent: "magenta",
   },
 

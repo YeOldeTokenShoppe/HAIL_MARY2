@@ -12,7 +12,7 @@ import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt, seatOptions,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, laneOutlook, pressure,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, laneOutlook, pressure, seenRun,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
 import { hasSavedLine, speakAdviserLine, stopAdviserAudio, unlockAdviserAudio } from "@/lib/counselSpeech";
@@ -311,10 +311,12 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   // How the pitch is going FOR HIM — a summary of outcomes you've already seen,
   // handed back as posture. The aside is held to the CLAIM so it can't change
   // mid-read; the mood band is live.
-  const mood = useMemo(() => pressure(run), [run]);
+  // An answer that has come back and not been looked at stays out of his face. See seenRun.
+  const mood = useMemo(() => pressure(seenRun(run, flash)), [run, flash]);
   const aside = useMemo(
     () => pitcherAside(mood.band, claim, run.claimIndex),
-    [mood.band, claim, run.claimIndex]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [claim, run.claimIndex]);
   const readout = useMemo(() => callReadout(slider), [slider]);
   // The reveal headline. Four bands (callVerdict), not a sign test on the payout.
   const verdict = useMemo(() => callVerdict(run, deal), [run, deal]);
@@ -343,6 +345,9 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
      The lane owner rather than all four because it is the seat the lane band is
      pointing at and by far the likeliest spend; press somebody else and they
      take the voice-only path, which is the same fallback a failed boot takes. */
+  // Everyone has stopped talking and it is the player's move. The picture and the patter step back, so the fact
+  // and the five people who can be asked about it fit on a phone together.
+  const choosing = floorLive && !speaking && !answering && live;
   const portalSeat = useMemo(() => {
     const owner = claim ? laneOwner(claim) : null;
     return owner && seatHasPortal(owner.id) ? owner.id : null;
@@ -1085,13 +1090,15 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               could not go with it — it is scarcity, the thing that makes choosing
               an analyst a decision instead of a click. It is a property of the
               count beside it, which is where it always belonged. */}
+          {/* The first choice comes first, and up here, because further down it would be under the sticky button. The
+              three counts take its place once the file is open. */}
+          {asksTopic && !rolling && !rolled ? <TopicPick compact topic={topic} onPick={pickTopic} /> : (
           <div className="pf-protocol" aria-label="Meeting protocol">
             <div><b>03</b><span>QUESTIONS</span></div>
             <div><b>04</b><span>ANALYSTS<i>ONE ANSWER EACH</i></span></div>
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
-          {/* Up here, because further down it would be under the sticky button. */}
-          {asksTopic && !rolling && !rolled && <TopicPick compact topic={topic} onPick={pickTopic} />}
+          )}
 
           {/* BAND 3 — THE RECORD, INSIDE ITS DEAL FILE. Picked fresh for this
               sitting; you can't ask for a different one without leaving and coming
@@ -1222,8 +1229,8 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               rather than a rating. */}
           <p className="pf-directive">
             Every fact the pitch bot states is true...technically. But is the
-            project viable? Consult with the team and decide whether to fund it
-            or FUD it.
+            project viable? Consult with the team and decide: fund it, bet
+            against it, or pass.
           </p>
           {/* BAND 4 — THE DESK STRIP — IS GONE (2026-08-05), .pf-section-line and
               .pf-strip / .pf-face* with it. It was five portraits at 40px with
@@ -1267,7 +1274,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           content and a 30vh stage renders the receipt at 72x44. Both are pure
           sizing: nothing keyed to either says anything about the deal. */}
       {onFloor && claim && (
-        <div className={`pf-floor${floorLive ? "" : " opening"}${pane !== "feed" ? " on-screen" : ""}`}>
+        <div className={`pf-floor${floorLive ? "" : " opening"}${choosing ? " choosing" : ""}${pane !== "feed" ? " on-screen" : ""}`}>
           <div className="pf-tabs">
             {/* NAMED FROM THE DESK, not typed in — and now named after WHOEVER
                 THE FEED IS ON, which is the same fix twice over. It said CONNOR,
@@ -1432,7 +1439,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
                            spent={run.advisersSpent}
                            count={`${run.claimIndex + 1} / ${deal.claims.length}`}
                            remaining={outlook.remaining} earlier={outlook.earlier}
-                           reveal={virgilAt} />
+                           reveal={virgilAt} folded={choosing} />
               )
             ) : !briefed ? (
               /* THE CAT FIRST, and unquoted — he is talking to you rather than
@@ -1469,7 +1476,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               /* The LOOK button was the only thing in this slot; it is now one
                  of the two moves the beat offers, and both live in pressUi so the
                  surfaces cannot word them differently. */
-              <AnswerBody flash={flash}>
+              <AnswerBody flash={flash} fact={claim.fact}>
                 <AnswerChoice flash={flash} onLook={lookAtScreen} onHear={hearReply} />
               </AnswerBody>
             )}
@@ -1717,16 +1724,16 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    least readable shape available for it. The note already did this alone,
    which is what made the two paragraphs on that screen disagree. */
 .pf-scroll.center .pf-copy { text-align:left; }
-.pf-label { margin:10px 0 7px; color:#2fd6d6; font-size:10px; letter-spacing:.16em; }
+.pf-label { margin:10px 0 7px; color:#2fd6d6; font-size:12px; letter-spacing:.02em; }
 /* Quiet on purpose: a player who wants the house rules again will go looking,
    and one who doesn't should not be nudged into restarting a ~50s beat. */
 .pf-rules { display:block; margin:9px auto 0; padding:3px 8px;
-  font:10px/1.3 'Courier New',monospace; letter-spacing:.06em;
+  font:11px/1.3 'Courier New',monospace; letter-spacing:.02em;
   color:rgba(200,229,223,.5); background:none; cursor:pointer;
   border:1px solid rgba(200,229,223,.2); border-radius:3px; }
 .pf-rules:hover { color:#c8e5df; border-color:rgba(200,229,223,.45); }
 .pf-copy { margin:8px 0; color:#c8e5df; font-size:12px; line-height:1.48; }
-.pf-copy.sm { font-size:10.5px; }
+.pf-copy.sm { font-size:12px; }
 .pf-copy.dim { color:rgba(200,229,223,.58); }
 .pf-copy.gold { color:#ffd23a; }
 /* THE SETTLEMENT NOTE (§7 item 7) — see the desktop rule. Commentary, not
@@ -1740,7 +1747,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-start { padding-top:13px; }
 .pf-start-head { position:relative; margin:0 0 12px; padding:0 2px; }
 .pf-eyebrow {
-  color:#ffd23a; font-size:8px; letter-spacing:.2em;
+  color:#ffd23a; font-size:11px; letter-spacing:.02em;
 }
 .pf-start-head h1 {
   margin:6px 0 5px; font-family:'Orbitron','IoskeleyMono',monospace;
@@ -1799,17 +1806,17 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 }
 .pf-guide-who {
   grid-column:2; grid-row:1;
-  font-size:10px; font-weight:bold; letter-spacing:.1em; color:#eafff9;
+  font-size:11px; font-weight:bold; letter-spacing:.02em; color:#eafff9;
 }
 /* HIS ROLE LINE IS THE WHOLE PITCH FOR HIM (virgil.js) — the one string on this
    card that has to read, so it gets the mint and the letterspacing. */
 .pf-guide-role {
   grid-column:2; grid-row:2;
-  font-size:8px; letter-spacing:.13em; color:#bfeede;
+  font-size:11px; letter-spacing:.02em; color:#bfeede;
 }
 .pf-guide-blurb {
   grid-column:2; grid-row:3;
-  margin:4px 0 0; font-size:9px; line-height:1.45;
+  margin:4px 0 0; font-size:12px; line-height:1.45;
   color:rgba(234,255,249,.62); text-align:left;
 }
 /* THE COVERAGE LIST. Ruled off from Virgil's own three lines, because it is
@@ -1822,7 +1829,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
   border-top:1px solid rgba(191,238,222,.18);
 }
 .pf-guide-lanes > span {
-  display:block; font-size:7px; letter-spacing:.18em;
+  display:block; font-size:11px; letter-spacing:.02em;
   color:rgba(191,238,222,.55);
 }
 /* Two columns, not the panel's single stack and not one wrapping row: four
@@ -1837,10 +1844,10 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    strip, so they keep its colour. The NAME is the quieter of the two lines on
    purpose: what the player has to hold going in is the coverage, and the name is
    how they'll ask for it. Both are up from the strip's 7px. */
-.pf-guide-lanes li { font-size:8px; letter-spacing:.1em; color:#ffd23a; }
+.pf-guide-lanes li { font-size:11px; letter-spacing:.02em; color:#ffd23a; }
 .pf-guide-lanes li b {
   display:block; margin-bottom:2px;
-  font-size:8.5px; font-weight:bold; letter-spacing:.03em;
+  font-size:11px; font-weight:bold; letter-spacing:.02em;
   color:rgba(234,255,249,.92); overflow-wrap:anywhere;
 }
 
@@ -1933,17 +1940,17 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
   color:#ffd23a; font-family:'Orbitron','IoskeleyMono',monospace;
   font-size:12px; font-weight:600;
 }
-.pf-protocol span { color:#91b7b0; font-size:6.5px; letter-spacing:.11em; }
+.pf-protocol span { color:#91b7b0; font-size:11px; letter-spacing:.02em; }
 /* THE RULE UNDER THE COUNT. Stacked rather than run on, so ANALYSTS stays the
    same word at the same size as QUESTIONS and FINAL CALL — the row reads as
    three counts first, and the scarcity is a note on one of them. */
 .pf-protocol span i {
   display:block; margin-top:2px;
-  color:rgba(255,210,58,.6); font-style:normal; font-size:5.5px;
-  letter-spacing:.11em;
+  color:rgba(255,210,58,.6); font-style:normal; font-size:11px;
+  letter-spacing:.02em;
 }
 .pf-directive {
-  margin:8px 2px 11px; color:#b7d5cf; font-size:9.5px; line-height:1.45;
+  margin:8px 2px 11px; color:#b7d5cf; font-size:13px; line-height:1.45;
 }
 
 /* THE SECTION LINE AND THE DESK STRIP ARE GONE (2026-08-05) — .pf-section-line,
@@ -2003,7 +2010,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    that height is the right trade. */
 .pf-stage { flex:0 1 auto;
   height:30vh;
-  height:min(100cqw, 52dvh);
+  height:min(66cqw, 30dvh);
   min-height:140px; max-height:420px; padding:0;
   /* POSITIONED, because .pf-pane is absolute now (see its note — the live
      SitePal iframe may not be collapsed by display:none). This is the definite
@@ -2032,8 +2039,10 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    with the toolbar hidden — so a vh fraction is a bigger share of the box than
    it reads as whenever the toolbar is up. The vh line is the fallback for
    anything that drops the dvh one; the base .pf-stage rule keeps its own vh. */
+.pf-floor.choosing .pf-stage { height:18vh; height:18dvh; min-height:104px; }
 .pf-floor.opening .pf-stage { height:46vh; height:46dvh; max-height:420px; }
-.pf-floor.on-screen .pf-stage { height:44vh; height:44dvh;
+/* The board is 8 by 5, so this is as tall as it needs and no taller. */
+.pf-floor.on-screen .pf-stage { height:44vh; height:min(62cqw, 44dvh);
   min-height:min(200px, 30vh); min-height:min(200px, 30dvh); max-height:400px; }
 /* The board pane used to need its own shrink weighting here — asking for 44vh
    got 180px back, because flex distributes shrink by base size and the taller
@@ -2088,15 +2097,15 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    cannot change the height of the bar the floor is measured against. */
 .pf-tabs button { flex:1; min-width:0; background:rgba(2,16,14,0.9);
   border:1px solid rgba(47,214,214,0.22);
-  border-bottom:none; color:rgba(234,255,249,0.5); font:bold 9.5px/1.15 'Courier New',monospace;
-  letter-spacing:0.11em; padding:7px 6px; cursor:pointer;
+  border-bottom:none; color:rgba(234,255,249,0.5); font:bold 12px/1.15 'IoskeleyMono','Courier New',monospace;
+  letter-spacing:0.03em; padding:7px 6px; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; gap:2px; }
 .pf-tab-name { display:block; max-width:100%; min-width:0;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pf-tabs button.on { color:#2fd6d6; border-color:rgba(47,214,214,0.5);
   background:rgba(47,214,214,0.08); }
 .pf-tabs em { font-style:normal; font-weight:normal; opacity:0.7;
-  font-size:8px; letter-spacing:0.09em; }
+  font-size:11px; letter-spacing:0; }
 .pf-tabs em.rec { color:#ffd23a; opacity:1; }
 /* GO AND LOOK. Cyan, deliberately — the tab's own accent, carrying no verdict.
    Gold is the receipt colour, so pulsing gold would announce a receipt before
@@ -2199,9 +2208,12 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-read .pu-answer { margin:10px 12px 0; }
 .pf-dock .pu-meter { margin-bottom:8px; }
 /* keeps the desk accounted for in the beats where the seat row isn't shown */
-.pf-dock .pu-meter b { margin-left:auto; font-size:8.5px; letter-spacing:0.11em;
+.pf-dock .pu-meter b { margin-left:auto; font-size:12px; letter-spacing:0;
   color:rgba(47,214,214,0.75); }
 .pf-dock .pu-nav { margin-top:8px; }
+/* The meter above already counts them. */
+.pf-dock .pu-seats-h em { display:none; }
+.pf-read .pu-fact { font-size:17px; }
 /* .pf-dock .pu-seats IS DELIBERATELY UNSTYLED FROM HERE. It used to carry
    flex-wrap:wrap, and that is what broke the height contract: five 104px tiles
    in a ~323px dock is three rows, 403px of seats, a 511px dock, and the nav
@@ -2226,8 +2238,8 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-btn.primary { background:#ff2d6f; border:none; color:#fff; font-weight:bold;
   font-size:14px; letter-spacing:0.14em; padding:15px;
   box-shadow:0 0 22px rgba(255,45,111,0.45); }
-.pf-btn.primary small { display:block; font-weight:normal; font-size:9.5px;
-  letter-spacing:0.05em; opacity:0.85; margin-top:2px; }
+.pf-btn.primary small { display:block; font-weight:normal; font-size:11px;
+  letter-spacing:.02em; opacity:0.85; margin-top:2px; }
 /* the nav-row weight of primary — same signal, a third of the height */
 .pf-btn.primary.sm { font-size:12px; letter-spacing:0.1em; padding:12px 10px;
   box-shadow:0 0 16px rgba(255,45,111,0.38); }
@@ -2267,7 +2279,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-slider { width:100%; max-width:420px; accent-color:#ff2d6f;
   height:40px; margin:0; }
 .pf-ends { display:flex; justify-content:space-between; width:100%; max-width:420px;
-  font-size:9px; letter-spacing:0.11em; color:rgba(234,255,249,0.5); margin-top:4px; }
+  font-size:11px; letter-spacing:.02em; color:rgba(234,255,249,0.5); margin-top:4px; }
 .pf-saying { font-size:15px; line-height:1.4; margin-top:16px; }
 /* line-height, because a 12px box around 12px type clips the descenders of the
    one line on this screen that names what you stand to lose. */
@@ -2281,7 +2293,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-pnl.flat { color:rgba(234,255,249,0.55); text-shadow:none; }
 
 .pf-scores { display:flex; gap:24px; margin:4px 0 12px; }
-.pf-scores em { font-style:normal; font-size:9px; letter-spacing:0.12em; display:block;
+.pf-scores em { font-style:normal; font-size:11px; letter-spacing:.02em; display:block;
   color:rgba(234,255,249,0.5); }
 .pf-scores b { font-size:22px; color:#ffd23a; }
 .pf-pattern { margin:8px 0 16px; padding:11px;
@@ -2290,7 +2302,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 /* THE KICKER — the archetype name and this deal, folded into one small line.
    These were two stacked elements at 12px+ competing with the tell below them;
    as filing metadata they only need to be findable, not read first. */
-.pf-pattern-kicker { font:bold 9px/1.5 'Courier New',monospace; letter-spacing:.1em;
+.pf-pattern-kicker { font:bold 13px/1.5 'Courier New',monospace; letter-spacing:.02em;
   color:rgba(255,210,58,0.72); text-transform:uppercase; margin:3px 0 9px; }
 /* THE TELL — the largest type on the screen, and the box is gone with the
    demotion. It was boxed to read as "the portable lesson"; at this size it
@@ -2308,7 +2320,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .pf-au-rest { margin:2px 0 12px; }
 .pf-au-rest > summary {
   cursor:pointer; list-style:none; padding:8px 0;
-  font:bold 9px/1.4 'Courier New',monospace; letter-spacing:.14em;
+  font:bold 11px/1.4 'Courier New',monospace; letter-spacing:.02em;
   color:rgba(47,214,214,0.72);
 }
 .pf-au-rest > summary::-webkit-details-marker { display:none; }

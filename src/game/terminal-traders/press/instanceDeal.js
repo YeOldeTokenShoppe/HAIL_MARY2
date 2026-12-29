@@ -15,6 +15,8 @@ import * as SUPPLYCLIFF from "./archetypes/supplyCliff.js";
 import * as GUARANTEED from "./archetypes/guaranteedIncome.js";
 import * as KITCHEN from "./archetypes/uninspectedKitchen.js";
 import * as JUNE from "./archetypes/billInJune.js";
+import * as OWNERS from "./archetypes/missingOwners.js";
+import * as LADDERS from "./archetypes/oneBigCustomer.js";
 import { IDENTITIES, CHAINS, SECTORS } from "./identities.js";
 import { rollFate, fateLine } from "./fates.js";
 import { getCardById } from "../cards.js";
@@ -34,8 +36,11 @@ export const CLAIMS_PLAYED = 6;
 /* THE MAIN STREET CASES: pitches that aren't crypto. Players reach them through the topic question
  * below, or one can be opened from a link: /trade?case=marlowe, plus &version=honest or &version=crooked to choose the ending. A line that
  * isn't recorded is read on screen instead of being sent to the live voice, so playing one costs
- * nothing. See `recordedOnly`. A case that exports DRAFT = true is left out of the recorder's list (lib/tradeLines). */
-export const TEST_CASES = { marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE };
+ * nothing. See `recordedOnly`. A case that exports DRAFT = true is left out of the recorder's list (lib/tradeLines),
+ * and only its own link opens it. */
+export const TEST_CASES = {
+  marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE, thistle: OWNERS, hobday: LADDERS,
+};
 
 /* THE TOPIC QUESTION on the opening screen. Players choose what the pitch is about, and never which deal
  * they get. On since Dec 28, 2026. Set this to false to hide it again: everyone then gets crypto, and
@@ -79,7 +84,7 @@ export function caseForTopic(seed, topic, last = null) {
   const rand = mulberry32((seed ^ TOPIC_SALT) >>> 0);
   const main = rand() < 0.5;
   if (topic !== "main" && !(topic === "surprise" && main)) return null;
-  const ids = Object.keys(TEST_CASES).filter((id) => id !== last);
+  const ids = Object.keys(TEST_CASES).filter((id) => id !== last && !TEST_CASES[id].DRAFT);
   return ids[Math.floor(rand() * ids.length)];
 }
 

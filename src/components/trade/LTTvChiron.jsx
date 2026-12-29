@@ -92,7 +92,7 @@ export default function LTTvChiron({ episode, mode = "news", chapter = null }) {
   const news = mode === "news";
   const trackRef = useRef(null);
   const headlineRef = useRef(null);
-  const [navHeight, setNavHeight] = useState(64);
+  const [navHeight, setNavHeight] = useState(0);
   const [tickerSeconds, setTickerSeconds] = useState(60);
   const rl80 = useRl80Price(news);
   const rl80Price = Number.isFinite(rl80?.price) ? rl80.price : null;
@@ -107,7 +107,7 @@ export default function LTTvChiron({ episode, mode = "news", chapter = null }) {
   // day RL80 is actually down.
   const rl80Down = Number.isFinite(rl80?.priceChange24h) && rl80.priceChange24h < -0.005;
 
-  // Sit on top of the bottom nav, whatever height it renders at.
+  // Sit on top of the bottom nav, whatever height it renders at. The desktop lobby has none.
   useEffect(() => {
     let observer;
     let retry;

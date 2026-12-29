@@ -213,6 +213,18 @@ export const PRESSURE = {
 };
 
 /**
+ * The run as the player has SEEN it: without the answer that has come back and not been looked at. Anything on
+ * screen that shows how an answer went (his mood, the progress dots) reads this, or it gives the answer away.
+ */
+export function seenRun(run, flash) {
+  const unseen = flash && !flash.looked && !flash.heard
+    && (flash.stage === "reporting" || flash.seat !== PITCHER);
+  if (!unseen || !run.outcomes[flash.id]) return run;
+  const { [flash.id]: _, ...outcomes } = run.outcomes;
+  return { ...run, outcomes };
+}
+
+/**
  * WHAT THE ROOM HAS DONE TO HIM SO FAR.
  *
  * The session used to have no arc: six claims of equal weight, and Connor

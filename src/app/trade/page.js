@@ -53,6 +53,7 @@ import { useBuyModal } from '@/lib/useBuyModal';
 import ReviewFunnel from '@/components/ReviewFunnel';
 import ConsensusRibbon from '@/components/ConsensusRibbon';
 import TradeServiceRail from '@/components/TradeServiceRail';
+import DesktopTradeNav from '@/components/trade/DesktopTradeNav';
 import MobileTerminalGame from '@/components/trade/MobileTerminalGame';
 import PressSession from '@/components/trade/press/PressSession';
 import PressFlat from '@/components/trade/press/PressFlat';
@@ -667,6 +668,18 @@ function SitePalHostEmbed({ config }) {
 // manager goes idle (the laptop GLB streams in after the page mounts), so the
 // demo doesn't play to a black screen. Its own component so only it
 // re-renders when loading starts/stops (selector), not the whole page.
+/** The gothic wordmark, as a link home when `live`. */
+function LogoLink({ live, onGo, children }) {
+  if (!live) return children;
+  return (
+    <a href="/fountain" title="Our Lady of Perpetual Profit" aria-label="The Liminal Terminal. Go to the home page"
+       onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); onGo(); }}
+       style={{ display: 'block', width: 'max-content', color: 'inherit', textDecoration: 'none', pointerEvents: 'auto' }}>
+      {children}
+    </a>
+  );
+}
+
 function TradeNavMenu({ ready, ...props }) {
   const assetsLoading = useProgress((s) => s.active);
   return <RadialNavMenu {...props} ready={ready && !assetsLoading} />;
@@ -1489,7 +1502,6 @@ export default function CyborgTemple() {
   const cameraControlsRef = useRef(null);
   // Lobby "MORE" popover (right bottom-nav slot) — mirrors the shrine's MORE
   // menu so the bottom nav reads as one shared system across pages.
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
   // Mobile: launching a case isn't wired yet (the clip player lands in a
   // later phase), so START shows a brief "coming soon" notice instead of
   // entering game mode (which needs the live scene we don't mount on mobile).
@@ -3929,6 +3941,9 @@ export default function CyborgTemple() {
                 transition: "opacity 0.4s ease",
               }}
             >
+            {/* Desktop: the logo is the way home. Only the letters take the click, so the 3D room behind the tilted
+                box stays clickable. Never while a pitch is on: it would end the game. */}
+            <LogoLink live={!isMobileView && !tradeMode && !focusedAgent && !talkShowMode && !pressMode} onGo={() => router.push('/fountain')}>
             <span className="title-line" style={{ display: 'block', position: 'relative', fontSize: "1rem", marginLeft: "0.75rem" }}>The</span>
             <span className="title-line" style={{ display: 'block', marginLeft: isMobileView ? "1rem" : "2rem",position: 'relative' }}>
 
@@ -3936,6 +3951,7 @@ export default function CyborgTemple() {
                 Liminal
             </span>
             <span className="title-line" style={{ display: 'block', marginLeft: isMobileView ? "2rem" : "4rem", position: 'relative' }}>Terminal</span>
+            </LogoLink>
           </h1>
 
           {/* Diagonal "COMING SOON" corner ribbon — cyber-styled, neon green
@@ -4698,135 +4714,30 @@ export default function CyborgTemple() {
           </div>
         </div>
 
-        {/* Unified feature rail — desktop lobby onlystran. One consistent right-edge
-            rail replacing the old scattered SERVICES handle + TALK SHOW + TEAM
-            CHAT tabs; each feature is a matching cell and the active one lights
-            up. Hidden while a character is focused, during the reveal, when the
-            chat overlay is open, when the services drawer is expanded, or while
-            the VC game is running — that one plays over the live room with no
-            overlay of its own, so a reachable rail sat on top of it and could
-            swap the scene mid-run. */}
-        {mounted && !isMobileView && !tradeMode && (() => {
-          const railHidden = !!focusedAgent || revealMode || chatOverlay || railExpanded || pressMode;
-          const TABS = [
-            {
-              key: 'services',
-              label: 'PITCH BOT',
-              accent: '#2ad6ee',
-              active: railExpanded,
-              onClick: () => {
-                // Leave the talk-show set first — everything launched from
-                // this drawer plays over the RL80 temple room.
-                exitTalkShow();
-                setFocusedAgent(null);
-                setRailExpanded(true);
-              },
-            },
-            {
-              key: 'talkshow',
-              // Label stays 'LT TV' like every other tab — the lit dot already
-              // reads as "you're here"; clicking it again toggles back out.
-              label: 'LT TV',
-              accent: '#ffcf4d',
-              active: talkShowMode,
-              onClick: () => {
-                if (talkShowMode) { exitTalkShow(); return; }
-                // The rail is hidden while the VC game runs, so this is belt
-                // and braces for the ?press=1 entry: never leave a live run
-                // stranded on a set that isn't its room.
-                exitPressGame();
-                setLtTvView('lineup');
-                setTalkShowMode(true);
-              },
-            },
-            {
-              key: 'teamchat',
-              label: 'TEAM CHAT',
-              accent: '#4dffaa',
-              active: chatOverlay,
-              onClick: () => setChatOverlay(true),
-            },
-          ];
-          return (
-            <div
-              style={{
-                position: 'fixed',
-                right: 0,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                // Above the LT TV chiron (10035), which reaches the rail's
-                // bottom tab on short windows.
-                zIndex: talkShowMode ? 10036 : 40,
-                display: 'flex',
-                flexDirection: 'column',
-                borderTop: '1px solid rgba(150, 170, 200, 0.35)',
-                borderBottom: '1px solid rgba(150, 170, 200, 0.35)',
-                borderLeft: '1px solid rgba(150, 170, 200, 0.35)',
-                borderRadius: '10px 0 0 10px',
-                background: 'linear-gradient(180deg, rgba(6, 8, 14, 0.92), rgba(2, 3, 6, 0.86))',
-                boxShadow: '0 0 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                overflow: 'hidden',
-                opacity: railHidden ? 0 : talkShowPlaying ? 0.4 : 1,
-                pointerEvents: railHidden ? 'none' : 'auto',
-                transition: 'opacity 0.3s ease',
-              }}
-            >
-              {TABS.map((tab, i) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={tab.onClick}
-                  aria-pressed={tab.active}
-                  aria-label={tab.label}
-                  title={tab.label}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '9px',
-                    padding: '16px 9px',
-                    border: 'none',
-                    borderTop: i === 0 ? 'none' : '1px solid rgba(150, 170, 200, 0.18)',
-                    background: tab.active
-                      ? `linear-gradient(90deg, ${tab.accent}22, transparent)`
-                      : 'transparent',
-                    color: tab.accent,
-                    cursor: 'pointer',
-                    transition: 'background 0.2s ease',
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: '50%',
-                      background: tab.accent,
-                      boxShadow: tab.active ? `0 0 8px ${tab.accent}` : 'none',
-                      animation: tab.active ? 'councilCtaPulse 2.2s ease-in-out infinite' : 'none',
-                    }}
-                  />
-                  <span
-                    style={{
-                      writingMode: 'vertical-rl',
-                      textOrientation: 'mixed',
-                      transform: 'rotate(180deg)',
-                      fontFamily: "'Orbitron', 'IBM Plex Mono', monospace",
-                      fontSize: '10px',
-                      fontWeight: 800,
-                      letterSpacing: '0.3em',
-                      textShadow: `0 0 10px ${tab.accent}${tab.active ? '88' : '55'}`,
-                      opacity: tab.active ? 1 : 0.82,
-                    }}
-                  >
-                    {tab.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          );
-        })()}
+        {/* Desktop: the way around, and the partitions for the pitch and the shows. Out of the way while a character is
+            focused, in the curtain call and team chat, and for as long as a pitch is on. */}
+        {mounted && !isMobileView && !tradeMode && (
+          <DesktopTradeNav
+            hidden={!!focusedAgent || revealMode || chatOverlay || pressMode || showDeskGame}
+            quiet={talkShowPlaying}
+            onTv={talkShowMode}
+            beside={!vocalTabActive}
+            onPlay={() => {
+              stopSitePalAudio();
+              setFocusedAgent(null);
+              setPressMode(true);
+            }}
+            onShow={(showId, episodeIndex) => {
+              exitPressGame();
+              setLtTvSelection({ showId, episodeIndex });
+              setLtTvView('lineup');
+              setTalkShowMode(true);
+            }}
+            onLeaveTv={exitTalkShow}
+            onChat={() => setChatOverlay(true)}
+            onGo={(path) => router.push(path)}
+          />
+        )}
 
         {/* LT TV production console. The camera monitor remains part of the GLB
             set; all episode selection and playback controls live here. */}
@@ -4969,7 +4880,8 @@ export default function CyborgTemple() {
             {/* Bottom Nav — rendered on both mobile and desktop, mirrors
                 /exlibris: 3 slots (LOGIN | CHAT teaser FAB | HOME + BUY). */}
             <>
-              {!tradeMode && !focusedAgent && (!isMobileView || railExpanded) && (
+              {/* Phones open it from the laptop. On desktop it is only here for ?classic=1. */}
+              {!tradeMode && !focusedAgent && (isMobileView ? railExpanded : classicMode && !pressMode) && (
                 <TradeServiceRail
                   selectedId={selectedService}
                   onSelect={setSelectedService}
@@ -6235,7 +6147,7 @@ export default function CyborgTemple() {
                     },
                   ]}
                 />
-              ) : (
+              ) : tradeMode && (
                 <MobileBottomNav
                   subdued={talkShowMode && talkShowPlaying}
                     hideWallet
@@ -6367,19 +6279,7 @@ export default function CyborgTemple() {
                      shrine's BUY | Terminal | CANDLE | Hail Mary | MORE layout.
                      Suppressed in game/review so the immersive nav stays minimal
                      and can't bypass the leave-game confirm. */
-                  extraLeft={
-                    tradeMode ? [] : [
-                      {
-                        key: 'home',
-                        label: 'Home',
-                        title: 'Our Lady of Perpetual Profit',
-                        onClick: () => router.push('/fountain'),
-                        icon: (
-                          <img src="/favicon.svg" alt="" style={{ width: 24, height: 24, display: 'block' }} />
-                        ),
-                      },
-                    ]
-                  }
+                  extraLeft={[]}
                   /* No extraRight slots — the Team Chat dock slot was removed
                      (2026-08-01). Desktop still reaches Team Chat from the
                      right-edge feature rail. */
@@ -6388,11 +6288,7 @@ export default function CyborgTemple() {
                      buttons have taken the center). Book slot (left) is BUY.
                      Mid-case (game, no verdict yet) → confirm first so a stray
                      tap doesn't nuke an in-progress investigation. */
-                  onMenuClick={
-                    tradeMode === 'game'
-                      ? (verdict ? returnToServiceRail : () => setShowLeaveGameConfirm(true))
-                      : () => setShowMoreMenu((v) => !v)
-                  }
+                  onMenuClick={verdict ? returnToServiceRail : () => setShowLeaveGameConfirm(true)}
                   menuIcon={
                     tradeMode === 'game' ? (
                       <svg
@@ -6448,106 +6344,6 @@ export default function CyborgTemple() {
                 />
               )}
             </>
-
-            {/* MORE popover — secondary destinations; mirrors the shrine's
-                MORE menu so the nav system reads the same across pages.
-                Lobby-only (the lobby right slot is MORE). */}
-            {showMoreMenu && (
-              <>
-                <div
-                  onClick={() => setShowMoreMenu(false)}
-                  style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'transparent' }}
-                />
-                <div
-                  role="menu"
-                  aria-label="More"
-                  style={{
-                    position: 'fixed',
-                    right: '10px',
-                    bottom: 'calc(74px + env(safe-area-inset-bottom, 0px))',
-                    zIndex: 10002,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    minWidth: '184px',
-                    padding: '6px',
-                    borderRadius: '14px',
-                    background: 'rgba(15, 0, 30, 0.97)',
-                    border: '1px solid rgba(255, 0, 255, 0.3)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    boxShadow: '0 -2px 24px rgba(255, 0, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.5)',
-                    fontFamily: "'Rajdhani', sans-serif",
-                  }}
-                >
-                  {[
-                    {
-                      path: '/hailmary',
-                      label: 'Hail Mary',
-                      stroke: '#f1d77a',
-                      icon: (
-                        <>
-                          <path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999" />
-                          <path d="M15.973 4.027A13 13 0 0 0 5.902 2.373c-1.398.342-1.092 2.158.277 2.601a19.9 19.9 0 0 1 5.822 3.024" />
-                          <path d="M16.001 11.999a19.9 19.9 0 0 1 3.024 5.824c.444 1.369 2.26 1.676 2.603.278A13 13 0 0 0 20 8.069" />
-                          <path d="M18.352 3.352a1.205 1.205 0 0 0-1.704 0l-5.296 5.296a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l5.296-5.296a1.205 1.205 0 0 0 0-1.704z" />
-                        </>
-                      ),
-                    },
-                    {
-                      path: '/exlibris',
-                      label: 'Ex Libris',
-                      stroke: '#ff44d4',
-                      icon: (
-                        <>
-                          <path d="M15 12h-5" />
-                          <path d="M15 8h-5" />
-                          <path d="M19 17V5a2 2 0 0 0-2-2H4" />
-                          <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
-                        </>
-                      ),
-                    },
-                  ].map((link) => (
-                    <button
-                      key={link.path}
-                      role="menuitem"
-                      onClick={() => { setShowMoreMenu(false); router.push(link.path); }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        width: '100%',
-                        padding: '11px 12px',
-                        borderRadius: '10px',
-                        border: 'none',
-                        background: 'transparent',
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        transition: 'background 0.15s ease',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 0, 255, 0.12)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke={link.stroke}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        style={{ width: 22, height: 22, flexShrink: 0, display: 'block', filter: `drop-shadow(0 0 4px ${link.stroke}66)` }}
-                        aria-hidden="true"
-                      >
-                        {link.icon}
-                      </svg>
-                      <span style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase', color: '#ffffff' }}>
-                        {link.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
 
             {/* Mobile "coming soon" notice — shown when START is tapped on
                 mobile, where the case player isn't wired yet. */}

@@ -11,7 +11,7 @@ import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
   PHASE, PRESSES, STAKE,
   createRun, press as doPress, advance as doAdvance, callIt as doCallIt,
-  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, seatOptions, laneOutlook, pressure,
+  allocate as doAllocate, toAutopsy, currentClaim, callReadout, callVerdict, betRestated, coverageScore, seatOptions, laneOutlook, pressure, seenRun,
   settlementNote,
 } from "@/game/terminal-traders/press/pressRun";
 import { preloadSfx } from "@/lib/uiSfx";
@@ -1039,20 +1039,6 @@ export default function PressSession({
       if (replyFor.current !== owed) return;   // you moved on; the beat is void
       replyFor.current = null;
 
-      // THE ANSWER LANDS ON WHOEVER WENT AND GOT IT — on their own monitor, in
-      // the room. That's the whole reason this design is worth the four seats:
-      // three boards lit differently at the moment you call it is a picture only
-      // this scene can render.
-      //
-      // DEFERRED TO HERE, as it already was on the flat surface: stamped at press
-      // time the receipt appeared on the monitor the camera was moving toward
-      // while its owner was still saying "give me a second" — the board answered
-      // before the person did, and SEE WHAT LANDED had nothing left to show.
-      const board = screensRef.current[outcome.board];
-      if (outcome.receipt) board?.stamp(outcome.receipt);
-      else if (outcome.nothingOnFile) board?.stampNothing(claim.subject);
-      else board?.stayBlack();
-
       setFlash((f) => (f && f.id === owed ? { ...f, stage: "choice" } : f));
 
       /* THEN THE CAT CLOSES THE BEAT. The exchange is over and nothing said so
@@ -1080,6 +1066,15 @@ export default function PressSession({
   // as seen, which is the gate on the verdict note and the panel's colour.
   const lookAtBoard = useCallback(() => {
     if (!flash) return;
+    // IT LANDS WHEN YOU GO TO IT, on the monitor of whoever went and got it. Until then the screen stays dark: it
+    // stands at the edge of the shot while they talk, and it used to show the answer there.
+    const outcome = run.outcomes[flash.id];
+    if (outcome && !flash.looked) {
+      const board = screensRef.current[outcome.board];
+      if (outcome.receipt) board?.stamp(outcome.receipt);
+      else if (outcome.nothingOnFile) board?.stampNothing(claim.subject);
+      else board?.stayBlack();
+    }
     /* FLY TO THE SCREEN, NOT TO THE PERSON.
      *
      * This used to focus the reporting seat's own agent — which is where the
@@ -1106,7 +1101,7 @@ export default function PressSession({
       || (flash.board === PITCHER ? PITCHER_AGENT : seatMeta(flash.board)?.agentId));
     setScreenLook(true);   // get the column off the receipt — see screenLook
     setFlash((f) => (f ? { ...f, looked: true } : f));
-  }, [flash, onFocusAgent]);
+  }, [flash, run, claim, onFocusAgent]);
 
   /* PUT THE CHOICE IN VIEW WHEN IT LANDS (author, 2026-08-05: "i had to scroll
    * up to find the button options for Marisol's work").
@@ -1221,10 +1216,14 @@ export default function PressSession({
   // How the pitch is going FOR HIM — a summary of outcomes you've already seen,
   // handed back as posture. The aside is held to the CLAIM so it can't change
   // mid-read; the mood band is live.
-  const mood = useMemo(() => pressure(run), [run]);
+  // An answer that has come back and not been looked at stays out of his face, his remarks and the dots.
+  const seen = useMemo(() => seenRun(run, flash), [run, flash]);
+  const mood = useMemo(() => pressure(seen), [seen]);
   const aside = useMemo(
     () => pitcherAside(mood.band, claim, run.claimIndex),
-    [mood.band, claim, run.claimIndex]);
+    // Held for the whole claim: he says it before the claim, so it can only be about the ones before.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [claim, run.claimIndex]);
 
   /* THE SAME BAND, ON THE BOT'S FACE.
    *
@@ -1480,11 +1479,14 @@ export default function PressSession({
               This is where it always belonged anyway: it is a property of the
               count beside it, and the section line's own note said as much about
               moving it out of the prose. */}
+          {/* The first choice comes first. The three counts take its place once the file is open. */}
+          {asksTopic && !rolling && !rolled ? <TopicPick topic={topic} onPick={pickTopic} /> : (
           <div className="ps-protocol" aria-label="Meeting protocol">
             <div><b>03</b><span>QUESTIONS</span></div>
             <div><b>04</b><span>ANALYSTS<i>ONE ANSWER EACH</i></span></div>
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
+          )}
 
           {/* BAND 3 — THE RECORD, full panel width, inside its housing, inside
               its DEAL FILE. The record itself is unchanged: one document with
@@ -1633,12 +1635,9 @@ export default function PressSession({
               the bot took over the selling; then "an agent is here for a client
               who didn't come", cut the same day for pointing at the absence
               instead of the incentive. */}
-          {/* The topic question stands here until the file is opened: there is no room for both. */}
-          {asksTopic && !rolling && !rolled ? <TopicPick topic={topic} onPick={pickTopic} /> : (
-            <p className="ps-directive">
-              Every fact the pitch bot states is true...technically. But is the project viable? Consult with the team and decide whether to fund it or FUD it.
-            </p>
-          )}
+          <p className="ps-directive">
+            Every fact the pitch bot states is true...technically. But is the project viable? Consult with the team and decide: fund it, bet against it, or pass.
+          </p>
 
           {/* BAND 4 — THE DESK — IS GONE (author, 2026-08-05: "what i'd like to
               do is avoid scrolling to see everything").
@@ -1844,7 +1843,8 @@ export default function PressSession({
                                 .ps-virgil block. Leaving it here put his sentence
                                 inside the argument it is about, with his face a
                                 column away from it. PressFlat keeps it inline. */
-                             showVirgil={!VIRGIL.sitepal} />
+                             showVirgil={!VIRGIL.sitepal}
+                             folded={flash?.id === claim.id} />
                 </div>
                 {flash && flash.id === claim.id && (
                   <AnswerBody flash={flash}>
@@ -1941,6 +1941,7 @@ export default function PressSession({
                             remaining={outlook.remaining} earlier={outlook.earlier}
                             onToggleTips={() => setTips((t) => !t)}
                             portrait={false}
+                            folded={!!pressed}
                             status={speakingVirgil ? "ON AIR" : "LIVE"}
                             statusOn={speakingVirgil} />
               ) : (
@@ -1966,6 +1967,19 @@ export default function PressSession({
         </div>
       )}
 
+      {/* THE CLAIM, BESIDE WHAT THEY FOUND. The column stands aside for the monitor, so the one sentence the
+          evidence has to be held up against comes along. */}
+      {screenLook && flash && claim && (
+        <div className="ps-against">
+          <b>The bot said</b>
+          <p>{claim.fact}</p>
+          {flash.line && flash.adviserSays && (
+            <button type="button" className="hear" onClick={hearReply}>Let the bot respond</button>
+          )}
+          <button type="button" onClick={() => setScreenLook(false)}>Close</button>
+        </div>
+      )}
+
       {/* ---------- the floor's controls ---------- */}
       {floorLive && claim && (
         <>
@@ -1981,7 +1995,7 @@ export default function PressSession({
             {deal.claims.map((c, i) => (
               <span
                 key={c.id}
-                className={`ps-dot ${i < run.claimIndex ? "past" : ""} ${i === run.claimIndex ? "now" : ""} ${run.outcomes[c.id] ? (run.outcomes[c.id].receipt ? "hit" : "black") : ""}`}
+                className={`ps-dot ${i < run.claimIndex ? "past" : ""} ${i === run.claimIndex ? "now" : ""} ${seen.outcomes[c.id] ? (seen.outcomes[c.id].receipt ? "hit" : "black") : ""}`}
               />
             ))}
           </div>
@@ -2142,7 +2156,7 @@ export default function PressSession({
               <div key={c.id} className={`ps-au ${run.outcomes[c.id] ? "pressed" : ""}`}>
                 <div className="ps-au-fact">{c.fact}</div>
                 <div className="ps-au-verdict">{deal.autopsy[c.id]}</div>
-                {run.outcomes[c.id] && <div className="ps-au-you">— you pressed him on this</div>}
+                {run.outcomes[c.id] && <div className="ps-au-you">You asked about this.</div>}
               </div>
             ))}
           </div>
@@ -2158,7 +2172,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    taller than the viewport — an absolute inset:0 stretched the layer down the
    whole page and pushed the dock off-screen. */
 .ps-root { position:fixed; inset:0; z-index:10050; pointer-events:none;
-  font-family:'Courier New', monospace; color:#eafff9; }
+  font-family:'IoskeleyMono','Courier New',monospace; color:#eafff9; }
 .ps-root button, .ps-root input { pointer-events:auto; font-family:inherit; }
 
 /* ANYTHING THAT SCROLLS MUST TAKE THE POINTER, OR THE ROOM EATS THE WHEEL.
@@ -2180,7 +2194,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
 .ps-bar { position:absolute; top:0; left:0; right:0; height:44px; display:flex;
   align-items:center; justify-content:space-between; gap:12px; padding:0 14px;
   background:linear-gradient(180deg, rgba(2,16,14,0.9), rgba(2,16,14,0));
-  font-size:12px; letter-spacing:0.08em; }
+  font-size:14px; letter-spacing:0.03em; }
 /* EASY TO MISS (author, 2026-08-05: "there's a 'leave the desk' button in the
    top left but it is easy to miss"). 11px hairline cyan on a dark room, in the
    corner, at the same weight as the two readouts beside it — it was styled like
@@ -2188,7 +2202,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    filled, bordered at full strength, and lifts under the pointer. Still cyan and
    still small: it must not compete with the gold CTA that moves the game ON. */
 .ps-exit { background:rgba(4,20,15,0.9); border:1.5px solid rgba(47,214,214,0.8);
-  color:#2fd6d6; font-size:11px; font-weight:bold; letter-spacing:0.1em;
+  color:#2fd6d6; font-size:13px; font-weight:bold; letter-spacing:0.03em;
   padding:7px 12px; border-radius:3px; cursor:pointer;
   box-shadow:0 0 12px rgba(47,214,214,0.18);
   transition:background .15s ease, box-shadow .15s ease; }
@@ -2216,11 +2230,11 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    flat surface, where it sits beside the claim in a phone-width column rather
    than alone in a 44px bar; growing it there would cost the claim its room.
    Same markup, two contexts, and only this one has the space. */
-.ps-book { font-size:13px; }
+.ps-book { font-size:14px; }
 .ps-book b { color:#ffd23a; font-size:20px; margin-left:7px; }
 .ps-bar .pu-meter { gap:6px; }
 .ps-bar .pu-meter > span { width:12px; height:12px; }
-.ps-bar .pu-meter em { font-size:12px; margin-left:7px; }
+.ps-bar .pu-meter em { font-size:13px; margin-left:7px; }
 
 /* THE FLOOR MARKUP LIVES IN pressUi.jsx AND IS STYLED THERE.
    What stays here is only what is TRUE OF THIS SURFACE: where the two blocks
@@ -2242,7 +2256,7 @@ const CSS = ENGAGEMENT_CSS + PRESS_UI_CSS + `
    over the nav does not. One inset so the three blocks stay in step, and the
    column's TOP edge is unchanged — it starts where it always did and gives the
    38px back at the bottom, where it was never ours. */
-.ps-root { --nav-clear:72px; }
+.ps-root { --nav-clear:10px; }
 /* THE STACK OWNS THE CORNER; the column just lives in it.
    The positioning that used to be on .ps-readcol moved up one level so the cat's
    feed can be docked to the column's top edge and stay there as the transcript
@@ -2270,11 +2284,10 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
    left off for the same reason. Nothing here is reachable — pointer-events off,
    and it sits behind the briefing panel. */
 .ps-readstack.warming { opacity:0; pointer-events:none; z-index:0; }
-.ps-readstack.ghost { opacity:.06; }
-.ps-readstack.ghost:hover { opacity:1; }
+.ps-readstack.ghost { opacity:0; visibility:hidden; }
 .ps-readstack { transition:opacity .28s ease;
   position:absolute; left:18px; bottom:calc(var(--nav-clear) + 12px);
-  width:min(430px, 38vw);
+  width:min(480px, 38vw);
   max-height:calc(100vh - var(--nav-clear) - 96px);
   display:flex; flex-direction:column; gap:8px; }
 /* min-height:0 IS LOAD-BEARING (no backticks in here — template literal): a
@@ -2429,14 +2442,14 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-virgil.lead .ps-virgil-rules { align-self:center; }
 /* Before the first claim there is no read to show — see the markup. */
 .ps-virgil-wait { display:flex; flex-direction:column; gap:4px; padding-top:2px; }
-.ps-virgil-wait b { font:bold 10px/1.45 'Courier New',monospace;
+.ps-virgil-wait b { font:bold 12px/1.45 'IoskeleyMono','Courier New',monospace;
   letter-spacing:0.11em; color:#bfeede; }
-.ps-virgil-wait i { font-style:normal; font-size:11.5px; line-height:1.4;
+.ps-virgil-wait i { font-style:normal; font-size:13px; line-height:1.4;
   color:rgba(191,238,222,0.6); }
 /* Deliberately quiet — a player who wants the rules again will look for them,
    and one who doesn't should not be invited to restart a 50-second beat. */
-.ps-virgil-rules { align-self:flex-start; margin-top:2px; padding:2px 6px;
-  font:10px/1.3 'Courier New',monospace; letter-spacing:0.06em;
+.ps-virgil-rules { align-self:flex-start; margin-top:2px; padding:5px 9px;
+  font:12px/1.3 'IoskeleyMono','Courier New',monospace; letter-spacing:0.06em;
   color:rgba(191,238,222,0.55); background:none; cursor:pointer;
   border:1px solid rgba(191,238,222,0.22); border-radius:3px; }
 .ps-virgil-rules:hover { color:#bfeede; border-color:rgba(191,238,222,0.5); }
@@ -2473,6 +2486,15 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   border:1px solid rgba(47,214,214,0.25); }
 .ps-dock .pu-meter { justify-content:flex-end; }
 
+.ps-against { position:absolute; left:18px; bottom:calc(var(--nav-clear) + 12px); width:min(380px, 34vw);
+  padding:16px 18px; pointer-events:auto; background:rgba(2,16,14,.94); border:1px solid rgba(255,95,158,.5);
+  border-left:4px solid #ff5f9e; animation:psin .3s ease both; }
+.ps-against b { font-size:13px; color:#ff8fb4; }
+.ps-against p { margin:6px 0 14px; text-align:left; font-size:20px; line-height:1.35; color:#fff; }
+.ps-against button { margin:0 8px 0 0; padding:10px 14px; cursor:pointer; font-size:14px;
+  background:none; border:1px solid rgba(234,255,249,.4); color:#eafff9; }
+.ps-against button:hover { background:rgba(234,255,249,.12); }
+.ps-against button.hear { border-color:#ff5f9e; color:#ffb3cd; }
 .ps-progress { position:absolute; left:18px; bottom:calc(var(--nav-clear) - 2px);
   display:flex; gap:6px; }
 .ps-dot { width:22px; height:3px; background:rgba(234,255,249,0.18); }
@@ -2555,7 +2577,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 /* GOLD, NOT PINK. It was #ff5f9e as the copy column's eyebrow, where the pink
    agreed with the record's left rule two inches away. Above a gold headline it
    was the third accent in four lines. */
-.ps-open-eyebrow { font-size:11px; letter-spacing:.2em; color:#ffd23a; font-weight:bold; }
+.ps-open-eyebrow { font-size:12px; letter-spacing:.06em; color:#ffd23a; font-weight:bold; }
 
 /* BAND 3 — THE HOUSING. See the render site for why the record now sits in one.
    The 28px top padding is the TAB BAND and the paperclip's headroom: the deal
@@ -2607,14 +2629,14 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   border:1px solid rgba(191,238,222,.45); background:#020f0d;
 }
 .ps-guide-who {
-  margin-top:8px; font-size:11px; font-weight:bold; letter-spacing:.1em;
+  margin-top:8px; font-size:14px; font-weight:bold; letter-spacing:.1em;
   color:#eafff9;
 }
 /* HIS ROLE LINE IS THE WHOLE PITCH FOR HIM (virgil.js) — the one string on this
    card that has to read, so it gets the mint and the letterspacing. */
-.ps-guide-role { font-size:9px; letter-spacing:.13em; color:#bfeede; }
+.ps-guide-role { font-size:12px; letter-spacing:.02em; color:#bfeede; }
 .ps-guide-blurb {
-  margin:7px 0 0; font-size:10.5px; line-height:1.45;
+  margin:7px 0 0; font-size:12.5px; line-height:1.45;
   color:rgba(234,255,249,.62); text-align:center;
 }
 /* THE COVERAGE LIST. Ruled off from Virgil's own three lines, because it is
@@ -2625,21 +2647,21 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   border-top:1px solid rgba(191,238,222,.18);
 }
 .ps-guide-lanes > span {
-  display:block; font-size:8px; letter-spacing:.18em;
+  display:block; font-size:12px; letter-spacing:.04em;
   color:rgba(191,238,222,.55);
 }
 .ps-guide-lanes ul {
   list-style:none; margin:8px 0 0; padding:0;
-  display:flex; flex-direction:column; gap:9px;
+  display:flex; flex-direction:column; gap:6px;
 }
 /* Gold, which is what .ps-face-role wore — the roles are what survived that
    band, so they keep its colour. The NAME is the quieter of the two lines on
    purpose: what the player has to hold going in is the coverage, and the name
    is how they'll ask for it. */
-.ps-guide-lanes li { font-size:9.5px; letter-spacing:.12em; color:#ffd23a; }
+.ps-guide-lanes li { font-size:12px; letter-spacing:.02em; color:#ffd23a; }
 .ps-guide-lanes li b {
   display:block; margin-bottom:2px;
-  font-size:10px; font-weight:bold; letter-spacing:.04em;
+  font-size:13px; font-weight:bold; letter-spacing:.04em;
   color:rgba(234,255,249,.92);
 }
 
@@ -2691,15 +2713,15 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   color:#ffd23a; font-family:'Orbitron','IoskeleyMono',monospace;
   font-size:20px; font-weight:600;
 }
-.ps-protocol span { color:#91b7b0; font-size:9.5px; letter-spacing:.11em; }
+.ps-protocol span { color:#91b7b0; font-size:12px; letter-spacing:.03em; }
 /* THE RULE UNDER THE COUNT. Stacked rather than run on, so ANALYSTS stays the
    same word at the same size as QUESTIONS and FINAL CALL — the row reads as
    three counts first, and the scarcity is a note on one of them. */
 .ps-protocol span i {
   display:block; margin-top:3px;
-  color:rgba(255,210,58,.6); font-style:normal; font-size:8px; letter-spacing:.13em;
+  color:rgba(255,210,58,.6); font-style:normal; font-size:12px; letter-spacing:0;
 }
-.ps-directive { margin:11px 2px 0; max-width:78ch; color:#b7d5cf; font-size:13px; line-height:1.5; }
+.ps-directive { margin:11px 2px 0; max-width:78ch; color:#b7d5cf; font-size:14px; line-height:1.5; }
 
 /* BAND 4 AND ITS SECTION LINE ARE GONE (2026-08-05) — .ps-section-line,
    .ps-tools, .ps-draw-row, .ps-face*, and the hover-zoom media query with them.
@@ -2726,7 +2748,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-brief-hide { position:absolute; top:8px; right:10px; z-index:6;
   padding:6px 10px; cursor:pointer; border-radius:3px;
   background:rgba(0,0,0,.35); border:1px solid rgba(255,210,58,.35);
-  color:#ffd23a; font:bold 10px/1 'Courier New',monospace; letter-spacing:.12em;
+  color:#ffd23a; font:bold 12px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:.03em;
   transition:background .15s ease, border-color .15s ease; }
 .ps-brief-hide:hover { background:rgba(255,210,58,.16); border-color:#ffd23a; }
 /* THE WAY BACK, and it is deliberately the loudest small thing on an otherwise
@@ -2736,7 +2758,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-brief-back { position:absolute; top:16px; right:18px; z-index:7;
   padding:8px 14px; cursor:pointer; border-radius:3px;
   background:rgba(4,20,15,.92); border:1.5px solid #ffd23a; color:#ffd23a;
-  font:bold 11px/1 'Courier New',monospace; letter-spacing:.14em;
+  font:bold 13px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:.14em;
   box-shadow:0 0 18px rgba(255,210,58,.22);
   animation:psin .3s ease both;
   transition:background .15s ease; }
@@ -2807,7 +2829,7 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-panel.wide { width:min(640px, calc(100% - 40px)); text-align:left; }
 /* right column — leaves the left of the frame to the characters */
 .ps-panel.side { left:auto; right:18px; top:50%; transform:translateY(-50%);
-  width:min(430px, calc(100% - 36px)); text-align:left; }
+  width:min(480px, calc(100% - 36px)); text-align:left; }
 .ps-panel.scroll { max-height:78vh; overflow-y:auto; }
 /* header / scrolling body / pinned exit */
 .ps-panel.autopsy { max-height:78vh; display:flex; flex-direction:column; gap:0; }
@@ -2827,23 +2849,23 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-pattern-copy { flex:1; min-width:0; }
 /* THIS deal, tied to the pattern by name. The line that was missing, and whose
    absence made the exemplar look like the subject of the screen. */
-.ps-pattern-was { font-size:12px; color:rgba(234,255,249,0.85); margin-bottom:10px; }
+.ps-pattern-was { font-size:14px; color:rgba(234,255,249,0.85); margin-bottom:10px; }
 
 /* The tell, boxed so it reads as the portable lesson rather than more prose
    about this one deal. */
 .ps-pattern-case { padding:9px 11px; margin-bottom:10px;
   border:1px solid rgba(255,210,58,0.22); background:rgba(0,0,0,0.28); }
-.ps-pattern-caselabel { font:bold 8px/1.4 'Courier New',monospace;
-  letter-spacing:0.13em; color:rgba(255,210,58,0.7); margin-bottom:4px; }
-.ps-pattern-label { font:bold 9px/1.4 'Courier New',monospace; letter-spacing:0.13em;
+.ps-pattern-caselabel { font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace;
+  letter-spacing:0.05em; color:rgba(255,210,58,0.7); margin-bottom:4px; }
+.ps-pattern-label { font:bold 12px/1.4 'IoskeleyMono','Courier New',monospace; letter-spacing:0.05em;
   color:rgba(255,210,58,0.8); }
 .ps-pattern-name { font-size:15px; font-weight:bold; letter-spacing:0.04em; margin:4px 0 6px; }
-.ps-pattern-note { font-size:11.5px; line-height:1.45; color:rgba(234,255,249,0.82); }
-.ps-pattern-foot { font-size:10.5px; line-height:1.4; color:rgba(234,255,249,0.5);
+.ps-pattern-note { font-size:14px; line-height:1.45; color:rgba(234,255,249,0.82); }
+.ps-pattern-foot { font-size:12.5px; line-height:1.4; color:rgba(234,255,249,0.5);
   margin-top:7px; font-style:italic; }
 
 /* THE LOWER THIRD — reveal copy that never covers the curtain call. */
-.ps-lower { position:absolute; left:18px; right:18px; bottom:64px;
+.ps-lower { position:absolute; left:18px; right:18px; bottom:18px;
   display:flex; align-items:center; gap:20px; padding:16px 20px;
   background:linear-gradient(180deg, rgba(2,16,14,0.62), rgba(2,16,14,0.92));
   backdrop-filter:blur(3px); border-top:2px solid rgba(47,214,214,0.55);
@@ -2854,44 +2876,44 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
 .ps-lower-pnl.up { color:#4dffaa; text-shadow:0 0 22px rgba(77,255,170,0.5); }
 .ps-lower-pnl.down { color:#ff5f6f; text-shadow:0 0 22px rgba(255,95,111,0.5); }
 .ps-lower-body { flex:1; min-width:0; }
-.ps-lower-h { font-size:11px; letter-spacing:0.16em; font-weight:bold; color:#2fd6d6; }
-.ps-lower-truth { font-size:12.5px; line-height:1.5; margin-top:5px;
+.ps-lower-h { font-size:13px; letter-spacing:0.06em; font-weight:bold; color:#2fd6d6; }
+.ps-lower-truth { font-size:15px; line-height:1.5; margin-top:5px;
   color:rgba(234,255,249,0.9); }
 /* THE SETTLEMENT NOTE — set apart from the truth line rather than styled as
    more of it. It is a different KIND of sentence: the truth line says what
    happened, this says why the number disagrees with it. Rule above, dimmer,
    italic. It must not read as gold — gold is the receipt colour on this
    surface, and this is commentary, not evidence. */
-.ps-lower-note { font-size:11.5px; line-height:1.45; margin-top:7px; padding-top:7px;
+.ps-lower-note { font-size:13.5px; line-height:1.45; margin-top:7px; padding-top:7px;
   border-top:1px solid rgba(234,255,249,0.16);
   color:rgba(234,255,249,0.62); font-style:italic; }
 .ps-lower-go { flex:none; background:none; border:1px solid #ffd23a; color:#ffd23a;
-  font-size:11.5px; letter-spacing:0.1em; padding:12px 18px; cursor:pointer; }
+  font-size:14px; letter-spacing:0.03em; padding:12px 18px; cursor:pointer; }
 .ps-lower-go:hover { background:rgba(255,210,58,0.12); }
-.ps-panel-h { font-size:12px; letter-spacing:0.16em; color:#2fd6d6; font-weight:bold; margin-bottom:16px; }
+.ps-panel-h { font-size:14px; letter-spacing:0.05em; color:#2fd6d6; font-weight:bold; margin-bottom:16px; }
 .ps-slider { width:100%; accent-color:#ff2d6f; }
 .ps-slider-ends { display:flex; justify-content:space-between; font-size:10px;
   letter-spacing:0.12em; color:rgba(234,255,249,0.5); margin-top:4px; }
-.ps-saying { font-size:16px; margin-top:18px; }
-.ps-risk { font-size:12.5px; color:#ffd23a; margin-top:8px; margin-bottom:14px; }
+.ps-saying { font-size:18px; margin-top:18px; }
+.ps-risk { font-size:15px; color:#ffd23a; margin-top:8px; margin-bottom:14px; }
 .ps-lock { margin-top:4px; width:100%; background:none; border:1px solid #ffd23a;
-  color:#ffd23a; font-size:13px; letter-spacing:0.12em; padding:13px; cursor:pointer; }
+  color:#ffd23a; font-size:15px; letter-spacing:0.05em; padding:13px; cursor:pointer; }
 .ps-pnl { font-size:44px; font-weight:bold; letter-spacing:0.04em; }
 .ps-pnl.up { color:#4dffaa; } .ps-pnl.down { color:#ff5f6f; }
 .ps-lower-pnl.flat, .ps-pnl.flat { color:rgba(234,255,249,0.55); }
 /* The bet restated against the outcome — gold, like every other line on this
    surface that is about the players own commitment rather than the deal. */
-.ps-lower-bet { color:#ffd23a; font-size:12.5px; line-height:1.5; margin:6px 0 10px; }
+.ps-lower-bet { color:#ffd23a; font-size:14px; line-height:1.5; margin:6px 0 10px; }
 .ps-truth { font-size:13px; line-height:1.55; margin-top:14px; color:rgba(234,255,249,0.85); }
 .ps-scores { display:flex; gap:28px; margin-bottom:6px; }
-.ps-scores span { font-size:10px; letter-spacing:0.12em; display:block; }
+.ps-scores span { font-size:12px; letter-spacing:0.04em; display:block; }
 .ps-scores b { font-size:24px; color:#ffd23a; }
-.ps-readnote { font-size:12px; color:rgba(234,255,249,0.7); margin-bottom:16px; }
+.ps-readnote { font-size:13.5px; color:rgba(234,255,249,0.7); margin-bottom:16px; }
 .ps-au { border-left:2px solid rgba(234,255,249,0.16); padding:8px 0 8px 12px; margin-bottom:12px; }
 .ps-au.pressed { border-left-color:#ffd23a; }
-.ps-au-fact { font-size:12.5px; }
-.ps-au-verdict { font-size:11.5px; color:#2fd6d6; margin-top:4px; letter-spacing:0.04em; }
-.ps-au-you { font-size:10.5px; color:#ffd23a; margin-top:3px; }
+.ps-au-fact { font-size:15px; }
+.ps-au-verdict { font-size:13.5px; line-height:1.45; color:#5fe3e3; margin-top:4px; }
+.ps-au-you { font-size:12.5px; color:#ffd23a; margin-top:3px; }
 
 /* SHORT VIEWPORTS — the briefing is ~760px tall at desktop metrics, and 90vh on
    a 13" laptop is ~630. The panel scrolls, so nothing is unreachable, but the
@@ -2907,7 +2929,9 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
   .ps-start-head p { font-size:12px; }
   .ps-intake { margin-top:9px; }
   .ps-record-shell { padding:28px 9px 8px; }
-  .ps-guide { padding:11px 10px; }
+  .ps-guide { padding:9px 10px; }
+  .ps-guide-lanes { margin-top:8px; padding-top:8px; }
+  .ps-guide-lanes ul { margin-top:5px; gap:4px; }
   .ps-guide-pic { width:70px; height:70px; }
   .ps-open .eng-frame { width:62px; }
   .ps-protocol { margin-top:9px; }
