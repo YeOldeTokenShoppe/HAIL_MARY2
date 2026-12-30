@@ -2065,7 +2065,7 @@ export default function CyborgTemple() {
   // stages it on demand while we fix the reaction animations. It overrides
   // revealMode below regardless of game state.
   //   • URL:      ?reveal=aligned|missed|abstained|council  forces it on load
-  //   • Keyboard: Shift+R cycles aligned → missed → abstained → council → off
+  //   • Keyboard: Shift+R cycles aligned → missed → abstained → council → off (local development only)
   // 'off' (null) hands control back to the real game flow.
   const [debugReveal, setDebugReveal] = useState(null);
   useEffect(() => {
@@ -2074,7 +2074,12 @@ export default function CyborgTemple() {
     const fromUrl = (new URLSearchParams(window.location.search).get('reveal') || '')
       .toLowerCase();
     if (OUTCOMES.includes(fromUrl)) setDebugReveal(fromUrl);
+    // The shortcut is for local development only, so visitors can't set it off.
+    if (process.env.NODE_ENV !== 'development') return;
     const onKey = (e) => {
+      // Cmd/Ctrl+Shift+R is the browser's hard reload, not this shortcut. Without this check the
+      // curtain call flashed up just before the page went away.
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (!e.shiftKey || (e.key || '').toLowerCase() !== 'r') return;
       const tag = (e.target?.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;

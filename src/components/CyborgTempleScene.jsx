@@ -52,6 +52,12 @@ export const TEMPLE_MODEL_FALLBACK_URL = "/models/RL80_4anims_v00_opt.glb?v=4";
 // lookAtPos / orbitCenter when resolving for a click. Tune via the panel.
 export const MOBILE_CAMERA_OFFSET = { y: 0.7 };
 
+// Camera distance from a focused character, as a multiple of their close-up distance. Past ZOOMED_OUT
+// they stop watching the camera, and they start again inside ZOOMED_IN.
+const FOCUS_ARRIVED = 1.15;
+const FOCUS_ZOOMED_OUT = 1.6;
+const FOCUS_ZOOMED_IN = 1.4;
+
 export const AGENT_CAMERA_SETTINGS = {
   RL80: {
     cameraPos: new THREE.Vector3(1.91, -0.07, 0.595),
@@ -743,7 +749,9 @@ const CAT_ENTER = {
 };
 const CAT_EXIT = {
   loaf:     { re: /^cat_loaf_to_stand$/i,    rev: false },
-  sitting:  { re: /^cat_sitting_to_stand$/i, rev: false },
+  // Not cat_sitting_to_stand: it starts 0.18 behind where he sits, so blending into it slid him backwards.
+  // Sitting down in reverse keeps his front paws planted, and his back feet step into place.
+  sitting:  { re: /^cat_sitting_down\s*$/i, rev: true },
   lying:    { re: /^cat_lying down$/i,       rev: true },
   sleeping: { re: /^cat_stand_to_sleep$/i,   rev: true },
 };
@@ -2471,6 +2479,9 @@ const CyborgTempleScene = ({
     if (externalFocusAgent === undefined) return;
     // Someone else, or nobody, is in focus now. During a pitch the game does its own stopping.
     if (!pitchStartedRef.current) stopDeskFaces();
+    // Everyone except the new focus stops watching the camera. A leftover focus flag keeps a head
+    // tracking for good. The curtain call ('Stage') poses the cast itself, so it is left alone.
+    if (externalFocusAgent !== 'Stage') releaseFocusRef.current?.(externalFocusAgent);
     if (externalFocusAgent === null) {
       // Don't clobber an in-flight Reset transition. The internal unfocus
       // paths (toggle-click, Escape, screenGoBack) synchronously do
@@ -3463,6 +3474,10 @@ const CyborgTempleScene = ({
   const detectiveHintRef = useRef();
   const virgilFocusedRef = useRef(false); // true when camera is zoomed in on Virgil
   const detectiveFocusedRef = useRef(false); // true when camera is zoomed in on Detective
+  // Releases every focused character except the one named. Set by the click-handling effect.
+  const releaseFocusRef = useRef(null);
+  // Whether the user has scrolled back out of the current close-up. See FOCUS_ZOOMED_OUT.
+  const focusZoomRef = useRef({ target: null, arrived: false, zoomedOut: false });
 
   // SitePal-on-Demon overlay refs. Face1 is the regular face; Face2 is
   // the SitePal target (separate mesh with its own UVs tuned for the
@@ -6329,6 +6344,26 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       restoreDetectiveFromFocus();
     };
 
+    releaseFocusRef.current = (keepAgentId) => {
+      const cast = [
+        ['Demon', demonFocusedRef, restoreDemonFromFocus],
+        ['Monk', monkFocusedRef, restoreMonkFromFocus],
+        ['RL80', rl80FocusedRef, restoreRL80FromFocus],
+        ['Virgil', virgilFocusedRef, restoreVirgilFromFocus],
+        ['Detective', detectiveFocusedRef, restoreDetectiveFromFocus],
+      ];
+      for (const [agentId, focusedRef, restore] of cast) {
+        if (agentId === keepAgentId) continue;
+        // The curtain call and the pitch pose the cast themselves, so there only the focus is dropped.
+        if (revealModeRef.current || pitchStartedRef.current) {
+          focusedRef.current = false;
+          if (agentId === 'Demon') demonHeadTrackingRef.current = false;
+        } else {
+          restore();
+        }
+      }
+    };
+
     // Handle escape key to reset camera
     const handleKeyDown = (event) => {
       // Debug: Press 'P' to log all character positions
@@ -7294,6 +7329,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     // Listen for screenGoBack event (from on-screen buttons)
     const handleScreenGoBack = () => {
       if (focusTarget) {
+        restoreAllFromFocus();
         topSupporterBannerRefs.current.forEach(mesh => {
           if (mesh) mesh.visible = false;
         });
@@ -7373,7 +7409,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
         return;
       }
       if (!focusTarget) return;
-      restoreDemonFromFocus();
+      restoreAllFromFocus();
 
       // Hide banner
       topSupporterBannerRefs.current.forEach(mesh => {
@@ -8706,6 +8742,25 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     // to address the camera directly, so per-frame bone overrides aren't
     // needed for the focus sequence.)
 
+    // Scrolling out leaves the character focused, so the head tracking below also checks the distance.
+    // It only counts once the camera has arrived, or the fly-in itself would read as zoomed out.
+    const focusZoom = focusZoomRef.current;
+    if (focusZoom.target !== focusTarget) {
+      focusZoom.target = focusTarget;
+      focusZoom.arrived = false;
+      focusZoom.zoomedOut = false;
+    }
+    if (focusTarget?.agentId && focusTarget.position) {
+      const pivot = focusTarget.orbitCenter || focusTarget.lookAt;
+      const ratio = camera.position.distanceTo(pivot) / Math.max(0.01, focusTarget.position.distanceTo(pivot));
+      if (ratio < FOCUS_ARRIVED) focusZoom.arrived = true;
+      if (focusZoom.arrived) {
+        if (ratio > FOCUS_ZOOMED_OUT) focusZoom.zoomedOut = true;
+        else if (ratio < FOCUS_ZOOMED_IN) focusZoom.zoomedOut = false;
+      }
+    }
+    const closeUp = !focusZoom.zoomedOut;
+
     // Monk head look-at-camera override — active when focused on the Monk
     // OR while the attention-getter cycle is running, so the monk appears
     // to address the user across hail → idle → hail → beckon transitions.
@@ -8777,7 +8832,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       monkIsPointing
       || attentionFor('Monk')
       || (revealModeRef.current && revealModeRef.current !== 'council')
-      || (monkFocusedRef.current && shouldTrackHeadRef.current);
+      || (monkFocusedRef.current && shouldTrackHeadRef.current && closeUp);
     if (monkHeadGate && monkHeadBoneRef.current) {
       const head = monkHeadBoneRef.current;
 
@@ -8837,7 +8892,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     }
 
     // RL80 head look-at-camera override (only when focused on RL80)
-    if (rl80HeadBoneRef.current && (attentionFor('RL80') || (rl80FocusedRef.current && shouldTrackHeadRef.current && !revealModeRef.current))) {
+    if (rl80HeadBoneRef.current && (attentionFor('RL80') || (rl80FocusedRef.current && shouldTrackHeadRef.current && closeUp && !revealModeRef.current))) {
       const head = rl80HeadBoneRef.current;
 
       // Snapshot the head's CURRENT animation pose — what the mixer just
@@ -9044,7 +9099,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
     // Hands on hips is a head-down sigh, so on a wrong call her head is left to the animation.
     const detLooksDown = revealModeRef.current === 'missed'
       && Object.keys(actionsRef.current.Detective || {}).some((k) => /detective_handsOnHips/i.test(k));
-    if (detectiveHeadBoneRef.current && !detLooksDown && (attentionFor('Detective') || revealFollowCam || (detectiveFocusedRef.current && shouldTrackHeadRef.current && !revealModeRef.current))) {
+    if (detectiveHeadBoneRef.current && !detLooksDown && (attentionFor('Detective') || revealFollowCam || (detectiveFocusedRef.current && shouldTrackHeadRef.current && closeUp && !revealModeRef.current))) {
       const head = detectiveHeadBoneRef.current;
 
       if (!detectiveHeadBoneRef._baseQuat) {
@@ -9143,7 +9198,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
         // the game has started, and the cat doesn't speak — he'd never make eye
         // contact. He's a guide the player clicks to look at, so he tracks for
         // the whole close-up.
-        (revealModeRef.current || virgilFocusedRef.current)) {
+        (revealModeRef.current || (virgilFocusedRef.current && closeUp))) {
       const head = virgilHeadBoneRef.current;
 
       // mixer.update ran earlier this frame, so this IS the clip's authored
@@ -9203,9 +9258,15 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
         virgilHeadBoneRef._followW,
       );
     } else if (virgilHeadBoneRef._smoothedQuat) {
-      virgilHeadBoneRef._smoothedQuat = null;
-      virgilHeadBoneRef._dummy = null;
-      virgilHeadBoneRef._followW = undefined;
+      // Ease back to the clip like the others, rather than snapping.
+      virgilHeadBoneRef._followW = (virgilHeadBoneRef._followW || 0) * 0.92;
+      if (virgilHeadBoneRef.current && virgilHeadBoneRef._followW > 0.01) {
+        virgilHeadBoneRef.current.quaternion.slerp(virgilHeadBoneRef._smoothedQuat, virgilHeadBoneRef._followW);
+      } else {
+        virgilHeadBoneRef._smoothedQuat = null;
+        virgilHeadBoneRef._dummy = null;
+        virgilHeadBoneRef._followW = undefined;
+      }
     }
 
     // Demon head look-at-camera override — fires when EITHER the camera
@@ -9224,7 +9285,7 @@ const _stand = gltf.animations.find(a => a.name === 'monk_standPray');
       demonHeadBoneRef._baseWorldQuat = null;
       demonHeadBoneRef._smoothedQuat = null;
     }
-    if (demonHeadBoneRef.current && (attentionFor('Demon') || revealFollowCam || ((demonHeadTrackingRef.current || demonGlanceActiveRef.current) && shouldTrackHeadRef.current && !revealModeRef.current))) {
+    if (demonHeadBoneRef.current && (attentionFor('Demon') || revealFollowCam || ((demonHeadTrackingRef.current || demonGlanceActiveRef.current) && shouldTrackHeadRef.current && closeUp && !revealModeRef.current))) {
       const head = demonHeadBoneRef.current;
 
       if (!demonHeadBoneRef._baseQuat) {
