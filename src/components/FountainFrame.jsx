@@ -15,7 +15,7 @@ const FountainFrame = forwardRef(({ onFullyLoaded, onDonateClick, onPatronClick,
   const [frameBase] = useState(() => {
     const file = phoneScene ? '/fountain-mobile.html' : '/fountain.html';
     if (process.env.NODE_ENV === 'development') return `${file}?dev=${Date.now()}`;
-    return `${file}?v=${phoneScene ? '20261224' : '20261224'}`;
+    return `${file}?v=${phoneScene ? '20261230' : '20261230'}`;
   });
   const frameSrc = useMemo(() => {
     const flags = ['lights', 'fx', 'perf', 'coins', 'rainbow', 'blessing'].filter((flag) => searchParams.has(flag));

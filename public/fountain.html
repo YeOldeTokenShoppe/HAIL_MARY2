@@ -11068,7 +11068,7 @@ const mark = goldLanded.marker;
                 switch(cameraPhase) {
                     case 'following':
                         // Follow coin from a dynamic angle during flight
-                        const followDistance = 3.0;
+                        const followDistance = window.coinCamFollow ?? 1.6; // how close it trails the coin (live tuning)
 
                         // Ease the chase in: nearly static for the first
                         // moments so the throw reads from the thrower's own
@@ -11086,6 +11086,11 @@ const mark = goldLanded.marker;
                         // high and close, and lost the coin from frame.)
                         const chaseDir = new THREE.Vector3().subVectors(coinPos, originalCameraPosition);
                         chaseDir.y = 0;
+                        // Hold still until the coin is further off than the follow distance, then
+                        // only ever move in: a fresh toss starts close, and backing up to make
+                        // room for it read as the camera reversing.
+                        followedCoin.userData.camMoved = Math.max(followedCoin.userData.camMoved || 0, chaseDir.length() - followDistance);
+                        const camMoved = followedCoin.userData.camMoved;
                         if (chaseDir.lengthSq() > 0.0001) {
                             chaseDir.normalize();
                         } else {
@@ -11095,12 +11100,12 @@ const mark = goldLanded.marker;
                         // Height: the player's eye level is the floor — rise
                         // only while the coin actually climbs above it, and
                         // never chase the descent down into the rim.
-                        const camHeight = Math.max(originalCameraPosition.y, coinPos.y + 0.5);
+                        const camHeight = Math.max(originalCameraPosition.y, coinPos.y + 0.3);
 
                         const idealCamPos = new THREE.Vector3(
-                            coinPos.x - chaseDir.x * followDistance - 0.3, // Shifted 0.3 units left
+                            originalCameraPosition.x + chaseDir.x * camMoved,
                             camHeight,
-                            coinPos.z - chaseDir.z * followDistance
+                            originalCameraPosition.z + chaseDir.z * camMoved
                         );
 
                         // Bend the smoothed goal toward this phase's ideal,
@@ -11108,6 +11113,13 @@ const mark = goldLanded.marker;
                         // seams) become curves.
                         cameraGoalPos.lerp(idealCamPos, goalSmooth);
                         camera.position.lerp(cameraGoalPos, followStrength);
+                        // Go around the statue and bowls, not through them.
+                        const camR = Math.hypot(camera.position.x, camera.position.z);
+                        if (camR < 0.65) {
+                            const k = 0.65 / Math.max(camR, 0.001);
+                            camera.position.x *= k;
+                            camera.position.z *= k;
+                        }
 
                         // Look slightly ahead of the coin's position
                         const velocityDir = coinVel.clone().normalize();
@@ -11215,8 +11227,10 @@ const mark = goldLanded.marker;
                         break;
                 }
                 
-                // Update camera (important for controls.target changes)
-                camera.updateProjectionMatrix();
+                // Aim at the target ourselves: the frame loop only runs controls.update() (which
+                // normally does this) while the visitor has control, so without it the camera
+                // travels to the coin but keeps facing the way it started.
+                camera.lookAt(controls.target);
             }
             
             // Seat a resting upper-bowl coin ON the actual bowl surface beneath

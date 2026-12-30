@@ -164,6 +164,11 @@
 		.coin-pocket-cam { display: grid; place-items: center; padding: 0; color: #ffe2c2; opacity: 0.85; filter: none; }
 		.coin-pocket-cam.active { border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 2px 9px rgba(0, 0, 0, 0.25); }
 		.coin-pocket-cam svg { width: 19px; height: 19px; }
+		@media (max-width: 359px), (max-height: 500px) and (orientation: landscape) { /* four buttons in a tight row */
+			.coin-pocket { gap: 5px; }
+			.coin-pocket-btn { min-width: 156px; gap: 7px; padding-right: 10px; }
+		}
+		#coinCamToggle.active { opacity: 1; border-color: #ffd24a; color: #ffd24a; box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); }
 		.coin-pocket button:focus-visible, #guide button:focus-visible { outline: 2px solid #ffe93d; outline-offset: 2px; }
 
 		/* The held coin rides with the pointer over the scene, so the
@@ -288,6 +293,8 @@
 		@keyframes goldCountdown { to { transform: scaleX(0); } }
 		#handCoin.gold { left: -20px; top: -20px; width: 40px; height: 40px; }
 		#handCoin.gold .hand-coin-face { background: radial-gradient(circle at 35% 28%, #fffbe0 0%, #ffe066 28%, #ffc400 58%, #9a6b00 100%); border-color: rgba(255, 215, 0, 0.95); box-shadow: 0 0 0 1.5px rgba(255, 245, 200, 0.6) inset, 0 0 14px rgba(255, 215, 0, 0.75), 0 0 30px rgba(255, 215, 0, 0.4); }
+		.riding .gold-note:has(.row) { top: auto; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } /* Coin Cam: keep the coin itself in view */
+		#underwater { position: absolute; inset: 0; z-index: 1; background: rgb(0, 100, 200); opacity: 0; pointer-events: none; }
 		.confetti { position: absolute; top: -20px; z-index: 4; pointer-events: none; animation: confettiFall 3s linear both; }
 		@keyframes confettiFall { to { transform: translateY(105vh) rotate(720deg); } }
 		@media (prefers-reduced-motion: reduce) { .gold-note { animation: none; } }
@@ -302,6 +309,7 @@
 		@media (max-height: 500px) and (orientation: landscape) { /* phone held sideways: keep the buttons off the basin */
 			#signBoards { display: none; }
 			.gold-note { top: 12px; }
+			.riding .gold-note:has(.row) { bottom: 12px; }
 			#guide { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 			.coin-pocket { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: auto; right: calc(16px + env(safe-area-inset-right, 0px)); transform: none; }
 		}
@@ -314,10 +322,13 @@
 		<div id="guide" role="dialog" aria-label="How to toss a coin" hidden>
 			<p>Pick up a coin below, then tap where you want it to land.</p>
 			<p>Hold the coin button to keep tossing. The high coin has a surprise.</p>
+			<p>Turn on the movie camera to follow your coin into the water.</p>
 			<p>With empty hands, tap the water to look in, then tap a bright coin to see who left it.</p>
 			<button type="button" id="guideClose">Close</button>
 			<button type="button" id="guideSupport" hidden>Support the site</button>
 		</div>
+
+		<div id="underwater" aria-hidden="true"></div>
 
 		<nav id="signBoards" aria-label="Around the mission" inert>
 			<a data-sign="Sign_1" href="/" style="--board: #b9b2aa; --ink: #0c3a45"><img src="/images/fountain-boards/sanctuary.webp?v=2" width="192" height="192" alt="" draggable="false"><span>Sanctuary</span></a>
@@ -333,6 +344,9 @@
 			<button type="button" id="coinPocketBtn" class="coin-pocket-btn" aria-pressed="false">
 				<span class="coin-pocket-slot" aria-hidden="true"><span class="coin-pocket-coin"><span class="hand-coin-face"><span class="hand-coin-text">80</span></span></span></span>
 				<span class="coin-pocket-hint" id="coinPocketHint">Pick up a coin</span>
+			</button>
+			<button type="button" id="coinCamToggle" class="coin-pocket-cam" aria-pressed="false" aria-label="Coin Cam: follow your coin into the water">
+				<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6.5" r="2.5"/><circle cx="13" cy="6.5" r="2.5"/><rect x="3" y="10" width="13" height="9.5" rx="2"/><path d="m16 13.5 5-2.5v7.5l-5-2.5"/></svg>
 			</button>
 			<button type="button" id="waterSoundToggle" class="coin-pocket-cam" aria-pressed="false" aria-label="Water sound"><span id="waterSoundIcon" aria-hidden="true" style="display:flex"></span></button>
 		</div>
@@ -358,6 +372,7 @@
 		import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 		import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 		import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+		import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 		import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 		// ===== Settings =====
@@ -2450,11 +2465,12 @@
 			if (!heldGold) freeTosses++;
 			inFlightCoin = heldGold ? tossGoldCoin() : triggerCoinToss(true);
 			inFlightTossedAt = performance.now();
+			if (coinCamOn && inFlightCoin) startCoinCam(inFlightCoin);
 			if (!coinSticky) coinArmed = !!heldGold;
 			updateCoinPocket();
 		}
 		function moveHandCoin(e) {
-			if (!coinArmed || !handCoinReady || coinInFlight()) { hideHandCoin(); return; }
+			if (!coinArmed || !handCoinReady || coinCam || coinInFlight()) { hideHandCoin(); return; }
 			const el = ensureHandCoin();
 			el.style.transform = `translate3d(${e.clientX}px, ${e.clientY - (e.pointerType === 'touch' ? 52 : 0)}px, 0)`; // above the finger
 			el.classList.add('visible');
@@ -2462,13 +2478,13 @@
 		function updateCoinPocket() {
 			const pocket = document.getElementById('coinPocket'), btn = document.getElementById('coinPocketBtn');
 			const hint = document.getElementById('coinPocketHint'), flying = coinInFlight();
-			pocket.classList.toggle('ready', handCoinReady);
+			pocket.classList.toggle('ready', handCoinReady && !coinCam);
 			pocket.classList.toggle('armed', coinArmed && !flying);
 			pocket.classList.toggle('flying', flying);
 			pocket.classList.toggle('sticky', coinSticky);
 			pocket.classList.toggle('gold', !!heldGold);
 			ensureHandCoin().classList.toggle('gold', !!heldGold);
-			if (freeTosses >= SUPPORT_AFTER && !flying) askForSupport();
+			if (freeTosses >= SUPPORT_AFTER && !flying && !coinCam) askForSupport();
 			btn.setAttribute('aria-pressed', String(coinArmed));
 			const text = flying ? 'Coin in the air…' : !coinArmed ? (heldGold ? 'Pick up your coin' : 'Pick up a coin') : heldGold ? 'Tap the water' : coinSticky ? 'Tap to put away' : 'Tap where to toss';
 			if (hint.textContent !== text) hint.textContent = text;
@@ -2511,6 +2527,7 @@
 			support.hidden = window.parent === window; // the donation window belongs to the /fountain page
 			support.addEventListener('click', () => { document.getElementById('guide').hidden = true; tellPage({ type: 'openDonation' }); });
 			document.getElementById('coinPocketHome').addEventListener('click', goHomeView);
+			document.getElementById('coinCamToggle').addEventListener('click', toggleCoinCam);
 			document.getElementById('guideClose').addEventListener('click', () => { document.getElementById('guide').hidden = true; });
 			setInterval(updateCoinPocket, 250);
 		}
@@ -2522,7 +2539,7 @@
 		}
 		function onPointerDown(e) {
 			pointersDown.add(e.pointerId);
-			glide = null;
+			if (!coinCam) glide = null;
 			tapStart = pointersDown.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; // two fingers = a pinch
 			toNdc(e, aimedCoords);
 			mouseCoords.copy(aimedCoords);
@@ -2543,6 +2560,7 @@
 			if (e.pointerType === 'touch') hideHandCoin();
 		}
 		function onTap() {
+			if (coinCam) { leaveCoinCam(); return; } // a tap cuts the ride short
 			hideGift();
 			document.getElementById('guide').hidden = true;
 			raycaster.setFromCamera(aimedCoords, camera);
@@ -2603,6 +2621,160 @@
 			if (composer) composer.setSize(stageW(), stageH());
 			fitHomeView();
 			if (atHome) { camera.position.copy(window.introCamEnd); controls.target.copy(window.introCamLookAt); }
+		}
+
+		// ===== Coin Cam =====
+		// Off until switched on. Follows a tossed coin over the rim, into the water and down to the floor, then glides
+		// back to where the visitor was. Same idea as fountain.html's, with its own path: a phone's opening view is low
+		// enough that a straight line to the coin would go through the basin wall.
+		const COIN_CAM = { follow: 1.6, under: 0.6, stayMs: 4000, speed: 1.7 }; // distances to the coin; how long it watches; higher speed = snappier
+		let coinCamOn = false;
+		let coinCam = null; // { rc, phase: 'air' | 'water' | 'dry' | 'back', since, from, pos, target, bearing }
+
+		function toggleCoinCam() {
+			coinCamOn = !coinCamOn;
+			const btn = document.getElementById('coinCamToggle');
+			btn.classList.toggle('active', coinCamOn);
+			btn.setAttribute('aria-pressed', String(coinCamOn));
+			if (document.querySelector('.gold-note:not(.cam)')) return; // don't talk over a paid coin
+			const note = showGoldNote(coinCamOn ? 'Coin Cam on' : 'Coin Cam off', coinCamOn ? 'The camera will follow your next coin.' : 'The camera will stay put.');
+			note.classList.add('quiet', 'cam');
+			setTimeout(() => note.remove(), 2200);
+		}
+		function startCoinCam(mesh) {
+			const rc = rapierCoins.find(c => c.mesh === mesh);
+			if (!rc || coinCam) return;
+			const h = window.introCamEnd;
+			glide = null;
+			controls.enabled = false;
+			document.querySelector('.gold-note.cam')?.remove();
+			coinCam = {
+				rc, phase: 'air', since: performance.now(), pos: camera.position.clone(), target: controls.target.clone(), bearing: null,
+				from: { pos: camera.position.clone(), target: controls.target.clone(), home: camera.position.distanceTo(new THREE.Vector3(h.x, h.y, h.z)) < 0.05 },
+			};
+			showBoards(false);
+			updateCoinPocket();
+		}
+		function leaveCoinCam() {
+			if (!coinCam || coinCam.phase === 'back') return;
+			const { from } = coinCam;
+			coinCam.phase = 'back';
+			// Home is read live, so turning the phone mid-ride still lands on the right framing.
+			glideTo(() => from.home ? window.introCamEnd : from.pos, () => from.home ? window.introCamLookAt : from.target, CALM_MOTION ? 1 : 1800, () => {
+				coinCam = null;
+				controls.enabled = true;
+				showBoards(true);
+				updateCoinPocket();
+			});
+		}
+		function showBoards(on) {
+			const boards = document.getElementById('signBoards');
+			boards.classList.toggle('visible', on);
+			boards.inert = !on;
+			stage.classList.toggle('riding', !on);
+		}
+		// Which side to watch a sunken coin from: as near the current side as possible, but in open water,
+		// clear of the wall and the column.
+		function openWaterBearing(coin, seen) {
+			for (let turn = 0; turn <= 180; turn += 15) for (const side of [1, -1]) {
+				const b = seen.clone().applyAxisAngle(camera.up, THREE.MathUtils.degToRad(turn * side));
+				const mid = Math.hypot(coin.x + b.x * COIN_CAM.under / 2, coin.z + b.z * COIN_CAM.under / 2);
+				const end = Math.hypot(coin.x + b.x * COIN_CAM.under, coin.z + b.z * COIN_CAM.under);
+				if (end < 1.12 && end > 0.55 && mid > 0.45) return b;
+			}
+			return seen;
+		}
+		function updateCoinCam(dt) {
+			if (!coinCam || coinCam.phase === 'back') return;
+			const c = coinCam, { rc } = c, coin = rc.mesh.position, now = performance.now();
+			const waiting = goldLanded?.rc === rc; // a paid coin waiting on "Toss again / Leave it there"
+			const gone = !rapierCoins.includes(rc); // settled into the pile, or back in the hand
+			const enter = phase => { c.phase = phase; c.since = now; };
+
+			if (c.phase === 'air') {
+				if (rc.inWater) enter('water');
+				else if (gone || rc.body.isSleeping()) enter('dry');
+				else if (now - c.since > 12000) { leaveCoinCam(); return; }
+			} else if (c.phase === 'dry') {
+				if (rc.inWater) enter('water'); // slid in after all
+				else if (now - c.since > 1200) { leaveCoinCam(); return; }
+			} else if (rc.gold) {
+				if (waiting) c.chosen = now;                                                    // stay for as long as they take to choose
+				else if (gone && (!rc.gold.place || now - (c.chosen || 0) > 1800)) { leaveCoinCam(); return; } // tossing again goes straight back
+				else if (!gone && now - c.since > 15000) { leaveCoinCam(); return; }
+			} else if (now - c.since > COIN_CAM.stayMs + (gone ? 0 : 3000)) { leaveCoinCam(); return; }
+
+			const seen = new THREE.Vector3(camera.position.x - coin.x, 0, camera.position.z - coin.z);
+			if (seen.lengthSq() < 0.0001) seen.set(0, 0, 1);
+			seen.normalize();
+			const goal = new THREE.Vector3();
+			let pace = 0.17;
+			if (c.phase === 'water') {
+				if (rc.inUpper) { // the high bowl is shallow: look down into it from outside
+					c.bearing ||= new THREE.Vector3(coin.x - RAPIER_WATER.upperCx, 0, coin.z - RAPIER_WATER.upperCz).normalize();
+					goal.set(coin.x + c.bearing.x * 0.9, coin.y + 0.6, coin.z + c.bearing.z * 0.9);
+				} else {
+					c.bearing ||= openWaterBearing(coin, seen);
+					goal.set(coin.x + c.bearing.x * COIN_CAM.under, coin.y + 0.2, coin.z + c.bearing.z * COIN_CAM.under);
+				}
+				pace = 0.13;
+			} else {
+				// From the thrower's side, never below their eye level, and nearly still at first so the throw reads.
+				const chase = new THREE.Vector3(coin.x - c.from.pos.x, 0, coin.z - c.from.pos.z);
+				if (chase.lengthSq() < 0.0001) chase.set(0, 0, -1);
+				// Hold still until the coin is further off than the follow distance, then only ever move in: never back up.
+				c.moved = Math.max(c.moved || 0, chase.length() - COIN_CAM.follow);
+				chase.normalize();
+				goal.set(c.from.pos.x + chase.x * c.moved, Math.max(c.from.pos.y, coin.y + 0.3), c.from.pos.z + chase.z * c.moved);
+				pace = 0.02 + 0.15 * Math.min((now - c.since) / 1000, 1);
+			}
+			const ease = f => 1 - Math.pow(1 - Math.min(f, 0.9), dt * 60 * COIN_CAM.speed / 1.7); // same path at 30, 60 or 120 frames a second
+			c.pos.lerp(goal, ease(0.136));
+			camera.position.lerp(c.pos, ease(pace));
+			c.target.lerp(coin, ease(0.2));
+			controls.target.lerp(c.target, ease(pace * 1.5));
+		}
+		function aimCoinCam() {
+			const p = camera.position, r = Math.hypot(p.x, p.z);
+			// Over the rim, not through it...
+			const rim = -0.1 - 1.2 * (1 - THREE.MathUtils.smoothstep(r, 1.05, 1.3));
+			if (r < 2.1 && p.y < rim) p.y = rim;
+			// ...and around the column, and the bowls and statue above it.
+			const clear = 0.5 + 0.15 * THREE.MathUtils.smoothstep(p.y, -0.2, 0.4);
+			if (r < clear) { const k = clear / Math.max(r, 0.001); p.x *= k; p.z *= k; }
+			camera.lookAt(controls.target);
+		}
+
+		// Blue tint and a slow sway while the eye is under the pool's surface.
+		const underwaterWaves = new ShaderPass({
+			uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAmount: { value: 0 } },
+			vertexShader: `
+				varying vec2 vUv;
+				void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+			fragmentShader: `
+				uniform sampler2D tDiffuse;
+				uniform float uTime, uAmount;
+				varying vec2 vUv;
+				void main() {
+					float amp = 0.015 * uAmount;
+					float x = vUv.y * 6.0 + uTime * 0.7, y = vUv.x * 6.0 + uTime * 0.3;
+					vec2 p = mix(vec2(amp), vec2(1.0 - amp), vUv); // never samples past the edge
+					p.x += cos(x + y) * amp * cos(y);
+					p.y += sin(x - y) * amp * cos(y);
+					gl_FragColor = texture2D(tDiffuse, p);
+				}`,
+		});
+		underwaterWaves.enabled = false;
+		let underwaterTint = 0;
+		function updateUnderwater(dt) {
+			const p = camera.position, depth = WATER_SURFACE_Y - p.y, under = depth > 0 && Math.hypot(p.x, p.z) < 1.3;
+			const ease = 1 - Math.exp(-5 * dt), u = underwaterWaves.uniforms, before = underwaterTint;
+			underwaterTint += ((under ? 0.3 + 0.2 * Math.min(depth / 0.8, 1) : 0) - underwaterTint) * ease;
+			if (underwaterTint < 0.002) underwaterTint = 0;
+			if (underwaterTint !== before) document.getElementById('underwater').style.opacity = underwaterTint.toFixed(3);
+			u.uAmount.value += ((under && !CALM_MOTION ? 0.6 : 0) - u.uAmount.value) * ease;
+			u.uTime.value += dt;
+			underwaterWaves.enabled = u.uAmount.value > 0.002;
 		}
 
 		// ===== Scenery: sky, sun and sand, nothing to download =====
@@ -3164,8 +3336,10 @@
 			simClock = Math.min(simClock + dt, STEP * 3); // a slow phone slows down rather than piling up work
 			while (simClock >= STEP - 0.001) { simClock -= STEP; simulate(); }
 
+			updateCoinCam(dt);
 			updateGlide();
-			controls.update();
+			if (coinCam) aimCoinCam(); else controls.update(); // OrbitControls would hold the camera 1.8 away from the coin
+			updateUnderwater(dt);
 			if (camera.position.y < PLAZA_Y + 0.12) camera.position.y = PLAZA_Y + 0.12;
 			composer.render();
 			if (snapshotWanted) { snapshotWanted = false; takeSnapshot(); }
@@ -3219,6 +3393,7 @@
 			composer.setPixelRatio(renderer.getPixelRatio());
 			composer.setSize(stageW(), stageH());
 			composer.addPass(new RenderPass(scene, camera));
+			composer.addPass(underwaterWaves); // before bloom, whose last draw applies the tone mapping
 			composer.addPass(new UnrealBloomPass(new THREE.Vector2(stageW(), stageH()), 0.9, 0.4, 0.85));
 
 			setupAudio();
