@@ -635,6 +635,8 @@ is done — derived from the face plate at focus time by `getPitchBotFocusSettin
    The book half is `SHIPPED` (2026-12-28) as **Your fund**, in `press/fund.js`: starts at 100, carries over
    between cases, saved in the browser. At zero it closes and a new one opens with 100; the best is kept.
    A pass counts as a pass, not a miss. Shown in the game, at the ending and on the lobby's Pitch Bot panel.
+   **Cases solved** sits beside it (`press/cases.js`, 2026-12-29): five Main Street cases and four crypto ones, picked from a list or dealt,
+   solved once called right. New cases are dealt first, then unsolved ones. `Start over` clears both, but not the best.
 6. **Let Virgil be wrong.** The tips are an oracle today, which makes them a hint
    system with a face on it. A pattern-matcher who misreads at the archetype's own
    exception rate is a character — leak-safe while his confidence tracks the base

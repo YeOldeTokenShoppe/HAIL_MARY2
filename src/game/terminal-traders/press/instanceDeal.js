@@ -22,6 +22,7 @@ import { rollFate, fateLine } from "./fates.js";
 import { getCardById } from "../cards.js";
 import { getCardArt } from "../templateCard.js";
 import { countWord } from "./desk.js";
+import { loadCases, nextUp } from "./cases.js";
 
 export const ARCHETYPES = {
   [BACKDOOR.ARCHETYPE_ID]: BACKDOOR,
@@ -41,6 +42,22 @@ export const CLAIMS_PLAYED = 6;
 export const TEST_CASES = {
   marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE, thistle: OWNERS, hobday: LADDERS,
 };
+
+/* What each crypto case is called in the list. It says what the pitch says out loud, and never what's behind it:
+ * the pattern's own name gives that away, so it waits for the end of the game. One short line each. */
+const CRYPTO_CASES = {
+  [BACKDOOR.ARCHETYPE_ID]: ["The clean audit", "A project with named founders"],
+  [MIRAGE.ARCHETYPE_ID]: ["The daily payout", "A vault that pays every day"],
+  [ANONREAL.ARCHETYPE_ID]: ["The founders with no names", "A project with a secret team"],
+  [SUPPLYCLIFF.ARCHETYPE_ID]: ["The locked supply", "A coin with growing fees"],
+};
+/** Every case a player can be dealt, for the list on the opening screen. */
+const plain = (label) => label.charAt(0) + label.slice(1).toLowerCase();
+export const ALL_CASES = [
+  ...Object.entries(TEST_CASES).filter(([, kase]) => !kase.DRAFT)
+    .map(([id, { CLIENT }]) => ({ id, topic: "main", name: CLIENT.spoken, what: plain(CLIENT.sector.toUpperCase()) })),
+  ...ARCHETYPE_IDS.map((id) => ({ id, topic: "crypto", name: CRYPTO_CASES[id][0], what: CRYPTO_CASES[id][1] })),
+];
 
 /* THE TOPIC QUESTION on the opening screen. Players choose what the pitch is about, and never which deal
  * they get. On since Dec 28, 2026. Set this to false to hide it again: everyone then gets crypto, and
@@ -80,19 +97,32 @@ export const noteDealt = (deal) => { if (deal.caseId) remember(LAST_CASE_KEY, de
 const TOPIC_SALT = 0x3c6ef372;
 
 /** Which Main Street case this seed gives for a topic, or null for a crypto deal. */
-export function caseForTopic(seed, topic, last = null) {
+export function caseForTopic(seed, topic, last = null, cases = {}) {
   const rand = mulberry32((seed ^ TOPIC_SALT) >>> 0);
-  const main = rand() < 0.5;
+  const roll = rand() < 0.5;
+  // Once every case on one side is solved, "Surprise me" stays with the other.
+  const left = (all) => all.some((each) => cases[each] !== "solved");
+  const mainLeft = left(Object.keys(TEST_CASES).filter((id) => !TEST_CASES[id].DRAFT));
+  const main = mainLeft === left(ARCHETYPE_IDS) ? roll : mainLeft;
   if (topic !== "main" && !(topic === "surprise" && main)) return null;
-  const ids = Object.keys(TEST_CASES).filter((id) => id !== last && !TEST_CASES[id].DRAFT);
+  const ids = nextUp(Object.keys(TEST_CASES).filter((id) => !TEST_CASES[id].DRAFT), cases, last);
   return ids[Math.floor(rand() * ids.length)];
 }
 
-/** The deal for this sitting: the case named in the link, or a random one from the topic they chose. */
-export function dealForSitting(seed, topic = null) {
-  const linked = caseInLink();
-  const id = linked ?? (topicsShown() ? caseForTopic(seed, topic, recall(LAST_CASE_KEY)) : null);
-  if (!id) return instanceDeal(seed);
+/** The deal for this sitting: the case they picked from the list, the one named in the link, or a random one from
+ *  the topic they chose. How it turns out is always random, unless the link says. */
+export function dealForSitting(seed, topic = null, picked = null) {
+  if (picked && Object.hasOwn(ARCHETYPES, picked)) return instanceDeal(seed, picked);
+  const linked = picked ? null : caseInLink();
+  const cases = typeof window === "undefined" ? {} : loadCases();
+  const id = picked ?? linked ?? (topicsShown() ? caseForTopic(seed, topic, recall(LAST_CASE_KEY), cases) : null);
+  if (!id) {
+    // A pinned ?dealseed always means the same deal. Otherwise move along to a pattern they haven't solved.
+    const wanted = nextUp(ARCHETYPE_IDS, cases);
+    let deal = instanceDeal(seed);
+    for (let i = 1; i < 60 && !inLink("dealseed") && !wanted.includes(deal.archetype); i++) deal = instanceDeal((seed + i * 7919) >>> 0);
+    return deal;
+  }
   const version = linked ? { honest: "legit", crooked: "rug" }[inLink("version")] ?? null : null;
   return { ...instanceDeal(seed, id, version), caseId: id };
 }

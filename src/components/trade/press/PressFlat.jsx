@@ -8,7 +8,9 @@ import { DESK, DESK_ORDER, PITCH_BOT, laneOwner, laneSentence, pitchOpening, pit
 import { castPitcher, pitcherVoice } from "@/game/terminal-traders/press/pitchers";
 import { VIRGIL, virgilRead, briefing,
          afterAnswer as virgilAfterAnswer } from "@/game/terminal-traders/press/virgil";
-import { loadFund, settleFund } from "@/game/terminal-traders/press/fund";
+import { loadFund, settleFund, startOver } from "@/game/terminal-traders/press/fund";
+import { caseOf } from "@/game/terminal-traders/press/cases";
+import { CaseBar, CaseList, CASES_CSS, casesSolved } from "./CaseProgress";
 import FundResult, { Count, FUND_CSS } from "./FundResult";
 import { briefingMode, markBriefingSeen } from "@/lib/trade/briefingSeen";
 import {
@@ -105,8 +107,14 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   // The topic question. `asksTopic` is false until TOPICS_OPEN, or ?topics=1. See instanceDeal.js.
   const [asksTopic] = useState(() => !dealOverride && topicsShown());
   const [topic, setTopic] = useState(savedTopic);
+  const [restarts, setRestarts] = useState(0);
+  const [casesOpen, setCasesOpen] = useState(false);
+  const [picked, setPicked] = useState(null);     // a case chosen from the list
+  const [opening, setOpening] = useState(false);  // ...and its file is about to be opened
   const deal = useMemo(
-    () => dealOverride || dealForSitting(seed, topic), [dealOverride, seed, topic]);
+    // `restarts`: after starting over, every case is new again, so deal again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => dealOverride || dealForSitting(seed, topic, picked), [dealOverride, seed, topic, picked, restarts]);
 
   // A Main Street case brings its own bot. Before the first paint, so the wrong face never shows; the state
   // is there to redraw the picture. Leaving the deal hands the job back (nextPitcher).
@@ -123,8 +131,21 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   const pickTopic = useCallback((next) => {
     saveTopic(next);
     setTopic(next);
+    setPicked(null);
     setRun(createRun(dealForSitting(seed, next), { book: loadFund().fund }));
   }, [seed]);
+  const beginAgain = useCallback(() => {
+    const { fund } = startOver();
+    setRestarts((n) => n + 1);
+    setPicked(null);
+    setRun(createRun(dealForSitting(seed, topic), { book: fund }));
+  }, [seed, topic]);
+  const playCase = useCallback((id) => {
+    setPicked(id);
+    setCasesOpen(false);
+    setRun(createRun(dealForSitting(seed, topic, id), { book: loadFund().fund }));
+    setOpening(true);
+  }, [seed, topic]);
   const [slider, setSlider] = useState(0);
   const [flash, setFlash] = useState(null);
   const [started, setStarted] = useState(false);
@@ -258,6 +279,12 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     if (!tl) { setRolling(false); setSettled(true); setRolled(true); return; }
     tlRef.current = tl;
   }, [rolling, rolled, deal]);
+  // Playing a case from the list opens its file straight away, once the new deal is on the page.
+  useEffect(() => {
+    if (!opening || caseOf(deal) !== picked) return;
+    setOpening(false);
+    runRoll();
+  }, [opening, deal, picked, runRoll]);
 
   const skipRoll = useCallback(() => {
     if (rolling) skipArrival(tlRef.current);
@@ -973,7 +1000,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
     if (settledRef.current || run.phase !== PHASE.ALLOCATION) return;
     settledRef.current = true;
     const next = doAllocate(run, deal, slider);
-    const result = settleFund(next.call, deal.truth);
+    const result = settleFund(next.call, deal);
     setFundResult(result);
     setRun({ ...next, book: result.after });
   }, [run, deal, slider]);
@@ -996,7 +1023,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
   /* ------------------------------------------------------------------ */
   return (
     <div className={`pf-wrap${started ? " is-started" : ""}`}>
-      <style>{CSS}{FUND_CSS}</style>
+      <style>{CSS}{FUND_CSS}{CASES_CSS}</style>
 
       <TerminalModuleHeader
         channel="PITCH BOT"
@@ -1101,6 +1128,10 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             <div><b>01</b><span>FINAL CALL</span></div>
           </div>
           )}
+          {!dealOverride && !rolling && !rolled && (
+            <CaseBar open={casesOpen} onToggle={() => setCasesOpen((v) => !v)} onStartOver={beginAgain} />
+          )}
+          {casesOpen && !rolling && !rolled && <CaseList onPlay={playCase} />}
 
           {/* BAND 3 — THE RECORD, INSIDE ITS DEAL FILE. Picked fresh for this
               sitting; you can't ask for a different one without leaving and coming
@@ -1139,7 +1170,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               straight off the export, no new copy for this surface to keep in
               sync. The blurb does the work the strip's NOT A SEAT divider used to:
               "Cannot be sent anywhere." */}
-          <div className="pf-intake">
+          <div className="pf-intake" style={casesOpen && !rolling && !rolled ? { display: "none" } : undefined}>
             <div className="pf-record-shell">
               <EngagementRecord
                 arrived={identity}
@@ -1590,6 +1621,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           <div className="pf-scores">
             <div><em>{read.label}</em><b>{read.score}</b></div>
             <div><em>YOUR FUND</em><b>{Math.round(run.book)}</b></div>
+              {fundResult && <div><em>CASES SOLVED</em><b>{casesSolved(fundResult.cases)}</b></div>}
           </div>
           {/* THE PATTERN. See the note on the desktop panel: this led with a
               DIFFERENT token's name under a headline claiming the player had

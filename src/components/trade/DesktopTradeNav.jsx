@@ -6,6 +6,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { onPitcherChange, pitcherPortrait } from "@/game/terminal-traders/press/pitchers";
 import { loadFund, pitchesHeard } from "@/game/terminal-traders/press/fund";
+import { loadCases } from "@/game/terminal-traders/press/cases";
+import { casesSolved } from "./press/CaseProgress";
 import { SHOWS } from "@/content/lt-tv";
 import useNewEpisodes from "./useNewEpisodes";
 
@@ -57,7 +59,7 @@ export default function DesktopTradeNav({
   useEffect(() => {
     if (hidden) { setOpen(false); return; }
     const saved = loadFund();
-    setFund(pitchesHeard(saved) ? saved.fund : null);
+    setFund(pitchesHeard(saved) ? { left: saved.fund, solved: casesSolved(loadCases()) } : null);
   }, [hidden]);
 
   return (
@@ -84,7 +86,7 @@ export default function DesktopTradeNav({
       {!onTv && (
         <div className={`dtn-floor${hidden ? " off" : ""}`} inert={hidden || undefined}>
           <Partition plate="Pitch Bot" photo={bot} title="Hear a pitch"
-                     line={fund === null ? "One deal, six points, your call." : <>Your fund: <strong>{fund}</strong></>} onClick={onPlay} />
+                     line={fund === null ? "One deal, six points, your call." : <>Your fund: <strong>{fund.left}</strong><br />{fund.solved} cases solved</>} onClick={onPlay} />
           {featured.map(({ show, episode, index }) => (
             <Partition key={show.id} plate="LT TV" photo={PHOTOS[show.id]} title={show.title} fresh={isNew(episode)}
                        line={[episode.title, minutes(episode.runtime)].filter(Boolean).join(", ")}
