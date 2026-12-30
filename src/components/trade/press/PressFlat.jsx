@@ -1687,7 +1687,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
               </>
             );
           })()}
-          <button className="pf-btn primary" onClick={onExit}>BACK TO THE DESK</button>
+          <button className="pf-btn primary" onClick={onExit}>LEAVE THE GAME</button>
         </div>
       )}
     </div>

@@ -1303,15 +1303,10 @@ export default function PressSession({
 
       {/* ---------- top bar: always visible, never blocks the room ---------- */}
       <div className="ps-bar">
-        {/* "LEAVE THE DESK" UNTIL 2026-08-05, and it named the opposite of what
-            it does (author: "you don't really leave the desk, just the game
-            opening screen"). onExit is exitPressGame in app/trade/page.js: it
-            clears pressMode and nothing else — same page, same room, same desk,
-            with the pitch turned off. The desk is where this button LANDS you,
-            so the old label promised to take away the one thing it gives back.
-            A back control should name its destination, and now it does. */}
+        {/* It has been "leave the desk" and "back to the desk". The game is played at the desks, so neither one said
+            anything: this only turns the game off (Michelle, Dec 29, 2026). The button at the end says the same. */}
         <button className={`ps-exit${exitArmed ? " armed" : ""}`} onClick={handleExit}>
-          {exitArmed ? "◀ QUIT? THIS DEAL IS LIVE" : "◀ BACK TO THE DESK"}
+          {exitArmed ? "◀ QUIT? THIS DEAL IS LIVE" : "◀ LEAVE THE GAME"}
         </button>
         {/* The bar names the deal only once the deal has a face. It sits above
             the panel and in bigger type, so leaving it live would spoil the
@@ -1369,7 +1364,7 @@ export default function PressSession({
               so a dismiss offered during the arrival is either unreachable or
               steals the click that completes it. The arrival is two seconds and
               already skippable; there is nothing to escape from. */}
-          {/* LABELLED, NOT A BARE ✕. There is now a prominent BACK TO THE DESK
+          {/* LABELLED, NOT A BARE ✕. There is now a prominent LEAVE THE GAME
               in the opposite corner of the same screen, and a naked glyph next
               to it reads as a second way out rather than as a way to see past
               the panel. Two controls that both mean "get this off my screen"
@@ -2170,7 +2165,7 @@ export default function PressSession({
               </div>
             ))}
           </div>
-          <button className="ps-lock" onClick={onExit}>BACK TO THE DESK</button>
+          <button className="ps-lock" onClick={onExit}>LEAVE THE GAME</button>
         </div>
       )}
     </div>
