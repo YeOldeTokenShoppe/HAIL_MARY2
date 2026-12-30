@@ -38,7 +38,7 @@ import { createEvidenceScreen, SCREEN_AGENTS } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
-  Nav, Transcript, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Nav, Transcript, WordsLearned, VirgilRead, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 
 // THE PRESS — slice 1. Connor, six claims, three presses, over the LIVE room.
@@ -1490,7 +1490,7 @@ export default function PressSession({
           {!dealOverride && !rolling && !rolled && (
             <CaseBar open={casesOpen} onToggle={() => setCasesOpen((v) => !v)} onStartOver={beginAgain} />
           )}
-          {casesOpen && !rolling && !rolled && <CaseList onPlay={playCase} />}
+          {casesOpen && !rolling && !rolled && <CaseList topic={topic} onPlay={playCase} />}
 
           {/* BAND 3 — THE RECORD, full panel width, inside its housing, inside
               its DEAL FILE. The record itself is unchanged: one document with
@@ -2156,6 +2156,7 @@ export default function PressSession({
                 </div>
               </div>
             </div>
+            <WordsLearned deal={deal} />
             {deal.claims.map((c) => (
               <div key={c.id} className={`ps-au ${run.outcomes[c.id] ? "pressed" : ""}`}>
                 {deal.mixed && c.loadBearing && <div className="au-decider">This decided it</div>}

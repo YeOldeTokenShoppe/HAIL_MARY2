@@ -1,7 +1,7 @@
 "use client";
 // How far they've got, on the opening screen: a bar with the count, the list of cases, and a way to start over.
 import React, { useState } from "react";
-import { ALL_CASES } from "@/game/terminal-traders/press/instanceDeal";
+import { ALL_CASES, TOPICS } from "@/game/terminal-traders/press/instanceDeal";
 import { loadCases } from "@/game/terminal-traders/press/cases";
 import { loadFund, pitchesHeard } from "@/game/terminal-traders/press/fund";
 
@@ -26,7 +26,7 @@ export function CaseBar({ open, onToggle, onStartOver }) {
   return (
     <div className="cases-bar">
       <p><b>{casesSolved(cases)}</b> cases solved{all ? ". That's all of them." : ""}</p>
-      <button type="button" aria-expanded={open} onClick={onToggle}>{open ? "Hide cases" : "See all cases"}</button>
+      <button type="button" aria-expanded={open} onClick={onToggle}>{open ? "Hide cases" : "See cases"}</button>
       {begun && <button type="button" onClick={() => setAsking(true)}>Start over</button>}
     </div>
   );
@@ -34,12 +34,13 @@ export function CaseBar({ open, onToggle, onStartOver }) {
 
 const STATE = { solved: "Solved", heard: "Unsolved" };
 
-/** @param onPlay  opens one case. */
-export function CaseList({ onPlay }) {
+/** The cases in the category they've chosen, or all of them for "Surprise me".
+ *  @param onPlay  opens one case. */
+export function CaseList({ topic: chosen, onPlay }) {
   const cases = loadCases();
   return (
     <div className="cases">
-      {[["main", "Main Street"], ["crypto", "Crypto"]].map(([topic, title]) => {
+      {TOPICS.filter(({ id }) => id !== "surprise" && (id === chosen || !TOPICS.some((t) => t.id === chosen) || chosen === "surprise")).map(({ id: topic, name: title }) => {
         const some = ALL_CASES.filter((each) => each.topic === topic);
         return (
           <section key={topic}>
@@ -56,7 +57,7 @@ export function CaseList({ onPlay }) {
                 );
               })}
             </ul>
-            <p>{topic === "main" ? "Play any of them, as often as you like. Each time, it could be honest or crooked."
+            <p>{topic !== "crypto" ? "Play any of them, as often as you like. Each time, it could be honest or crooked."
               : "The company is different every time. So is the ending: honest or crooked."}</p>
           </section>
         );

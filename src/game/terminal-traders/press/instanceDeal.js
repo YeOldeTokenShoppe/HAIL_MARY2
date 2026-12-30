@@ -17,6 +17,9 @@ import * as KITCHEN from "./archetypes/uninspectedKitchen.js";
 import * as JUNE from "./archetypes/billInJune.js";
 import * as OWNERS from "./archetypes/missingOwners.js";
 import * as LADDERS from "./archetypes/oneBigCustomer.js";
+import * as FUND from "./archetypes/winningFund.js";
+import * as ROBOT from "./archetypes/tradingRobot.js";
+import * as KETTLES from "./archetypes/goingPublic.js";
 import { IDENTITIES, CHAINS, SECTORS } from "./identities.js";
 import { rollFate, fateLine } from "./fates.js";
 import { getCardById } from "../cards.js";
@@ -34,14 +37,19 @@ export const ARCHETYPE_IDS = Object.keys(ARCHETYPES);
 /** How many claims a pitch has. */
 export const CLAIMS_PLAYED = 6;
 
-/* THE MAIN STREET CASES: pitches that aren't crypto. Players reach them through the topic question
+/* THE MAIN STREET AND WALL STREET CASES: pitches that aren't crypto. A case exports TOPIC = "wall" to be on Wall Street. Players reach them through the topic question
  * below, or one can be opened from a link: /trade?case=marlowe, plus &version=honest or &version=crooked to choose the ending. A line that
  * isn't recorded is read on screen instead of being sent to the live voice, so playing one costs
  * nothing. See `recordedOnly`. A case that exports DRAFT = true is left out of the recorder's list (lib/tradeLines),
  * and only its own link opens it. */
 export const TEST_CASES = {
   marlowe: GUARANTEED, pickering: KITCHEN, pemberton: JUNE, thistle: OWNERS, hobday: LADDERS,
+  ferncliffe: FUND, quillfeather: ROBOT, wickersham: KETTLES,
 };
+/* A draft can be played on Michelle's own computer, and never turns up on the live site. */
+const released = (kase) => !kase.DRAFT || process.env.NODE_ENV === "development";
+const casesIn = (topic) => Object.keys(TEST_CASES)
+  .filter((id) => released(TEST_CASES[id]) && (TEST_CASES[id].TOPIC ?? "main") === topic);
 
 /* What each crypto case is called in the list. It says what the pitch says out loud, and never what's behind it:
  * the pattern's own name gives that away, so it waits for the end of the game. One short line each. */
@@ -54,8 +62,10 @@ const CRYPTO_CASES = {
 /** Every case a player can be dealt, for the list on the opening screen. */
 const plain = (label) => label.charAt(0) + label.slice(1).toLowerCase();
 export const ALL_CASES = [
-  ...Object.entries(TEST_CASES).filter(([, kase]) => !kase.DRAFT)
-    .map(([id, { CLIENT }]) => ({ id, topic: "main", name: CLIENT.spoken, what: plain(CLIENT.sector.toUpperCase()) })),
+  ...["wall", "main"].flatMap((topic) => casesIn(topic).map((id) => {
+    const { spoken, sector } = TEST_CASES[id].CLIENT;
+    return { id, topic, name: spoken, what: plain(sector.toUpperCase()) };
+  })),
   ...ARCHETYPE_IDS.map((id) => ({ id, topic: "crypto", name: CRYPTO_CASES[id][0], what: CRYPTO_CASES[id][1] })),
 ];
 
@@ -64,10 +74,11 @@ export const ALL_CASES = [
  * /trade?topics=1 still shows it. */
 export const TOPICS_OPEN = true;
 export const TOPICS = [
-  { id: "crypto", name: "Crypto", note: "Tokens, vaults and promises. Learn what to check." },
-  { id: "main", name: "Main Street", note: "Property, restaurants and startups. No crypto at all." },
-  { id: "surprise", name: "Surprise me", note: "Could be either." },
-];
+  { id: "wall", name: "Wall Street", note: "Funds, shares and trading, with the big words explained." },
+  { id: "main", name: "Main Street", note: "Restaurants, startups and other businesses." },
+  { id: "crypto", name: "Digital Assets", note: "Tokens, vaults and promises." },
+  { id: "surprise", name: "Surprise me", note: "Could be any of them." },
+].filter(({ id }) => id !== "wall" || casesIn("wall").length); // Hidden until it has a case to deal.
 
 const inLink = (name) => (typeof window === "undefined" ? null
   : new URLSearchParams(window.location.search).get(name)?.toLowerCase() ?? null);
@@ -78,7 +89,7 @@ const caseInLink = () => {
 /** A link to one case has already chosen, so it isn't asked. */
 export const topicsShown = () => (TOPICS_OPEN || inLink("topics") === "1") && !caseInLink();
 
-// What this browser remembers: the topic, and the last Main Street case, so it isn't dealt twice running.
+// What this browser remembers: the topic, and the last case, so it isn't dealt twice running.
 const TOPIC_KEY = "rl80_pitch_topic";
 const LAST_CASE_KEY = "rl80_pitch_last_case";
 const recall = (key) => { try { return window.localStorage.getItem(key); } catch { return null; } };
@@ -96,16 +107,21 @@ export const noteDealt = (deal) => { if (deal.caseId) remember(LAST_CASE_KEY, de
 // The topic and the case ride a stream of their own, so a pinned ?dealseed still gives the same deal.
 const TOPIC_SALT = 0x3c6ef372;
 
-/** Which Main Street case this seed gives for a topic, or null for a crypto deal. */
+/** Which case this seed gives for a topic, or null for a crypto deal. */
 export function caseForTopic(seed, topic, last = null, cases = {}) {
   const rand = mulberry32((seed ^ TOPIC_SALT) >>> 0);
-  const roll = rand() < 0.5;
-  // Once every case on one side is solved, "Surprise me" stays with the other.
-  const left = (all) => all.some((each) => cases[each] !== "solved");
-  const mainLeft = left(Object.keys(TEST_CASES).filter((id) => !TEST_CASES[id].DRAFT));
-  const main = mainLeft === left(ARCHETYPE_IDS) ? roll : mainLeft;
-  if (topic !== "main" && !(topic === "surprise" && main)) return null;
-  const ids = nextUp(Object.keys(TEST_CASES).filter((id) => !TEST_CASES[id].DRAFT), cases, last);
+  const roll = rand();
+  const sides = { wall: casesIn("wall"), main: casesIn("main"), crypto: ARCHETYPE_IDS };
+  let side = topic;
+  if (topic === "surprise") {
+    // Any of them, until every case on one side is solved. Then it stays with the others.
+    const filled = Object.keys(sides).filter((name) => sides[name].length);
+    const left = filled.filter((name) => sides[name].some((id) => cases[id] !== "solved"));
+    const from = left.length ? left : filled;
+    side = from[Math.floor(roll * from.length)];
+  }
+  if (side !== "wall" && side !== "main") return null;
+  const ids = nextUp(sides[side], cases, last);
   return ids[Math.floor(rand() * ids.length)];
 }
 
@@ -370,6 +386,9 @@ export function instanceDeal(seed = 1, archetypeId = null, onlyBranch = null) {
       // Optional, and the same in both branches: this claim's own lines for Virgil and the matching analyst.
       tip: slot.tip ?? null,
       desk: slot.desk ?? null,
+      // Optional: a real word and its plain meaning. `term` shows under the claim, `learn` only at the end.
+      term: slot.term ?? null,
+      learn: slot.learn ?? null,
     };
   });
 

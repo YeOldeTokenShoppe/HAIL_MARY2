@@ -35,7 +35,7 @@ import { createFlatEvidenceScreen } from "./evidenceScreen";
 import {
   canPress as pressIsLegal, ClaimBody, AnswerBody, AnswerChoice, OpeningBody, SeatRow, TopicPick,
   ConvictionGauge,
-  Nav, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
+  Nav, WordsLearned, readDwellMs, holdToRead, VIRGIL_BEAT_MS, PRESS_UI_CSS,
 } from "./pressUi";
 import TerminalModuleHeader from "../TerminalModuleHeader";
 
@@ -1131,7 +1131,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
           {!dealOverride && !rolling && !rolled && (
             <CaseBar open={casesOpen} onToggle={() => setCasesOpen((v) => !v)} onStartOver={beginAgain} />
           )}
-          {casesOpen && !rolling && !rolled && <CaseList onPlay={playCase} />}
+          {casesOpen && !rolling && !rolled && <CaseList topic={topic} onPlay={playCase} />}
 
           {/* BAND 3 — THE RECORD, INSIDE ITS DEAL FILE. Picked fresh for this
               sitting; you can't ask for a different one without leaving and coming
@@ -1646,6 +1646,7 @@ export default function PressFlat({ deal: dealOverride = null, onExit }) {
             </p>
           </div>
 
+          <WordsLearned deal={deal} />
           {/* THE AUDIT, CUT TO WHAT THE PLAYER BOUGHT. Six claims each with a
               verdict was the bulk that made this screen unreadable, and most of
               it is confirmation the player never asked for. The claims they

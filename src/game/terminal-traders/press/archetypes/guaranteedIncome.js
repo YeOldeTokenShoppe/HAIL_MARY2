@@ -22,6 +22,9 @@
 //      the first answer gives the game away. A case exports MIXED to say which side findings may come back bad in
 //      which kind of deal, and every mix must be possible in real life. The deciding claim isn't the first one.
 //      An honest deal only gets flaws it could survive, or losing on it would feel unfair.
+//   7. THE BOT KNOWS ITS SUBJECT. The pitch should tempt a sensible person: real reasons first, and the humor comes
+//      from knowing them. No mugs, flags or trivia standing in for an argument (Michelle, Dec 29, 2026, on Ferncliffe:
+//      "seems barely briefed on the topic"). Even the claim that proves nothing should sound worth hearing.
 //
 // `dents: true` on a receipt means the record is complete but the pitch comes off worse for it, so the bot
 // doesn't say "that one held". Nothing on screen shows it.

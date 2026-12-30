@@ -3,7 +3,8 @@ import React from "react";
 import { BACKING, PITCHER, SEATS } from "@/game/terminal-traders/press/questions";
 import { DESK, PITCH_BOT, laneOwner, laneSentence, seatMeta } from "@/game/terminal-traders/press/desk";
 import { VIRGIL } from "@/game/terminal-traders/press/virgil";
-import { TOPICS } from "@/game/terminal-traders/press/instanceDeal";
+import { ALL_CASES, TOPICS } from "@/game/terminal-traders/press/instanceDeal";
+import { loadCases } from "@/game/terminal-traders/press/cases";
 
 /*
  * SHARED FLOOR UI — the reading column and the dock, authored once.
@@ -74,15 +75,32 @@ export function holdToRead(text, signal) {
   });
 }
 
+/** The words a deal taught, for the end of the game. The ones the answers turned on come first. */
+export function WordsLearned({ deal }) {
+  const words = [...deal.claims.map(({ learn }) => learn), ...deal.claims.map(({ term }) => term)].filter(Boolean);
+  if (!words.length) return null;
+  return (
+    <section className="words">
+      <h3>Words worth keeping</h3>
+      <dl>{words.map(([word, meaning]) => <div key={word}><dt>{word}</dt><dd>{meaning}</dd></div>)}</dl>
+    </section>
+  );
+}
+
 /** The topic question on the opening screen. See TOPICS_OPEN in instanceDeal.js. */
 export function TopicPick({ topic, onPick, compact = false }) {
+  const cases = loadCases();
+  const count = (id) => {
+    const some = ALL_CASES.filter((each) => each.topic === id);
+    return some.length ? `${some.filter((each) => cases[each.id] === "solved").length} of ${some.length} solved` : null;
+  };
   return (
-    <fieldset className={`topic-pick${compact ? " compact" : ""}`}>
+    <fieldset className={`topic-pick${compact ? " compact" : ""} of${TOPICS.length}`}>
       <legend>WHAT DO YOU WANT TO BE PITCHED?</legend>
       <div>
         {TOPICS.map(({ id, name, note }) => (
           <button key={id} type="button" aria-pressed={topic === id} onClick={() => onPick(id)}>
-            <b>{name}</b>{!compact && <span>{note}</span>}
+            <b>{name}</b>{!compact && <span>{note}</span>}{count(id) && <small>{count(id)}</small>}
           </button>
         ))}
       </div>
@@ -302,6 +320,7 @@ export function ClaimBody({ claim, virgil = null, onToggleTips = null, count = n
           Slot-level, so it cannot differ between branches. */}
       {claim.lead && !folded && <div className="pu-lead">“{claim.lead}”</div>}
       <div className="pu-fact"><span className="pu-tag">FACT</span> {claim.fact}</div>
+      {claim.term && !folded && <p className="pu-term"><b>{claim.term[0]}</b> {claim.term[1]}</p>}
       {/* Once an answer is in, only the fact stays: it is what the answer is held up against. */}
       {!folded && <div className="pu-spin">“{claim.spin}”</div>}
 
@@ -879,6 +898,8 @@ export const PRESS_UI_CSS = `
 .topic-pick { min-width:0; margin:12px 0 0; padding:0; border:0; }
 .topic-pick legend { padding:0 0 6px; color:#91b7b0; font-size:12px; letter-spacing:.11em; }
 .topic-pick > div { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+.topic-pick.of4 > div { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.topic-pick button small { display:block; margin-top:5px; color:#91d8cc; font-size:12px; }
 .topic-pick button {
   padding:9px 11px; text-align:left; font-family:inherit; cursor:pointer;
   background:rgba(2,16,14,.8); border:1px solid rgba(255,210,58,.22); border-radius:3px; color:#b7d5cf;
@@ -889,6 +910,8 @@ export const PRESS_UI_CSS = `
 .topic-pick button:focus-visible { outline:2px solid #2fd6d6; outline-offset:2px; }
 .topic-pick button[aria-pressed="true"] { border-color:#ffd23a; background:rgba(255,210,58,.13); }
 .topic-pick.compact { margin:9px 0; }
+.topic-pick.compact.of4 > div { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.topic-pick.compact button small { margin-top:2px; }
 .topic-pick.compact > div { gap:6px; }
 .topic-pick.compact button { padding:11px 4px; text-align:center; }
 .topic-pick.compact button b { font-size:13px; }
@@ -896,6 +919,15 @@ export const PRESS_UI_CSS = `
 @media (max-width:640px) {
   .topic-pick:not(.compact) > div { grid-template-columns:1fr; gap:6px; }
 }
+
+.pu-term { margin:8px 0 9px; padding:0; font-size:14px; line-height:1.45; color:#bfeede; text-align:left; }
+.pu-term b { margin-right:4px; padding:1px 7px; background:rgba(47,214,214,.16); color:#8ff0f0; }
+.words { margin:16px 0; padding:12px 14px; border:1px solid rgba(47,214,214,.4); text-align:left; }
+.words h3 { margin:0 0 8px; font:700 15px/1.3 'Orbitron','IoskeleyMono',monospace; color:#8ff0f0; }
+.words dl { margin:0; }
+.words dl > div { padding:6px 0; border-top:1px solid rgba(47,214,214,.16); }
+.words dt { font-size:14.5px; font-weight:700; color:#eafff9; }
+.words dd { margin:1px 0 0; font-size:14px; line-height:1.45; color:#bfeede; }
 
 .pu-dim { color:rgba(234,255,249,0.5); font-weight:normal; }
 

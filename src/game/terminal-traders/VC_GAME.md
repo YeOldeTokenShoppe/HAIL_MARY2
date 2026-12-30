@@ -678,3 +678,16 @@ lane is hidden until you spend an interruption on it — you gamble a specialist
 blind. No resolver change. Honest cost: it fights the deliberate rule that lanes
 are public from second zero, which exists so the skill is timing rather than a
 memorised lane map. A real trade, not a freebie.
+
+## Wall Street (Dec 29, 2026)
+
+Categories, in order: Wall Street, Main Street, Digital Assets (was "Crypto"; its id is still `crypto`), Surprise me.
+"See cases" lists the chosen category, or all of them on Surprise me.
+
+Wall Street teaches real words. A slot can have `term: [word, meaning]`, shown under the claim (never a hint), and
+`learn: [word, meaning]`, a word the answer turns on, shown only at the end under "Words worth keeping".
+
+Cases: `ferncliffe` (winningFund.js), `quillfeather` (tradingRobot.js), `wickersham` (goingPublic.js). A case joins the
+category with `export const TOPIC = "wall"`. All three are approved and on the recording list. A new case
+starts as `DRAFT`: playable on a development server, absent from the live site and the recording list. To release it:
+delete the DRAFT line, record, commit.
