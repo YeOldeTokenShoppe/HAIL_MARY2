@@ -2753,7 +2753,8 @@ html[data-press-screenlook] .custom-title { opacity:0 !important; }
    empty screen — the panel it restores is the only place the deal is written
    down, so this may never read as decoration. Same corner the ✕ was in, so the
    gesture reverses where it happened. */
-.ps-brief-back { position:absolute; top:16px; right:18px; z-index:7;
+/* Below the bar, or it sits on top of the score. */
+.ps-brief-back { position:absolute; top:54px; right:14px; z-index:7;
   padding:8px 14px; cursor:pointer; border-radius:3px;
   background:rgba(4,20,15,.92); border:1.5px solid #ffd23a; color:#ffd23a;
   font:bold 13px/1 'IoskeleyMono','Courier New',monospace; letter-spacing:.14em;
