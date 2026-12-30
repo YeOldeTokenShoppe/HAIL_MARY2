@@ -1502,6 +1502,7 @@ const TOOLBAR_PILL = {
   fontSize: 11, letterSpacing: "0.1em", cursor: "pointer",
   display: "flex", alignItems: "center", gap: 5,
 };
+const LEAVE_TABLE_PILL = { color: "#ffe08a", background: "rgba(60,44,14,0.8)", border: "1px solid rgba(255,210,120,0.65)" };
 // active = highlighted; variant tints the active state (gold/violet/cyan).
 function toolbarBtn(active, size = 28, variant = "gold") {
   const V = {
@@ -2543,6 +2544,7 @@ export default function OilPage() {
   // enter via onVendorClick and the exit via the hm-vendor-left window event).
   const [focusedVendor, setFocusedVendor] = useState(null);
   const handleVendorClick = useCallback((id) => setFocusedVendor(id || null), []);
+  const atTable = focusedVendor === "fortunes";   // seated across from the fortune teller
   // Set while the ticket hand-off plays (camera into the vortex + curtain);
   // hides the booth and shows the curtain. rideTimeMachine is defined after
   // handleFocusObject, which it flies with.
@@ -10032,6 +10034,16 @@ export default function OilPage() {
               {panelsCollapsed ? "◂ SHOW PANELS" : "HIDE PANELS ▸"}
             </button>
           </div>
+          {/* On foot the stall nav is hidden, so the table needs its own way out.
+              The stall answers hm-vendor-exit and hands the walker back. */}
+          {!isMobile && walkMode && atTable && (
+            <div style={{ position: "absolute", bottom: 22, left: "50%", transform: "translateX(-50%)", zIndex: 10, zoom: uiScale, display: "flex", gap: 6 }}>
+              <button type="button" title="Get up from the table (Esc)" onClick={() => window.dispatchEvent(new CustomEvent("hm-vendor-exit"))} style={{ ...TOOLBAR_PILL, ...LEAVE_TABLE_PILL }}>
+                ◂ LEAVE THE TABLE
+              </button>
+              <CaptionsButton style={TOOLBAR_PILL} />
+            </div>
+          )}
           {/* Boardwalk stall nav: shown while the camera is on a stall stop
               (deck click, character close-up, or a step). ← / → do the same. */}
           {!isMobile && stripStop && !walkMode && (
@@ -10057,9 +10069,11 @@ export default function OilPage() {
                 type="button"
                 title={stripStop.focused ? "Back to the boardwalk (Esc)" : "Back to the field overview (Esc)"}
                 onClick={() => window.__hmStripNav?.back()}
-                style={{ ...TOOLBAR_PILL, marginLeft: 8 }}
+                // Clicks in the scene do not end the fortune teller's visit
+                // (SeatedView), so there this button is the way out: make it plain.
+                style={{ ...TOOLBAR_PILL, marginLeft: 8, ...(atTable ? LEAVE_TABLE_PILL : null) }}
               >
-                {stripStop.focused ? "◂ BOARDWALK" : "▴ FIELD VIEW"}
+                {atTable ? "◂ LEAVE THE TABLE" : stripStop.focused ? "◂ BOARDWALK" : "▴ FIELD VIEW"}
               </button>
               {stripStop.focused && focusedVendor && <CaptionsButton style={TOOLBAR_PILL} />}
               {/* Walk the boardwalk from here: the prospector drops onto the deck

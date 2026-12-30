@@ -4,20 +4,20 @@
 
 export default {
   // fortunes
-  "A new face. Sit. The ball has been expecting you, even if you were not expecting the ball.":
-    "Una cara nueva. Siéntate. La bola te estaba esperando, aunque tú no esperabas a la bola.",
+  "A new face. Good. The ball has been expecting you, even if you were not expecting the ball.":
+    "Una cara nueva. Bien. La bola te estaba esperando, aunque tú no esperabas a la bola.",
   "So. The field sends me a stranger. Give me your eyes, and I will tell you what the dust will not.":
     "Bien. El campo me manda a alguien que no conozco. Dame tus ojos, y te diré lo que el polvo calla.",
-  "Ah. The ball has been restless all afternoon, and now I see why. Sit.":
-    "Ah. La bola lleva toda la tarde inquieta, y ahora veo por qué. Siéntate.",
+  "Ah. The ball has been restless all afternoon, and now I see why.":
+    "Ah. La bola lleva toda la tarde inquieta, y ahora veo por qué.",
   "The cards said nothing about you, stranger. I like that. It means tonight is still negotiable.":
     "Las cartas no dijeron nada de ti. Eso me gusta. Significa que esta noche todavía se puede negociar.",
-  "Come closer. Every well out there dreams, and I am the only one on this field who listens.":
-    "Acércate. Allá afuera todos los pozos sueñan, y en este campo solo yo los escucho.",
+  "Hush now. Every well out there dreams, and I am the only one on this field who listens.":
+    "Silencio. Allá afuera todos los pozos sueñan, y en este campo solo yo los escucho.",
   "The season grows old. The field grows honest near the end. So do I.":
     "La temporada envejece. Cerca del final, el campo se vuelve sincero. Yo también.",
-  "Back again. The regulars get the true readings. The tourists get the pretty ones. Sit.":
-    "Otra vez aquí. Para la clientela fiel, las lecturas verdaderas. Para los turistas, las bonitas. Siéntate.",
+  "Back again. The regulars get the true readings. The tourists get the pretty ones.":
+    "Otra vez aquí. Para la clientela fiel, las lecturas verdaderas. Para los turistas, las bonitas.",
   "I have read your face so often I could do it from memory. Tonight, let us read something else.":
     "He leído tu cara tantas veces que ya me la sé de memoria. Esta noche leamos otra cosa.",
   // tonics

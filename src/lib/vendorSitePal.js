@@ -314,6 +314,8 @@ export const VENDOR_SITEPAL_CONFIG = {
     greetings: null,
     lines: Object.values(CREW_LINES).flat(),   // for the recorder; RigCrew picks which to say
   },
+  // Visitors are already in the seat when she speaks (CommercialStrip `seat`), so
+  // no line of hers asks them to sit or come closer.
   fortunes: {
     sceneId: 2775386,
     voice: { voice: "3jFgoI5DB1bSRZIjmdho", lang: 1, engine: 14 },
@@ -328,17 +330,17 @@ export const VENDOR_SITEPAL_CONFIG = {
     greetingsUseTracks: false,
     greetings: {
       first: [
-        { audio: "fortunes_greet_first_01", text: "A new face. Sit. The ball has been expecting you, even if you were not expecting the ball." },
+        { audio: "fortunes_greet_first_01", text: "A new face. Good. The ball has been expecting you, even if you were not expecting the ball." },
         { audio: "fortunes_greet_first_02", text: "So. The field sends me a stranger. Give me your eyes, and I will tell you what the dust will not." },
       ],
       returning: [
-        { audio: "fortunes_greet_return_01", text: "Ah. The ball has been restless all afternoon, and now I see why. Sit." },
+        { audio: "fortunes_greet_return_01", text: "Ah. The ball has been restless all afternoon, and now I see why." },
         { audio: "fortunes_greet_return_02", text: "The cards said nothing about you, stranger. I like that. It means tonight is still negotiable." },
-        { audio: "fortunes_greet_return_03", text: "Come closer. Every well out there dreams, and I am the only one on this field who listens." },
+        { audio: "fortunes_greet_return_03", text: "Hush now. Every well out there dreams, and I am the only one on this field who listens." },
         { audio: "fortunes_greet_return_04", text: "The season grows old. The field grows honest near the end. So do I." },
       ],
       frequent: [
-        { audio: "fortunes_greet_frequent_01", text: "Back again. The regulars get the true readings. The tourists get the pretty ones. Sit." },
+        { audio: "fortunes_greet_frequent_01", text: "Back again. The regulars get the true readings. The tourists get the pretty ones." },
         { audio: "fortunes_greet_frequent_02", text: "I have read your face so often I could do it from memory. Tonight, let us read something else." },
       ],
     },

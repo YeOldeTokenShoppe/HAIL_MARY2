@@ -1886,7 +1886,7 @@ export default function PlayerWalker({
               background: "rgba(232,224,200,0.12)", border: "1px solid rgba(232,224,200,0.4)",
               borderRadius: 3, padding: "1px 7px", cursor: "pointer",
             }}>
-            {talkingTo ? "⏏ WALK AWAY (ESC · or just walk)" : riding ? "⏏ LET GO (ESC)" : "⏏ BACK TO SKY (ESC)"}
+            {talkingTo ? (talkingTo.id === "fortunes" ? "⏏ LEAVE THE TABLE (ESC · or just walk)" : "⏏ WALK AWAY (ESC · or just walk)") : riding ? "⏏ LET GO (ESC)" : "⏏ BACK TO SKY (ESC)"}
           </button>
         </div>
       </Html>

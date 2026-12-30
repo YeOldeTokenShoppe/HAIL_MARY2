@@ -27,13 +27,13 @@ export const fortunes = {
   head: { center: [530, 660], radius: [540, 680], pivot: [530, 1360] },
 
   acting: {
-    fortunes_greet_first_01: [["", "surprised"], ["Sit.", "neutral"], ["The ball has", "smile"], ["even if you", "scowl"]],
+    fortunes_greet_first_01: [["", "surprised"], ["Good.", "neutral"], ["The ball has", "smile"], ["even if you", "scowl"]],
     fortunes_greet_first_02: [["", "scowl"], ["The field sends", "neutral"], ["Give me your eyes", "surprised"], ["and I will tell", "smile"]],
-    fortunes_greet_return_01: [["", "smile"], ["The ball has", "frown"], ["and now I see", "surprised"], ["Sit.", "smile"]],
+    fortunes_greet_return_01: [["", "smile"], ["The ball has", "frown"], ["and now I see", "surprised"]],
     fortunes_greet_return_02: [["", "scowl"], ["I like that", "smile"], ["It means", "neutral"], ["still negotiable", "smile"]],
     fortunes_greet_return_03: [["", "neutral"], ["Every well", "surprised"], ["and I am the only", "smile"]],
     fortunes_greet_return_04: [["", "frown"], ["The field grows", "neutral"], ["So do I", "smile"]],
-    fortunes_greet_frequent_01: [["", "smile"], ["The tourists", "scowl"], ["Sit.", "smile"]],
+    fortunes_greet_frequent_01: [["", "smile"], ["The tourists", "scowl"]],
     fortunes_greet_frequent_02: [["", "neutral"], ["I could do", "smile"], ["Tonight", "scowl"], ["let us read", "surprised"]],
   },
 

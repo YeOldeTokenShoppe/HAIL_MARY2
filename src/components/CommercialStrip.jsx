@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { makeAuraSmokeMaterial } from "@/lib/auraSmokeMaterial";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -1326,6 +1326,16 @@ export function VendorModel({ vendor, focusedRef, projectRef = null, headRef, st
     return () => { if (headRef) headRef.current = null; trackBoneRef.current = null; };
   }, [scene, vendor.id, vendor.headBone, vendor.trackBone, headRef]);
 
+  // Skinned meshes are culled by a sphere measured once, in whatever pose came
+  // first. From the seat her head sits near the top of the frame, and that stale
+  // sphere fell outside it: the face vanished and left an empty hood.
+  useEffect(() => {
+    if (!vendor.seat) return;
+    const meshes = [];
+    scene.traverse((o) => { if (o.isSkinnedMesh && o.frustumCulled) { o.frustumCulled = false; meshes.push(o); } });
+    return () => { meshes.forEach((m) => { m.frustumCulled = true; }); };
+  }, [scene, vendor.seat]);
+
   // Glow mesh (e.g. the crystal ball): clone its material(s) before setting
   // emissive — Synty props share one atlas material, so mutating in place
   // would set the whole wagon glowing. Originals are restored on cleanup
@@ -1838,10 +1848,62 @@ const VENDOR_NO_OFFSET = /* @__PURE__ */ Object.freeze([0, 0, 0]);
 // visit. Drag-to-look still works (OrbitControls listens on the DOM). Leaving is
 // the nav bar's job: BOARDWALK, the chevrons, Escape.
 const stopEvent = (e) => e.stopPropagation();
-function SeatClickShield() {
+
+// How far a seated visitor can move their head: enough to look around the ball,
+// never enough to put the camera into the table, the walls or the vendor.
+// Angles in radians (polar is measured from straight up; PI / 2 is level with
+// the ball), distances as a multiple of the seat's own.
+const SEAT_LOOK = { polarMin: 1.0, polarMax: 1.38, yaw: 0.45, zoomIn: 0.75, zoomOut: 1.15 };
+const SEAT_NEAR = 0.01; // world units
+
+// The seat shot in world space: look-at, approach direction and distance.
+function seatPose(vendor, stripScene, stripRotY) {
+  const prop = vendor?.seat ? findByBaseName(stripScene, vendor.seat.prop) : null;
+  if (!prop) return null;
+  const box = new THREE.Box3().setFromObject(prop);
+  const look = box.getCenter(new THREE.Vector3());
+  const radius = (box.max.x - box.min.x) / 2;
+  look.y = box.max.y - radius + vendor.seat.lift * radius;
+  const normal = approachDirWorld(vendor, new THREE.Vector3(), stripRotY);
+  normal.y += vendor.seat.tilt;
+  normal.normalize();
+  return { look, normal, dist: vendor.seat.dist * radius };
+}
+
+function SeatedView({ vendor, stripScene, stripRotY }) {
   const ref = useRef();
+  const controls = useThree((st) => st.controls);
+  const pose = useMemo(() => seatPose(vendor, stripScene, stripRotY), [vendor, stripScene, stripRotY]);
+  const saved = useRef(null);
   useEffect(() => { document.body.style.cursor = "auto"; }, []);
+  // The canvas camera's default near plane (0.1) reaches most of the way to the
+  // ball from here and slices the table open.
+  const camera = useThree((st) => st.camera);
+  useLayoutEffect(() => {
+    const near = camera.near;
+    camera.near = SEAT_NEAR; camera.updateProjectionMatrix();
+    return () => { camera.near = near; camera.updateProjectionMatrix(); };
+  }, [camera]);
+  // Hand the orbit back exactly as it was, before the flight out begins.
+  useLayoutEffect(() => () => {
+    if (controls && saved.current) Object.assign(controls, saved.current);
+    saved.current = null;
+  }, [controls]);
   useFrame(({ camera }) => {
+    // Only once the flight in has landed: OrbitControls clamps on every update,
+    // so limits set any earlier would yank the camera off its path.
+    if (controls && pose && !saved.current && controls.target.distanceTo(pose.look) < pose.dist * 1e-3) {
+      const { minPolarAngle, maxPolarAngle, minAzimuthAngle, maxAzimuthAngle, minDistance, maxDistance, enablePan, zoomToCursor } = controls;
+      saved.current = { minPolarAngle, maxPolarAngle, minAzimuthAngle, maxAzimuthAngle, minDistance, maxDistance, enablePan, zoomToCursor };
+      const yaw = Math.atan2(pose.normal.x, pose.normal.z);
+      Object.assign(controls, {
+        minPolarAngle: SEAT_LOOK.polarMin, maxPolarAngle: SEAT_LOOK.polarMax,
+        minAzimuthAngle: yaw - SEAT_LOOK.yaw, maxAzimuthAngle: yaw + SEAT_LOOK.yaw,
+        minDistance: pose.dist * SEAT_LOOK.zoomIn, maxDistance: pose.dist * SEAT_LOOK.zoomOut,
+        // Both of these slide the look-at off the ball.
+        enablePan: false, zoomToCursor: false,
+      });
+    }
     const m = ref.current;
     // The strip rides inside a raised parent (the mesa), so world → parent.
     if (m) m.parent.worldToLocal(m.position.copy(camera.position));
@@ -1953,17 +2015,10 @@ function VendorStall({ vendor: baseVendor, stripScene, stripRotY, framingUnit, p
     if (vendor.moodDim) window.dispatchEvent(new CustomEvent("vendor-mood", { detail: { active: true } }));
     if (!onFocusObject || !rootRef.current) return;
     const normal = approachDirWorld(vendor, new THREE.Vector3(), stripRotY);
-    const seatProp = vendor.seat ? findByBaseName(stripScene, vendor.seat.prop) : null;
-    if (seatProp) {
-      const box = new THREE.Box3().setFromObject(seatProp);
-      const look = box.getCenter(new THREE.Vector3());
-      const radius = (box.max.x - box.min.x) / 2;
-      look.y = box.max.y - radius + vendor.seat.lift * radius;
-      normal.y += vendor.seat.tilt;
-      normal.normalize();
-      const dist = vendor.seat.dist * radius;
+    const seat = seatPose(vendor, stripScene, stripRotY);
+    if (seat) {
       // The seat is closer than the default OrbitControls floor allows.
-      onFocusObject(look, normal, dist, dist * 0.6);
+      onFocusObject(seat.look, seat.normal, seat.dist, seat.dist * 0.6);
     } else if (headRef.current) {
       const headPos = new THREE.Vector3();
       headRef.current.getWorldPosition(headPos);
@@ -4808,7 +4863,9 @@ export default function CommercialStrip({ worldW, worldD, cellSize = 1, envPrese
           other material-only effects. */}
       <StringLights stripScene={stripScene} envPreset={envPreset} />
       {/* Outside the scaled strip group: its radius is in world units. */}
-      {vendors.some((v) => v.seat && v.id === focus?.id) && <SeatClickShield />}
+      {vendors.filter((v) => v.seat && v.id === focus?.id).map((v) => (
+        <SeatedView key={v.id} vendor={v} stripScene={stripScene} stripRotY={STRIP_ROT_Y} />
+      ))}
       <group ref={stripGroupRef} position={fit.position} rotation={[0, STRIP_ROT_Y, 0]} scale={fit.scale}>
         {/* Only the strip GLB is wrapped, deliberately. The vendor stalls and
             BulbRig's beam/pool cones are SIBLINGS of this group, so neither
