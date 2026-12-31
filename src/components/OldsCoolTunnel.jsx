@@ -56,6 +56,10 @@ const STREET = {
     [-24.2, -5],   // the long street's far end, turning left
     [-24.2, 50],   // out past the town's top edge (z 44)
   ],
+  // The asphalt does not reach either end of the path: it starts at z -79.7 and
+  // stops at z 40. Model units of bare ground at each end, in path order; the
+  // rails carry the cart across them (see streetGaps).
+  unpaved: [32.3, 10],
   focus: 1,
   radius: 18,          // the turns (the streets are 20 wide)
   scale: 8 / 159.07,   // the town's size: fixed, so a longer route does not shrink it
@@ -1380,7 +1384,7 @@ class FloatingGallery extends THREE.Group {
       {
         // 1929: two brokers in a trading office as the ticker runs, under the
         // stage lamp alone (indoors, so no daylight).
-        model: '/models/1929_Crash.glb?v=5',
+        model: '/models/1929_Crash.glb?v=6',
         // Each man runs through his own clips, over and over, out of step
         // with the other. Clip names are the NLA track names in Blender.
         cast: {
@@ -3032,15 +3036,29 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
     scene.add(vehicle)
     const showShip = () => { vehicle.add(wireTunnel.ship); wireTunnel.ship.visible = true }
     wireTunnel.ship.visible = false
-    // The drive-through street: its own stretch of rails hides while the town
-    // shows (the cart drives the asphalt), and the rest of the track hides
-    // while the cart is on the street (no coaster looping through its sky).
+    // The drive-through street: the rails along the asphalt hide while the town
+    // shows (the cart drives the road), and the rest of the track hides while
+    // the cart is on the street (no coaster looping through its sky). The rails
+    // up to the asphalt, and away from it, are their own pieces and always show.
     const streetSpan = wireTunnel.curve.street ? wireTunnel.curve.shelfSpans()[STREET.shelf - 1] : null
     const streetStation = streetSpan ? gallery.stations.find((s) => s.street) : null
+    const streetGaps = []
+    if (streetSpan) {
+      const [before, after] = STREET.reverse ? [...STREET.unpaved].reverse() : STREET.unpaved
+      const paved = {
+        start: streetSpan.start + frac(before * STREET.scale),
+        end: streetSpan.end - frac(after * STREET.scale),
+      }
+      streetGaps.push(
+        paved, // must be first: setTrackVisible below hides it
+        { start: streetSpan.start - frac(3), end: paved.start },
+        { start: paved.end, end: streetSpan.end + frac(5) },
+      )
+    }
     const coasterLoad = coaster
       ? loadHubCoaster({
         scene, rig: vehicle, curve: wireTunnel.curve, drop: ROAD_DROP, carLength: CAR_LENGTH,
-        gaps: streetSpan ? [streetSpan] : [],
+        gaps: streetGaps,
         onError: () => {
           if (road) scene.add(new SynthwaveRoad(wireTunnel.curve))
           showShip()
