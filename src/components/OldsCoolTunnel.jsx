@@ -748,13 +748,16 @@ function revealOmens(omens, elapsed) {
 // clips that start in the same beat stay frame-locked: give a partner clip
 // `syncTo` and it is stretched to the other's length so their loops line up
 // (a handshake). Clips missing from the export are skipped with a warning.
+// Characters who do not act together can each have their own list instead:
+// `parts: [{ beats, loop }, …]`, run side by side; `loop` starts a list over
+// after its last beat rather than holding it.
 function buildCast(info, model, animations, root) {
   const cast = info.cast
   const byName = (name) => animations.find((clip) => clip.name === name)
   const mixer = new THREE.AnimationMixer(model)
   mixer.timeScale = info.animationSpeed ?? 1
   const fade = cast.fade ?? 0.4
-  const beats = cast.beats.map((beat) => {
+  const buildBeats = (list) => list.map((beat) => {
     const actions = []
     for (const item of beat.play) {
       const { name, syncTo } = typeof item === 'string' ? { name: item } : item
@@ -769,12 +772,14 @@ function buildCast(info, model, animations, root) {
     const lead = actions[0]
     const length = beat.for ?? (lead ? (beat.times ?? 1) * lead.getClip().duration : 0)
     return { actions, length }
-  })
+  }).filter((beat) => beat.actions.length)
+  const parts = (cast.parts ?? [{ beats: cast.beats }]).map((part) => ({
+    beats: buildBeats(part.beats), loop: Boolean(part.loop), index: -1, endsAt: Infinity,
+  }))
   const entry = { mixer, root, delay: 0, delayRemaining: 0, wasVisible: false, restart: null, tick: null, shake: 0 }
-  let index = -1
-  let endsAt = Infinity // in clip seconds (mixer time)
-  let time = 0
-  const enter = (i) => {
+  let time = 0 // clip seconds (mixer time), as is each part's `endsAt`
+  const enter = (part, i) => {
+    const { beats, index } = part
     const prev = beats[index]?.actions ?? []
     const next = beats[i].actions
     for (const action of prev) if (!next.includes(action)) action.fadeOut(fade)
@@ -783,18 +788,24 @@ function buildCast(info, model, animations, root) {
       action.reset().play()
       if (index >= 0) action.fadeIn(fade)
     }
-    index = i
-    endsAt = i < beats.length - 1 ? time + beats[i].length : Infinity
+    part.index = i
+    const holds = beats.length < 2 || (!part.loop && i === beats.length - 1)
+    part.endsAt = holds || !(beats[i].length > 0) ? Infinity : time + beats[i].length
   }
   entry.restart = () => {
     mixer.stopAllAction()
-    index = -1
     time = 0
-    if (beats.length) enter(0)
+    for (const part of parts) {
+      part.index = -1
+      part.endsAt = Infinity
+      if (part.beats.length) enter(part, 0)
+    }
   }
   entry.tick = (dt) => {
     time += dt * mixer.timeScale
-    while (time >= endsAt) enter(index + 1)
+    for (const part of parts) {
+      while (time >= part.endsAt) enter(part, (part.index + 1) % part.beats.length)
+    }
   }
   return entry
 }
@@ -882,6 +893,229 @@ function setSplats(splats, elapsed) {
     const spread = 1 - (1 - x) * (1 - x) * (1 - x) // lands fast, spreads out
     mesh.scale.setScalar(size * Math.max(spread, 0.01))
   }
+}
+
+// Living eyes (entry `eyes`): eye bones that dart about and a lid shape key
+// that blinks, at random, over whatever clip is playing. The bones point
+// forward (+Y) with +Z up, so Z turns them side to side and X up and down.
+// The lids rest at the shape key's exported value. Applied after the mixers,
+// from the bones' rest pose, because the clips carry (still) eye tracks too.
+const _eyeTurn = new THREE.Quaternion()
+const _eyeEuler = new THREE.Euler()
+function buildEyes(info, model, root) {
+  const cfg = info.eyes
+  const bones = []
+  for (const name of cfg.bones) {
+    const bone = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+    if (bone) bones.push({ bone, rest: bone.quaternion.clone() })
+    else console.warn(`Station ${info.year}: eye bone not found: ${name}`)
+  }
+  const lids = []
+  model.traverse((child) => {
+    const index = child.morphTargetDictionary?.[cfg.morph]
+    if (index !== undefined) lids.push({ mesh: child, index, rest: child.morphTargetInfluences[index] })
+  })
+  if (!lids.length) console.warn(`Station ${info.year}: lid shape key not found: ${cfg.morph}`)
+  const between = ([a, b]) => a + Math.random() * (b - a)
+  const CLOSE = 0.07, SHUT = 0.04, OPEN = 0.13 // one blink, in seconds
+  let yaw = 0, pitch = 0, toYaw = 0, toPitch = 0
+  let nextGlance = between(cfg.glance)
+  let nextBlink = between(cfg.blink)
+  let blinkTime = Infinity // seconds into the current blink
+  const update = (dt) => {
+    nextGlance -= dt
+    if (nextGlance <= 0) {
+      nextGlance = between(cfg.glance)
+      const home = Math.random() < 0.3 // now and then, straight ahead again
+      toYaw = home ? 0 : (Math.random() * 2 - 1) * cfg.yaw
+      toPitch = home ? 0 : -cfg.down + Math.random() * (cfg.up + cfg.down)
+    }
+    // Eyes flick to a new target rather than drift.
+    const k = 1 - Math.exp(-dt * 28)
+    yaw += (toYaw - yaw) * k
+    pitch += (toPitch - pitch) * k
+    _eyeTurn.setFromEuler(_eyeEuler.set(THREE.MathUtils.degToRad(pitch), 0, THREE.MathUtils.degToRad(yaw)))
+    for (const { bone, rest } of bones) bone.quaternion.copy(rest).multiply(_eyeTurn)
+
+    nextBlink -= dt
+    blinkTime += dt
+    if (nextBlink <= 0) {
+      blinkTime = 0
+      nextBlink = Math.random() < 0.2 ? 0.32 : between(cfg.blink) // one in five is a double
+    }
+    const shut = blinkTime < CLOSE ? blinkTime / CLOSE
+      : blinkTime < CLOSE + SHUT ? 1
+        : Math.max(1 - (blinkTime - CLOSE - SHUT) / OPEN, 0)
+    for (const { mesh, index, rest } of lids) {
+      const open = rest + (pitch < 0 ? 0.12 * (-pitch / cfg.down) : 0) // lids follow a downward look
+      mesh.morphTargetInfluences[index] = open + (1 - open) * shut
+    }
+  }
+  return { root, update }
+}
+
+// Ticker tape print: symbols on the upper line, falling prices on the lower,
+// as the real machines set them. Tiles along its length.
+function makeTickerTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2048
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#efe3c6'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#1d1a16'
+  ctx.textBaseline = 'middle'
+  ctx.font = 'bold 30px "Courier New", monospace'
+  const quotes = [
+    ['X', '205 1/2'], ['GE', '315'], ['R', '68 3/4'], ['T', '272'], ['GM', '57 1/2'], ['MW', '83'],
+    ['X', '202'], ['A', '262 1/4'], ['R', '58'], ['GE', '308'], ['T', '265 1/2'], ['MW', '65'],
+    ['GM', '53'], ['X', '193 1/2'], ['R', '44 1/2'], ['GE', '283'],
+  ]
+  let x = 8
+  for (const [symbol, price] of quotes) {
+    ctx.fillText(symbol, x, 18)
+    x += ctx.measureText(symbol).width + 2
+    ctx.fillText(price, x, 47)
+    x += ctx.measureText(price).width + 10
+    if (x > canvas.width - 130) break
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.wrapS = THREE.RepeatWrapping
+  texture.anisotropy = 8
+  return texture
+}
+
+// A working stock ticker (entry `ticker`). The modelled strip of paper gives
+// the curve out of the machine; it is replaced by a ribbon that starts at the
+// same length and grows as it prints, in chattering bursts: down to the floor,
+// then out across it in loose folds. The print is fixed to the paper, so it
+// travels with it. Mesh axes: x across the tape, +y out of the machine, -z up,
+// with the floor at z = 0. Each reveal starts from the modelled length again.
+function buildTicker(info, model, root, sink) {
+  const cfg = info.ticker
+  const source = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cfg.node))
+  if (!source?.isMesh) { console.warn(`Station ${info.year}: ticker paper not found: ${cfg.node}`); return null }
+  // The strip's cross-sections, in order from the machine's mouth (its
+  // highest end) by nearest neighbour; UV seams repeat some of them.
+  const position = source.geometry.attributes.position
+  const left = []
+  let halfWidth = 0
+  for (let i = 0; i < position.count; i++) {
+    const [y, z] = [position.getY(i), position.getZ(i)]
+    halfWidth = Math.max(halfWidth, Math.abs(position.getX(i)))
+    if (!left.some((p) => Math.hypot(p.y - y, p.z - z) < 0.05)) left.push({ x: 0, y, z, wx: 1, wy: 0 })
+  }
+  left.sort((a, b) => a.z - b.z || a.y - b.y)
+  const path = [left.shift()]
+  while (left.length) {
+    const at = path[path.length - 1]
+    left.sort((a, b) => Math.hypot(a.y - at.y, a.z - at.z) - Math.hypot(b.y - at.y, b.z - at.z))
+    path.push(left.shift())
+  }
+  for (let i = 0; i < path.length; i++) {
+    path[i].s = i ? path[i - 1].s + Math.hypot(path[i].y - path[i - 1].y, path[i].z - path[i - 1].z) : 0
+  }
+  const tip = path[path.length - 1]
+  const startLength = tip.s
+  // Carry the path on: straight down, a bend, then folds along the floor.
+  const BEND = 4
+  const LIFT = 1.2 // clear of the floor and the loose notes on it
+  const add = (x, y, z, wx = 1, wy = 0) => {
+    const last = path[path.length - 1]
+    path.push({ x, y, z, wx, wy, s: last.s + Math.hypot(x - last.x, y - last.y, z - last.z) })
+  }
+  add(0, tip.y, -LIFT - BEND)
+  const floorAt = path[path.length - 1].s
+  for (let i = 1; i <= 6; i++) {
+    const a = (i / 6) * Math.PI / 2
+    add(0, tip.y + BEND * (1 - Math.cos(a)), -LIFT - BEND * (1 - Math.sin(a)))
+  }
+  let fx = 0
+  let fy = tip.y + BEND
+  for (let d = 1; d <= 170; d++) {
+    const heading = 1.9 * Math.sin(d / 11)
+    fx += Math.sin(heading)
+    fy += Math.cos(heading)
+    const hump = 2.4 * Math.sin(d / 5.3) ** 2 * Math.min(d / 8, 1)
+    add(fx, fy, -LIFT - hump, Math.cos(heading), -Math.sin(heading))
+  }
+  const fullLength = path[path.length - 1].s
+
+  const ROWS = 180
+  const TILE = 2048 / 64 * halfWidth * 2 // paper length of one texture tile
+  const geometry = new THREE.BufferGeometry()
+  const points = new THREE.Float32BufferAttribute(new Float32Array(ROWS * 6), 3).setUsage(THREE.DynamicDrawUsage)
+  const uvs = new THREE.Float32BufferAttribute(new Float32Array(ROWS * 4), 2).setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('position', points)
+  geometry.setAttribute('uv', uvs)
+  const index = []
+  for (let i = 0; i < ROWS - 1; i++) {
+    const a = i * 2
+    index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3)
+  }
+  geometry.setIndex(index)
+  const texture = makeTickerTexture()
+  const material = new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide, roughness: 1, metalness: 0, fog: false })
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.name = 'TickerTape'
+  mesh.frustumCulled = false
+  mesh.position.copy(source.position)
+  mesh.quaternion.copy(source.quaternion)
+  mesh.scale.copy(source.scale)
+  source.parent.add(mesh)
+  source.visible = false
+  sink.geometries.push(geometry)
+  sink.materials.push(material)
+  sink.textures.push(texture)
+
+  const between = ([a, b]) => a + Math.random() * (b - a)
+  const smooth = (x) => { const c = Math.min(Math.max(x, 0), 1); return c * c * (3 - 2 * c) }
+  const TICK = 1 / 9 // seconds between the print wheel's strikes
+  let time = 0, fed = 0, shown = 0, printing = true, phaseLeft = 0, tick = 0, jolt = 0
+  const reset = () => { time = 0; fed = 0; shown = 0; printing = true; phaseLeft = between(cfg.print); tick = 0; jolt = 0 }
+  const update = (dt) => {
+    time += dt
+    phaseLeft -= dt
+    if (phaseLeft <= 0) { printing = !printing; phaseLeft = between(printing ? cfg.print : cfg.rest) }
+    if (printing) {
+      tick += dt
+      while (tick >= TICK) { tick -= TICK; fed += cfg.speed * TICK; jolt = Math.min(jolt + 0.35, 1) }
+    }
+    shown += (fed - shown) * (1 - Math.exp(-dt * 40)) // each strike is a quick jerk, not a jump
+    jolt *= Math.exp(-dt * 3)
+    const length = Math.min(startLength + shown, fullLength)
+    const landed = smooth((length - floorAt) / 6)
+    let k = 0
+    for (let i = 0; i < ROWS; i++) {
+      const s = (i / (ROWS - 1)) * length
+      while (k < path.length - 2 && path[k + 1].s < s) k++
+      const a = path[k], b = path[k + 1]
+      const f = Math.min(Math.max((s - a.s) / Math.max(b.s - a.s, 1e-6), 0), 1)
+      let x = a.x + (b.x - a.x) * f
+      let y = a.y + (b.y - a.y) * f
+      const z = a.z + (b.z - a.z) * f
+      const wx = a.wx + (b.wx - a.wx) * f
+      const wy = a.wy + (b.wy - a.wy) * f
+      // Sway: held at the mouth, free at the tip until it lands, then a
+      // belly between the two. Each strike sends a shiver down the tape.
+      const loose = smooth((s - 12) / 35) * (1 - landed * smooth((s - floorAt + 26) / 26)) * (s < floorAt + 7 ? 1 : 1 - landed)
+      y += loose * (cfg.sway * Math.sin(time * 1.7 - s * 0.05) + 0.5 * jolt * Math.sin(time * 26 - s * 0.45))
+      x += loose * cfg.sway * 0.8 * Math.sin(time * 1.1 - s * 0.03 + 1)
+      const o = i * 2
+      points.setXYZ(o, x - wx * halfWidth, y - wy * halfWidth, z)
+      points.setXYZ(o + 1, x + wx * halfWidth, y + wy * halfWidth, z)
+      const u = (shown - s) / TILE
+      uvs.setXY(o, u, 1)
+      uvs.setXY(o + 1, u, 0)
+    }
+    points.needsUpdate = true
+    uvs.needsUpdate = true
+    geometry.computeVertexNormals()
+  }
+  reset()
+  update(0)
+  return { root, reset, update, wasVisible: false }
 }
 
 function buildSequence(info, model, animations, root, gusher) {
@@ -1143,19 +1377,47 @@ class FloatingGallery extends THREE.Group {
         verticalOffset: 0.3,  // the sand (0.65 below the fitted centre) sits just under eye level
         rotateY: -Math.PI / 0.7 + Math.PI // turned 180° (2026-12-12) after the street station reshaped the loop
       },
-      // Shelf 5 (left side): the 1929 stock market crash. Model to come.
-      // {
-      //   model: '/models/crash1929.glb?v=1',
-      //   year: '1929',
-      //   description: '',
-      //   shelf: 5,
-      //   width: 3.5,
-      //   height: 3.5,
-      //   radialOffset: -2.1,
-      //   angle: -Math.PI,
-      //   verticalOffset: 0.3,
-      //   rotateY: Math.PI / 0.7
-      // },
+      {
+        // 1929: two brokers in a trading office as the ticker runs, under the
+        // stage lamp alone (indoors, so no daylight).
+        model: '/models/1929_Crash.glb?v=5',
+        // Each man runs through his own clips, over and over, out of step
+        // with the other. Clip names are the NLA track names in Blender.
+        cast: {
+          fade: 0.5,
+          parts: [
+            { loop: true, beats: [{ play: ['despair_seated'] }, { play: ['sit_nervous'] }, { play: ['defeat'] }] }, // seated (Armature)
+            { loop: true, beats: [{ play: ['stand_idle'] }, { play: ['stand_headShake'] }] }, // standing (Armature.002)
+          ],
+        },
+        // The seated man's eyes, by script over every clip (see buildEyes).
+        eyes: {
+          bones: ['Eye.L', 'Eye.R'], morph: 'blink',
+          yaw: 12, up: 6, down: 8,  // furthest glance, degrees (tested clean in Blender to 12 / 8)
+          glance: [0.5, 2.2],       // seconds between glances, shortest and longest
+          blink: [1.8, 4.5],        // seconds between blinks
+        },
+        // The stock ticker prints for as long as the station shows (see
+        // buildTicker). Lengths are the paper mesh's own units (it is 6.2 wide).
+        ticker: {
+          node: 'ticker_paper',
+          speed: 7,                 // paper fed per second while it prints
+          print: [1.4, 3.2],        // seconds of each burst, shortest and longest
+          rest: [0.25, 0.9],        // seconds of quiet between bursts
+          sway: 0.9,                // how far the hanging tape drifts
+        },
+        year: 'CRASH OF 1929',
+        description: 'The ticker falls behind, and fortunes vanish by the closing bell.',
+        focusPoint: [0.3, 0.5, 0.2], // between the two men, in exported scene coordinates
+        hold: 0.6,            // long enough to see every clip
+        shelf: 5,
+        width: 3.5,
+        height: 3.5,
+        radialOffset: -2.1,   // same side as Alchemy (stations alternate)
+        angle: -Math.PI,
+        verticalOffset: 0.3,
+        rotateY: Math.PI * 1.18 // the open side (-x, opposite the blackboard) toward the oncoming cart
+      },
       // Shelf 6 (right side): the dot-com crash. Model to come.
       // {
       //   model: '/models/dotcom.glb?v=1',
@@ -1389,6 +1651,8 @@ class FloatingGallery extends THREE.Group {
     this.flameGeometry = null // shared by every station flame
     this.mixers = [] // { mixer, root } per animated station
     this.gushers = [] // { mesh, material, root } geyser columns (entry `gusher`)
+    this.eyes = [] // { root, update } scripted eyes (entry `eyes`)
+    this.tickers = [] // { root, reset, update } printing stock tickers (entry `ticker`)
     this.spinners = [] // { node, axis, speed, root } nodes turned by script (entry `spin`)
     this.lastT = null
     this.helpers = [] // SpotLightHelpers when ?spothelper=1
@@ -1949,6 +2213,9 @@ class FloatingGallery extends THREE.Group {
       // that node's hierarchy, `syncTo` gives it another clip's duration.
       // A scripted station builds its own mixer (buildSequence) in place of
       // the per-clip mixers below.
+      const ticker = info.ticker ? buildTicker(info, model, root, this) : null
+      if (ticker) this.tickers.push(ticker)
+      if (info.eyes) this.eyes.push(buildEyes(info, model, root))
       const sequenced = info.sequence ? buildSequence(info, model, gltf.animations || [], root, gusherRecord)
         : info.cast ? buildCast(info, model, gltf.animations || [], root)
         : null
@@ -2086,6 +2353,14 @@ class FloatingGallery extends THREE.Group {
       if (entry.shake > shake) shake = entry.shake
     }
     this.shake = shake
+    for (const ticker of this.tickers) {
+      if (ticker.root.visible) {
+        if (!ticker.wasVisible) ticker.reset()
+        ticker.update(dt)
+      }
+      ticker.wasVisible = ticker.root.visible
+    }
+    for (const eyes of this.eyes) if (eyes.root.visible) eyes.update(dt)
     for (const helper of this.helpers) helper.update()
     for (const { node, axis, speed, root } of this.spinners) {
       if (!root.visible) continue
