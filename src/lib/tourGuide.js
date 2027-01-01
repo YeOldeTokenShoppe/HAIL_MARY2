@@ -61,8 +61,8 @@ export function lineOf(recording, take, line) {
   };
 }
 
-export function createTourGuide({ scene, character, onCaption = () => {}, onEnd = () => {} }) {
-  const tv = createTourGuideTv({ scene, character });
+export function createTourGuide({ scene, character, sharedAudio, onCaption = () => {}, onEnd = () => {} }) {
+  const tv = createTourGuideTv({ scene, character, sharedAudio });
   const { performer } = tv;
   performer.settings.pausable = true;
   const voice = { id: 'tour' };
@@ -130,6 +130,7 @@ export function createTourGuide({ scene, character, onCaption = () => {}, onEnd 
     // How fast the cart may go, 0..1: it pulls up once the last scene is behind it.
     get pace() { return ending ? Math.max(1 - clock / PULL_UP, 0) : 1; },
     get ending() { return ending; },
+    get speaking() { return performer.speaking; },
     finish, // skips the goodbye
     // Call inside the tap: browsers only allow sound that starts from one.
     board() {

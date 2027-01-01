@@ -90,17 +90,22 @@ export function createYearSign({ scene, curve, lap, at, from, years: [before, af
   const smooth = (x) => { const c = Math.min(Math.max(x, 0), 1); return c * c * (3 - 2 * c); };
   const dim = new THREE.Color('#1c0c05'), lit = new THREE.Color('#ff9a26'), trim = new THREE.Color('#ff5a2a');
   let time = 0, locked = null;
+  // A click as each year drops, no faster than the ear can follow, lower when a
+  // decade goes with it; and a thud as the last one locks. "20??" never does.
+  const TICK = 0.055;
+  const mouth = sign.position.clone().addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(sign.quaternion), middle);
+  let shown = null, sinceTick = 1;
   sign.visible = false;
   const self = {
     dim: 0, // how far the tunnel's own lights should go down for it
     // `u` is the cart's place on the lap.
-    update(dt, u) {
+    update(dt, u, sounds) {
       const done = wrap(u - from) / stretch; // 0 as the dark begins, 1 as the cart passes under
       const past = (done - 1) * stretch * lap; // world units beyond it
       // The tunnel goes dark round it, and stays so until the station's own dimming has taken over.
       self.dim = past < darkFor ? smooth((done - 0.28) / 0.24) : 0;
       const showing = past < 1.2;
-      if (!showing) { sign.visible = false; locked = null; return; }
+      if (!showing) { sign.visible = false; locked = null; shown = null; return; }
       if (!sign.visible) for (const bulb of bulbs) bulb.level = 0;
       sign.visible = true;
       time += dt;
@@ -108,6 +113,7 @@ export function createYearSign({ scene, curve, lap, at, from, years: [before, af
       const run = (done - 0.1) / 0.6;
       const year = yearAt(run);
       const settled = !open && year === after && run > 0.9;
+      if (settled && locked === null) { sounds?.play('thud', mouth); shown = String(year); } // no click after it
       locked = settled ? (locked ?? 0) + dt : null;
       const flash = locked === null ? 0 : Math.max(0, 1 - locked / 0.9);
       const warm = smooth(done / 0.06);
@@ -118,6 +124,14 @@ export function createYearSign({ scene, curve, lap, at, from, years: [before, af
           guess = after.replaceAll('?', () => (Math.random() < 0.3 ? '?' : String(Math.floor(Math.random() * 10))));
         }
         if (run > 0.35) text = guess;
+      }
+      sinceTick += dt;
+      if (shown === null) shown = text;
+      else if (text !== shown && sinceTick >= TICK) {
+        const decade = !open && text.slice(0, 3) !== shown.slice(0, 3);
+        sounds?.play('tick', mouth, { rate: (decade ? 0.8 : 1) * (0.95 + Math.random() * 0.1) });
+        shown = text;
+        sinceTick = 0;
       }
       const fade = 1 - Math.exp(-dt * 16); // filaments take a moment to cool
       bulbs.forEach((bulb, n) => {

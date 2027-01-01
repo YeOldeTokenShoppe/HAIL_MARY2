@@ -14,7 +14,7 @@ const WIDE = 0.36;          // most of the view's width it may take, on a narrow
 const MARGIN = 0.06;        // gap to the right edge, as a share of the view's height
 const LAG = 0.06;           // how far it may trail the rider's turn, in radians
 
-export function createTourGuideTv({ scene, character }) {
+export function createTourGuideTv({ scene, character, sharedAudio }) {
   const owned = [];
   const own = (thing) => { owned.push(thing); return thing; };
   const paint = (color, glow = 0.3, extra = {}) => own(new THREE.MeshStandardMaterial({
@@ -42,7 +42,7 @@ export function createTourGuideTv({ scene, character }) {
   canvas.width = 320;
   canvas.height = Math.round((320 * h) / w);
   const face = createFaceRenderer(canvas, character, { view: 'picture' });
-  const performer = createPerformer();
+  const performer = createPerformer({ sharedAudio });
   face.ready.catch((error) => console.warn('Tour guide face could not load', error));
   const texture = own(new THREE.CanvasTexture(canvas));
   texture.colorSpace = THREE.NoColorSpace; // nothing encodes the frame later, so show it as painted

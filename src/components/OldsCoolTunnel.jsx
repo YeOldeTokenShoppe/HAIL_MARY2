@@ -18,6 +18,7 @@ import { createCandyEmeraldPaint } from '@/lib/palmTreeDrivePaint.mjs'
 import { loadHubCoaster } from '@/lib/hubCoaster.mjs'
 import { placeStreet, roundedPath } from '@/lib/streetStation.mjs'
 import { createTourGuide } from '@/lib/tourGuide.js'
+import { createRideSounds } from '@/lib/rideSounds.mjs'
 import { createYearSign } from '@/lib/yearSign.mjs'
 import { connor } from '@/lib/talkingFace/characters/connor.js'
 
@@ -36,6 +37,8 @@ const YEAR_SIGNS = {
   'HOUSING CRISIS': { years: [1929, 2008], linger: 2000 }, // a nod to the dot-com bubble, which has no scene
   CRYPTO: { years: [2008, '20??'] },
 }
+// The cart's brakes: below each speed (1 = full), how loud and how fast to play them.
+const BRAKES = [[0.86, 1, 0.84], [0.36, 0.45, 0.66]]
 const YEAR_SIGN_RUN = 9 // world units of dark, at most, over which a sign does its counting
 
 // How far below the camera path the road surface sits (world units). The low
@@ -591,6 +594,7 @@ function attachInterlude(entry, main, clip, { every = 10, fade = 0.25 }) {
 const _gusherCam = new THREE.Vector3()
 const _gusherPos = new THREE.Vector3()
 const _gloomColor = new THREE.Color()
+const _hum = new THREE.Vector3()
 
 // The omen reveal (a gallery entry's `omens`): a lightning flash, then each
 // hidden node springs up out of the ground in turn, farthest from the cart
@@ -1172,7 +1176,7 @@ function buildTicker(info, node, model, root, sink) {
     uvs.needsUpdate = true
     geometry.computeVertexNormals()
   }
-  const entry = { root, reset, update, wasVisible: false, rush: 1 } // `rush`: feed speed multiplier
+  const entry = { root, reset, update, wasVisible: false, rush: 1, mouth: source.getWorldPosition(new THREE.Vector3()), get printing() { return printing } } // `rush`: feed speed multiplier
   reset()
   update(0)
   return entry
@@ -1812,13 +1816,24 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
     for (let i = 0; i < saved; i++) { const c = coins[cfg.count + i]; c.state = 'resting'; c.p.copy(heap[i]); c.q.copy(c.flat) }
   }
 
-  const update = (dt) => {
+  const heard = new THREE.Vector3() // where a sound comes from
+  const update = (dt, sounds) => {
     time += dt
     if (time >= T.loop) start()
     const t = time
     const surge = between(T.burst, T.top, t)               // the pump, 0..1
     const flowing = t >= T.burst && t < T.rug
     const dark = between(T.rug + 0.2, T.rug + 2.2, t) * (1 - between(T.wake, T.wake + 2, t))
+
+    // Heard: a trickle that builds to a downpour, then runs away down the hole,
+    // slower and lower, as the power fails.
+    const drained = Math.max(t - T.rug, 0) / 1.8
+    if (t >= T.burst + 0.3 && drained < 1) {
+      sounds?.loop('coins', 'coins', model.localToWorld(heard.copy(hole)), {
+        gain: (0.2 + 0.8 * surge) * Math.min((t - T.burst - 0.3) / 0.6, 1) * (1 - drained) ** 1.5,
+        rate: 0.9 + 0.15 * surge - 0.45 * drained,
+      })
+    }
 
     // Coins out.
     if (flowing) {
@@ -1831,6 +1846,7 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
     if (!popped && t >= T.pop) { popped = true; spout(0.75) }
     if (!rugged && t >= T.rug) {
       rugged = true
+      sounds?.play('powerDown', null)
       for (let i = 0; i < cfg.count; i++) {
         const c = coins[i]
         if (c.state === 'hidden') continue
@@ -1854,6 +1870,8 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
         if (!c.hops && s > 0.55) c.q.slerp(c.flat, 1 - Math.exp(-dt * 14))
         if (s >= 1) {
           c.p.copy(c.b)
+          // The one that gets out afterwards is alone, so it is heard to land.
+          if (popped) sounds?.play('coin', model.localToWorld(heard.copy(c.p)), { gain: c.hops > 0 ? 1 : 0.45, rate: c.hops > 0 ? 1 : 1.08 })
           if (c.hops-- > 0) { c.spin *= 0.6; hop(c, c.end, rnd(0.06, 0.16)) }
           else { c.state = 'resting'; c.q.copy(c.flat) }
         }
@@ -2205,12 +2223,17 @@ function buildCrash(info, model, root, tickers, sink) {
   const sag = (t) => SAGS.reduce((level, [at, depth, half]) => level * (1 - depth * (1 - smooth(Math.abs(t - at) / half))), 1)
   let time = 0
   const entry = { root, wasVisible: false, reset() { time = 0 }, update: null }
-  entry.update = (dt) => {
+  entry.update = (dt, sounds) => {
+    const was = time
     time += dt
     drawBoard(time)
+    if (was < cfg.bell && time >= cfg.bell) sounds?.play('bell', board.getWorldPosition(_crashPoint))
     const panic = smooth((time - cliffStart) / 1.2) * (1 - smooth((time - cliffEnd - 5) / 5)) // 0..1..0
     const over = smooth((time - cliffEnd - 4) / 6) // the quiet after
-    for (const ticker of tickers) ticker.rush = 1 + 2.2 * panic
+    tickers.forEach((ticker, i) => {
+      ticker.rush = 1 + 2.2 * panic
+      if (ticker.printing) sounds?.loop(`ticker${i}`, 'ticker', ticker.mouth, { gain: (0.6 + 0.4 * panic) * (1 - 0.55 * over), rate: 1 + 0.22 * panic })
+    })
     // The stage light sags with the market and settles lower.
     spot.intensity *= (1 - 0.3 * over) * sag(time - cliffStart)
     lamps.forEach(({ light, material, glowMaterial }, i) => {
@@ -2223,9 +2246,12 @@ function buildCrash(info, model, root, tickers, sink) {
       material.color.setRGB(0.12 + 4 * level, 0.1 + 2.7 * level, 0.08 + 1.3 * level)
       glowMaterial.opacity = 0.4 * level
     })
-    for (const { node, at, turn, delay } of phones) {
+    for (const phone of phones) {
+      const { node, at, turn, delay } = phone
       const t = time - delay
-      const ringing = t > cfg.ring[0] && t < cfg.ring[1] && (t - cfg.ring[0]) % 2.1 < 1.25
+      const ringing = t > cfg.ring[0] && time < cfg.ring[1] - 0.3 && (t - cfg.ring[0]) % 2.1 < 1.25
+      if (ringing && !phone.ringing) sounds?.play('phone', node.getWorldPosition(_crashPoint), { rate: 1 - delay * 0.06 }) // no two phones quite alike
+      phone.ringing = ringing
       const k = ringing ? 1 : 0
       node.position.set(at.x + k * 0.35 * Math.sin(t * 71), at.y, at.z - k * (0.9 + 0.9 * Math.abs(Math.sin(t * 62)))) // its own -z is up
       node.rotation.set(turn.x, turn.y + k * 0.05 * Math.sin(t * 66), turn.z + k * 0.04 * Math.sin(t * 58))
@@ -2300,8 +2326,11 @@ function buildSparks(info, model, action, root, sink) {
   let last = 0
   let flashAge = Infinity
   let power = 1
-  const strike = () => {
+  const heard = new THREE.Vector3()
+  const strike = (sounds) => {
     power = 0.7 + Math.random() * 0.5
+    // The harder it lands, the more sparks and the louder it rings.
+    sounds?.play('pickaxe', model.localToWorld(heard.copy(origin)), { gain: 0.35 + 0.65 * power, rate: 0.95 + Math.random() * 0.1 })
     flashAge = 0
     const count = Math.round(cfg.count[0] + Math.random() * (MAX - cfg.count[0]))
     sparks.forEach((spark, i) => {
@@ -2316,10 +2345,10 @@ function buildSparks(info, model, action, root, sink) {
       spark.life = 0.25 + Math.random() * 0.5
     })
   }
-  const update = (dt, camera) => {
+  const update = (dt, camera, sounds) => {
     const now = action.time
     const playing = action.isRunning() && action.getEffectiveWeight() > 0.5
-    if (playing && now !== last && (last <= now ? last < cfg.at && now >= cfg.at : now >= cfg.at)) strike()
+    if (playing && now !== last && (last <= now ? last < cfg.at && now >= cfg.at : now >= cfg.at)) strike(sounds)
     last = now
     flashAge += dt
     const f = 1 - flashAge / FLASH
@@ -2462,7 +2491,8 @@ function buildDirt(info, model, action, root, sink) {
 
   let last = action.time
   let landed = true
-  const update = (dt) => {
+  const heard = new THREE.Vector3()
+  const update = (dt, sounds) => {
     const now = action.time
     if (now < last) { // a new cycle: anything still about has had its time
       for (const bit of bits) if (bit.state === 'riding') bit.state = 'hidden'
@@ -2476,6 +2506,9 @@ function buildDirt(info, model, action, root, sink) {
 
     if (passed(cfg.dig)) puff(_dirtPoint.set(cfg.blade[0], 0, cfg.blade[2] + 14).applyMatrix4(_dirtTool).setY(cfg.ground).clone(), 3, 0.4, 0.3)
     if (passed(cfg.toss)) landed = false
+    const vary = () => 0.93 + Math.random() * 0.14
+    if (passed(cfg.dig)) sounds?.play('dig', model.localToWorld(heard.set(cfg.blade[0], 0, cfg.blade[2] + 14).applyMatrix4(_dirtTool)), { rate: vary() })
+    if (passed(cfg.toss + 0.5)) sounds?.play('dirt', model.localToWorld(heard.copy(landings[0])), { rate: vary() })
     bits.forEach((bit, i) => {
       if (bit.kind === 'load') {
         if (passed(cfg.fill[0] + bit.order * (cfg.fill[1] - cfg.fill[0]))) bit.state = 'riding'
@@ -2558,6 +2591,8 @@ function buildSequence(info, model, animations, root, gusher) {
   const fit = model.parent // the station's scaled group; jogged in place for the tremor
   const eruptAt = seq.erupt?.at ?? shakeAt + shakeFor
   const rise = Math.max(seq.erupt?.rise ?? 1.2, 0.01)
+  const cheers = seq.cheers
+  const cheerer = cheers && (model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cheers.from)) || model)
   const celebrateAt = eruptAt + (seq.erupt?.delay ?? 0.5)
 
   const entry = { mixer, root, delay: 0, delayRemaining: 0, wasVisible: false, restart: null, tick: null, shake: 0 }
@@ -2565,6 +2600,8 @@ function buildSequence(info, model, animations, root, gusher) {
   let step = -1
   let current = null
   let celebrating = false
+  let blown = false
+  const mouth = new THREE.Vector3() // where the well is heard from
   let stepEndsAt = Infinity // a timed step advances at this sequence time
   // Start a step: its action restarts with the step's loop count and
   // direction and fades in over the one playing (the same action, as with
@@ -2594,6 +2631,7 @@ function buildSequence(info, model, animations, root, gusher) {
     time = 0
     step = -1
     celebrating = false
+    blown = false
     mixer.stopAllAction()
     current = null
     play(idleStep)
@@ -2607,8 +2645,14 @@ function buildSequence(info, model, animations, root, gusher) {
       if (gusher.splats) setSplats(gusher.splats, -1)
     }
   }
-  entry.tick = (dt) => {
+  entry.tick = (dt, sounds) => {
+    const was = time
     time += dt
+    if (cheers) {
+      for (const [at, gain] of cheers.at) {
+        if (was < at && time >= at) sounds?.play(cheers.sound, cheerer.getWorldPosition(mouth), { gain })
+      }
+    }
     // Tremor envelope: builds to the blow, spikes with it, settles in a
     // second and a half. Shared by the diorama shiver and the camera shake.
     const envelope = (at, len) => {
@@ -2619,7 +2663,23 @@ function buildSequence(info, model, animations, root, gusher) {
     entry.shake = envelope(shakeAt, shakeFor)
     // The diorama jogs in place (mostly vertical, a ground rumble) by a few
     // millimetres, from incommensurate sines.
-    const tremor = envelope(tremorAt, tremorFor) * 0.008
+    const trembling = envelope(tremorAt, tremorFor)
+    const tremor = trembling * 0.008
+    if (gusher) {
+      // The ground is felt all round before the well is heard from where it
+      // stands: a roar as it comes in, easing to a steady rush behind the
+      // dancing. Two takes at different speeds, so no repeat is heard.
+      if (trembling > 0.02) sounds?.loop('quake', 'quake', null, { gain: Math.min(trembling, 1.2) ** 1.5, rate: 0.8 + 0.15 * Math.min(trembling, 1) })
+      if (time >= eruptAt) {
+        gusher.mesh.getWorldPosition(mouth)
+        if (!blown) sounds?.play('blow', mouth, { rate: 0.85 })
+        blown = true
+        const since = time - eruptAt
+        const rush = Math.min(since / rise, 1) * (0.35 + 0.65 * Math.exp(-Math.max(since - 3, 0) / 3))
+        sounds?.loop('gushLow', 'gush', mouth, { gain: 0.8 * rush, rate: 0.62 })
+        sounds?.loop('gushHigh', 'gush', mouth, { gain: 0.5 * rush, rate: 0.87 })
+      }
+    }
     fit.position.set(
       Math.sin(time * 43.1) * tremor * 0.5,
       (Math.sin(time * 53.7) + 0.5 * Math.sin(time * 31.1 + 1.0)) * tremor,
@@ -2658,12 +2718,14 @@ class FloatingGallery extends THREE.Group {
         model: '/models/alchemyDiorama2.glb?v=potion-fx-4',
         animationSpeed: 1 / 3, // Eight-second source clip plays over 24 seconds.
         year: 'ALCHEMY',
+        hum: 'lab', // heard for as long as the station shows
         description: 'The first station',
         spotLead: 1.0,        // light strikes ~3 s later than the default 4.9 (full speed: ~0.92 units/s)
         shelf: 1,             // see SHELF; ?spothelper=1 logs every shelf's range
         width: 3.5,
         height: 3.5,
-        radialOffset: -2.1,      // Distance from center of tunnel (sign = side)
+        radialOffset: -2.5,      // Distance from center of tunnel (sign = side)
+        ahead: 0.9,              // and set this far on up the track, so the cart pulls up short of it and never rounds its wall
         angle: -Math.PI,             // Angle around tunnel (radians)
         verticalOffset: 1.2,     // Additional vertical offset
         rotateY: Math.PI/0.7       // Rotate 180 degrees around Y-axis
@@ -2686,6 +2748,9 @@ class FloatingGallery extends THREE.Group {
         // clouds over when the bubble pops: clip time 6.3 s at a third speed,
         // after the 3 s opening hold, is ~22 s after the station lights.
         // The day stays round the diorama; the tunnel beyond it is dark.
+        // Heard: a calm day, until thunder rolls through as the bubble pops. It is
+        // spent by the time the guide gets to the silence at the auction.
+        weather: { calm: 'pastoral', storm: 'storm', at: 21.7 },
         daylight: { gloom: { at: 22, over: 5 }, pocket: { radius: 2.7, soft: 0.35 }, zenith: '#3f86dc', horizon: '#a3cbf0' },
         shelf: 2,
         shelfOffset: -1.9,    // world units before the shelf's middle (was curvePosition 0.180)
@@ -2755,6 +2820,9 @@ class FloatingGallery extends THREE.Group {
           tremor: { at: 14, for: 3 },   // the diorama itself shivers first
           shake: { at: 15.5, for: 1.5 }, // the camera joins, faintly, just before the blow
           erupt: { at: 18, rise: 1.2, delay: 0.5 },
+          // He whoops as it blows, and once more when the guide has called him the
+          // advertisement: [seconds, loudness].
+          cheers: { sound: 'woohoo', from: 'mixamorig:Head', at: [[19.9, 1], [55.8, 0.7]] },
           then: [
             { name: 'Victory', times: 2 },
             { name: 'Jumping', times: 2 },
@@ -2828,7 +2896,8 @@ class FloatingGallery extends THREE.Group {
           board: 'SM_Prop_Blackboard_01.001', // both boards share its material
           slide: 14,          // the line wanders down until here...
           cliff: [14, 25],    // ...then goes over the edge, slowly enough to watch
-          ring: [15, 31],     // the phones
+          ring: [15, 30],     // the phones, until...
+          bell: 30,           // ...the closing bell, its last ring fading as the guide begins
           rain: [18, 31],     // paper comes down, each sheet starting in this window
           sheets: 130,
           lampOut: 30,        // the second desk lamp fails for good
@@ -2924,6 +2993,9 @@ class FloatingGallery extends THREE.Group {
         // flash: the market has gone. `at` is seconds after the station
         // lights; leave it out to show them half way into the gloom.
         omens: { prefix: 'ForSaleSign', keep: ['ForSaleSign'], at: 35 },
+        // Heard: a cheerful tune that runs down just before the sky turns, then a
+        // rumble, and the crack on the flash (it comes 2.76 s into the recording).
+        weather: { calm: 'suburb', winds: { at: 27.5, over: 4 }, storm: 'thunder', at: 35 - 2.76 },
         // Traffic: every vehicle (nodes named *_seperate_*) drives round the
         // block in the lane away from the cart, so they pass it like oncoming
         // traffic instead of through its turn. `loop` is the block's street
@@ -3271,6 +3343,7 @@ class FloatingGallery extends THREE.Group {
       position.add(normal.clone().multiplyScalar(xOffset))
       position.add(binormal.clone().multiplyScalar(zOffset))
       position.y += imageInfo.verticalOffset
+      if (imageInfo.ahead) position.addScaledVector(tangent, imageInfo.ahead)
       
       if (imageInfo.model) {
         const towardTrack = normal.clone().multiplyScalar(-xOffset)
@@ -3779,6 +3852,8 @@ class FloatingGallery extends THREE.Group {
         })
         root.userData.lights = { cfg, houses }
       }
+      root.userData.weather = info.weather
+      root.userData.hum = info.hum
       if (info.omens) {
         const clean = (name) => THREE.PropertyBinding.sanitizeNodeName(name)
         const prefix = clean(info.omens.prefix)
@@ -4007,14 +4082,14 @@ class FloatingGallery extends THREE.Group {
       entry.delayRemaining -= held
       const playback = dt - held
       if (playback > 0) mixer.update(playback)
-      entry.tick?.(playback)
+      entry.tick?.(playback, this.sounds)
       if (entry.shake > shake) shake = entry.shake
     }
     this.shake = shake
     for (const crash of this.crashes) {
       if (crash.root.visible) {
         if (!crash.wasVisible) crash.reset()
-        crash.update(dt)
+        crash.update(dt, this.sounds)
       } else if (crash.wasVisible) for (const lamp of crash.root.userData.lamps) lamp.intensity = 0
       crash.wasVisible = crash.root.visible
     }
@@ -4025,12 +4100,12 @@ class FloatingGallery extends THREE.Group {
       }
       ticker.wasVisible = ticker.root.visible
     }
-    for (const sparks of this.sparks) if (sparks.root.visible) sparks.update(dt, camera)
-    for (const dirt of this.dirt) if (dirt.root.visible) dirt.update(dt)
+    for (const sparks of this.sparks) if (sparks.root.visible) sparks.update(dt, camera, this.sounds)
+    for (const dirt of this.dirt) if (dirt.root.visible) dirt.update(dt, this.sounds)
     for (const pump of this.pumps) {
       if (pump.root.visible) {
         if (!pump.wasVisible) pump.reset()
-        pump.update(dt)
+        pump.update(dt, this.sounds)
       }
       pump.wasVisible = pump.root.visible
     }
@@ -4058,6 +4133,10 @@ class FloatingGallery extends THREE.Group {
     }
     this.flash = 0 // lightning this frame, 0..1 (omens; read by the frame loop)
     for (const s of this.stations) {
+      if (s.root.userData.hum) {
+        s.hummed = s.root.visible ? (s.hummed ?? 0) + dt : 0
+        if (s.hummed > 0) this.sounds?.loop(s.root.userData.hum, s.root.userData.hum, s.root.getWorldPosition(_hum), { gain: Math.min(s.hummed / 2, 1) })
+      }
       if (!s.daylight) continue
       const day = s.daylight
       // Gloom clock: counts from the reveal, like the mixers.
@@ -4069,6 +4148,7 @@ class FloatingGallery extends THREE.Group {
         continue
       }
       if (!day.wasVisible) { day.wasVisible = true; day.gloomTime = 0 }
+      const wasTime = day.gloomTime
       day.gloomTime += dt
       let g = 0
       if (day.gloom && day.gloom.at != null && typeof day.gloom === 'object') {
@@ -4076,6 +4156,16 @@ class FloatingGallery extends THREE.Group {
         g = x * x * (3 - 2 * x)
       }
       day.gloomMix = g
+      const weather = s.root.userData.weather
+      if (weather) {
+        // The fine day fades with the light, or (`winds`) runs down like a record
+        // with its plug pulled.
+        const { winds } = weather
+        const x = winds ? Math.min(Math.max((day.gloomTime - winds.at) / winds.over, 0), 1) : 0
+        const calm = Math.min(day.gloomTime / 2.5, 1) * (winds ? 1 - x * x : (1 - g) ** 2)
+        if (calm > 0.005) this.sounds?.loop(weather.calm, weather.calm, null, { gain: calm, rate: 1 - 0.6 * x })
+        if (wasTime < weather.at && day.gloomTime >= weather.at) this.sounds?.play(weather.storm, null)
+      }
       // Omens arrive at their own time (seconds after the station lights),
       // or else once the sky is half way to overcast.
       const omens = s.root.userData.omens
@@ -4697,15 +4787,17 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
 
     if (road && !coaster) scene.add(new SynthwaveRoad(wireTunnel.curve))
 
-    let guide = null
+    let guide = null, sounds = null
     if (TOUR_GUIDE && coaster) {
-      try { guide = createTourGuide({ scene, character: { ...connor, ...connor.portrait }, onCaption: setGuideCaption, onEnd: () => onTourEndRef.current?.() }) }
+      try { sounds = createRideSounds()
+        guide = createTourGuide({ scene, sharedAudio: sounds.audio, character: { ...connor, ...connor.portrait }, onCaption: setGuideCaption, onEnd: () => onTourEndRef.current?.() }) }
       catch (error) { console.warn('Tour guide could not start', error); setAtPlatform(false) }
       guideRef.current = guide
     }
     const gallery = new FloatingGallery(wireTunnel.curve)
     scene.add(gallery)
     galleryRef.current = gallery
+    gallery.sounds = sounds
     // Each hangs just past the point where its station's lights strike.
     const yearSigns = TOUR_GUIDE && coaster ? gallery.stations.flatMap((s, i) => {
       const sign = YEAR_SIGNS[s.root.userData.year]
@@ -4793,6 +4885,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       ride = ((ride % 1) + 1) % 1
     }
     let isPausedLocal = false
+    let lastPace = 0 // the cart's speed in the frame before
     let firstFrameDone = false
     let lastDaylight = 0
     let lastGloom = 0
@@ -4836,12 +4929,14 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
         lastStep = currentTime
         lastTime = currentTime - (elapsed % frameInterval)
         
-        t += dt
+        // On the tour a pause stops the scenes too, so that they stay with the guide.
+        if (!(guide && isPausedLocal)) t += dt
         camera.position.sub(shakeOffset)
         if (shakeRoll) camera.rotateZ(-shakeRoll)
+        let pace = 0 // the cart's speed, 0..1
         if (!isPausedLocal && !guide?.holding) {
           // Slow through stations, measured at the vehicle, not the camera.
-          const pace = rideSpeedAt((ride + frac(LOOK_AHEAD)) % 1, gallery.stations) * (guide?.pace ?? 1)
+          pace = rideSpeedAt((ride + frac(LOOK_AHEAD)) % 1, gallery.stations) * (guide?.pace ?? 1)
           ride += frac(RIDE_SPEED) * pace * dt
           flyThrough.update(ride)
           lowRiderLoad?.update(dt * pace)
@@ -4869,9 +4964,17 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
         }
         camera.position.add(shakeOffset)
         if (shakeRoll) camera.rotateZ(shakeRoll)
-        for (const sign of yearSigns) sign.update(dt, (ride + frac(LOOK_AHEAD)) % 1)
+        for (const sign of yearSigns) sign.update(dt, (ride + frac(LOOK_AHEAD)) % 1, sounds)
         guide?.setPaused(isPausedLocal)
         guide?.update(dt, camera, gallery.stations.find((s) => s.root.visible)?.root.userData.year ?? null)
+        // The brakes: a squeal as it starts to slow, and a lower sigh as it settles.
+        for (const [at, gain, rate] of BRAKES) {
+          if (!isPausedLocal && pace < at && lastPace >= at) sounds?.play('brake', null, { gain, rate: rate * (0.97 + Math.random() * 0.06) })
+        }
+        if (!isPausedLocal) lastPace = pace
+        // The rails: a rush in the dark, a slow clatter past the scenes.
+        if (pace > 0.01) sounds?.loop('cart', 'cart', null, { gain: 0.1 + 0.9 * pace ** 1.3, rate: 0.62 + 0.42 * pace })
+        sounds?.update(camera, Boolean(guide?.speaking))
         wireTunnel.setHouseLights(Math.max(houseWeight((ride + frac(LOOK_AHEAD)) % 1, gallery.stations), ...yearSigns.map((sign) => sign.dim)))
         if (streetStation && coasterLoad?.setTrackVisible) {
           const cartU = (ride + frac(LOOK_AHEAD)) % 1
@@ -5122,6 +5225,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       lowRiderLoad?.dispose()
       coasterLoad?.dispose()
       guide?.dispose()
+      sounds?.dispose()
       yearSigns.forEach((sign) => sign.dispose())
       guideRef.current = null
       
@@ -5207,7 +5311,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
               touchAction: 'manipulation',
             }}
           >
-            BOARD
+            START RIDE
           </button>
         </div>
       )}
