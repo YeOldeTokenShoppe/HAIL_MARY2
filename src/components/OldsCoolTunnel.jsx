@@ -99,6 +99,13 @@ const DAYLIGHT = {
   sunSize: 1.3,
   clouds: 7,
   cloudDrift: 0.35,      // world units of sway
+  // `pocket: { radius, soft }` keeps the day to the station: the sky is a
+  // soft-edged disc of that radius (world units) behind the diorama, solid out
+  // to `soft` of it and faded to nothing at the rim, with its sun and clouds
+  // scaled to fit, and the tunnel round it stays night. `floor: [none, full]`
+  // is where it fades out below the ground (heights from the station's centre,
+  // as fractions of the radius). Unset = the whole view.
+  pocket: null,
   // A station's `gloom: { at, over }` (seconds after it lights) drags the
   // day toward this overcast look over `over` seconds: the sun goes, the
   // dome and clouds darken and the clouds swell.
@@ -996,10 +1003,10 @@ function makeTickerTexture() {
 // then out across it in loose folds. The print is fixed to the paper, so it
 // travels with it. Mesh axes: x across the tape, +y out of the machine, -z up,
 // with the floor at z = 0. Each reveal starts from the modelled length again.
-function buildTicker(info, model, root, sink) {
+function buildTicker(info, node, model, root, sink) {
   const cfg = info.ticker
-  const source = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cfg.node))
-  if (!source?.isMesh) { console.warn(`Station ${info.year}: ticker paper not found: ${cfg.node}`); return null }
+  const source = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(node))
+  if (!source?.isMesh) { console.warn(`Station ${info.year}: ticker paper not found: ${node}`); return null }
   // The strip's cross-sections, in order from the machine's mouth (its
   // highest end) by nearest neighbour; UV seams repeat some of them.
   const position = source.geometry.attributes.position
@@ -1081,10 +1088,11 @@ function buildTicker(info, model, root, sink) {
   const update = (dt) => {
     time += dt
     phaseLeft -= dt
+    if (entry.rush > 1) { printing = true; phaseLeft = Math.max(phaseLeft, 0.1) } // no pauses in a panic
     if (phaseLeft <= 0) { printing = !printing; phaseLeft = between(printing ? cfg.print : cfg.rest) }
     if (printing) {
       tick += dt
-      while (tick >= TICK) { tick -= TICK; fed += cfg.speed * TICK; jolt = Math.min(jolt + 0.35, 1) }
+      while (tick >= TICK) { tick -= TICK; fed += cfg.speed * TICK * entry.rush; jolt = Math.min(jolt + 0.35, 1) }
     }
     shown += (fed - shown) * (1 - Math.exp(-dt * 40)) // each strike is a quick jerk, not a jump
     jolt *= Math.exp(-dt * 3)
@@ -1117,9 +1125,548 @@ function buildTicker(info, model, root, sink) {
     uvs.needsUpdate = true
     geometry.computeVertexNormals()
   }
+  const entry = { root, reset, update, wasVisible: false, rush: 1 } // `rush`: feed speed multiplier
   reset()
   update(0)
-  return { root, reset, update, wasVisible: false }
+  return entry
+}
+
+// The crash (entry `crash`): a scripted panic over the 1929 hall, in seconds
+// after its lights come up. The Dow draws itself across the boards, slides,
+// then goes over a cliff; the phones ring, the tickers race and the lights
+// sag; paper comes down; then it is over, and one lamp has gone out.
+// Starts again on every reveal.
+const _crashPoint = new THREE.Vector3()
+function buildCrash(info, model, root, tickers, sink) {
+  const cfg = info.crash
+  const find = (name) => model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+  const clamp01 = (x) => Math.min(Math.max(x, 0), 1)
+  const smooth = (x) => { const c = clamp01(x); return c * c * (3 - 2 * c) }
+  let seed = 29
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
+
+  // --- The boards: the chalkboard picture with the line drawn over its grid.
+  // Coordinates are the picture's own, at 1000 x 685.
+  const board = find(cfg.board)
+  const source = board?.material?.map?.image
+  let drawBoard = () => {}
+  if (!source) console.warn(`Station ${info.year}: blackboard not found: ${cfg.board}`)
+  else {
+    const W = 1000, H = 685
+    const canvas = document.createElement('canvas')
+    canvas.width = W
+    canvas.height = H
+    const ctx = canvas.getContext('2d')
+    const old = board.material.map
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.flipY = old.flipY
+    texture.colorSpace = old.colorSpace
+    texture.wrapS = old.wrapS
+    texture.wrapT = old.wrapT
+    texture.anisotropy = 8
+    board.material.map = texture
+    board.material.needsUpdate = true
+    sink.textures.push(texture)
+    const X0 = 133, X1 = 668
+    const yOf = (v) => 232 + (300 - v) * 3.817
+    // The day: anchors (fraction of the session, index), roughened between.
+    const day = [[0, 298.9], [0.1, 294], [0.2, 287], [0.27, 283], [0.33, 288], [0.42, 280], [0.5, 276], [0.56, 268], [0.63, 275], [0.7, 281],
+      [0.76, 274], [0.8, 270], [0.84, 259], [0.88, 250], [0.92, 249], [0.96, 257], [1, 260.64]]
+    const line = []
+    for (let i = 0; i < day.length - 1; i++) {
+      const [a, va] = day[i], [b, vb] = day[i + 1]
+      const steps = Math.max(2, Math.round((b - a) * 90))
+      for (let k = 0; k < steps; k++) {
+        const f = k / steps
+        line.push([a + (b - a) * f, va + (vb - va) * f + (k ? (rand() - 0.5) * 4 : 0)])
+      }
+    }
+    line.push([1, 260.64])
+    const valueAt = (u) => {
+      let i = 0
+      while (i < line.length - 2 && line[i + 1][0] < u) i++
+      const [a, va] = line[i], [b, vb] = line[i + 1]
+      return va + (vb - va) * clamp01((u - a) / Math.max(b - a, 1e-6))
+    }
+    const slate = (x, y, w, h) => ctx.drawImage(source, 140 / W * source.width, 236 / H * source.height, 110 / W * source.width, 68 / H * source.height, x, y, w, h)
+    let drawn = -1
+    drawBoard = (time) => {
+      // Most of the day goes by on the way in; the cliff takes the rest.
+      const [edge, end] = cfg.cliff
+      const u = time < edge ? 0.02 + 0.72 * clamp01(time / cfg.slide) : 0.74 + 0.26 * clamp01((time - edge) / (end - edge))
+      const frame = time >= end + 0.1 ? 1e6 : Math.floor(time * 12)
+      if (frame === drawn) return
+      drawn = frame
+      ctx.drawImage(source, 0, 0, W, H)
+      if (u < 1) {
+        // The index counts down with the line; at the close the board's own
+        // chalked figures are left to show.
+        const value = valueAt(u), change = value - 298.97
+        slate(78, 146, 220, 70)
+        slate(304, 136, 172, 84)
+        ctx.textBaseline = 'middle'
+        ctx.fillStyle = '#f1efe9'
+        ctx.font = 'italic bold 66px "Trebuchet MS", "Gill Sans", sans-serif'
+        ctx.fillText(value.toFixed(2), 84, 182, 208)
+        ctx.fillStyle = '#ff5a52'
+        ctx.font = 'italic bold 36px "Trebuchet MS", "Gill Sans", sans-serif'
+        ctx.fillText(`\u25BC${change.toFixed(2)}`, 310, 160, 158)
+        ctx.font = 'italic bold 30px "Trebuchet MS", "Gill Sans", sans-serif'
+        ctx.fillText(`(${(change / 298.97 * 100).toFixed(1)}%)`, 350, 199, 116)
+      }
+      ctx.beginPath()
+      for (const [at, v] of line) {
+        if (at > u) break
+        ctx.lineTo(X0 + (X1 - X0) * at, yOf(v))
+      }
+      const hx = X0 + (X1 - X0) * u, hy = yOf(valueAt(u))
+      ctx.lineTo(hx, hy)
+      ctx.lineJoin = ctx.lineCap = 'round'
+      ctx.strokeStyle = '#ff4b43'
+      ctx.lineWidth = 6.5
+      ctx.stroke()
+      if (u < 1) {
+        ctx.fillStyle = '#ffd0c8'
+        ctx.beginPath()
+        ctx.arc(hx, hy, 8, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      texture.needsUpdate = true
+    }
+  }
+
+  // --- Windows: a cold evening outside.
+  const windows = []
+  find(cfg.windows)?.traverse((child) => {
+    if (!child.isMesh) return
+    const own = child.material.clone()
+    own.color.set('#31465f')
+    own.emissive.set('#4d6f99')
+    own.emissiveMap = null
+    own.emissiveIntensity = 0.55
+    child.material = own
+    sink.materials.push(own)
+    windows.push(own)
+  })
+  if (!windows.length) console.warn(`Station ${info.year}: windows not found: ${cfg.windows}`)
+
+  // --- Desk lamps: the modelled bulb glows, a light hangs just under it.
+  const glowTexture = makeSunTexture()
+  sink.textures.push(glowTexture)
+  const lamps = cfg.lamps.map((name, i) => {
+    const bulb = find(name)
+    const light = root.userData.lamps[i]
+    if (!bulb) { console.warn(`Station ${info.year}: lamp not found: ${name}`); return null }
+    const material = new THREE.MeshBasicMaterial({ color: '#ffd9a0', fog: false })
+    bulb.traverse((child) => { if (child.isMesh) child.material = material })
+    bulb.scale.multiplyScalar(2.2) // modelled 1 cm across
+    const glowMaterial = new THREE.SpriteMaterial({ map: glowTexture, color: '#ffb35c', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })
+    const glow = new THREE.Sprite(glowMaterial)
+    bulb.getWorldPosition(light.position)
+    light.position.y -= 0.02
+    model.add(glow)
+    glow.position.copy(model.worldToLocal(bulb.getWorldPosition(_crashPoint)))
+    glow.scale.setScalar(0.3)
+    sink.materials.push(material, glowMaterial)
+    return { light, material, glowMaterial }
+  }).filter(Boolean)
+
+  // --- Phones: the handsets jump in their cradles.
+  const phones = cfg.phones.map((name, i) => {
+    const node = find(name)
+    if (!node) console.warn(`Station ${info.year}: phone not found: ${name}`)
+    return node && { node, at: node.position.clone(), turn: node.rotation.clone(), delay: i * 0.9 }
+  }).filter(Boolean)
+
+  // --- Paper: sheets let go from above, each already knowing where it will
+  // lie (on the floor, or on whatever is under it).
+  const sheetCanvas = document.createElement('canvas')
+  sheetCanvas.width = 64
+  sheetCanvas.height = 84
+  const ink = sheetCanvas.getContext('2d')
+  ink.fillStyle = '#d9cfb8'
+  ink.fillRect(0, 0, 64, 84)
+  ink.fillStyle = '#6a6255'
+  ink.fillRect(8, 8, 34, 4)
+  for (let y = 18; y < 76; y += 6) ink.fillRect(8, y, 30 + ((y * 7) % 19), 1.6)
+  const sheetTexture = new THREE.CanvasTexture(sheetCanvas)
+  sheetTexture.colorSpace = THREE.SRGBColorSpace
+  const sheetGeometry = new THREE.PlaneGeometry(0.085, 0.112).rotateX(-Math.PI / 2)
+  const sheetMaterial = new THREE.MeshStandardMaterial({ map: sheetTexture, side: THREE.DoubleSide, roughness: 1, metalness: 0, fog: false })
+  const paper = new THREE.InstancedMesh(sheetGeometry, sheetMaterial, cfg.sheets)
+  paper.name = 'CrashPaper'
+  paper.frustumCulled = false
+  paper.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  sink.geometries.push(sheetGeometry)
+  sink.materials.push(sheetMaterial)
+  sink.textures.push(sheetTexture)
+  const inside = (x, z) => {
+    let hit = false
+    for (let i = 0, j = cfg.floor.length - 1; i < cfg.floor.length; j = i++) {
+      const [xi, zi] = cfg.floor[i], [xj, zj] = cfg.floor[j]
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit
+    }
+    return hit
+  }
+  const solid = []
+  model.updateWorldMatrix(true, true)
+  model.traverse((child) => { if (child.isMesh && !child.isSkinnedMesh && !/^Ticker|Blackboard/.test(child.name)) solid.push(child) })
+  const ray = new THREE.Raycaster()
+  const down = new THREE.Vector3(0, -1, 0)
+  const sheets = []
+  for (let tries = 0; sheets.length < cfg.sheets && tries < cfg.sheets * 8; tries++) {
+    const x = -1.4 + rand() * 3.7, z = -0.8 + rand() * 3.7
+    if (!inside(x, z)) continue
+    ray.set(model.localToWorld(_crashPoint.set(x, 1.9, z)), down)
+    const hit = ray.intersectObjects(solid, false)[0]
+    const y = hit ? model.worldToLocal(hit.point.clone()).y : 0
+    if (y > 0.45) continue // not on lamps, chair backs or cabinets
+    sheets.push({
+      x, y: Math.max(y, 0) + 0.004 + sheets.length * 0.00008, z,
+      start: cfg.rain[0] + (cfg.rain[1] - cfg.rain[0]) * rand() ** 1.4, // thickest at first
+      speed: 0.42 + rand() * 0.3, swing: 0.1 + rand() * 0.16, rate: 1.6 + rand() * 1.6, phase: rand() * 6.28,
+      yaw: rand() * 6.28, spin: (rand() - 0.5) * 2, tilt: (rand() - 0.5) * 0.08,
+    })
+  }
+  model.add(paper)
+  const pose = new THREE.Object3D()
+  pose.rotation.order = 'YXZ'
+
+  const spot = root.userData.spot
+  const [cliffStart, cliffEnd] = cfg.cliff
+  // Brownouts: [when, depth, half-width], seconds from the cliff's edge. Few,
+  // slow and soft on purpose: never a strobe (well under three flashes a second).
+  const SAGS = [[1.5, 0.35, 0.5], [6, 0.4, 0.7], [9.5, 0.55, 0.8]]
+  const sag = (t) => SAGS.reduce((level, [at, depth, half]) => level * (1 - depth * (1 - smooth(Math.abs(t - at) / half))), 1)
+  let time = 0
+  const entry = { root, wasVisible: false, reset() { time = 0 }, update: null }
+  entry.update = (dt) => {
+    time += dt
+    drawBoard(time)
+    const panic = smooth((time - cliffStart) / 1.2) * (1 - smooth((time - cliffEnd - 5) / 5)) // 0..1..0
+    const over = smooth((time - cliffEnd - 4) / 6) // the quiet after
+    for (const ticker of tickers) ticker.rush = 1 + 2.2 * panic
+    // The stage light sags with the market and settles lower.
+    spot.intensity *= (1 - 0.3 * over) * sag(time - cliffStart)
+    lamps.forEach(({ light, material, glowMaterial }, i) => {
+      let level = smooth((time - 0.6 - i * 0.5) / 0.25) * sag(time - cliffStart - 0.12)
+      if (i === 1 && time > cfg.lampOut) { // dims, rallies, then goes
+        const t = time - cfg.lampOut
+        level *= (1 - 0.7 * (1 - smooth(Math.abs(t - 0.5) / 0.5))) * (1 - smooth((t - 1.3) / 0.9))
+      }
+      light.intensity = 0.42 * level
+      material.color.setRGB(0.12 + 4 * level, 0.1 + 2.7 * level, 0.08 + 1.3 * level)
+      glowMaterial.opacity = 0.4 * level
+    })
+    for (const { node, at, turn, delay } of phones) {
+      const t = time - delay
+      const ringing = t > cfg.ring[0] && t < cfg.ring[1] && (t - cfg.ring[0]) % 2.1 < 1.25
+      const k = ringing ? 1 : 0
+      node.position.set(at.x + k * 0.35 * Math.sin(t * 71), at.y, at.z - k * (0.9 + 0.9 * Math.abs(Math.sin(t * 62)))) // its own -z is up
+      node.rotation.set(turn.x, turn.y + k * 0.05 * Math.sin(t * 66), turn.z + k * 0.04 * Math.sin(t * 58))
+    }
+    sheets.forEach((sheet, i) => {
+      const t = time - sheet.start
+      const fall = (cfg.top - sheet.y) / sheet.speed
+      if (t <= 0) pose.scale.setScalar(0)
+      else {
+        pose.scale.setScalar(1)
+        const left = Math.max(fall - t, 0) // seconds still to fall
+        const loose = Math.min(left / 0.5, 1) // flattens out as it lands
+        const a = left * sheet.rate + sheet.phase
+        // Side to side like a falling leaf, highest at the ends of each swing.
+        const swing = sheet.swing * loose
+        pose.position.set(
+          sheet.x + Math.cos(sheet.yaw) * Math.sin(a) * swing * 1.6,
+          sheet.y + left * sheet.speed + loose * swing * 0.35 * Math.sin(a) ** 2,
+          sheet.z - Math.sin(sheet.yaw) * Math.sin(a) * swing * 1.6)
+        pose.rotation.set(sheet.tilt * loose * 6, sheet.yaw + sheet.spin * left, loose * 0.9 * Math.cos(a) * Math.sign(sheet.rate))
+      }
+      pose.updateMatrix()
+      paper.setMatrixAt(i, pose.matrix)
+    })
+    paper.count = sheets.length
+    paper.instanceMatrix.needsUpdate = true
+  }
+  return entry
+}
+
+// Sparks struck by a clip (entry `sparks`): each time `action` passes `at` a
+// flash pops at `point` and a handful of hot streaks fly off, fall, and skip
+// once or twice off the `floor`, cooling from white to red. Model units.
+const _sparkEye = new THREE.Vector3()
+const _sparkSide = new THREE.Vector3()
+const _sparkView = new THREE.Vector3()
+const _sparkTail = new THREE.Vector3()
+function buildSparks(info, model, action, root, sink) {
+  const cfg = info.sparks
+  const MAX = cfg.count[1]
+  const GRAVITY = 6
+  const origin = new THREE.Vector3().fromArray(cfg.point)
+  const sparks = Array.from({ length: MAX }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), age: 1, life: 0 }))
+  // One camera-facing streak per spark, two triangles each.
+  const geometry = new THREE.BufferGeometry()
+  const points = new THREE.Float32BufferAttribute(new Float32Array(MAX * 12), 3).setUsage(THREE.DynamicDrawUsage)
+  const colors = new THREE.Float32BufferAttribute(new Float32Array(MAX * 12), 3).setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('position', points)
+  geometry.setAttribute('color', colors)
+  const index = []
+  for (let i = 0; i < MAX; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3)
+  geometry.setIndex(index)
+  const glow = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }
+  const material = new THREE.MeshBasicMaterial({ ...glow, vertexColors: true, side: THREE.DoubleSide })
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.name = 'PickaxeSparks'
+  mesh.frustumCulled = false
+  mesh.renderOrder = 11
+  const flashTexture = makeSunTexture()
+  const flashMaterial = new THREE.SpriteMaterial({ ...glow, map: flashTexture })
+  const flash = new THREE.Sprite(flashMaterial)
+  flash.name = 'PickaxeFlash'
+  flash.position.copy(origin)
+  flash.renderOrder = 11
+  mesh.visible = flash.visible = false
+  model.add(mesh, flash)
+  sink.geometries.push(geometry)
+  sink.materials.push(material, flashMaterial)
+  sink.textures.push(flashTexture)
+
+  const FLASH = 0.12 // seconds
+  let last = 0
+  let flashAge = Infinity
+  let power = 1
+  const strike = () => {
+    power = 0.7 + Math.random() * 0.5
+    flashAge = 0
+    const count = Math.round(cfg.count[0] + Math.random() * (MAX - cfg.count[0]))
+    sparks.forEach((spark, i) => {
+      if (i >= count) { spark.life = 0; return }
+      const around = Math.random() * Math.PI * 2
+      const lift = 0.25 + Math.random() * 0.75 // out low across the rock, or up
+      const out = Math.sqrt(1 - Math.min(lift * lift, 0.95))
+      const speed = (1.2 + Math.random() * 2.4) * power
+      spark.p.copy(origin)
+      spark.v.set(Math.cos(around) * out, lift, Math.sin(around) * out).multiplyScalar(speed)
+      spark.age = 0
+      spark.life = 0.25 + Math.random() * 0.5
+    })
+  }
+  const update = (dt, camera) => {
+    const now = action.time
+    const playing = action.isRunning() && action.getEffectiveWeight() > 0.5
+    if (playing && now !== last && (last <= now ? last < cfg.at && now >= cfg.at : now >= cfg.at)) strike()
+    last = now
+    flashAge += dt
+    const f = 1 - flashAge / FLASH
+    flash.visible = f > 0
+    if (f > 0) {
+      flash.scale.setScalar((0.22 + 0.3 * (1 - f)) * power)
+      flashMaterial.color.setRGB(5 * f, 3.6 * f, 1.8 * f)
+    }
+    if (!camera) return
+    model.worldToLocal(camera.getWorldPosition(_sparkEye))
+    let alive = false
+    sparks.forEach((spark, i) => {
+      const o = i * 4
+      spark.age += dt
+      if (spark.age >= spark.life) {
+        for (let k = 0; k < 4; k++) points.setXYZ(o + k, 0, 0, 0) // no area, not drawn
+        return
+      }
+      alive = true
+      spark.v.y -= GRAVITY * dt
+      spark.p.addScaledVector(spark.v, dt)
+      if (spark.p.y < cfg.floor && spark.v.y < 0) {
+        spark.p.y = cfg.floor
+        spark.v.set(spark.v.x * 0.6, -spark.v.y * 0.4, spark.v.z * 0.6)
+      }
+      const cool = spark.age / spark.life
+      _sparkTail.copy(spark.p).addScaledVector(spark.v, -Math.min(0.045, spark.age))
+      _sparkView.subVectors(_sparkEye, spark.p)
+      _sparkSide.crossVectors(spark.v, _sparkView).normalize().multiplyScalar(0.012 * (1 - 0.5 * cool))
+      points.setXYZ(o, spark.p.x - _sparkSide.x, spark.p.y - _sparkSide.y, spark.p.z - _sparkSide.z)
+      points.setXYZ(o + 1, spark.p.x + _sparkSide.x, spark.p.y + _sparkSide.y, spark.p.z + _sparkSide.z)
+      points.setXYZ(o + 2, _sparkTail.x - _sparkSide.x * 0.3, _sparkTail.y - _sparkSide.y * 0.3, _sparkTail.z - _sparkSide.z * 0.3)
+      points.setXYZ(o + 3, _sparkTail.x + _sparkSide.x * 0.3, _sparkTail.y + _sparkSide.y * 0.3, _sparkTail.z + _sparkSide.z * 0.3)
+      const heat = 1 - cool
+      const r = 6 * heat + 0.4, g = 4.2 * heat * heat, b = 2.2 * heat * heat * heat
+      colors.setXYZ(o, r, g, b)
+      colors.setXYZ(o + 1, r, g, b)
+      colors.setXYZ(o + 2, r * 0.15, g * 0.08, 0)
+      colors.setXYZ(o + 3, r * 0.15, g * 0.08, 0)
+    })
+    mesh.visible = alive
+    points.needsUpdate = true
+    colors.needsUpdate = true
+  }
+  return { root, update }
+}
+
+// A shovelful of dirt (entry `dirt`), following a shoveling clip: clods heap up
+// on the blade while it is in the soil, ride it, and are thrown onto a pile,
+// where they sink in; crumbs fly from the dig and fall off on the way up, with
+// a puff of dust at the dig and the landing. Positions are in model space.
+const _dirtTool = new THREE.Matrix4()
+const _dirtPoint = new THREE.Vector3()
+const _dirtScale = new THREE.Vector3()
+const _dirtMatrix = new THREE.Matrix4()
+const _dirtSpin = new THREE.Quaternion()
+function buildDirt(info, model, action, root, sink) {
+  const cfg = info.dirt
+  const find = (name) => model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+  const tool = find(cfg.tool)
+  if (!tool) { console.warn(`Station ${info.year}: dirt tool not found: ${cfg.tool}`); return null }
+  const rnd = (a, b) => a + Math.random() * (b - a)
+  const LOAD = 46, SHED = 12, DIG = 16
+  const GRAVITY = 6
+  // Where clods land: points on the pile's own surface, found once.
+  const pile = find(cfg.pile)
+  const landings = []
+  if (pile) {
+    const ray = new THREE.Raycaster()
+    const down = new THREE.Vector3(0, -1, 0)
+    model.updateWorldMatrix(true, true)
+    for (let i = 0; i < 60; i++) {
+      const at = new THREE.Vector3(rnd(...cfg.land.x), 0, rnd(...cfg.land.z))
+      ray.set(model.localToWorld(at.clone().setY(2)), down)
+      const hit = ray.intersectObject(pile, true)[0]
+      landings.push(hit ? model.worldToLocal(hit.point.clone()) : at.setY(cfg.ground))
+    }
+  } else console.warn(`Station ${info.year}: dirt pile not found: ${cfg.pile}`)
+  if (!landings.length) landings.push(new THREE.Vector3(rnd(...cfg.land.x), cfg.ground, rnd(...cfg.land.z)))
+
+  const geometry = new THREE.IcosahedronGeometry(1, 0)
+  const material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, flatShading: true, fog: false })
+  const mesh = new THREE.InstancedMesh(geometry, material, LOAD + SHED + DIG)
+  mesh.name = 'ShovelDirt'
+  mesh.frustumCulled = false
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  model.add(mesh)
+  const tint = new THREE.Color()
+  const bits = Array.from({ length: LOAD + SHED + DIG }, (_, i) => {
+    const load = i < LOAD
+    // Heaped on the blade: a low dome, 24 cm across and 30 long.
+    const r = Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2
+    const size = load ? rnd(0.026, 0.056) : rnd(0.012, 0.026)
+    mesh.setColorAt(i, tint.set(cfg.color).multiplyScalar(rnd(0.65, 1.15)))
+    return {
+      kind: load ? 'load' : i < LOAD + SHED ? 'shed' : 'dig',
+      seat: new THREE.Vector3(cfg.blade[0] + Math.cos(a) * r * 12, cfg.blade[1] + (1 - r * r) * rnd(2, 11), cfg.blade[2] + Math.sin(a) * r * 15),
+      shape: new THREE.Vector3(rnd(0.8, 1.25), rnd(0.65, 1), rnd(0.8, 1.25)).multiplyScalar(size),
+      turn: new THREE.Quaternion().random(),
+      axis: new THREE.Vector3().randomDirection(),
+      spin: rnd(3, 10),
+      order: Math.random(), // when it joins the load, falls off, or leaves the blade
+      state: 'hidden',      // hidden | riding | flying | resting
+      p: new THREE.Vector3(), v: new THREE.Vector3(), ground: cfg.ground, rest: 0,
+    }
+  })
+  mesh.instanceColor.needsUpdate = true
+
+  const dustTextures = [makeCloudTexture(5), makeCloudTexture(6)]
+  const dust = Array.from({ length: 10 }, (_, i) => {
+    const dustMaterial = new THREE.SpriteMaterial({ map: dustTextures[i % 2], color: cfg.dust, transparent: true, opacity: 0, depthWrite: false, fog: false })
+    const sprite = new THREE.Sprite(dustMaterial)
+    sprite.visible = false
+    sprite.renderOrder = 9
+    model.add(sprite)
+    sink.materials.push(dustMaterial)
+    return { sprite, age: 1, life: 0, size: 1, v: new THREE.Vector3() }
+  })
+  sink.geometries.push(geometry)
+  sink.materials.push(material)
+  sink.textures.push(...dustTextures)
+  let nextDust = 0
+  const puff = (at, count, size, strength) => {
+    for (let i = 0; i < count; i++) {
+      const d = dust[nextDust++ % dust.length]
+      d.age = 0
+      d.life = rnd(0.7, 1.3)
+      d.size = size * rnd(0.7, 1.2)
+      d.strength = strength
+      d.sprite.position.copy(at).add(_dirtPoint.set(rnd(-0.12, 0.12), rnd(0, 0.08), rnd(-0.12, 0.12)))
+      d.v.set(rnd(-0.12, 0.12), rnd(0.08, 0.2), rnd(-0.12, 0.12))
+    }
+  }
+  const fly = (bit, vx, vy, vz, ground) => {
+    bit.state = 'flying'
+    bit.v.set(vx, vy, vz)
+    bit.ground = ground
+    bit.rest = 0
+  }
+
+  let last = action.time
+  let landed = true
+  const update = (dt) => {
+    const now = action.time
+    if (now < last) { // a new cycle: anything still about has had its time
+      for (const bit of bits) if (bit.state === 'riding') bit.state = 'hidden'
+      last = -1
+    }
+    const passed = (at) => last < at && now >= at
+    // The blade, in model space, after this frame's animation.
+    model.updateWorldMatrix(true, false)
+    tool.updateWorldMatrix(true, false)
+    _dirtTool.copy(model.matrixWorld).invert().multiply(tool.matrixWorld)
+
+    if (passed(cfg.dig)) puff(_dirtPoint.set(cfg.blade[0], 0, cfg.blade[2] + 14).applyMatrix4(_dirtTool).setY(cfg.ground).clone(), 3, 0.4, 0.3)
+    if (passed(cfg.toss)) landed = false
+    bits.forEach((bit, i) => {
+      if (bit.kind === 'load') {
+        if (passed(cfg.fill[0] + bit.order * (cfg.fill[1] - cfg.fill[0]))) bit.state = 'riding'
+        if (bit.state === 'riding' && now >= cfg.toss + bit.order * 0.16) {
+          // Thrown: whatever arc lands it on its spot on the pile.
+          bit.p.copy(bit.seat).applyMatrix4(_dirtTool)
+          const spot = landings[Math.floor(Math.random() * landings.length)]
+          const time = rnd(0.42, 0.66)
+          fly(bit, (spot.x - bit.p.x) / time, (spot.y - bit.p.y) / time + 0.5 * GRAVITY * time, (spot.z - bit.p.z) / time, spot.y)
+        }
+      } else if (bit.kind === 'shed') {
+        if (passed(cfg.shed[0] + bit.order * (cfg.shed[1] - cfg.shed[0]))) {
+          bit.p.set(cfg.blade[0] + (Math.random() < 0.5 ? -13 : 13), cfg.blade[1], cfg.blade[2] + rnd(-10, 16)).applyMatrix4(_dirtTool)
+          fly(bit, rnd(-0.15, 0.15), rnd(-0.1, 0.2), rnd(-0.1, 0.2), cfg.ground)
+        }
+      } else if (passed(cfg.dig + (i % 2) * 0.35 + bit.order * 0.08)) {
+        bit.p.set(cfg.blade[0] + rnd(-10, 10), 0, cfg.blade[2] + 14).applyMatrix4(_dirtTool)
+        bit.p.y = cfg.ground
+        fly(bit, rnd(-0.7, 0.7), rnd(0.8, 1.7), rnd(-0.2, 0.9), cfg.ground)
+      }
+
+      let scale = 1
+      if (bit.state === 'riding') {
+        bit.p.copy(bit.seat).applyMatrix4(_dirtTool)
+      } else if (bit.state === 'flying') {
+        bit.v.y -= GRAVITY * dt
+        bit.p.addScaledVector(bit.v, dt)
+        bit.turn.premultiply(_dirtSpin.setFromAxisAngle(bit.axis, bit.spin * dt))
+        if (bit.v.y < 0 && bit.p.y <= bit.ground) {
+          bit.p.y = bit.ground
+          bit.state = 'resting'
+          if (bit.kind === 'load' && !landed) { landed = true; puff(bit.p, 5, 0.55, 0.38) }
+        }
+      } else if (bit.state === 'resting') {
+        // Lies a moment, then settles into the pile.
+        bit.rest += dt
+        scale = 1 - Math.min(Math.max((bit.rest - 0.9) / 0.9, 0), 1)
+        if (scale <= 0) bit.state = 'hidden'
+      }
+      if (bit.state === 'hidden') scale = 0
+      _dirtScale.copy(bit.shape).multiplyScalar(scale)
+      mesh.setMatrixAt(i, _dirtMatrix.compose(bit.p, bit.turn, _dirtScale))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    for (const d of dust) {
+      d.age += dt
+      const x = d.life > 0 ? d.age / d.life : 1
+      d.sprite.visible = x < 1
+      if (x >= 1) continue
+      d.sprite.position.addScaledVector(d.v, dt)
+      d.sprite.scale.setScalar(d.size * (0.5 + 0.8 * Math.sqrt(x)))
+      d.sprite.material.opacity = d.strength * Math.min(x * 8, 1) * (1 - x) * (1 - x)
+    }
+    last = now
+  }
+  return { root, update }
 }
 
 function buildSequence(info, model, animations, root, gusher) {
@@ -1273,7 +1820,8 @@ class FloatingGallery extends THREE.Group {
         // A sunlit market (sun + sky lights, sky-blue tunnel; see DAYLIGHT) that
         // clouds over when the bubble pops: clip time 6.3 s at a third speed,
         // after the 3 s opening hold, is ~22 s after the station lights.
-        daylight: { gloom: { at: 22, over: 5 } },
+        // The day stays round the diorama; the tunnel beyond it is dark.
+        daylight: { gloom: { at: 22, over: 5 }, pocket: { radius: 2.7, soft: 0.35 }, zenith: '#3f86dc', horizon: '#a3cbf0' },
         shelf: 2,
         shelfOffset: -1.9,    // world units before the shelf's middle (was curvePosition 0.180)
         width: 3.5,
@@ -1298,6 +1846,22 @@ class FloatingGallery extends THREE.Group {
         ],
         animationSpeed: 0.5,  // default speed for the clips above (the swing)
         interlude: { clip: 'wipe_sweat', every: 10 }, // one wipe after every ten swings
+        // Sparks as the pick bites the rock (see buildSparks). Clip seconds and
+        // the contact point (exported scene coordinates) were traced from the
+        // pick's tip in MiningGround2; retrace both if that clip or the rocks move.
+        sparks: { clip: 'MiningGround2', at: 0.545, point: [-3.42, -0.26, -1.69], floor: -0.5, count: [14, 26] },
+        // Miner 1's shovelful (see buildDirt), in Shoveling clip seconds, traced
+        // from the blade: it bites at `dig`, fills under the soil over `fill`,
+        // rides up shedding crumbs over `shed`, and is thrown at `toss` onto the
+        // `pile` ahead of him. `blade` is the middle of the blade's upper face in
+        // the shovel's own units (cm); `land` the patch of pile it lands on.
+        dirt: {
+          clip: 'Shoveling', tool: 'Shovel', blade: [1.3, 3, 122],
+          dig: 1.15, fill: [1.9, 2.5], shed: [2.8, 3.9], toss: 4.1,
+          pile: 'SM_Env_Dirt_Pile_01', land: { x: [-0.55, 0.0], z: [3.95, 4.5] }, ground: -0.42,
+          color: '#6f6656',     // the pile's own grey-brown, a little lighter
+          dust: '#b09c80',
+        },
         hide: ['Icosphere'],  // node names to hide
         // emissive: { lambert1727: 0 } would switch off the gold ore's glow
         // (material name -> emissive intensity).
@@ -1370,6 +1934,9 @@ class FloatingGallery extends THREE.Group {
           skyIntensity: 0.6,
           sunSize: 2.0,
           clouds: 2,
+          // The day stays round the field, tall enough to stand behind the plume
+          // (black oil would be lost against the dark).
+          pocket: { radius: 2.4, soft: 0.3, floor: [-0.75, -0.35] },
           dawnDelay: 4.6,     // the sky stays dark for ~5 s after the light strikes, then day comes up
         },
         focusPoint: [0.45, 0.45, 0.1], // low on the derrick itself: the wildcatter lands beside the HUD, the plume's cap stays in frame
@@ -1382,16 +1949,36 @@ class FloatingGallery extends THREE.Group {
         rotateY: -Math.PI / 0.7 + Math.PI // turned 180° (2026-12-12) after the street station reshaped the loop
       },
       {
-        // 1929: two brokers in a trading office as the ticker runs, under the
-        // stage lamp alone (indoors, so no daylight).
-        model: '/models/1929_Crash.glb?v=6',
-        // Each man runs through his own clips, over and over, out of step
-        // with the other. Clip names are the NLA track names in Blender.
+        // 1929: two brokers in a trading hall as the market goes. Indoors, so
+        // no daylight: a cool, low stage light and the two desk lamps.
+        model: '/models/1929_Crash.glb?v=8',
+        // Placed by hand, not by its bounding box: this point of the hall's floor
+        // (exported scene coordinates) goes at the slot, at this scale.
+        anchor: [0.1, 0, 0.6],
+        scale: 1,
+        spotPower: 32,
+        spotColor: '#cfdcff',
+        // The crash itself (see buildCrash), in seconds after the lights come up.
+        crash: {
+          board: 'SM_Prop_Blackboard_01.001', // both boards share its material
+          slide: 14,          // the line wanders down until here...
+          cliff: [14, 25],    // ...then goes over the edge, slowly enough to watch
+          ring: [15, 31],     // the phones
+          rain: [18, 31],     // paper comes down, each sheet starting in this window
+          sheets: 130,
+          lampOut: 30,        // the second desk lamp fails for good
+          lamps: ['LampSphere1', 'LampSphere2'],
+          phones: ['SM_Prop_Telephone_01_Handle_01', 'SM_Prop_Telephone_01_Handle_01.001'],
+          windows: 'Windows',
+          // The floor the paper falls on (x, z), and how high it starts.
+          floor: [[-1.35, -0.7], [2.2, -0.7], [2.2, -0.1], [-0.75, 2.8], [-1.35, 2.5]],
+          top: 2.5,
+        },
         cast: {
           fade: 0.5,
           parts: [
             { loop: true, beats: [{ play: ['despair_seated'] }, { play: ['sit_nervous'] }, { play: ['defeat'] }] }, // seated (Armature)
-            { loop: true, beats: [{ play: ['stand_idle'] }, { play: ['stand_headShake'] }] }, // standing (Armature.002)
+            { loop: true, beats: [{ play: ['stand_idle'] }, { play: ['stand_pout'], times: 2 }, { play: ['stand_headShake'] }] }, // standing (Armature.002)
           ],
         },
         // The seated man's eyes, by script over every clip (see buildEyes).
@@ -1404,7 +1991,7 @@ class FloatingGallery extends THREE.Group {
         // The stock ticker prints for as long as the station shows (see
         // buildTicker). Lengths are the paper mesh's own units (it is 6.2 wide).
         ticker: {
-          node: 'ticker_paper',
+          nodes: ['ticker_paper', 'ticker_paper.001'],
           speed: 7,                 // paper fed per second while it prints
           print: [1.4, 3.2],        // seconds of each burst, shortest and longest
           rest: [0.25, 0.9],        // seconds of quiet between bursts
@@ -1412,15 +1999,15 @@ class FloatingGallery extends THREE.Group {
         },
         year: 'CRASH OF 1929',
         description: 'The ticker falls behind, and fortunes vanish by the closing bell.',
-        focusPoint: [0.3, 0.5, 0.2], // between the two men, in exported scene coordinates
-        hold: 0.6,            // long enough to see every clip
+        focusPoint: [-0.15, 0.8, 0.2], // between the two men, in exported scene coordinates
+        hold: 0.9,            // long enough for the crash and the quiet after it
         shelf: 5,
         width: 3.5,
         height: 3.5,
-        radialOffset: -2.1,   // same side as Alchemy (stations alternate)
+        radialOffset: -2.0,   // same side as Alchemy (stations alternate)
         angle: -Math.PI,
-        verticalOffset: 0.3,
-        rotateY: Math.PI * 1.18 // the open side (-x, opposite the blackboard) toward the oncoming cart
+        verticalOffset: -0.75, // the hall's floor, under eye level
+        rotateY: -Math.PI * 0.36 // the open corner toward the track and the oncoming cart
       },
       // Shelf 6 (right side): the dot-com crash. Model to come.
       // {
@@ -1657,6 +2244,9 @@ class FloatingGallery extends THREE.Group {
     this.gushers = [] // { mesh, material, root } geyser columns (entry `gusher`)
     this.eyes = [] // { root, update } scripted eyes (entry `eyes`)
     this.tickers = [] // { root, reset, update } printing stock tickers (entry `ticker`)
+    this.sparks = [] // { root, update } struck sparks (entry `sparks`)
+    this.dirt = [] // { root, update } shovelfuls of dirt (entry `dirt`)
+    this.crashes = [] // { root, reset, update } the 1929 panic (entry `crash`)
     this.spinners = [] // { node, axis, speed, root } nodes turned by script (entry `spin`)
     this.lastT = null
     this.helpers = [] // SpotLightHelpers when ?spothelper=1
@@ -1745,6 +2335,7 @@ class FloatingGallery extends THREE.Group {
           u,
           hold: imageInfo.hold ?? STATION.hold,
           spotLead: imageInfo.spotLead ?? STATION.spotLead,
+          spotPower: imageInfo.spotPower, // stage light candela (STATION.spot when unset)
           position: root.userData.focusTarget, spot: root.userData.spot, root,
           daylight: root.userData.daylight, // { ...DAYLIGHT overrides, sun, sky } or undefined
         })
@@ -1858,7 +2449,7 @@ class FloatingGallery extends THREE.Group {
     // the diorama's facing side. Off until the cart approaches (see update).
     // Hard-edged cone (no penumbra) so it reads as a stage light; tuned
     // live via ?spothelper=1 on the alchemy station (width 1.2).
-    const spot = new THREE.SpotLight(0xffe2b8, 0, 0, 0.7, 0, 2)
+    const spot = new THREE.SpotLight(info.spotColor ?? 0xffe2b8, 0, 0, 0.7, 0, 2)
     spot.name = `StationSpot:${info.year}`
     spot.position.copy(position)
       .addScaledVector(towardTrack, info.width * 0.5)
@@ -1866,6 +2457,17 @@ class FloatingGallery extends THREE.Group {
     spot.target.position.copy(position)
     this.add(spot, spot.target)
     root.userData.spot = spot
+    // Desk lamps (entry `crash`) exist from the start, dark, like the stage
+    // lights, so the model arriving compiles no new shaders.
+    if (info.crash) {
+      root.userData.lamps = info.crash.lamps.map((name) => {
+        const lamp = new THREE.PointLight('#ffb765', 0, 2.4, 1) // soft falloff: the desk top is centimetres away
+        lamp.name = `DeskLamp:${name}`
+        lamp.position.copy(position)
+        this.add(lamp)
+        return lamp
+      })
+    }
     if (SPOT_HELPER) {
       const helper = new THREE.SpotLightHelper(spot, 0xffe2b8)
       this.add(helper)
@@ -1897,11 +2499,35 @@ class FloatingGallery extends THREE.Group {
       props.position.copy(position)
       props.visible = false
       const fading = [] // materials whose opacity follows the daylight
-      const domeGeometry = new THREE.SphereGeometry(cfg.domeRadius, 24, 16)
+      const pocket = cfg.pocket
+      const domeRadius = pocket ? pocket.radius : cfg.domeRadius
+      const reach = domeRadius / DAYLIGHT.domeRadius // sun and clouds shrink with the sky
+      const domeGeometry = new THREE.SphereGeometry(domeRadius, pocket ? 48 : 24, pocket ? 32 : 16)
       const domeMaterial = new THREE.MeshBasicMaterial({
         map: makeSkyDomeTexture(cfg.zenith, cfg.horizon),
         side: THREE.BackSide, fog: false, transparent: true, opacity: 0, depthWrite: false,
       })
+      if (pocket) {
+        // Fade by how close each line of sight passes to the station's centre,
+        // so the pocket is round and soft from anywhere, inside it or out.
+        domeMaterial.onBeforeCompile = (shader) => {
+          shader.uniforms.uCentre = { value: position.clone() }
+          shader.uniforms.uPocket = { value: new THREE.Vector4(pocket.radius, pocket.soft, ...(pocket.floor ?? [-0.95, -0.5])) }
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\n varying vec3 vSkyAt;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n vSkyAt = (modelMatrix * vec4(position, 1.0)).xyz;')
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\n varying vec3 vSkyAt;\n uniform vec3 uCentre;\n uniform vec4 uPocket;')
+            .replace('#include <color_fragment>', `#include <color_fragment>
+              vec3 skyRay = normalize(vSkyAt - cameraPosition);
+              vec3 toCentre = uCentre - cameraPosition;
+              float skyMiss = length(toCentre - skyRay * max(dot(toCentre, skyRay), 0.0)) / uPocket.x;
+              diffuseColor.a *= 1.0 - smoothstep(uPocket.y, 1.0, skyMiss);
+              // Nothing below the ground: the diorama floats in the dark.
+              diffuseColor.a *= smoothstep(uPocket.z, uPocket.w, (vSkyAt.y - uCentre.y) / uPocket.x);`)
+        }
+        domeMaterial.customProgramCacheKey = () => 'sky-pocket'
+      }
       const dome = new THREE.Mesh(domeGeometry, domeMaterial)
       dome.renderOrder = -10 // behind everything, before the stations
       props.add(dome)
@@ -1929,10 +2555,11 @@ class FloatingGallery extends THREE.Group {
       haloMaterial.userData.maxOpacity = 0.35
       const disc = new THREE.Sprite(discMaterial)
       const halo = new THREE.Sprite(haloMaterial)
-      disc.position.copy(sunDir).multiplyScalar(cfg.sunDistance)
+      disc.position.copy(sunDir).multiplyScalar(cfg.sunDistance * reach)
       halo.position.copy(disc.position)
-      disc.scale.setScalar(cfg.sunSize)
-      halo.scale.setScalar(cfg.sunSize * 3.2)
+      const sunSize = cfg.sunSize * (pocket ? reach * 1.6 : 1) // a little larger than true to scale
+      disc.scale.setScalar(sunSize)
+      halo.scale.setScalar(sunSize * 3.2)
       disc.renderOrder = halo.renderOrder = -9
       props.add(halo, disc)
       fading.push(discMaterial, haloMaterial)
@@ -1952,14 +2579,14 @@ class FloatingGallery extends THREE.Group {
         })
         material.userData.maxOpacity = 0.75 + rand() * 0.25
         const cloud = new THREE.Sprite(material)
-        const distance = 6 + rand() * 6
+        const distance = pocket ? pocket.radius * (0.6 + rand() * 0.25) : 6 + rand() * 6
         const dir = new THREE.Vector3()
           .addScaledVector(away, 0.35 + rand() * 0.6)
           .addScaledVector(along, (rand() - 0.5) * 1.6)
           .addScaledVector(up, 0.1 + rand() * 0.3)
           .normalize()
         cloud.position.copy(dir).multiplyScalar(distance)
-        const width = 2.2 + rand() * 2.6
+        const width = (2.2 + rand() * 2.6) * (pocket ? reach * 1.3 : 1)
         cloud.scale.set(width, width * 0.5, 1)
         cloud.renderOrder = -8
         cloud.userData = { base: cloud.position.clone(), phase: rand() * Math.PI * 2, speed: 0.08 + rand() * 0.08 }
@@ -2018,8 +2645,9 @@ class FloatingGallery extends THREE.Group {
       model.updateMatrixWorld(true)
       const box = new THREE.Box3().setFromObject(model)
       const size = box.getSize(new THREE.Vector3())
-      const scale = info.width / Math.max(size.x, size.y, size.z, 1e-6)
-      const centre = box.getCenter(new THREE.Vector3())
+      // An entry's `anchor` and `scale` place the model by hand instead.
+      const scale = info.scale ?? info.width / Math.max(size.x, size.y, size.z, 1e-6)
+      const centre = info.anchor ? new THREE.Vector3().fromArray(info.anchor) : box.getCenter(new THREE.Vector3())
       const fit = new THREE.Group()
       fit.name = 'StationFit'
       if (info.placement) {
@@ -2217,8 +2845,9 @@ class FloatingGallery extends THREE.Group {
       // that node's hierarchy, `syncTo` gives it another clip's duration.
       // A scripted station builds its own mixer (buildSequence) in place of
       // the per-clip mixers below.
-      const ticker = info.ticker ? buildTicker(info, model, root, this) : null
-      if (ticker) this.tickers.push(ticker)
+      const tickers = (info.ticker?.nodes ?? []).map((node) => buildTicker(info, node, model, root, this)).filter(Boolean)
+      this.tickers.push(...tickers)
+      if (info.crash) this.crashes.push(buildCrash(info, model, root, tickers, this))
       if (info.eyes) this.eyes.push(buildEyes(info, model, root))
       const sequenced = info.sequence ? buildSequence(info, model, gltf.animations || [], root, gusherRecord)
         : info.cast ? buildCast(info, model, gltf.animations || [], root)
@@ -2263,6 +2892,11 @@ class FloatingGallery extends THREE.Group {
           .play()
         if (once) action.clampWhenFinished = true
         mixer.update(0)
+        if (info.dirt?.clip === clip.name) {
+          const dirt = buildDirt(info, model, action, root, this)
+          if (dirt) this.dirt.push(dirt)
+        }
+        if (info.sparks?.clip === clip.name) this.sparks.push(buildSparks(info, model, action, root, this))
         const entry = {
           mixer, root,
           delay: scenery ? 0 : Math.max(0, info.animationDelay ?? 0),
@@ -2357,6 +2991,13 @@ class FloatingGallery extends THREE.Group {
       if (entry.shake > shake) shake = entry.shake
     }
     this.shake = shake
+    for (const crash of this.crashes) {
+      if (crash.root.visible) {
+        if (!crash.wasVisible) crash.reset()
+        crash.update(dt)
+      } else if (crash.wasVisible) for (const lamp of crash.root.userData.lamps) lamp.intensity = 0
+      crash.wasVisible = crash.root.visible
+    }
     for (const ticker of this.tickers) {
       if (ticker.root.visible) {
         if (!ticker.wasVisible) ticker.reset()
@@ -2364,6 +3005,8 @@ class FloatingGallery extends THREE.Group {
       }
       ticker.wasVisible = ticker.root.visible
     }
+    for (const sparks of this.sparks) if (sparks.root.visible) sparks.update(dt, camera)
+    for (const dirt of this.dirt) if (dirt.root.visible) dirt.update(dt)
     for (const eyes of this.eyes) if (eyes.root.visible) eyes.update(dt)
     for (const helper of this.helpers) helper.update()
     for (const { node, axis, speed, root } of this.spinners) {
@@ -2420,7 +3063,7 @@ class FloatingGallery extends THREE.Group {
       if (!day.props.visible) continue
       for (const cloud of day.clouds) {
         const { base, phase, speed, scale } = cloud.userData
-        cloud.position.copy(base).addScaledVector(day.along, Math.sin(t * speed + phase) * day.cloudDrift)
+        cloud.position.copy(base).addScaledVector(day.along, Math.sin(t * speed + phase) * day.cloudDrift * (day.pocket ? 0.4 : 1))
         cloud.scale.copy(scale).multiplyScalar(1 + (day.storm.cloudScale - 1) * g)
         cloud.material.color.set('#ffffff').lerp(_gloomColor.set(day.storm.cloud), g)
       }
@@ -3121,7 +3764,9 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       
       // Throttle to target FPS
       if (elapsed > frameInterval) {
-        const dt = elapsed / 1000 // Convert to seconds
+        // Seconds, capped: after a stall (loading, a hidden tab) the ride picks
+        // up where it was instead of leaping down the track past a station.
+        const dt = Math.min(elapsed / 1000, 0.1)
         lastTime = currentTime - (elapsed % frameInterval)
         
         t += dt
@@ -3176,7 +3821,9 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
             daySky.setStyle(sky.sky, THREE.LinearSRGBColorSpace)
             if (lastGloom > 0) daySky.lerp(stormSky.setStyle(sky.storm.sky, THREE.LinearSRGBColorSpace), lastGloom)
           }
-          scene.background.copy(NIGHT_SKY).lerp(daySky, lastDaylight)
+          // A pocket of day leaves the tunnel round it dark.
+          const open = sky?.pocket ? 0 : lastDaylight
+          scene.background.copy(NIGHT_SKY).lerp(daySky, open)
           if (lastFlash > 0) scene.background.lerp(stormSky.setScalar(OMENS.flashSky), lastFlash * lastDaylight)
           scene.fog.color.copy(scene.background)
         }
