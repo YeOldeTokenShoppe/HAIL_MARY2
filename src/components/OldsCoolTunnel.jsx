@@ -27,15 +27,18 @@ const ROAD_DROP = 0.2
 // 1 = the original loop (about 54 units); 2 = about 104 (six shelves).
 // 7/3 (2026-12-11) adds room for a seventh shelf while keeping every ramp
 // 8 units long, as it was with six: the lap grows to about 121.
-const TRACK_SCALE = 7 / 3
+// 5/2 (2026-12-31) adds the eighth shelf, the crypto finale: about 140 a lap,
+// with ramps just under 8 units.
+const TRACK_SCALE = 5 / 2
 // Level shelves for the dioramas (ShelfTrack): each is exactly flat for this
 // many world units; the ramps between them share the rest of the loop. The
 // heights (world units, before VERTICAL_SCALE) set the climbs and drops.
 // /hub?spothelper=1 logs each shelf's curvePosition range.
 // One shelf per station, in ride order: Alchemy, Tulipmania, Gold Rush,
-// Oil Field, 1929 crash, dot-com crash, 2008 housing crisis (the lowest).
+// Oil Field, 1929 crash, dot-com crash (no scene yet), 2008 housing crisis
+// (the lowest), and crypto, climbing back toward Alchemy.
 // Stations name their shelf (gallery `shelf`), so these can change freely.
-const SHELF = { length: 8, heights: [0, 4, 9, 13, 3, -4, -6] }
+const SHELF = { length: 8, heights: [0, 4, 9, 13, 3, -4, -6, -3] }
 // The 2008 station is a street the ride drives down (houses.glb at full
 // size, `scale` model units to the world unit) instead of a diorama beside
 // the track: the cart comes up the orange van's street from the town's
@@ -492,6 +495,30 @@ const ScanlineShader = {
       gl_FragColor = color;
     }
   `
+}
+
+// GLTFLoader plugin: an export can list a texture whose picture was never
+// written (Blender does this for images it cannot save), and one is enough to
+// fail the whole model. Materials simply go without those.
+function gltfSkipEmptyTextures(parser) {
+  const { textures = [], materials = [] } = parser.json
+  const empty = new Set()
+  textures.forEach((texture, i) => {
+    const sources = [texture, ...Object.values(texture.extensions ?? {})]
+    if (!sources.some((s) => s?.source !== undefined)) empty.add(i)
+  })
+  if (empty.size) {
+    const prune = (node) => {
+      for (const [key, value] of Object.entries(node)) {
+        if (!value || typeof value !== 'object') continue
+        if (/texture$/i.test(key) && empty.has(value.index)) delete node[key]
+        else prune(value)
+      }
+    }
+    materials.forEach(prune)
+    console.warn(`Model has ${empty.size} textures with no picture; skipped.`)
+  }
+  return { name: 'skip_empty_textures' }
 }
 
 // Drop a clip's tracks that target nodes outside `rootName`'s hierarchy
@@ -1129,6 +1156,821 @@ function buildTicker(info, node, model, root, sink) {
   reset()
   update(0)
   return entry
+}
+
+// A station lit by a lamp in the model (entry `lamp`): its stage light is moved
+// to the named node and aimed at `at` (model space), with a faint visible beam.
+function moveSpotToLamp(info, model, root, sink) {
+  const cfg = info.lamp
+  const node = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cfg.node))
+  if (!node) { console.warn(`Station ${info.year}: lamp not found: ${cfg.node}`); return }
+  const spot = root.userData.spot
+  model.updateWorldMatrix(true, true)
+  const from = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3())
+  const to = model.localToWorld(new THREE.Vector3().fromArray(cfg.at))
+  spot.position.copy(from)
+  spot.target.position.copy(to)
+  spot.angle = cfg.angle ?? spot.angle
+  spot.penumbra = cfg.soft ?? spot.penumbra
+  // The beam, in model space: brightest at the lamp, gone before the ground,
+  // soft at its sides.
+  const a = model.worldToLocal(from.clone())
+  const length = a.y * 0.95
+  const geometry = new THREE.CylinderGeometry(0.1, length * 0.55, length, 32, 1, true).translate(0, -length / 2, 0)
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(info.spotColor ?? '#ffffff') }, uLength: { value: length } },
+    vertexShader: `
+      varying float vDown; varying vec3 vN; varying vec3 vV; uniform float uLength;
+      void main() {
+        vDown = -position.y / uLength;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vDown; varying vec3 vN; varying vec3 vV; uniform vec3 uColor;
+      void main() {
+        float side = pow(abs(dot(normalize(vN), normalize(vV))), 2.0);
+        float down = pow(1.0 - clamp(vDown, 0.0, 1.0), 1.6);
+        gl_FragColor = vec4(uColor * side * down * 0.16, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  })
+  const beam = new THREE.Mesh(geometry, material)
+  beam.name = 'LampBeam'
+  beam.position.copy(a)
+  beam.renderOrder = 8
+  beam.frustumCulled = false
+  // Lean a little the way the light is aimed.
+  const aim = new THREE.Vector3().fromArray(cfg.at).sub(a).setY(0).normalize()
+  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(aim.x * 0.25, -1, aim.z * 0.25).normalize())
+  model.add(beam)
+  sink.geometries.push(geometry)
+  sink.materials.push(material)
+}
+
+// Neon under a vehicle (entry `underglow`): a small point light inside the body
+// (its own sides face away from it, so mostly the road and kerb catch it) and a
+// soft pool of colour on the ground in the vehicle's outline.
+function buildUnderglow(info, model, root, sink) {
+  const cfg = info.underglow
+  const node = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(cfg.node))
+  const body = node?.isMesh ? node : node?.getObjectByProperty('isMesh', true)
+  if (!body) { console.warn(`Station ${info.year}: underglow vehicle not found: ${cfg.node}`); return null }
+  model.updateWorldMatrix(true, true)
+  const toModel = new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(body.matrixWorld)
+  body.geometry.computeBoundingBox()
+  const box = body.geometry.boundingBox
+  const size = box.getSize(new THREE.Vector3())
+  const centre = box.getCenter(new THREE.Vector3()).applyMatrix4(toModel)
+  // The body's own axes, sized, in model space: the upright one, then the two across the road.
+  const axes = [0, 1, 2].map((i) => new THREE.Vector3().setFromMatrixColumn(toModel, i).multiplyScalar(size.getComponent(i)))
+  axes.sort((a, b) => Math.abs(b.y) / b.length() - Math.abs(a.y) / a.length())
+  const [upright, across, along] = axes
+  const floor = new THREE.Box3().setFromObject(node, true).min // vertex by vertex: the doors' rotated boxes reach below the road
+  const floorY = model.worldToLocal(floor.clone()).y
+  const light = root.userData.underglow
+  light.position.copy(model.localToWorld(centre.clone().setY(floorY + Math.abs(upright.y) * 0.42)))
+
+  const geometry = new THREE.PlaneGeometry(1, 1)
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(cfg.color).multiplyScalar(cfg.pool) } },
+    vertexShader: 'varying vec2 vAt; void main() { vAt = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      varying vec2 vAt; uniform vec3 uColor;
+      void main() {
+        vec2 edge = max(abs(vAt) - vec2(0.5, 0.62), 0.0) / vec2(0.5, 0.38); // a soft-cornered oblong
+        float glow = 1.0 - smoothstep(0.0, 1.0, length(edge));
+        gl_FragColor = vec4(uColor * glow * glow, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  })
+  const pool = new THREE.Mesh(geometry, material)
+  pool.name = 'UnderglowPool'
+  const x = across.clone().setY(0), z = along.clone().setY(0)
+  const [short, long] = x.length() < z.length() ? [x, z] : [z, x]
+  const up = new THREE.Vector3(0, 1, 0)
+  const longDir = long.clone().normalize()
+  const shortDir = new THREE.Vector3().crossVectors(longDir, up)
+  pool.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(shortDir, longDir, new THREE.Vector3().crossVectors(shortDir, longDir)))
+  pool.scale.set(short.length() * 1.75, long.length() * 1.35, 1)
+  pool.position.copy(centre).setY(floorY + 0.02)
+  pool.renderOrder = 7
+  model.add(pool)
+  sink.geometries.push(geometry)
+  sink.materials.push(material)
+  const colour = new THREE.Color(cfg.color).multiplyScalar(cfg.pool)
+  return {
+    root,
+    light, pool, centre: model.worldToLocal(light.position.clone()), // for buildGetaway
+    level: 1, // brightness, driven by buildPump
+    update() {
+      light.intensity = root.visible ? cfg.intensity * this.level : 0
+      material.uniforms.uColor.value.copy(colour).multiplyScalar(this.level)
+    },
+  }
+}
+
+// Flat figures that walk about like avatars (entry `walkers`): each glides
+// between the points of its beat with a waddle, stops, looks around, and now
+// and then spins like a coin. They keep mostly face-on to the cart, leaning
+// toward where they are going, since edge-on they would disappear.
+function buildWalkers(info, model, root, sink) {
+  const cfg = info.walkers
+  const rnd = (a, b) => a + Math.random() * (b - a)
+  const smooth = (x) => { const c = Math.min(Math.max(x, 0), 1); return c * c * (3 - 2 * c) }
+  model.updateWorldMatrix(true, true)
+  const ray = new THREE.Raycaster()
+  const down = new THREE.Vector3(0, -1, 0)
+  const nodes = Object.keys(cfg.beats).map((name) => [name, model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))])
+  const own = new Set()
+  nodes.forEach(([name, node]) => {
+    if (node) node.traverse((child) => own.add(child))
+    else console.warn(`Station ${info.year}: walker not found: ${name}`)
+  })
+  const ground = []
+  model.traverse((child) => { if (child.isMesh && !child.isSkinnedMesh && !own.has(child) && child.visible && !child.material.isShaderMaterial) ground.push(child) })
+  const heightAt = (x, z) => {
+    ray.set(model.localToWorld(new THREE.Vector3(x, 0.45, z)), down)
+    const hit = ray.intersectObjects(ground, false)[0]
+    return hit ? Math.max(model.worldToLocal(hit.point.clone()).y, 0) : 0.14
+  }
+  const glowTexture = makeSunTexture()
+  sink.textures.push(glowTexture)
+  const glowGeometry = new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2)
+  sink.geometries.push(glowGeometry)
+
+  const tints = ['#58e0ff', '#ff6ad5', '#8dff8a', '#ffd166']
+  const walkers = nodes.filter(([, node]) => node).map(([name, node], n) => {
+    // Its middle, its height, and which way it faces: the thin direction of
+    // its points seen from above, on the side toward the open street (+x, +z).
+    const points = []
+    const at = new THREE.Vector3()
+    node.traverse((child) => {
+      const position = child.isMesh && child.geometry.attributes.position
+      if (!position) return
+      const step = Math.max(1, Math.floor(position.count / 400))
+      for (let i = 0; i < position.count; i += step) points.push(model.worldToLocal(child.localToWorld(at.fromBufferAttribute(position, i))).clone())
+    })
+    const box = new THREE.Box3().setFromPoints(points)
+    const centre = box.getCenter(new THREE.Vector3())
+    let xx = 0, zz = 0, xz = 0
+    for (const q of points) { const x = q.x - centre.x, z = q.z - centre.z; xx += x * x; zz += z * z; xz += x * z }
+    const wide = 0.5 * Math.atan2(2 * xz, xx - zz) // direction of its width, in x-z
+    const facing = new THREE.Vector3(-Math.sin(wide), 0, Math.cos(wide))
+    if (facing.x + facing.z < 0) facing.negate()
+    // A pivot at its middle whose +z is its face.
+    const pivot = new THREE.Group()
+    pivot.name = `Walker:${name}`
+    pivot.position.copy(centre)
+    pivot.rotation.order = 'YXZ'
+    pivot.rotation.y = Math.atan2(facing.x, facing.z)
+    model.add(pivot)
+    pivot.updateWorldMatrix(true, false)
+    pivot.attach(node)
+    pivot.scale.setScalar(cfg.size)
+    const beat = cfg.beats[name].map(([x, z]) => new THREE.Vector3(x, heightAt(x, z), z))
+    const glowMaterial = new THREE.MeshBasicMaterial({ map: glowTexture, color: tints[n % tints.length], transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+    sink.materials.push(glowMaterial)
+    const glow = new THREE.Mesh(glowGeometry, glowMaterial)
+    glow.renderOrder = 7
+    model.add(glow)
+    return {
+      pivot, glow, beat, a: beat[0].clone(), b: beat[0].clone(), // walking from a to b
+      // Where it stands to watch the pump, and the point of its beat nearest to that.
+      post: cfg.gather?.[name] && new THREE.Vector3(cfg.gather[name][0], heightAt(...cfg.gather[name]), cfg.gather[name][1]),
+      posted: false, thrill: 0,
+      lift: cfg.float + (box.max.y - box.min.y) * cfg.size / 2,
+      at: beat[0].clone(), from: 0, to: 0, progress: 1, duration: 1,
+      wait: rnd(0, 2), yaw: 0, lean: 0, spin: 0, stride: rnd(0, 6), look: rnd(0, 6), pace: rnd(...cfg.speed),
+    }
+  })
+
+  const eye = new THREE.Vector3()
+  const travel = new THREE.Vector3()
+  for (const w of walkers) if (w.post) {
+    w.gate = w.beat.reduce((best, q, i) => (q.distanceTo(w.post) < w.beat[best].distanceTo(w.post) ? i : best), 0)
+  }
+  const send = (w, to, pace) => {
+    w.a.copy(w.at)
+    w.b.copy(to)
+    w.progress = 0
+    w.duration = Math.max(w.a.distanceTo(w.b) / pace, 0.01)
+  }
+  // `mood` (driven by buildPump): stroll, gather round `centre`, or stand stunned.
+  const api = { root, mood: 'stroll', centre: new THREE.Vector3() }
+  api.update = (dt, camera) => {
+    if (!camera) return
+    model.worldToLocal(camera.getWorldPosition(eye))
+    for (const w of walkers) {
+      const gathering = api.mood === 'gather' && w.post
+      const stunned = api.mood === 'stunned'
+      w.thrill += ((gathering && w.posted ? 1 : 0) - w.thrill) * (1 - Math.exp(-dt * (stunned ? 8 : 2)))
+      let moving = 0
+      if (w.progress < 1) {
+        // Word gets round: they hurry to the coins.
+        w.progress = Math.min(w.progress + dt * (gathering ? 3.2 : 1) / w.duration, 1)
+        w.at.lerpVectors(w.a, w.b, smooth(w.progress))
+        moving = Math.sin(Math.PI * w.progress) ** 0.5 // eases in and out of its step
+        if (w.progress >= 1) {
+          w.wait = rnd(...cfg.pause)
+          if (Math.random() < 0.35 && !stunned) w.spin = 1
+        }
+      } else if (stunned) {
+        w.wait = rnd(0.5, 2.5)
+      } else if (gathering) {
+        if (w.posted) { if (w.spin <= 0 && Math.random() < dt * 0.25) w.spin = 1 }
+        else if (w.to === w.gate) { w.posted = true; send(w, w.post, w.pace) }
+        else { w.from = w.to; w.to += Math.sign(w.gate - w.to); send(w, w.beat[w.to], w.pace) }
+      } else if ((w.wait -= dt) <= 0) {
+        if (w.posted) { w.posted = false; send(w, w.beat[w.to], w.pace); continue }
+        w.from = w.to
+        do w.to = Math.floor(Math.random() * w.beat.length); while (w.to === w.from)
+        // Neighbouring points only, so a beat is walked in order and its corners hold.
+        if (Math.abs(w.to - w.from) > 1) w.to = w.from + Math.sign(w.to - w.from)
+        send(w, w.beat[w.to], w.pace)
+      }
+      // Toward the cart, leaning into the walk; looking about when stopped.
+      const toEye = Math.atan2(eye.x - w.at.x, eye.z - w.at.z)
+      travel.subVectors(w.b, w.a)
+      const going = Math.atan2(travel.x, travel.z) - toEye
+      w.look += dt
+      const glance = 0.45 * Math.sin(w.look * 0.9) * Math.sin(w.look * 0.37 + 1)
+      const toCoins = Math.atan2(api.centre.x - w.at.x, api.centre.z - w.at.z) - toEye
+      const idle = w.posted ? 0.6 * Math.sin(toCoins) : stunned ? 0 : glance
+      const lean = moving * 0.75 * Math.sin(going) + (1 - moving) * idle
+      w.lean += (lean - w.lean) * (1 - Math.exp(-dt * 4))
+      const turn = Math.atan2(Math.sin(toEye - w.yaw), Math.cos(toEye - w.yaw))
+      w.yaw += turn * (1 - Math.exp(-dt * 3))
+      if (w.spin > 0) w.spin = Math.max(w.spin - dt / 1.1, 0)
+      w.stride += dt * 7.5 * moving
+      const step = Math.abs(Math.sin(w.stride)) * 0.035 * moving + 0.012 * Math.sin(w.look * 1.7)
+        + 0.11 * w.thrill * Math.abs(Math.sin(w.look * 5 + w.pace * 40))
+      w.pivot.position.set(w.at.x, w.at.y + w.lift + step, w.at.z)
+      w.pivot.rotation.set(0.05 * moving, w.yaw + w.lean + Math.PI * 2 * smooth(1 - w.spin) * (w.spin > 0 ? 1 : 0), 0.09 * moving * Math.sin(w.stride))
+      w.glow.position.set(w.at.x, w.at.y + 0.02, w.at.z)
+    }
+  }
+  return api
+}
+
+// The insider's car (entry `getaway`, driven by buildPump): a lowrider while
+// the coins fly, then lights on, tyres smoking, and away in reverse into the
+// dark as everyone else is left holding nothing. It rolls back in, innocent,
+// as the lights return. Times are seconds into the pump's loop.
+function buildGetaway(info, model, root, underglow, sink) {
+  const cfg = info.getaway
+  const T = cfg.times
+  const find = (name) => model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+  const car = find(cfg.car)
+  const wheels = cfg.wheels.map(find) // front pair, then rear pair
+  if (!car || wheels.some((w) => !w)) { console.warn(`Station ${info.year}: getaway car or wheels not found`); return null }
+  const rnd = (a, b) => a + Math.random() * (b - a)
+  const clamp = (x) => Math.min(Math.max(x, 0), 1)
+  const smooth = (x) => { const c = clamp(x); return c * c * (3 - 2 * c) }
+  const between = (a, b, t) => smooth((t - a) / (b - a))
+  model.updateWorldMatrix(true, true)
+  const at = new THREE.Vector3()
+  // Bounds of a node's own points, in another node's space.
+  const boundsIn = (node, space) => {
+    const box = new THREE.Box3()
+    node.traverse((child) => {
+      const position = child.isMesh && child.geometry.attributes.position
+      for (let i = 0; position && i < position.count; i++) box.expandByPoint(space.worldToLocal(child.localToWorld(at.fromBufferAttribute(position, i))))
+    })
+    return box
+  }
+  const hubs = wheels.map((wheel) => boundsIn(wheel, model).getCenter(new THREE.Vector3()))
+  const front = hubs[0].clone().add(hubs[1]).multiplyScalar(0.5)
+  const rear = hubs[2].clone().add(hubs[3]).multiplyScalar(0.5)
+  const ahead = front.clone().sub(rear).setY(0).normalize()
+  const floor = Math.min(...wheels.map((wheel) => boundsIn(wheel, model).min.y))
+
+  // The car on a pivot at road level between its wheels, +z the way it faces.
+  const pivot = new THREE.Group()
+  pivot.name = 'GetawayCar'
+  const home = front.clone().add(rear).multiplyScalar(0.5).setY(floor)
+  const homeYaw = Math.atan2(ahead.x, ahead.z)
+  pivot.position.copy(home)
+  pivot.rotation.y = homeYaw
+  const chassis = new THREE.Group()
+  pivot.add(chassis)
+  model.add(pivot)
+  pivot.updateWorldMatrix(true, true)
+  const axles = wheels.map((wheel, i) => {
+    const axle = new THREE.Group()
+    axle.position.copy(pivot.worldToLocal(model.localToWorld(hubs[i].clone())))
+    pivot.add(axle)
+    axle.updateWorldMatrix(true, false)
+    axle.attach(wheel)
+    return axle
+  })
+  const tyre = Math.max(axles[0].position.y, 0.05) // the radius
+  chassis.attach(car)
+  const box = boundsIn(car, pivot)
+  if (underglow) pivot.attach(underglow.pool)
+  const lightSeat = underglow && pivot.worldToLocal(model.localToWorld(underglow.centre.clone()))
+
+  // Its own materials, so that it can fade into the dark alone.
+  const paints = new Map()
+  pivot.traverse((child) => {
+    if (!child.isMesh || child === underglow?.pool) return
+    const own = (m) => {
+      if (!paints.has(m)) {
+        const c = m.clone()
+        sink.materials.push(c)
+        paints.set(m, { m: c, colour: c.color.clone(), glow: c.emissiveIntensity })
+      }
+      return paints.get(m).m
+    }
+    child.material = Array.isArray(child.material) ? child.material.map(own) : own(child.material)
+  })
+
+  // Lamps: a flare at each, and the headlights' pool on the road.
+  const flareTexture = makeSunTexture()
+  const flare = (color, x, y, z, size) => {
+    const material = new THREE.SpriteMaterial({ map: flareTexture, color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+    const sprite = new THREE.Sprite(material)
+    sprite.position.set(x, y, z)
+    sprite.scale.setScalar(size)
+    sprite.renderOrder = 9
+    chassis.add(sprite)
+    sink.materials.push(material)
+    return material
+  }
+  const half = box.max.x * 0.72, tall = box.max.y
+  const headlights = [-1, 1].map((side) => flare('#dfe8ff', side * half, tall * 0.5, box.max.z - 0.05, 0.62))
+  const tails = [-1, 1].map((side) => flare('#ff2a1a', side * half, tall * 0.62, box.min.z - 0.02, 0.42))
+  const beamGeometry = new THREE.PlaneGeometry(1.5, 2.6).rotateX(-Math.PI / 2)
+  const beamMaterial = new THREE.MeshBasicMaterial({ map: flareTexture, color: '#b9c8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+  const beam = new THREE.Mesh(beamGeometry, beamMaterial)
+  beam.position.set(0, 0.03, box.max.z + 1)
+  beam.renderOrder = 7
+  pivot.add(beam)
+  sink.geometries.push(beamGeometry)
+  sink.materials.push(beamMaterial)
+  sink.textures.push(flareTexture)
+
+  // Tyre smoke.
+  const smokeTextures = [makeCloudTexture(7), makeCloudTexture(8)]
+  sink.textures.push(...smokeTextures)
+  const smoke = Array.from({ length: 30 }, (_, i) => {
+    const material = new THREE.SpriteMaterial({ map: smokeTextures[i % 2], color: '#bdb6d8', transparent: true, opacity: 0, depthWrite: false, fog: false })
+    const sprite = new THREE.Sprite(material)
+    sprite.visible = false
+    sprite.renderOrder = 8
+    model.add(sprite)
+    sink.materials.push(material)
+    return { sprite, age: 1, life: 1, size: 1, v: new THREE.Vector3() }
+  })
+  let nextPuff = 0, owed = 0
+  const puff = () => {
+    const d = smoke[nextPuff++ % smoke.length]
+    const axle = axles[2 + (nextPuff % 2)]
+    model.worldToLocal(pivot.localToWorld(d.sprite.position.copy(axle.position).setY(0.06)))
+    d.age = 0
+    d.life = rnd(1, 1.9)
+    d.size = rnd(0.8, 1.4)
+    d.v.set(ahead.x * rnd(0.3, 1.1) + rnd(-0.15, 0.15), rnd(0.25, 0.55), ahead.z * rnd(0.3, 1.1) + rnd(-0.15, 0.15))
+  }
+
+  // The way out, driven backwards; the same way back in.
+  const road = new THREE.CatmullRomCurve3([home, ...cfg.road.map(([x, z]) => new THREE.Vector3(x, floor, z))])
+  const length = road.getLength()
+  const tangent = new THREE.Vector3()
+  const self = { position: new THREE.Vector3(), paints, reset: null, update: null }
+  let along = 0, turned = 0
+  self.reset = () => { along = turned = owed = 0; for (const d of smoke) d.age = d.life }
+  self.update = (dt, t, surge) => {
+    const before = along
+    const out = clamp((t - T.go) / (T.gone - T.go))
+    const back = clamp((t - T.back) / (T.parked - T.back))
+    along = back > 0 ? (1 - back) ** 2.4 : out * out * (1.35 - 0.35 * out) // floors it; coasts in
+    const u = clamp(along)
+    road.getPointAt(u, pivot.position)
+    road.getTangentAt(Math.max(u, 0.0001), tangent)
+    // Steer in gently from the way it was parked.
+    const yaw = Math.atan2(-tangent.x, -tangent.z)
+    const swing = Math.atan2(Math.sin(yaw - homeYaw), Math.cos(yaw - homeYaw))
+    pivot.rotation.y = homeYaw + swing * smooth(u / 0.18)
+    const burnout = t >= T.lights + 0.25 && t < T.go + 0.45 ? 1 : 0
+    turned += ((before - along) * length) / tyre
+    const slip = burnout * dt * 34
+    axles.forEach((axle, i) => { if (i > 1) axle.userData.slip = (axle.userData.slip ?? 0) - slip; axle.rotation.x = turned + (axle.userData.slip ?? 0) })
+
+    // Lowrider hops to the pump; squats as it digs in; dips as it pulls up.
+    const party = surge * (t < T.lights ? 1 : 0) * (1 - between(T.lights - 0.35, T.lights, t))
+    const beat = t * 5.2
+    const dig = between(T.lights + 0.2, T.go, t) * (1 - between(T.go + 0.2, T.gone, t))
+    const brake = back > 0.75 ? Math.sin(Math.PI * Math.min((back - 0.75) * 4, 1)) : 0
+    chassis.position.y = party * 0.075 * Math.abs(Math.sin(beat)) + burnout * 0.006 * Math.sin(t * 70)
+    chassis.rotation.x = party * 0.075 * Math.sin(beat * 0.5) * Math.abs(Math.sin(beat)) + 0.045 * dig - 0.03 * brake
+    chassis.rotation.z = party * 0.03 * Math.sin(beat * 0.25)
+
+    // Lamps: a slow pulse in time with the hops, then full on.
+    const pulse = party * (0.25 + 0.5 * Math.abs(Math.sin(beat * 0.5)))
+    const on = between(T.lights, T.lights + 0.12, t) * (1 - between(T.parked, T.parked + 0.6, t))
+    const gone = smooth((u - cfg.fade[0]) / (cfg.fade[1] - cfg.fade[0])) // swallowed by the dark
+    const lamps = Math.max(pulse, on) * (1 - smooth((u - 0.82) / 0.18))
+    for (const m of headlights) m.opacity = 0.95 * lamps
+    for (const m of tails) m.opacity = 0.7 * lamps
+    beamMaterial.opacity = 0.34 * lamps * (1 - gone)
+    for (const { m, colour, glow } of paints.values()) {
+      m.color.copy(colour).multiplyScalar(1 - gone)
+      if (m.emissive) m.emissiveIntensity = glow * (1 - gone)
+    }
+    pivot.visible = u < 0.999
+    if (underglow) {
+      underglow.level = (1 + 0.9 * party) * (1 - gone)
+      pivot.updateWorldMatrix(true, false)
+      underglow.light.position.copy(pivot.localToWorld(at.copy(lightSeat)))
+    }
+
+    if (burnout) for (owed += dt * 24; owed >= 1; owed--) puff()
+    for (const d of smoke) {
+      d.age += dt
+      const x = d.age / d.life
+      d.sprite.visible = x < 1
+      if (x >= 1) continue
+      d.sprite.position.addScaledVector(d.v, dt)
+      d.v.multiplyScalar(Math.exp(-dt * 1.2))
+      d.sprite.scale.setScalar(d.size * (0.45 + 1.1 * Math.sqrt(x)))
+      d.sprite.material.opacity = 0.7 * Math.min(x * 7, 1) * (1 - x) ** 1.3
+    }
+    self.position.copy(pivot.position)
+  }
+  return self
+}
+
+// A pump and dump (entry `pump`), looping while the station shows: coins burst
+// out of a manhole and build to a fountain while the walkers crowd round and
+// the neon swells; then the rug: everything drains back down the hole, the
+// lights go out one by one, and the street lamp narrows onto the dog, whose
+// own little heap of coins never shrinks. `times` are seconds into the loop.
+// Runs after the walkers, the underglow and the screen are built.
+function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
+  const cfg = info.pump
+  const T = cfg.times
+  const find = (name) => model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+  const lidNode = find(cfg.lid)
+  if (!lidNode) { console.warn(`Station ${info.year}: pump lid not found: ${cfg.lid}`); return null }
+  const rnd = (a, b) => a + Math.random() * (b - a)
+  const smooth = (x) => { const c = Math.min(Math.max(x, 0), 1); return c * c * (3 - 2 * c) }
+  const between = (a, b, t) => smooth((t - a) / (b - a))
+  model.updateWorldMatrix(true, true)
+
+  const getaway = info.getaway ? buildGetaway(info, model, root, underglow, sink) : null
+  const itsOwn = new Set([...(getaway?.paints.values() ?? [])].map((p) => p.m))
+
+  // Everything in the scene that glows (but the getaway car), each with its own moment to fail.
+  const glowing = new Map()
+  model.traverse((child) => {
+    for (const m of child.isMesh ? [child.material].flat() : []) {
+      if (m?.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() && !itsOwn.has(m) && !glowing.has(m)) glowing.set(m, { base: m.emissiveIntensity, fail: rnd(0, 1.1), wake: rnd(0, 1.2) })
+    }
+  })
+
+  const ground = cfg.ground.map(find).filter(Boolean)
+  const ray = new THREE.Raycaster()
+  const down = new THREE.Vector3(0, -1, 0)
+  const heightAt = (x, z) => {
+    ray.set(model.localToWorld(new THREE.Vector3(x, 0.45, z)), down)
+    const hit = ray.intersectObjects(ground, true)[0]
+    return hit ? Math.max(model.worldToLocal(hit.point.clone()).y, 0) : 0.14
+  }
+
+  // The lid, on a pivot at its middle.
+  const lidBox = new THREE.Box3()
+  lidNode.traverse((child) => {
+    const position = child.isMesh && child.geometry.attributes.position
+    const at = new THREE.Vector3()
+    for (let i = 0; position && i < position.count; i++) lidBox.expandByPoint(model.worldToLocal(child.localToWorld(at.fromBufferAttribute(position, i))))
+  })
+  const hole = lidBox.getCenter(new THREE.Vector3())
+  const radius = (lidBox.max.x - lidBox.min.x) / 2
+  const lid = new THREE.Group()
+  lid.name = 'PumpLid'
+  lid.position.copy(hole)
+  model.add(lid)
+  lid.updateWorldMatrix(true, false)
+  lid.attach(lidNode)
+  const aside = new THREE.Vector3(hole.x + cfg.aside[0], 0, hole.z + cfg.aside[1])
+  aside.y = heightAt(aside.x, aside.z) + (lidBox.max.y - lidBox.min.y) / 2 + 0.012
+
+  // The open hole: dark, with gold light welling up in it.
+  const holeGeometry = new THREE.CircleGeometry(radius * 0.93, 40).rotateX(-Math.PI / 2)
+  const holeMaterial = new THREE.ShaderMaterial({
+    uniforms: { uHeat: { value: 0 } },
+    vertexShader: 'varying vec2 vAt; void main() { vAt = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      varying vec2 vAt; uniform float uHeat;
+      void main() {
+        float r = length(vAt);
+        vec3 gold = mix(vec3(1.5, 1.05, 0.4), vec3(0.7, 0.3, 0.04), smoothstep(0.0, 0.9, r));
+        gl_FragColor = vec4(vec3(0.006, 0.005, 0.01) + gold * uHeat * (1.0 - smoothstep(0.55, 1.0, r)), 1.0);
+      }`,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  })
+  const pit = new THREE.Mesh(holeGeometry, holeMaterial)
+  pit.name = 'PumpHole'
+  pit.position.set(hole.x, lidBox.max.y - 0.006, hole.z)
+  model.add(pit)
+  const glowTexture = makeSunTexture()
+  const haloMaterial = new THREE.MeshBasicMaterial({ map: glowTexture, color: '#ffb52e', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+  const haloGeometry = new THREE.PlaneGeometry(3.4, 3.4).rotateX(-Math.PI / 2)
+  const halo = new THREE.Mesh(haloGeometry, haloMaterial)
+  halo.position.set(hole.x, lidBox.max.y + 0.02, hole.z)
+  halo.renderOrder = 7
+  const shaftMaterial = new THREE.SpriteMaterial({ map: glowTexture, color: '#ffab1f', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+  const shaft = new THREE.Sprite(shaftMaterial)
+  shaft.renderOrder = 8
+  model.add(halo, shaft)
+
+  // The coins: struck with a halo and "80".
+  const face = document.createElement('canvas')
+  face.width = face.height = 128
+  const pen = face.getContext('2d')
+  pen.fillStyle = '#f2b01e'; pen.fillRect(0, 0, 128, 128)
+  pen.strokeStyle = '#8f5606'; pen.lineWidth = 5
+  pen.beginPath(); pen.arc(64, 64, 53, 0, Math.PI * 2); pen.stroke()
+  pen.strokeStyle = '#ffe28a'; pen.lineWidth = 6
+  pen.beginPath(); pen.arc(64, 64, 60, 0, Math.PI * 2); pen.stroke()
+  pen.strokeStyle = '#7d4a04'; pen.lineWidth = 5
+  pen.beginPath(); pen.ellipse(64, 32, 21, 7, 0, 0, Math.PI * 2); pen.stroke()
+  pen.fillStyle = '#7d4a04'; pen.font = 'bold 56px Georgia, serif'; pen.textAlign = 'center'; pen.textBaseline = 'middle'
+  pen.fillText('80', 64, 74)
+  const faceTexture = new THREE.CanvasTexture(face)
+  faceTexture.colorSpace = THREE.SRGBColorSpace
+  faceTexture.anisotropy = 4
+  const SIZE = cfg.size, THICK = cfg.size * 0.24
+  const coinGeometry = new THREE.CylinderGeometry(SIZE, SIZE, THICK, 20)
+  const faceMaterial = new THREE.MeshStandardMaterial({ map: faceTexture, color: '#b0b0b0', emissiveMap: faceTexture, emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.75, metalness: 0, fog: false })
+  const rimMaterial = new THREE.MeshStandardMaterial({ color: '#9a6a10', emissive: '#c07a08', emissiveIntensity: 0.5, roughness: 0.75, metalness: 0, fog: false })
+  const mesh = new THREE.InstancedMesh(coinGeometry, [rimMaterial, faceMaterial, faceMaterial], cfg.count + cfg.hoard)
+  mesh.name = 'PumpCoins'
+  mesh.frustumCulled = false
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  model.add(mesh)
+  sink.geometries.push(holeGeometry, haloGeometry, coinGeometry)
+  sink.materials.push(holeMaterial, haloMaterial, shaftMaterial, faceMaterial, rimMaterial)
+  sink.textures.push(glowTexture, faceTexture)
+
+  // Where they come to rest: round the hole, clear of cfg.keepOut (x0, x1, z0, z1).
+  const landings = []
+  for (let tries = 0; landings.length < 140 && tries < 2000; tries++) {
+    const a = rnd(0, Math.PI * 2), r = rnd(radius + 0.12, cfg.reach)
+    const x = hole.x + Math.cos(a) * r, z = hole.z + Math.sin(a) * r
+    if (cfg.keepOut.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue
+    landings.push(new THREE.Vector3(x, heightAt(x, z), z))
+  }
+  // The dog's savings: neat little stacks, topped up in turn.
+  const heapFloor = heightAt(...cfg.heap)
+  const stacks = [[0, 0], [1.15, 1.75], [-1.2, 1.7], [0.1, 3.5]]
+  const heap = Array.from({ length: cfg.hoard }, (_, n) => {
+    const [x, z] = stacks[n % stacks.length]
+    return new THREE.Vector3(cfg.heap[0] + x * SIZE + rnd(-0.008, 0.008), heapFloor + THICK * (Math.floor(n / stacks.length) + 0.55), cfg.heap[1] + (z - 1.75) * SIZE + rnd(-0.008, 0.008))
+  })
+
+  const up = new THREE.Vector3(0, 1, 0)
+  const coins = Array.from({ length: cfg.count + cfg.hoard }, () => ({
+    state: 'hidden', // hidden | flying | resting | draining
+    p: new THREE.Vector3(), q: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), end: new THREE.Vector3(),
+    flat: new THREE.Quaternion(), axis: new THREE.Vector3(), t: 0, over: 1, high: 0, hops: 0, spin: 0, wait: 0,
+  }))
+  const quat = new THREE.Quaternion(), scale = new THREE.Vector3(), matrix = new THREE.Matrix4(), v = new THREE.Vector3()
+  const GRAVITY = 5
+  const hop = (c, to, high) => {
+    c.a.copy(c.p)
+    c.b.copy(to)
+    c.high = high
+    // Up to `high` above the start, then down to where it lands.
+    const drop = Math.max(c.a.y + high - to.y, 0.01)
+    c.over = Math.sqrt((2 * high) / GRAVITY) + Math.sqrt((2 * drop) / GRAVITY)
+    c.t = 0
+  }
+  const toss = (c, end, high, hops) => {
+    c.state = 'flying'
+    c.end.copy(end)
+    c.hops = hops
+    c.p.set(hole.x + rnd(-0.12, 0.12), lidBox.max.y - 0.05, hole.z + rnd(-0.12, 0.12))
+    c.axis.set(rnd(-1, 1), rnd(-0.2, 0.2), rnd(-1, 1)).normalize()
+    c.spin = rnd(7, 15)
+    c.q.random()
+    c.flat.setFromAxisAngle(up, rnd(0, 6.28)).premultiply(quat.setFromAxisAngle(v.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize(), rnd(0, 0.13)))
+    hop(c, hops ? v.lerpVectors(hole, end, rnd(0.66, 0.85)).setY(end.y).clone() : end, high)
+  }
+  let next = 0
+  const spout = (high) => {
+    for (let n = 0; n < cfg.count; n++) {
+      const c = coins[next++ % cfg.count]
+      if (c.state !== 'hidden') continue
+      const spot = landings[Math.floor(Math.random() * landings.length)]
+      toss(c, v.copy(spot).setY(spot.y + THICK * rnd(0.55, 1.6)).clone(), high, 1)
+      return
+    }
+  }
+
+  const spot = root.userData.spot
+  const beam = model.getObjectByName('LampBeam')
+  const wide = { angle: spot.angle, soft: spot.penumbra, target: spot.target.position.clone(), beam: beam?.quaternion.clone() }
+  const dog = new THREE.Vector3(cfg.dog[0], heapFloor + 0.2, cfg.dog[1])
+  const dogWorld = model.localToWorld(dog.clone())
+  const onDog = beam && new THREE.Quaternion().setFromUnitVectors(down, dog.clone().sub(beam.position).normalize())
+
+  let time = 0, owed = 0, given = 0, saved = cfg.savings, popped = false, rugged = false
+  const start = () => { time = 0; owed = given = 0; popped = rugged = false }
+  const reset = () => {
+    start()
+    time = -cfg.lead
+    getaway?.reset()
+    for (let i = 0; i < cfg.count; i++) coins[i].state = 'hidden'
+    // A toss to the dog cut short by leaving still counts.
+    for (let i = 0; i < saved; i++) { const c = coins[cfg.count + i]; c.state = 'resting'; c.p.copy(heap[i]); c.q.copy(c.flat) }
+  }
+
+  const update = (dt) => {
+    time += dt
+    if (time >= T.loop) start()
+    const t = time
+    const surge = between(T.burst, T.top, t)               // the pump, 0..1
+    const flowing = t >= T.burst && t < T.rug
+    const dark = between(T.rug + 0.2, T.rug + 2.2, t) * (1 - between(T.wake, T.wake + 2, t))
+
+    // Coins out.
+    if (flowing) {
+      owed += dt * (cfg.rate[0] + (cfg.rate[1] - cfg.rate[0]) * surge * surge)
+      while (owed >= 1) { owed--; spout((cfg.high[0] + (cfg.high[1] - cfg.high[0]) * surge) * rnd(0.7, 1.05)) }
+      // Now and then one flies to the dog.
+      const due = Math.floor(cfg.perLoop * Math.min((t - T.burst) / (T.rug - T.burst - 1), 1))
+      if (given < due && saved < cfg.hoard) { given++; toss(coins[cfg.count + saved], heap[saved], rnd(1, 1.5), 0); saved++ }
+    }
+    if (!popped && t >= T.pop) { popped = true; spout(0.75) }
+    if (!rugged && t >= T.rug) {
+      rugged = true
+      for (let i = 0; i < cfg.count; i++) {
+        const c = coins[i]
+        if (c.state === 'hidden') continue
+        c.state = 'draining'
+        c.a.copy(c.p)
+        c.t = 0
+        const far = Math.hypot(c.p.x - hole.x, c.p.z - hole.z)
+        c.wait = rnd(0, 0.9) + far * 0.35
+        c.over = 0.5 + far * 0.4
+      }
+    }
+    coins.forEach((c, i) => {
+      let size = 1
+      if (c.state === 'flying') {
+        c.t += dt
+        const s = Math.min(c.t / c.over, 1)
+        const rise = Math.sqrt(2 * GRAVITY * c.high)
+        c.p.lerpVectors(c.a, c.b, s)
+        c.p.y = Math.max(c.a.y + rise * c.t - 0.5 * GRAVITY * c.t * c.t, s > 0.5 ? c.b.y : -1)
+        c.q.premultiply(quat.setFromAxisAngle(c.axis, c.spin * dt))
+        if (!c.hops && s > 0.55) c.q.slerp(c.flat, 1 - Math.exp(-dt * 14))
+        if (s >= 1) {
+          c.p.copy(c.b)
+          if (c.hops-- > 0) { c.spin *= 0.6; hop(c, c.end, rnd(0.06, 0.16)) }
+          else { c.state = 'resting'; c.q.copy(c.flat) }
+        }
+      } else if (c.state === 'draining') {
+        c.t += dt
+        // In the air: it drops first. Then it slides in, round and down.
+        const fall = 0.5 * GRAVITY * c.t * c.t * 1.4
+        const s = Math.min(Math.max((c.t - c.wait) / c.over, 0), 1)
+        const k = 1 - s * s
+        const a = 1.3 * s * s, x = c.a.x - hole.x, z = c.a.z - hole.z
+        const floor = lidBox.max.y + THICK * 0.6
+        c.p.set(hole.x + (x * Math.cos(a) - z * Math.sin(a)) * k, Math.max(c.a.y - fall, Math.min(c.a.y, floor)), hole.z + (x * Math.sin(a) + z * Math.cos(a)) * k)
+        if (s > 0.85) c.p.y -= (s - 0.85) * 1.6
+        c.q.slerp(c.flat, 1 - Math.exp(-dt * 8))
+        if (s > 0) c.q.premultiply(quat.setFromAxisAngle(up, -dt * 5 * s))
+        if (s >= 1) c.state = 'hidden'
+      }
+      if (c.state === 'hidden') size = 0
+      mesh.setMatrixAt(i, matrix.compose(c.p, c.q, scale.setScalar(size)))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+
+    // The lid: rattles, is thrown off, slides home, and lifts once to let one out.
+    const rattle = between(T.rattle, T.burst, t) * (t < T.burst ? 1 : 0)
+    const off = Math.min(Math.max((t - T.burst) / 0.75, 0), 1)
+    const home = between(T.close, T.close + 0.8, t)
+    const peek = Math.sin(Math.PI * Math.min(Math.max((t - T.pop + 0.25) / 0.8, 0), 1))
+    lid.position.lerpVectors(hole, aside, off * (1 - home))
+    lid.position.y += 2.6 * off * (1 - off) + 0.03 * rattle * Math.abs(Math.sin(t * 23)) + 0.1 * peek + 0.05 * Math.sin(Math.PI * home)
+    lid.rotation.set(0.07 * rattle * Math.sin(t * 31) + Math.PI * 2 * smooth(off) * (off < 1 ? 1 : 0) - 0.35 * peek, 0, 0.07 * rattle * Math.sin(t * 27))
+
+    const heat = (0.25 * rattle + (t >= T.burst ? 0.35 + 0.65 * surge : 0)) * (1 - between(T.rug + 0.3, T.close, t)) + 0.3 * peek
+    holeMaterial.uniforms.uHeat.value = heat
+    haloMaterial.opacity = 0.42 * heat
+    shaftMaterial.opacity = 0.34 * heat * surge
+    const tall = 0.8 + cfg.high[1] * 1.3 * surge
+    shaft.scale.set(1.1 + 0.5 * surge, tall, 1)
+    shaft.position.set(hole.x, lidBox.max.y + tall * 0.34, hole.z)
+
+    // The power: swells a little with the pump, fails light by light, comes back.
+    for (const [m, g] of glowing) {
+      const out = between(T.rug + 0.2 + g.fail, T.rug + 0.9 + g.fail, t) * (1 - between(T.wake + g.wake, T.wake + 0.8 + g.wake, t))
+      m.emissiveIntensity = g.base * (1 + 0.25 * surge * (1 - dark)) * (1 - 0.97 * out)
+    }
+    if (getaway) getaway.update(dt, t, surge)
+    else if (underglow) underglow.level = (1 + 0.9 * surge * (t < T.rug ? 1 : 0)) * (1 - dark)
+    if (screen) {
+      const red = between(T.rug, T.rug + 0.35, t) * (1 - between(T.wake, T.wake + 0.5, t))
+      const lit = 1.15 * (1 - 0.97 * between(T.rug + 1.3, T.rug + 2.3, t) * (1 - between(T.wake + 0.4, T.wake + 1.6, t)))
+      screen.material.color.setRGB(lit, lit * (1 - 0.88 * red), lit * (1 - 0.85 * red))
+    }
+    if (walkers) walkers.mood = t < T.burst + 1 ? 'stroll' : t < T.rug ? 'gather' : t < T.wake ? 'stunned' : 'stroll'
+
+    // Left behind, they watch it go.
+    if (walkers) walkers.centre.copy(getaway && t >= T.rug + 0.3 && t < T.wake ? getaway.position : hole)
+
+    // The lamp finds the dog. (setRide has just set the intensity.)
+    spot.angle = wide.angle + (cfg.dogAngle - wide.angle) * dark
+    spot.penumbra = wide.soft
+    spot.target.position.lerpVectors(wide.target, dogWorld, dark)
+    spot.intensity *= 1 - 0.25 * dark
+    if (beam) {
+      beam.quaternion.slerpQuaternions(wide.beam, onDog, dark)
+      beam.scale.set(1 - 0.6 * dark, 1, 1 - 0.6 * dark)
+    }
+  }
+  return { root, reset, update, walkers, hole }
+}
+
+// A video wall (entry `screen`): a smooth ribbon through the corners of the
+// `on` mesh (an upright display that may bend round a corner), so the picture
+// runs across it undistorted. It plays, silently, only while the station shows.
+function buildScreen(info, model, root, sink) {
+  const cfg = info.screen
+  const find = (name) => model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))
+  const source = find(cfg.on)
+  if (!source?.isMesh) { console.warn(`Station ${info.year}: screen not found: ${cfg.on}`); return null }
+  const { position, uv } = source.geometry.attributes
+  // Columns in reading order (the mesh's own u), and the height range.
+  const columns = []
+  let low = Infinity, high = -Infinity
+  const point = new THREE.Vector3()
+  model.updateWorldMatrix(true, true)
+  for (let i = 0; i < position.count; i++) {
+    model.worldToLocal(source.localToWorld(point.fromBufferAttribute(position, i)))
+    low = Math.min(low, point.y)
+    high = Math.max(high, point.y)
+    if (!columns.some((c) => Math.hypot(c.x - point.x, c.z - point.z) < 0.02)) columns.push({ x: point.x, z: point.z, u: uv.getX(i) })
+  }
+  columns.sort((a, b) => a.u - b.u)
+  let run = 0
+  columns.forEach((c, i) => {
+    if (i) run += Math.hypot(c.x - columns[i - 1].x, c.z - columns[i - 1].z)
+    c.s = run
+  })
+  const vertices = [], uvs = [], index = []
+  columns.forEach((c, i) => {
+    vertices.push(c.x, low, c.z, c.x, high, c.z)
+    uvs.push(c.s / run, 0, c.s / run, 1)
+    if (i) index.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1)
+  })
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geometry.setIndex(index)
+  const video = document.createElement('video')
+  video.muted = true
+  video.loop = true
+  video.playsInline = true
+  video.preload = 'auto'
+  video.src = cfg.video
+  const texture = new THREE.VideoTexture(video)
+  texture.colorSpace = THREE.NoColorSpace // nothing encodes the frame later, so show it as filmed
+  const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, fog: false })
+  material.color.setScalar(1.15)
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.name = 'VideoWall'
+  mesh.frustumCulled = false
+  model.add(mesh)
+  source.visible = false
+  for (const name of cfg.hide ?? []) { const node = find(name); if (node) node.visible = false }
+  sink.geometries.push(geometry)
+  sink.materials.push(material)
+  sink.textures.push(texture)
+  let playing = false
+  return {
+    root,
+    material,
+    update() {
+      if (root.visible === playing) return
+      playing = root.visible
+      if (playing) video.play().catch(() => {})
+      else video.pause()
+    },
+    dispose() {
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    },
+  }
 }
 
 // The crash (entry `crash`): a scripted panic over the 1929 hall, in seconds
@@ -2098,6 +2940,84 @@ class FloatingGallery extends THREE.Group {
         // van stay under the bloom threshold (1.8).
         daylight: { gloom: { at: 31, over: 4 }, sunIntensity: 1.0, skyIntensity: 0.7 },
       },
+      {
+        // Crypto, and whatever comes next: the last stop before the loop turns
+        // back to Alchemy. A neon street corner, open on its +x and +z sides.
+        model: '/models/cryptopia.glb?v=3',
+        anchor: [0, 0, 0],    // the corner's street level, in exported scene coordinates
+        scale: 0.62,
+        turn: Math.PI / 2 - 0.25,    // +z toward the track, +x toward the oncoming cart
+        plain: true,          // its props ship with ~100 costly speciality materials
+        year: 'CRYPTO',
+        description: 'Everyone is early. No one knows how it ends.',
+        focusPoint: [-1.2, 1.45, 0.1],
+        hold: 0.9,
+        shelf: 8,
+        width: 5,             // places the stage light only (see `scale`)
+        height: 5,
+        radialOffset: -3.4,  // the right side (the left made for an awkward approach)
+        angle: -Math.PI,
+        verticalOffset: -0.75,
+        clips: ['sitting'],   // the Shiba
+        minRoughness: 0.55,   // its polished metals flare to a point under the lamp and the neon
+        // The street lamp is the scene's light: the stage light is moved to it.
+        lamp: { node: 'Streetlight', at: [-0.3, 0.6, -0.6], angle: 0.9, soft: 0.85 },
+        emissive: { 'Light.LED.001': 2.4, 'Light.windows': 0.55 },
+        spotPower: 40,
+        spotColor: '#d6ccff',
+        // Purple neon under the supercar (see buildUnderglow).
+        underglow: { node: 'Supercar_01', color: '#9a3dff', intensity: 0.22, range: 1.1, pool: 0.45 },
+        // The CryptoPunks stroll the street like avatars (see buildWalkers). Each
+        // has its own beat: points (x, z) in exported scene coordinates, kept
+        // clear of the car, the Shiba, the railings and the lamp post. Where they
+        // stand in Blender does not matter; `size` is relative to the model.
+        walkers: {
+          float: 0.34,            // height of their lower edge above the ground
+          size: 1.3,
+          speed: [0.22, 0.38],    // units per second
+          pause: [1.2, 4],        // seconds at each point
+          beats: {
+            CryptoPunk: [[-0.5, 2.9], [0.4, 2.2], [0.1, 1.1], [-0.6, 1.5]],   // out in the road
+            CryptoPunk2: [[-1.1, 3.6], [-1.4, 3], [-0.9, 2.8]],               // outside the Bull Club
+            CryptoPunk3: [[-1.5, -1.5], [-0.7, -1.3], [-0.9, -0.5]],          // by the video wall
+            CryptoPunk4: [[0.45, -0.1], [0.5, 0.95], [1.6, 1.2], [2.6, 1.2]], // admiring the car
+          },
+          // Where each stands to watch the coins (see `pump`).
+          gather: { CryptoPunk: [-0.75, 1.9], CryptoPunk2: [-0.6, 2.75], CryptoPunk3: [-1.05, 1.15], CryptoPunk4: [-0.4, 1.3] },
+        },
+        // The pump and dump out of the manhole (see buildPump). Positions (x, z)
+        // in exported scene coordinates; `times` in seconds into the loop.
+        pump: {
+          lid: 'Object_152',
+          ground: ['Object_21', 'Object_23', 'Object_4', 'Object_239'],
+          times: { rattle: 1.2, burst: 3, top: 11, rug: 15, close: 17.8, pop: 20.6, wake: 21, loop: 24 },
+          lead: 6,              // quiet seconds first, so the cart has parked by the peak
+          count: 240,           // coins in the street at most
+          rate: [3, 34],        // coins per second, as it starts and at the top
+          high: [0.45, 1.9],    // how high they fly, likewise
+          size: 0.085,          // coin radius
+          reach: 1.5,           // how far from the hole they land
+          keepOut: [[-1.45, 2, -3, 0.5], [-9, -2, -9, 9]], // the car; the railings
+          aside: [0.6, 0.62],   // where the lid lands, from the hole
+          dog: [-2.6, 2.9],     // the Shiba, and its heap, which only ever grows
+          heap: [-2.35, 3.2],
+          hoard: 48,
+          savings: 12,          // what it starts with
+          perLoop: 12,
+          dogAngle: 0.17,
+        },
+        // The supercar's exit scam, timed to the pump (see buildGetaway).
+        getaway: {
+          car: 'Supercar_01',
+          wheels: ['SM_Veh_Supercar_01_Wheel_FL', 'SM_Veh_Supercar_01_Wheel_FR', 'SM_Veh_Supercar_01_Wheel_RL', 'SM_Veh_Supercar_01_Wheel_RR'],
+          road: [[1.3, -1.15], [3, -1.05], [5.6, -0.4]], // (x, z) points it backs along
+          fade: [0.42, 0.8],     // share of the way over which the dark swallows it
+          times: { lights: 15.5, go: 16.5, gone: 18.3, back: 21.7, parked: 23.8 },
+        },
+        // The corner display: `on` gives its shape (Object_11; the pink tiles of
+        // Object_13 are the rest of the same screen, so they make way for it).
+        screen: { video: '/videos/billboard.mp4', on: 'Object_11', hide: ['Object_13'] },
+      },
     //   {
     //     url: '/carousel_images/img12.jpg',
     //     year: '599 CE',
@@ -2247,6 +3167,10 @@ class FloatingGallery extends THREE.Group {
     this.sparks = [] // { root, update } struck sparks (entry `sparks`)
     this.dirt = [] // { root, update } shovelfuls of dirt (entry `dirt`)
     this.crashes = [] // { root, reset, update } the 1929 panic (entry `crash`)
+    this.screens = [] // { root, update, dispose } video walls (entry `screen`)
+    this.underglows = [] // { root, update } neon under vehicles (entry `underglow`)
+    this.pumps = [] // { root, reset, update } pump-and-dump loops (entry `pump`)
+    this.walkers = [] // { root, update } figures strolling a station (entry `walkers`)
     this.spinners = [] // { node, axis, speed, root } nodes turned by script (entry `spin`)
     this.lastT = null
     this.helpers = [] // SpotLightHelpers when ?spothelper=1
@@ -2457,6 +3381,13 @@ class FloatingGallery extends THREE.Group {
     spot.target.position.copy(position)
     this.add(spot, spot.target)
     root.userData.spot = spot
+    if (info.underglow) { // from the start and dark, for the same reason as the lamps below
+      const light = new THREE.PointLight(info.underglow.color, 0, info.underglow.range, 1)
+      light.name = `Underglow:${info.year}`
+      light.position.copy(position)
+      this.add(light)
+      root.userData.underglow = light
+    }
     // Desk lamps (entry `crash`) exist from the start, dark, like the stage
     // lights, so the model arriving compiles no new shaders.
     if (info.crash) {
@@ -2617,7 +3548,11 @@ class FloatingGallery extends THREE.Group {
       root.position.set(0, 0, 0)
       root.rotation.set(0, 0, 0)
     } else {
-      root.rotation.y += info.rotateY !== undefined ? info.rotateY : Math.PI
+      // `turn` is a true turn about the vertical from facing along the track.
+      // (`rotateY` adds to an Euler angle that comes out mirrored on half the
+      // loop, so its sense depends on the shelf; the older entries are tuned to it.)
+      if (info.turn !== undefined) root.rotateY(info.turn)
+      else root.rotation.y += info.rotateY !== undefined ? info.rotateY : Math.PI
       root.rotation.x += info.rotateX || 0
       root.rotation.z += info.rotateZ || 0
     }
@@ -2629,6 +3564,7 @@ class FloatingGallery extends THREE.Group {
     }
     const gltfLoader = new GLTFLoader()
     gltfLoader.register(gltfEmissiveAnimation)
+    gltfLoader.register(gltfSkipEmptyTextures)
     gltfLoader.setDRACOLoader(this.dracoLoader)
     const load = { cancelled: false }
     this.modelLoads.push(load)
@@ -2658,6 +3594,39 @@ class FloatingGallery extends THREE.Group {
         model.position.sub(centre)
       }
       fit.add(model)
+      // `plain` swaps physical materials (a Sketchfab export's specular tints)
+      // for standard ones and shares those that come out the same.
+      if (info.plain) {
+        const shared = new Map()
+        // The CryptoPunks keep their colours in the specular map, over black
+        // (or missing) base colours: there, the specular picture is the colour.
+        const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        const isBlack = (texture) => {
+          if (!texture?.image) return true
+          probe.clearRect(0, 0, 8, 8)
+          probe.drawImage(texture.image, 0, 0, 8, 8)
+          return !probe.getImageData(0, 0, 8, 8).data.some((v, i) => i % 4 !== 3 && v > 12)
+        }
+        const plain = (m) => {
+          if (!m?.isMeshPhysicalMaterial) return m
+          if (m.specularColorMap && isBlack(m.map)) {
+            m.map = m.specularColorMap
+            m.map.colorSpace = THREE.SRGBColorSpace
+            m.color.set('#ffffff')
+            m.metalness = 0
+            m.metalnessMap = m.roughnessMap = null
+            m.roughness = 0.6
+          }
+          const key = [m.map?.source?.uuid, m.color.getHex(), m.roughness, m.metalness, m.alphaTest, m.transparent, m.side, m.emissive.getHex(), m.emissiveMap?.source?.uuid, m.map?.channel, m.vertexColors].join('|')
+          if (!shared.has(key)) shared.set(key, new THREE.MeshStandardMaterial().copy(m))
+          const made = shared.get(key)
+          m.dispose()
+          return made
+        }
+        model.traverse((child) => {
+          if (child.isMesh) child.material = Array.isArray(child.material) ? child.material.map(plain) : plain(child.material)
+        })
+      }
       model.traverse((child) => {
         if (!child.isMesh) return
         child.frustumCulled = false
@@ -2670,6 +3639,7 @@ class FloatingGallery extends THREE.Group {
           // No fog: the station is hidden until its light strikes, then
           // shown whole, instead of fading in through the tunnel fog.
           material.fog = false
+          if (info.minRoughness && material.roughness < info.minRoughness) material.roughness = info.minRoughness
           // An entry's `emissive` map overrides a material's emissive intensity.
           if (info.emissive && material.name in info.emissive) material.emissiveIntensity = info.emissive[material.name]
           // Solid things exported with alphaMode BLEND (the Tripo alchemist:
@@ -2847,6 +3817,24 @@ class FloatingGallery extends THREE.Group {
       // the per-clip mixers below.
       const tickers = (info.ticker?.nodes ?? []).map((node) => buildTicker(info, node, model, root, this)).filter(Boolean)
       this.tickers.push(...tickers)
+      if (info.lamp) moveSpotToLamp(info, model, root, this)
+      if (info.walkers) this.walkers.push(buildWalkers(info, model, root, this))
+      if (info.underglow) {
+        const glow = buildUnderglow(info, model, root, this)
+        if (glow) this.underglows.push(glow)
+      }
+      if (info.screen) {
+        const screen = buildScreen(info, model, root, this)
+        if (screen) this.screens.push(screen)
+      }
+      if (info.pump) {
+        const mine = (list) => list.find((item) => item.root === root)
+        const pump = buildPump(info, model, root, { walkers: mine(this.walkers), underglow: mine(this.underglows), screen: mine(this.screens) }, this)
+        if (pump) {
+          pump.walkers?.centre.copy(pump.hole)
+          this.pumps.push(pump)
+        }
+      }
       if (info.crash) this.crashes.push(buildCrash(info, model, root, tickers, this))
       if (info.eyes) this.eyes.push(buildEyes(info, model, root))
       const sequenced = info.sequence ? buildSequence(info, model, gltf.animations || [], root, gusherRecord)
@@ -3007,6 +3995,16 @@ class FloatingGallery extends THREE.Group {
     }
     for (const sparks of this.sparks) if (sparks.root.visible) sparks.update(dt, camera)
     for (const dirt of this.dirt) if (dirt.root.visible) dirt.update(dt)
+    for (const pump of this.pumps) {
+      if (pump.root.visible) {
+        if (!pump.wasVisible) pump.reset()
+        pump.update(dt)
+      }
+      pump.wasVisible = pump.root.visible
+    }
+    for (const screen of this.screens) screen.update()
+    for (const glow of this.underglows) glow.update()
+    for (const walkers of this.walkers) if (walkers.root.visible) walkers.update(dt, camera)
     for (const eyes of this.eyes) if (eyes.root.visible) eyes.update(dt)
     for (const helper of this.helpers) helper.update()
     for (const { node, axis, speed, root } of this.spinners) {
@@ -3091,6 +4089,8 @@ class FloatingGallery extends THREE.Group {
   
   dispose() {
     this.modelLoads.forEach(load => { load.cancelled = true })
+    this.screens.forEach((screen) => screen.dispose())
+    this.screens = []
     this.mixers.forEach(({ mixer }) => { mixer.stopAllAction(); mixer.uncacheRoot(mixer.getRoot()) })
     this.mixers = []
     this.helpers.forEach(helper => helper.dispose())
