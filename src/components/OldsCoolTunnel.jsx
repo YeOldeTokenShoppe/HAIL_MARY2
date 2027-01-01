@@ -17,6 +17,26 @@ import { createLowRider, LOW_RIDER_MODEL_URL } from '@/lib/palmTreeDriveCar.mjs'
 import { createCandyEmeraldPaint } from '@/lib/palmTreeDrivePaint.mjs'
 import { loadHubCoaster } from '@/lib/hubCoaster.mjs'
 import { placeStreet, roundedPath } from '@/lib/streetStation.mjs'
+import { createTourGuide } from '@/lib/tourGuide.js'
+import { createYearSign } from '@/lib/yearSign.mjs'
+import { connor } from '@/lib/talkingFace/characters/connor.js'
+
+// Trial: /hub?guide=1 has Connor give the tour, from a television in the cart.
+const TOUR_GUIDE = typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('guide') === '1'
+
+// The Time Machine's year counters (lib/yearSign.mjs), on the guided tour: the
+// station each one leads into, and the years it runs between.
+const YEAR_SIGNS = {
+  ALCHEMY: { years: [2027, 1527] }, // lit at the platform, then five hundred years back
+  TULIPMANIA: { years: [1527, 1637] },
+  'GOLD RUSH': { years: [1637, 1849] },
+  'OIL FIELD': { years: [1849, 1901] },
+  'CRASH OF 1929': { years: [1901, 1929] },
+  'HOUSING CRISIS': { years: [1929, 2008], linger: 2000 }, // a nod to the dot-com bubble, which has no scene
+  CRYPTO: { years: [2008, '20??'] },
+}
+const YEAR_SIGN_RUN = 9 // world units of dark, at most, over which a sign does its counting
 
 // How far below the camera path the road surface sits (world units). The low
 // rider is parked this far down so its tires touch the road.
@@ -1542,10 +1562,11 @@ function buildGetaway(info, model, root, underglow, sink) {
   const self = { position: new THREE.Vector3(), paints, reset: null, update: null }
   let along = 0, turned = 0
   self.reset = () => { along = turned = owed = 0; for (const d of smoke) d.age = d.life }
-  self.update = (dt, t, surge) => {
+  // `away`: it left in the last loop, and sits this one out until the lights return.
+  self.update = (dt, t, surge, away) => {
     const before = along
-    const out = clamp((t - T.go) / (T.gone - T.go))
-    const back = clamp((t - T.back) / (T.parked - T.back))
+    const out = away ? 1 : clamp((t - T.go) / (T.gone - T.go))
+    const back = away ? clamp((t - T.back) / (T.parked - T.back)) : 0
     along = back > 0 ? (1 - back) ** 2.4 : out * out * (1.35 - 0.35 * out) // floors it; coasts in
     const u = clamp(along)
     road.getPointAt(u, pivot.position)
@@ -1554,7 +1575,7 @@ function buildGetaway(info, model, root, underglow, sink) {
     const yaw = Math.atan2(-tangent.x, -tangent.z)
     const swing = Math.atan2(Math.sin(yaw - homeYaw), Math.cos(yaw - homeYaw))
     pivot.rotation.y = homeYaw + swing * smooth(u / 0.18)
-    const burnout = t >= T.lights + 0.25 && t < T.go + 0.45 ? 1 : 0
+    const burnout = !away && t >= T.lights + 0.25 && t < T.go + 0.45 ? 1 : 0
     turned += ((before - along) * length) / tyre
     const slip = burnout * dt * 34
     axles.forEach((axle, i) => { if (i > 1) axle.userData.slip = (axle.userData.slip ?? 0) - slip; axle.rotation.x = turned + (axle.userData.slip ?? 0) })
@@ -1606,8 +1627,8 @@ function buildGetaway(info, model, root, underglow, sink) {
 // A pump and dump (entry `pump`), looping while the station shows: coins burst
 // out of a manhole and build to a fountain while the walkers crowd round and
 // the neon swells; then the rug: everything drains back down the hole, the
-// lights go out one by one, and the street lamp narrows onto the dog, whose
-// own little heap of coins never shrinks. `times` are seconds into the loop.
+// lights go out one by one, and the street lamp narrows onto the dog, still
+// waiting for its owner. `times` are seconds into the loop.
 // Runs after the walkers, the underglow and the screen are built.
 function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
   const cfg = info.pump
@@ -1779,9 +1800,11 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
   const onDog = beam && new THREE.Quaternion().setFromUnitVectors(down, dog.clone().sub(beam.position).normalize())
 
   let time = 0, owed = 0, given = 0, saved = cfg.savings, popped = false, rugged = false
-  const start = () => { time = 0; owed = given = 0; popped = rugged = false }
+  let away = false // the getaway car leaves in one loop, misses the next, and is back for the one after
+  const start = () => { time = 0; owed = given = 0; popped = rugged = false; away = !away }
   const reset = () => {
     start()
+    away = false
     time = -cfg.lead
     getaway?.reset()
     for (let i = 0; i < cfg.count; i++) coins[i].state = 'hidden'
@@ -1875,7 +1898,7 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
       const out = between(T.rug + 0.2 + g.fail, T.rug + 0.9 + g.fail, t) * (1 - between(T.wake + g.wake, T.wake + 0.8 + g.wake, t))
       m.emissiveIntensity = g.base * (1 + 0.25 * surge * (1 - dark)) * (1 - 0.97 * out)
     }
-    if (getaway) getaway.update(dt, t, surge)
+    if (getaway) getaway.update(dt, t, surge, away)
     else if (underglow) underglow.level = (1 + 0.9 * surge * (t < T.rug ? 1 : 0)) * (1 - dark)
     if (screen) {
       const red = between(T.rug, T.rug + 0.35, t) * (1 - between(T.wake, T.wake + 0.5, t))
@@ -1885,7 +1908,7 @@ function buildPump(info, model, root, { walkers, underglow, screen }, sink) {
     if (walkers) walkers.mood = t < T.burst + 1 ? 'stroll' : t < T.rug ? 'gather' : t < T.wake ? 'stunned' : 'stroll'
 
     // Left behind, they watch it go.
-    if (walkers) walkers.centre.copy(getaway && t >= T.rug + 0.3 && t < T.wake ? getaway.position : hole)
+    if (walkers) walkers.centre.copy(getaway && !away && t >= T.rug + 0.3 && t < T.wake ? getaway.position : hole)
 
     // The lamp finds the dog. (setRide has just set the intensity.)
     spot.angle = wide.angle + (cfg.dogAngle - wide.angle) * dark
@@ -2793,7 +2816,7 @@ class FloatingGallery extends THREE.Group {
       {
         // 1929: two brokers in a trading hall as the market goes. Indoors, so
         // no daylight: a cool, low stage light and the two desk lamps.
-        model: '/models/1929_Crash.glb?v=8',
+        model: '/models/1929_Crash.glb?v=9',
         // Placed by hand, not by its bounding box: this point of the hall's floor
         // (exported scene coordinates) goes at the slot, at this scale.
         anchor: [0.1, 0, 0.6],
@@ -2820,7 +2843,12 @@ class FloatingGallery extends THREE.Group {
           fade: 0.5,
           parts: [
             { loop: true, beats: [{ play: ['despair_seated'] }, { play: ['sit_nervous'] }, { play: ['defeat'] }] }, // seated (Armature)
-            { loop: true, beats: [{ play: ['stand_idle'] }, { play: ['stand_pout'], times: 2 }, { play: ['stand_headShake'] }] }, // standing (Armature.002)
+            // Standing (Armature.002). He points as the line goes over the edge (14 s: see `crash`).
+            { loop: true, beats: [
+              { play: ['stand_idle'] }, { play: ['stand_headShake'] }, { play: ['stand_idle'], for: 3.1 },
+              { play: ['stand_pointing'], times: 2 }, { play: ['stand_disappointed'] },
+              { play: ['stand_headShake'] }, { play: ['stand_disappointed'] },
+            ] },
           ],
         },
         // The seated man's eyes, by script over every clip (see buildEyes).
@@ -2999,14 +3027,18 @@ class FloatingGallery extends THREE.Group {
           reach: 1.5,           // how far from the hole they land
           keepOut: [[-1.45, 2, -3, 0.5], [-9, -2, -9, 9]], // the car; the railings
           aside: [0.6, 0.62],   // where the lid lands, from the hole
-          dog: [-2.6, 2.9],     // the Shiba, and its heap, which only ever grows
+          // The Shiba waits at the club door for its owner; the lamp finds it in the
+          // dark. (`hoard` coins would stack up beside it: `savings` to start with,
+          // `perLoop` more each time. None: it isn't an investor.)
+          dog: [-2.6, 2.9],
           heap: [-2.35, 3.2],
-          hoard: 48,
-          savings: 12,          // what it starts with
-          perLoop: 12,
+          hoard: 0,
+          savings: 0,
+          perLoop: 0,
           dogAngle: 0.17,
         },
-        // The supercar's exit scam, timed to the pump (see buildGetaway).
+        // The supercar's exit scam, timed to the pump (see buildGetaway): gone in one
+        // loop, missing for the whole of the next, back as that one ends.
         getaway: {
           car: 'Supercar_01',
           wheels: ['SM_Veh_Supercar_01_Wheel_FL', 'SM_Veh_Supercar_01_Wheel_FR', 'SM_Veh_Supercar_01_Wheel_RL', 'SM_Veh_Supercar_01_Wheel_RR'],
@@ -4526,12 +4558,14 @@ function loadLowRider({ rig, renderer, cameraSpeed, onError }) {
   }
 }
 
-export default function OldsCoolTunnel({ isFullscreen = false, road = true, canopy = true, car = true, coaster = false, onReady = null }) {
+export default function OldsCoolTunnel({ isFullscreen = false, road = true, canopy = true, car = true, coaster = false, onReady = null, onTourEnd = null }) {
   const { t } = useLanguage()
   // Fires once, after the first frame is on screen (the /hub curtain waits
   // for it). A ref so the loop never closes over a stale prop.
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
+  const onTourEndRef = useRef(onTourEnd) // the guided tour is over, and the guide has said goodbye
+  onTourEndRef.current = onTourEnd
   const mountRef = useRef(null)
   const sceneRef = useRef(null)
   const rendererRef = useRef(null)
@@ -4541,6 +4575,10 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
   // Ride HUD dimming: idle a few seconds after any change while riding.
   const [hudIdle, setHudIdle] = React.useState(false)
   const [hudHover, setHudHover] = React.useState(false)
+  // The guided tour: waiting for the visitor to board, and what the guide is saying.
+  const [atPlatform, setAtPlatform] = React.useState(TOUR_GUIDE && coaster)
+  const [guideCaption, setGuideCaption] = React.useState('')
+  const guideRef = useRef(null)
   React.useEffect(() => {
     setHudIdle(false)
     if (isPaused) return undefined
@@ -4659,9 +4697,36 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
 
     if (road && !coaster) scene.add(new SynthwaveRoad(wireTunnel.curve))
 
+    let guide = null
+    if (TOUR_GUIDE && coaster) {
+      try { guide = createTourGuide({ scene, character: { ...connor, ...connor.portrait }, onCaption: setGuideCaption, onEnd: () => onTourEndRef.current?.() }) }
+      catch (error) { console.warn('Tour guide could not start', error); setAtPlatform(false) }
+      guideRef.current = guide
+    }
     const gallery = new FloatingGallery(wireTunnel.curve)
     scene.add(gallery)
     galleryRef.current = gallery
+    // Each hangs just past the point where its station's lights strike.
+    const yearSigns = TOUR_GUIDE && coaster ? gallery.stations.flatMap((s, i) => {
+      const sign = YEAR_SIGNS[s.root.userData.year]
+      if (!sign) return []
+      const before = gallery.stations[(i + gallery.stations.length - 1) % gallery.stations.length]
+      const wrap = (x) => ((x % 1) + 1) % 1
+      // Where, near the strike, the track runs straightest up to it: on a bend or
+      // a crest the sign swings out of view just as the cart arrives.
+      const strike = s.u + strikeOffset(i, gallery.stations)
+      const bend = (offset) => {
+        const end = strike + frac(offset), aim = wireTunnel.curve.getTangentAt(wrap(end))
+        return [1, 2, 3].reduce((sum, back) => sum + aim.angleTo(wireTunnel.curve.getTangentAt(wrap(end - frac(back)))), 0)
+      }
+      let offset = 0.6
+      if (i > 0) for (let o = 0.4; o >= -2.4; o -= 0.2) if (bend(o) < bend(offset) - 0.04) offset = o
+      const at = strike + frac(offset)
+      const dark = wrap(at - (before.u + frac(before.hold + STATION.release)))
+      // The first one is seen from the platform, LEAD_IN_SECONDS short of the strike.
+      const run = i === 0 ? frac((LEAD_IN_SECONDS * RIDE_SPEED + 0.6) / 0.92) : Math.min(dark, frac(YEAR_SIGN_RUN))
+      return [createYearSign({ scene, curve: wireTunnel.curve, lap: LAP, ...sign, darkFor: 5.2 - offset, at: wrap(at), from: wrap(at - run) })]
+    }) : []
     if (SPOT_HELPER) {
       // e.g. __hubStation.STATION.spot = 24; __hubStation.spots[0].angle = 0.5;
       // __hubStation.spots[0].position.y += 0.2 (helpers follow every frame)
@@ -4741,6 +4806,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
     const NIGHT_SKY = new THREE.Color('#000')
     const daySky = new THREE.Color().setStyle(DAYLIGHT.sky, THREE.LinearSRGBColorSpace)
     let lastTime = performance.now()
+    let lastStep = lastTime // when the last frame was drawn: lastTime is the frame limiter's own, and runs behind it
     const targetFPS = 60
     const frameInterval = 1000 / targetFPS
 
@@ -4766,18 +4832,21 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       if (elapsed > frameInterval) {
         // Seconds, capped: after a stall (loading, a hidden tab) the ride picks
         // up where it was instead of leaping down the track past a station.
-        const dt = Math.min(elapsed / 1000, 0.1)
+        const dt = Math.min((currentTime - lastStep) / 1000, 0.1)
+        lastStep = currentTime
         lastTime = currentTime - (elapsed % frameInterval)
         
         t += dt
         camera.position.sub(shakeOffset)
         if (shakeRoll) camera.rotateZ(-shakeRoll)
-        if (!isPausedLocal) {
+        if (!isPausedLocal && !guide?.holding) {
           // Slow through stations, measured at the vehicle, not the camera.
-          const pace = rideSpeedAt((ride + frac(LOOK_AHEAD)) % 1, gallery.stations)
+          const pace = rideSpeedAt((ride + frac(LOOK_AHEAD)) % 1, gallery.stations) * (guide?.pace ?? 1)
           ride += frac(RIDE_SPEED) * pace * dt
           flyThrough.update(ride)
           lowRiderLoad?.update(dt * pace)
+        } else if (guide?.holding) {
+          flyThrough.update(ride) // seated in the cart, waiting at the platform
         }
         
         // Every frame, paused or not, so spotlight tuning applies live.
@@ -4800,7 +4869,10 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
         }
         camera.position.add(shakeOffset)
         if (shakeRoll) camera.rotateZ(shakeRoll)
-        wireTunnel.setHouseLights(houseWeight((ride + frac(LOOK_AHEAD)) % 1, gallery.stations))
+        for (const sign of yearSigns) sign.update(dt, (ride + frac(LOOK_AHEAD)) % 1)
+        guide?.setPaused(isPausedLocal)
+        guide?.update(dt, camera, gallery.stations.find((s) => s.root.visible)?.root.userData.year ?? null)
+        wireTunnel.setHouseLights(Math.max(houseWeight((ride + frac(LOOK_AHEAD)) % 1, gallery.stations), ...yearSigns.map((sign) => sign.dim)))
         if (streetStation && coasterLoad?.setTrackVisible) {
           const cartU = (ride + frac(LOOK_AHEAD)) % 1
           const into = (((cartU - streetSpan.start) % 1) + 1) % 1
@@ -4873,6 +4945,8 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       // next station's spotlight strikes, cutting the dark travel.
       if (coaster && e.code === 'KeyN' && gallery.stations.length) {
         e.preventDefault()
+        if (guide?.ending) { guide.finish(); return }
+        if (guide?.holding) return // not before the cart has left the platform
         const vehicle = (ride + frac(LOOK_AHEAD)) % 1
         const wrap = (x) => ((x % 1) + 1) % 1
         const { station: current, weight } = stationAt(vehicle, gallery.stations)
@@ -4888,6 +4962,7 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
           })
         }
         ride = wrap(target - frac(LOOK_AHEAD))
+        guide?.stop()
         flyThrough.update(ride)
         return
       }
@@ -5046,6 +5121,9 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
       toggleCameraRef.current = null
       lowRiderLoad?.dispose()
       coasterLoad?.dispose()
+      guide?.dispose()
+      yearSigns.forEach((sign) => sign.dispose())
+      guideRef.current = null
       
       // Dispose of gallery resources
       if (gallery && gallery.dispose) {
@@ -5106,6 +5184,57 @@ export default function OldsCoolTunnel({ isFullscreen = false, road = true, cano
           margin: 0
         }} 
       />
+      {atPlatform && (
+        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', zIndex: 1001 }}>
+          <button
+            type="button"
+            autoFocus
+            onClick={(event) => {
+              event.stopPropagation()
+              guideRef.current?.board()
+              setAtPlatform(false)
+            }}
+            style={{
+              padding: '16px 44px',
+              border: '1px solid #fa0',
+              borderRadius: '999px',
+              background: 'rgba(20, 4, 2, 0.82)',
+              color: '#ffd9a0',
+              fontFamily: 'Tourney, monospace',
+              fontSize: '24px',
+              letterSpacing: '0.08em',
+              cursor: 'pointer',
+              touchAction: 'manipulation',
+            }}
+          >
+            BOARD
+          </button>
+        </div>
+      )}
+      {guideCaption && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            bottom: 'calc(5rem + env(safe-area-inset-bottom))',
+            transform: 'translateX(-50%)',
+            width: 'max-content',
+            maxWidth: 'min(34rem, 46vw)',
+            padding: '6px 14px',
+            borderRadius: '8px',
+            background: 'rgba(0, 0, 0, 0.72)',
+            color: '#fff4e8',
+            fontFamily: 'system-ui, sans-serif',
+            fontSize: '17px',
+            lineHeight: 1.35,
+            textAlign: 'center',
+            pointerEvents: 'none',
+            zIndex: 1000,
+          }}
+        >
+          {guideCaption}
+        </div>
+      )}
       {isFullscreen && !focusedImage && (
         // Ride HUD: a one-line pill in the bottom-left corner, out of the
         // dioramas' way (they sit centre-frame when the cart turns to them).

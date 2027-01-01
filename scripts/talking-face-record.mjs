@@ -55,6 +55,8 @@ async function findKey() {
 // A speaker can have a `model` of its own, and an `accent`: a direction in square brackets that
 // eleven_v3 acts on. (The usual model would read it out.) It isn't one of his words, so it is
 // taken back out of the timing.
+// A line can also have directions of its own anywhere in it: see `say` in tourLines.js, where one
+// "line" here is a whole stop of the tour.
 async function record(key, { voice, settings, model, accent }, text) {
   const response = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=${FORMAT}`,
@@ -77,7 +79,7 @@ async function record(key, { voice, settings, model, accent }, text) {
     const words = alignment.characters.findIndex((letter, i) => i >= from && letter.trim());
     for (const key in alignment) if (Array.isArray(alignment[key])) alignment[key] = alignment[key].slice(Math.max(0, words));
   }
-  return { audio: Buffer.from(audio, "base64"), alignment };
+  return { audio: Buffer.from(audio, "base64"), alignment: model ? alignmentWithoutTags(alignment) : alignment };
 }
 
 // ElevenLabs listens to a recording and says when each letter is spoken. The recording isn't changed.
@@ -104,9 +106,13 @@ async function listen(key, file, text) {
 }
 const saveTiming = (folder, name, timing) => writeFile(path.join(folder, `${name}.json`), JSON.stringify(timing));
 
+const { alignmentWithoutTags } = await import("../src/lib/talkingFace/cues.mjs");
 const { VENDOR_SITEPAL_CONFIG } = await import("../src/lib/vendorSitePal.js");
 const { TRADE_SPEAKERS } = await import("../src/lib/tradeLines.js");
-const SPEAKERS = { ...VENDOR_SITEPAL_CONFIG, ...TRADE_SPEAKERS };
+const { TOUR_TAKES } = await import("../src/lib/tourLines.js");
+// The /hub ride's tour guide is Connor, in the voice he has on /trade, on the model that takes direction.
+const tour = { voice: TRADE_SPEAKERS.connor.voice, model: "eleven_v3", lines: TOUR_TAKES };
+const SPEAKERS = { ...VENDOR_SITEPAL_CONFIG, ...TRADE_SPEAKERS, tour };
 const linesOf = ({ greetings, sermons, lines }) => [...Object.values(greetings ?? {}).flat(), ...(sermons ?? []), ...(lines ?? [])];
 const speakers = Object.keys(SPEAKERS).filter((id) => linesOf(SPEAKERS[id]).length);
 if (options.vendor && !speakers.includes(options.vendor)) stop(`--vendor can be: ${speakers.join(", ")}.`);
@@ -125,33 +131,33 @@ for (const vendor of options.vendor ? [options.vendor] : speakers) {
   const folder = path.join(ROOT, "public", "voice", vendor);
   const indexFile = path.join(folder, "index.json");
   const index = existsSync(indexFile) ? JSON.parse(await readFile(indexFile, "utf8")) : {};
-  const markOf = (text) => createHash("sha256").update(JSON.stringify([
-    spoken(text), voice, config.model ?? MODEL, config.model ? config.accent : settings,
+  const markOf = ({ text, say }) => createHash("sha256").update(JSON.stringify([
+    spoken(say ?? text), voice, config.model ?? MODEL, config.model ? config.accent : settings,
   ])).digest("hex").slice(0, 12);
   const lines = linesOf(config);
-  const todo = lines.filter(({ audio, text }) =>
+  const todo = lines.filter(({ audio, text, say }) =>
     options.redo
       ? audio === options.redo
-      : index[audio]?.mark !== markOf(text) || !existsSync(path.join(folder, `${audio}.mp3`)),
+      : index[audio]?.mark !== markOf({ text, say }) || !existsSync(path.join(folder, `${audio}.mp3`)),
   );
   if (todo.length || !options.redo) console.log(`${vendor}: ${todo.length} of ${lines.length} lines to record.`);
   jobs.push({ noTiming: config.noTiming, timingFile: config.timingFile, how: { voice, settings, model: config.model, accent: config.accent }, folder, indexFile, index, markOf, todo });
 }
 const all = jobs.flatMap(({ todo }) => todo);
 if (options.redo && !all.length) stop(`No line called "${options.redo}".`);
-console.log(`Total: ${all.length} lines, ${all.reduce((sum, { text }) => sum + text.length, 0)} characters.`);
+console.log(`Total: ${all.length} lines, ${all.reduce((sum, { text, say }) => sum + (say ?? text).length, 0)} characters.`);
 
 if (options["dry-run"]) {
-  for (const { audio, text } of all) console.log(`  ${audio}  ${spoken(text)}`);
+  for (const { audio, text, say } of all) console.log(`  ${audio}  ${spoken(say ?? text)}`);
 } else if (all.length) {
   const key = await findKey();
   if (!key) stop("ELEVENLABS_API_KEY isn't in .env.local or .env.");
   for (const { noTiming, timingFile, how, folder, indexFile, index, markOf, todo } of jobs) {
     if (todo.length) await mkdir(folder, { recursive: true });
-    for (const { audio: name, text } of todo) {
+    for (const { audio: name, text, say } of todo) {
       let take;
       try {
-        take = await record(key, how, spoken(text));
+        take = await record(key, how, spoken(say ?? text));
       } catch (error) {
         stop(`Stopped at ${name}. ${error.message}\nFinished lines are saved; run this again to carry on.`);
       }
@@ -159,7 +165,7 @@ if (options["dry-run"]) {
       await writeFile(path.join(folder, `${name}.mp3`), take.audio);
       if (timingFile) await saveTiming(folder, name, { characters, starts, ends });
       const when = Date.now();
-      index[name] = { text, mark: markOf(text), take: when, ...(timingFile ? { timed: when } : noTiming ? {} : { characters, starts, ends }) };
+      index[name] = { text, mark: markOf({ text, say }), take: when, ...(timingFile ? { timed: when } : noTiming ? {} : { characters, starts, ends }) };
       // Saved after every line, so stopping halfway loses nothing that was paid for.
       await writeFile(indexFile, JSON.stringify(index));
       console.log(`  recorded ${name}`);

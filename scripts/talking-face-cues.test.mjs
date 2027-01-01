@@ -135,3 +135,15 @@ test("the wheel's number is read from its angle, and she has a line for each", a
   const names = VENDOR_SITEPAL_CONFIG.promos.lines.map(({ audio }) => audio);
   for (const n of [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, "line"]) assert.ok(names.includes(`promos_wheel_${n}`), n);
 });
+
+test("directions to the voice are left out of the words and their timing", async () => {
+  const { alignmentWithoutTags, withoutTags } = await import("../src/lib/talkingFace/cues.mjs");
+  const said = "[warmly] Mind your wallet. [long pause] [wryly] I would.";
+  const characters = [...said];
+  const times = characters.map((_, i) => i);
+  const clean = alignmentWithoutTags({ characters, character_start_times_seconds: times, character_end_times_seconds: times.map((t) => t + 1) });
+  assert.equal(clean.characters.join(""), "Mind your wallet. I would.");
+  assert.equal(withoutTags(said), "Mind your wallet. I would.");
+  assert.equal(clean.character_start_times_seconds[18], said.indexOf("I would"));
+  assert.equal(clean.character_end_times_seconds.length, clean.characters.length);
+});

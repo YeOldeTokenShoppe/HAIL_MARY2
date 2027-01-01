@@ -29,7 +29,7 @@ function halve(text, from, to) {
 
 // Where each sentence starts and ends in the text.
 export function sentencesOf(text) {
-  return [...text.matchAll(/[^.!?]+[.!?]+|[^.!?]+$/g)].flatMap(({ index, 0: found }) => {
+  return [...text.matchAll(/[^.!?]+[.!?]+["'”’]*|[^.!?]+$/g)].flatMap(({ index, 0: found }) => {
     const from = index + found.length - found.trimStart().length;
     return found.trim() ? [[from, index + found.trimEnd().length]] : [];
   });

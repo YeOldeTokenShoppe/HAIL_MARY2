@@ -76,7 +76,9 @@ export function createPerformer({ sharedAudio } = {}) {
   // `source` is a URL or a File. With `alignment` the lips follow the letters; without, the loudness.
   // `delay` is how many seconds from now to start, if it has loaded by then.
   // `echo` is how much of the lobby's echo to add: 0 is none.
-  const sayAudio = async (source, { alignment, expressions, delay = 0, echo = settings.echo } = {}) => {
+  // `part` plays only part of the recording: a function given the sound, which returns [from, to] in
+  // seconds. The timing stays that of the whole recording.
+  const sayAudio = async (source, { alignment, expressions, delay = 0, echo = settings.echo, part } = {}) => {
     stop();
     const mine = turn;
     const due = now() + delay;
@@ -98,15 +100,24 @@ export function createPerformer({ sharedAudio } = {}) {
     if (echo > 0) playInRoom(audio, voice, echo);
     else voice.connect(audio.destination);
     const startsAt = audio.currentTime + 0.05;
-    const heard = () => audio.currentTime - startsAt - (audio.outputLatency || 0);
+    const [from, to] = part ? part(buffer) : [0, buffer.duration];
+    const heard = () => from + audio.currentTime - startsAt - (audio.outputLatency || 0);
     const mouth = alignment
       ? followCues(cuesFromAlignment(alignment), heard)
       : followLoudness(audio, node);
     const me = { mouth, time: heard, stop: () => { node.onended = null; node.stop(); } };
     node.onended = () => end(me);
     // If the browser never says the sound ended (a phone call can cut it off), end the line anyway.
-    setTimeout(() => { if (line === me) stop(); }, (buffer.duration + 1.5) * 1000);
-    node.start(startsAt);
+    // (`settings.pausable`: the page may suspend the sound on purpose, with `settings.paused`.)
+    const check = () => {
+      if (line !== me) return;
+      const waiting = settings.pausable && (settings.paused || (audio.state === "running" && heard() < to));
+      if (waiting) setTimeout(check, 500);
+      else stop();
+    };
+    setTimeout(check, (to - from + 1.5) * 1000);
+    if (part) node.start(startsAt, from, to - from);
+    else node.start(startsAt);
     if (expressions?.length) acting = { expressions, heard };
     begin(me);
   };

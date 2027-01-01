@@ -58,3 +58,18 @@ export function mouthAt(cues, time) {
   const k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 1;
   return { open: a.open + (b.open - a.open) * k, wide: a.wide + (b.wide - a.wide) * k };
 }
+
+// Directions to the voice, such as "[wryly]" or "[long pause]": eleven_v3 acts on them anywhere in a
+// line, but they aren't words, so they are left out of the captions and the lip timing.
+export const withoutTags = (text) => text.replace(/\[[^\]]*\]\s*/g, "");
+export function alignmentWithoutTags(alignment) {
+  const { characters } = alignment;
+  const keep = [];
+  let inside = false, after = false;
+  characters.forEach((letter, i) => {
+    if (letter === "[") inside = true;
+    if (!inside && !(after && !letter.trim())) { keep.push(i); after = false; }
+    if (letter === "]" && inside) { inside = false; after = true; }
+  });
+  return Object.fromEntries(Object.entries(alignment).map(([key, list]) => [key, Array.isArray(list) ? keep.map((i) => list[i]) : list]));
+}

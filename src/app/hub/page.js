@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import localFont from 'next/font/local';
 import styles from './page.module.css';
 
@@ -13,6 +14,9 @@ import styles from './page.module.css';
 // from black. The key is set by the hailmary page (RIDE_TICKET_KEY there).
 const RIDE_TICKET_KEY = 'hm_ride_ticket';
 const VORTEX_LIGHT = '#e6ffff';
+// The guided tour lets its visitors off where the ride begins.
+const AFTER_TOUR = '/hailmary';
+const LEAVE_MS = 1600; // .curtain's own fade
 function arrivalColor() {
   try {
     if (sessionStorage.getItem(RIDE_TICKET_KEY) === '1') {
@@ -52,6 +56,14 @@ export default function HubPage() {
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  const onTourEnd = useCallback(() => { router.prefetch(AFTER_TOUR); setLeaving(true); }, [router]);
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const t = setTimeout(() => router.push(AFTER_TOUR), LEAVE_MS);
+    return () => clearTimeout(t);
+  }, [leaving, router]);
   // Drop the curtain from the tree once it has faded.
   useEffect(() => {
     if (!ready) return undefined;
@@ -62,8 +74,9 @@ export default function HubPage() {
   return (
     <main className={styles.hub} aria-labelledby="hub-title">
       <div className={styles.scene}>
-        <OldsCoolTunnel isFullscreen coaster onReady={onReady} />
+        <OldsCoolTunnel isFullscreen coaster onReady={onReady} onTourEnd={onTourEnd} />
       </div>
+      <div aria-hidden="true" className={styles.curtain} style={{ background: '#000', opacity: leaving ? 1 : 0 }} />
       {!gone && (
         <div
           aria-hidden="true"
