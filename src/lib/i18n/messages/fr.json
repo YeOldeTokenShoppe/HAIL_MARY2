@@ -116,24 +116,7 @@
     "stakeTab": "Stake",
     "lightIt": "L'allumer",
     "findMyCandle": "Trouver Ma Bougie",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Bougies Dédiées aux Détenteurs",
-        "description": "Obtenez un aperçu en direct du sentiment et de l'action des prix en une seule vue. Les bougies bougent et changent de couleur selon les prix (voir le Panneau des Statistiques). Appuyez sur n'importe quelle bougie pour voir qui l'a allumée et combien de temps il reste avant qu'elle ne fonde!"
-      },
-      "phone": {
-        "label": "Flux en Direct",
-        "description": "Regardez les offrandes arriver en temps réel des dévots de RL80."
-      },
-      "actions": {
-        "label": "Plus de Boutons!",
-        "description": "Essayez le mode années 80, connectez/déconnectez-vous, ou achetez plus de tokens avec les boutons en haut à droite. Vous pouvez ouvrir le panneau de statistiques à droite pour voir encore plus de données!"
-      },
-      "candles": {
-        "label": "Boutons d'Action",
-        "description": "Envoyez un message à Notre-Dame et elle ajoutera votre bougie verte au graphique du marché"
-      }
-    },
+    "exploreHint": "Touchez une bougie ou son téléphone pour lire les messages",
     "stats": {
       "stats": "STATISTIQUES",
       "token": "Token",

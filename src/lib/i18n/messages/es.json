@@ -116,24 +116,7 @@
     "stakeTab": "Stake",
     "lightIt": "Encenderlo",
     "findMyCandle": "Encontrar Mi Vela",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Velas Dedicadas a Holders",
-        "description": "Obtén una vista en vivo del sentimiento y la acción del precio en una sola vista. Las velas se mueven y cambian de color según cambian los precios (ver el Panel de Estadísticas). ¡Toca cualquier vela para ver quién la encendió y cuánto tiempo queda antes de que se derrita!"
-      },
-      "phone": {
-        "label": "Feed en Vivo",
-        "description": "Observa las ofrendas en tiempo real de los devotos de RL80."
-      },
-      "actions": {
-        "label": "¡Más Botones!",
-        "description": "Prueba el modo años 80, inicia/cierra sesión, o compra más tokens con los botones en la parte superior derecha. ¡Puedes abrir el panel de estadísticas a la derecha para ver más datos!"
-      },
-      "candles": {
-        "label": "Botones de Acción",
-        "description": "Envía un mensaje a Nuestra Señora y añadirá tu vela verde al gráfico del mercado"
-      }
-    },
+    "exploreHint": "Toca una vela o su teléfono para leer los mensajes",
     "stats": {
       "stats": "ESTADÍSTICAS",
       "token": "Token",

@@ -116,24 +116,7 @@
     "stakeTab": "质押",
     "lightIt": "点燃",
     "findMyCandle": "找到我的蜡烛",
-    "helpAnnotations": {
-      "stats": {
-        "label": "持有者专属蜡烛",
-        "description": "一览实时情绪和价格走势。蜡烛随价格变化而移动和变色（请查看统计面板）。点击任何蜡烛查看谁点燃了它以及还有多长时间融化！"
-      },
-      "phone": {
-        "label": "实时动态",
-        "description": "实时观看RL80信徒的供奉到来。"
-      },
-      "actions": {
-        "label": "更多按钮！",
-        "description": "尝试80年代模式、登录/登出，或使用右上角的按钮购买更多代币。您可以打开右侧的统计面板查看更多数据！"
-      },
-      "candles": {
-        "label": "操作按钮",
-        "description": "给圣母发消息，她会把您的绿色蜡烛添加到市场图表中"
-      }
-    },
+    "exploreHint": "点击蜡烛或圣母的手机即可阅读消息",
     "stats": {
       "stats": "统计",
       "token": "代币",

@@ -116,24 +116,7 @@
     "stakeTab": "Depositum",
     "lightIt": "Accende",
     "findMyCandle": "Invenire Candelam Meam",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Candelae Possessoribus Dedicatae",
-        "description": "Obtine visum vivum sententiarum et motuum pretiorum in uno conspectu. Candelae moventur et colorem mutant cum pretia mutantur (vide Tabulam Statisticam). Tange quamlibet candelam ut videas quis eam accenderit et quantum temporis restet antequam liquescat!"
-      },
-      "phone": {
-        "label": "Fons Vivus",
-        "description": "Specta oblationes tempore reali advenientes a devotis RL80."
-      },
-      "actions": {
-        "label": "Plures Bullae!",
-        "description": "Tempta modum annorum 80, intra/exi, vel eme plura signa bullis in summo dextro. Potes aperire tabulam statisticam ad dextram ut plura data videas!"
-      },
-      "candles": {
-        "label": "Bullae Actionum",
-        "description": "Mitte nuntium Dominae Nostrae et candelam tuam viridem tabulae mercatus addet"
-      }
-    },
+    "exploreHint": "Tange candelam vel telephonum eius ut nuntios legas",
     "stats": {
       "stats": "STATISTICA",
       "token": "Signum",

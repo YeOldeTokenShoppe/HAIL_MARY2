@@ -123,20 +123,7 @@
     "stakeTab": "Stake",
     "lightIt": "Light it",
     "findMyCandle": "Find My Candle",
-    "helpAnnotations": {
-      "stats": {
-        "label": "The Illumin80",
-        "description": "These holder-dedicated candles provide a live look at sentiment and price action all in one view"
-      },
-      "phone": {
-        "label": "Live Feed",
-        "description": "Watch Our Lady of Perpetual Profit's timeline in real time"
-      },
-      "candles": {
-        "label": "Light Utility",
-        "description": "Send Our Lady a message and She’ll add your green candle to the market’s chart"
-      }
-    },
+    "exploreHint": "Tap a candle or Her phone to read the messages",
     "stats": {
       "stats": "STATS",
       "token": "Token",

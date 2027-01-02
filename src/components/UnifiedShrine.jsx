@@ -1224,9 +1224,6 @@ const UnifiedShrine = forwardRef(function UnifiedShrine({
   onJustLitComplete,
   user = null,
   onViewReset,
-  // External help overlay control (optional - uses internal state if not provided)
-  showHelpOverlay: externalShowHelp,
-  onToggleHelp,
   // Sort and selection props for stats panel
   sortOption = 'topBurners',
   onSortChange,
@@ -1235,6 +1232,7 @@ const UnifiedShrine = forwardRef(function UnifiedShrine({
   onRefreshOfferings,
   // 'reading' | 'replying' | 'lighting' while Our Lady answers a message, else null; and a callback when the wick catches
   ritualStage = null,
+  onZoomChange, // true while the phone is zoomed in
   conversation = null, // { offering, reply } shown on Her phone meanwhile
   onIgnite
 }, ref) {
@@ -1474,21 +1472,7 @@ const UnifiedShrine = forwardRef(function UnifiedShrine({
   const [isRippleActive, setIsRippleActive] = useState(false)
   const [animatingCandleUserId, setAnimatingCandleUserId] = useState(null) // Hide permanent candle while effect plays
   const [activeStatsTab, setActiveStatsTab] = useState('leaders') // 'leaders', 'token', or 'pulse'
-  const [internalShowHelp, setInternalShowHelp] = useState(false) // Internal help state (fallback)
   const [statsBoxCollapsed, setStatsBoxCollapsed] = useState(true) // Collapsed stats box - closed by default
-  const [activeAnnotationId, setActiveAnnotationId] = useState(null) // Which annotation label is shown
-
-  // Use external help control if provided, otherwise use internal state
-  const showHelpOverlay = externalShowHelp !== undefined ? externalShowHelp : internalShowHelp
-  const toggleHelpOverlay = onToggleHelp || (() => setInternalShowHelp(prev => !prev))
-  const dismissHelpOverlay = () => {
-    setActiveAnnotationId(null) // Clear active annotation when dismissing
-    if (onToggleHelp && showHelpOverlay) {
-      onToggleHelp() // Toggle off if external
-    } else {
-      setInternalShowHelp(false)
-    }
-  }
   const [userCandleData, setUserCandleData] = useState(null) // Store user's candle data for tooltip
   const [hoveredCandleId, setHoveredCandleId] = useState(null)
   const [targetCameraPosition, setTargetCameraPosition] = useState(null) // For camera movement
@@ -1690,6 +1674,8 @@ const UnifiedShrine = forwardRef(function UnifiedShrine({
     findUserCandle,
     resetView
   }), [findUserCandle, resetView])
+  useEffect(() => { onZoomChange?.(focusMode) }, [focusMode, onZoomChange])
+
   // Lean in while She reads and writes, step back to watch Her light the candle
   useEffect(() => {
     if (!ritualStage) return
@@ -2358,38 +2344,6 @@ useEffect(() => {
   
 
   // Derive on-chain stats for the Token tab
-
-  // Help overlay annotation positions (screen-space)
-  const helpAnnotations = useMemo(() => [
-    {
-      id: 'stats',
-      label: t('illumin80.helpAnnotations.stats.label'),
-      description: t('illumin80.helpAnnotations.stats.description'),
-      position: { top: isMobile ? '16rem' : '120px', right: isMobile ? '50%' : '50%' },
-      pointerDirection: 'right'
-    },
-    {
-      id: 'phone',
-      label: t('illumin80.helpAnnotations.phone.label'),
-      description: t('illumin80.helpAnnotations.phone.description'),
-      position: { top: '50%', left: '40%', transform: 'translate(-50%, -50%)' },
-      pointerDirection: 'none'
-    },
-    // {
-    //   id: 'actions',
-    //   label: t('illumin80.helpAnnotations.actions.label'),
-    //   description: t('illumin80.helpAnnotations.actions.description'),
-    //   position: { top: '22%', right: isMobile ? '13rem' : '15rem' },
-    //   pointerDirection: 'right'
-    // },
-    {
-      id: 'candles',
-      label: t('illumin80.helpAnnotations.candles.label'),
-      description: t('illumin80.helpAnnotations.candles.description'),
-      position: { bottom: isMobile ? '110px' : '120px', left: '50%' },
-      pointerDirection: 'none'
-    }
-  ], [isMobile, t])
 
   return (
     <div style={{ width: '100%', height: '100dvh', background: is80sMode ? 'transparent' : '#000', position: 'fixed', top: 0, left: 0 }}>
@@ -3490,142 +3444,7 @@ useEffect(() => {
 
       {/* Removed tooltip - will be added as Html in 3D space */}
 
-      {/* Help Overlay with Annotations */}
-      {showHelpOverlay && (
-        <>
-          {/* Dimmed background */}
-          <div
-            onClick={dismissHelpOverlay}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              background: 'rgba(0, 0, 0, 0.5)',
-              zIndex: 900,
-              cursor: 'pointer',
-            }}
-          />
-
-          {/* Annotation Markers */}
-          {helpAnnotations.map((annotation) => (
-            <div
-              key={annotation.id}
-              onClick={(e) => {
-                e.stopPropagation()
-                setActiveAnnotationId(prev => prev === annotation.id ? null : annotation.id)
-              }}
-              style={{
-                position: 'fixed',
-                ...annotation.position,
-                zIndex: 950,
-                pointerEvents: 'auto',
-                cursor: 'pointer',
-              }}
-            >
-              {/* Marker dot */}
-              <div style={{
-                width: isMobile ? '28px' : '32px',
-                height: isMobile ? '28px' : '32px',
-                borderRadius: '50%',
-                background: activeAnnotationId === annotation.id
-                  ? (is80sMode ? 'rgba(255, 0, 255, 1)' : 'rgba(212, 175, 55, 1)')
-                  : (is80sMode ? 'rgba(255, 0, 255, 0.9)' : 'rgba(212, 175, 55, 0.9)'),
-                border: activeAnnotationId === annotation.id
-                  ? (is80sMode ? '3px solid #00ffff' : '3px solid #fff')
-                  : (is80sMode ? '2px solid rgba(0, 255, 255, 0.8)' : '2px solid rgba(255, 255, 255, 0.8)'),
-                boxShadow: activeAnnotationId === annotation.id
-                  ? (is80sMode
-                      ? '0 0 25px rgba(255, 0, 255, 0.8), 0 0 50px rgba(0, 255, 255, 0.4)'
-                      : '0 0 25px rgba(212, 175, 55, 0.8), 0 0 50px rgba(212, 175, 55, 0.4)')
-                  : (is80sMode
-                      ? '0 0 15px rgba(255, 0, 255, 0.6), 0 0 30px rgba(0, 255, 255, 0.3)'
-                      : '0 0 15px rgba(212, 175, 55, 0.5)'),
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: is80sMode ? '#00ffff' : '#000',
-                fontSize: isMobile ? '14px' : '16px',
-                fontWeight: 'bold',
-                transition: 'all 0.2s ease',
-                animation: activeAnnotationId === annotation.id ? 'none' : 'pulse 2s infinite',
-                textShadow: is80sMode ? '0 0 10px #00ffff' : 'none',
-              }}>
-                ?
-              </div>
-
-              {/* Annotation label - only show when active */}
-              {activeAnnotationId === annotation.id && (
-                <div style={{
-                  position: 'absolute',
-                  top: annotation.pointerDirection === 'left' ? '50%' :
-                       annotation.pointerDirection === 'right' ? '50%' : '100%',
-                  left: annotation.pointerDirection === 'left' ? '100%' :
-                        annotation.pointerDirection === 'right' ? 'auto' : '50%',
-                  right: annotation.pointerDirection === 'right' ? '100%' : 'auto',
-                  transform: annotation.pointerDirection === 'left' ? 'translateY(-50%)' :
-                             annotation.pointerDirection === 'right' ? 'translateY(-50%)' : 'translateX(-50%)',
-                  marginLeft: annotation.pointerDirection === 'left' ? '12px' : 0,
-                  marginRight: annotation.pointerDirection === 'right' ? '12px' : 0,
-                  marginTop: annotation.pointerDirection === 'none' ? '12px' : 0,
-                  background: is80sMode ? 'rgba(20, 0, 40, 0.95)' : 'rgba(0, 0, 0, 0.95)',
-                  border: is80sMode ? '2px solid rgba(255, 0, 255, 0.8)' : '2px solid rgba(212, 175, 55, 0.8)',
-                  borderRadius: '10px',
-                  padding: isMobile ? '10px 14px' : '12px 16px',
-                  minWidth: isMobile ? '140px' : '180px',
-                  maxWidth: isMobile ? '200px' : '240px',
-                  backdropFilter: 'blur(10px)',
-                  animation: 'fadeIn 0.2s ease',
-                  boxShadow: is80sMode ? '0 0 20px rgba(255, 0, 255, 0.3), 0 0 40px rgba(0, 255, 255, 0.2)' : 'none',
-                }}>
-                  <div style={{
-                    color: is80sMode ? '#ff00ff' : '#d4af37',
-                    fontSize: isMobile ? '12px' : '14px',
-                    fontWeight: 'bold',
-                    marginBottom: '6px',
-                    fontFamily: 'system-ui, -apple-system, sans-serif',
-                    textShadow: is80sMode ? '0 0 10px #ff00ff' : 'none',
-                  }}>
-                    {annotation.label}
-                  </div>
-                  <div style={{
-                    color: is80sMode ? 'rgba(0, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-                    fontSize: isMobile ? '11px' : '12px',
-                    lineHeight: '1.5',
-                    fontFamily: 'system-ui, -apple-system, sans-serif',
-                    textShadow: is80sMode ? '0 0 5px rgba(0, 255, 255, 0.5)' : 'none',
-                  }}>
-                    {annotation.description}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-
-          {/* Dismiss hint */}
-          <div style={{
-            position: 'fixed',
-            bottom: isMobile ? '20px' : '40px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 950,
-            background: is80sMode ? 'rgba(20, 0, 40, 0.9)' : 'rgba(0, 0, 0, 0.8)',
-            border: is80sMode ? '1px solid rgba(255, 0, 255, 0.5)' : '1px solid rgba(212, 175, 55, 0.4)',
-            borderRadius: '20px',
-            padding: '8px 16px',
-            color: is80sMode ? 'rgba(0, 255, 255, 0.8)' : 'rgba(255, 255, 255, 0.7)',
-            fontSize: isMobile ? '11px' : '12px',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            boxShadow: is80sMode ? '0 0 15px rgba(255, 0, 255, 0.3)' : 'none',
-            textShadow: is80sMode ? '0 0 5px rgba(0, 255, 255, 0.5)' : 'none',
-          }}>
-            Tap markers for info • Tap outside to close
-          </div>
-        </>
-      )}
-
-      {/* Animations for help markers */}
+      {/* Animations */}
       <style>{`
         @keyframes pulse {
           0%, 100% { transform: scale(1); }

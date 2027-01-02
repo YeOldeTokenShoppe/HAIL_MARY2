@@ -116,24 +116,7 @@
     "stakeTab": "Đặt Cọc",
     "lightIt": "Thắp",
     "findMyCandle": "Tìm Nến Của Tôi",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Nến Dành Riêng Cho Người Nắm Giữ",
-        "description": "Xem trực tiếp tâm lý và biến động giá trong một góc nhìn. Nến di chuyển và đổi màu khi giá thay đổi (xem Bảng Thống Kê). Nhấn vào bất kỳ ngọn nến nào để xem ai đã thắp và còn bao lâu trước khi tan chảy!"
-      },
-      "phone": {
-        "label": "Nguồn Cấp Trực Tiếp",
-        "description": "Xem lễ vật đến theo thời gian thực từ những tín đồ RL80."
-      },
-      "actions": {
-        "label": "Thêm Nút!",
-        "description": "Thử chế độ 80s, đăng nhập/đăng xuất, hoặc mua thêm token bằng các nút ở góc trên bên phải. Bạn có thể mở bảng thống kê bên phải để xem thêm dữ liệu!"
-      },
-      "candles": {
-        "label": "Nút Hành Động",
-        "description": "Gửi tin nhắn cho Đức Mẹ và Người sẽ thêm nến xanh của bạn vào biểu đồ thị trường"
-      }
-    },
+    "exploreHint": "Chạm vào một ngọn nến hoặc điện thoại của Đức Mẹ để đọc tin nhắn",
     "stats": {
       "stats": "THỐNG KÊ",
       "token": "Token",

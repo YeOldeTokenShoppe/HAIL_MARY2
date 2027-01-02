@@ -116,24 +116,7 @@
     "stakeTab": "Stake",
     "lightIt": "Anzünden",
     "findMyCandle": "Meine Kerze Finden",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Holder-gewidmete Kerzen",
-        "description": "Erhalten Sie einen Live-Blick auf Stimmung und Preisentwicklung in einer Ansicht. Kerzen bewegen sich und ändern ihre Farbe bei Preisänderungen (siehe Statistik-Panel). Tippen Sie auf eine Kerze, um zu sehen, wer sie angezündet hat und wie viel Zeit bleibt, bevor sie schmilzt!"
-      },
-      "phone": {
-        "label": "Live-Feed",
-        "description": "Beobachten Sie Opfergaben von RL80-Anhängern in Echtzeit."
-      },
-      "actions": {
-        "label": "Mehr Buttons!",
-        "description": "Probieren Sie den 80er-Modus, melden Sie sich an/ab oder kaufen Sie mehr Token mit den Buttons oben rechts. Sie können das Statistik-Panel rechts öffnen, um noch mehr Daten zu sehen!"
-      },
-      "candles": {
-        "label": "Aktions-Buttons",
-        "description": "Schreiben Sie Unserer Lieben Frau und sie fügt Ihre grüne Kerze dem Marktchart hinzu"
-      }
-    },
+    "exploreHint": "Tippen Sie auf eine Kerze oder ihr Handy, um die Nachrichten zu lesen",
     "stats": {
       "stats": "STATISTIKEN",
       "token": "Token",

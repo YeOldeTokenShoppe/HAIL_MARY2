@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 import Link from 'next/link'
-import SkewedHeading from './SkewedHeading'
 import { useLanguage } from './LanguageProvider'
 
 /**
  * Consolidated left-side panel for the shrine page
- * The title and the "Get on her watchlist" heading
+ * The title, top left
  */
 const ShrineLeftPanel = forwardRef(({
   is80sMode = false,
@@ -158,7 +157,7 @@ const ShrineLeftPanel = forwardRef(({
             margin: 0,
             zIndex: 100,
           }}
-          onClick={() => router?.push('/about')}
+          onClick={() => router?.push('/')}
         >
           <span className="title-line" style={{ display: 'block', position: 'relative' }}>Our Lady</span>
           <span className="title-line" style={{ display: 'block', position: 'relative' }}>
@@ -184,16 +183,6 @@ const ShrineLeftPanel = forwardRef(({
         pointerEvents: 'none',  // Allow clicks to pass through to canvas
         maxHeight: '90vh',  // Ensure it doesn't overflow viewport
       }}>
-               {mounted && (
-              <SkewedHeading 
-                lines={[t('illumin80.watchlistLine1'), t('illumin80.watchlistLine2')]}
-                // colors={["#d4af37", "#f4e4c1", "#ffd700"]}
-                colors={["#f0f4f0ff"]}
-                fontSize="1.5rem" 
-                // isMobile={isMobile}
-              />
-            )}
-
         {/* Find My Candle button - only visible when user has an active lit candle */}
         {onFindCandle && !isHighlighting && hasActiveCandle && (
           <button

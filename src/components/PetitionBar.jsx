@@ -3,6 +3,7 @@
 // While She reads and lights the candle it turns into a status line.
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from './LanguageProvider'
+import SkewedHeading from './SkewedHeading'
 
 export const MAX_MESSAGE = 300
 const TYPES = [
@@ -11,7 +12,7 @@ const TYPES = [
   { id: 'appreciation', key: 'thanks' },
 ]
 
-export default function PetitionBar({ value, onChange, type, onTypeChange, onSend, stage, notice, onDismissNotice, hasCandle, isMobile }) {
+export default function PetitionBar({ value, onChange, type, onTypeChange, onSend, stage, notice, onDismissNotice, hasCandle, isMobile, showHeading = true }) {
   const { t } = useLanguage()
   const inputRef = useRef(null)
   const [focused, setFocused] = useState(false)
@@ -77,6 +78,17 @@ export default function PetitionBar({ value, onChange, type, onTypeChange, onSen
         width: 'min(560px, calc(100vw - 32px))',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
       }}>
+        {/* The invitation. Steps aside for typing, notices and Her reply */}
+        <div style={{
+          position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)',
+          padding: '14px 56px 10px', whiteSpace: 'nowrap', pointerEvents: 'none',
+          background: 'radial-gradient(closest-side, rgba(10, 10, 20, 0.92) 35%, rgba(10, 10, 20, 0.6) 70%, transparent)',
+          opacity: showHeading && !open && !stage && !notice ? 1 : 0,
+          transition: 'opacity 0.35s',
+        }}>
+          <SkewedHeading lines={[t('illumin80.watchlistTitle')]} colors={['#f0f4f0']} fontSize={isMobile ? '1.15rem' : '1.4rem'} />
+        </div>
+
         {notice && !stage && (
           <div role={notice.kind === 'error' ? 'alert' : 'status'} style={{
             display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 16px', borderRadius: 16,

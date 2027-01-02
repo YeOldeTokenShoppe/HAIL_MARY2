@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useUser, SignInButton } from '@clerk/nextjs'
 import PetitionBar from '@/components/PetitionBar'
+import ExploreHint from '@/components/ExploreHint'
 import { useRouter, usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/LanguageProvider'
 import ShrineLeftPanel from '@/components/ShrineLeftPanel'
@@ -29,13 +30,13 @@ export default function ShrinePage() {
   const [draft, setDraft] = useState('')
   const [draftType, setDraftType] = useState('petition')
   const [stage, setStage] = useState(null) // null | 'sending' | 'reading' | 'replying' | 'lighting'
+  const [phoneZoomed, setPhoneZoomed] = useState(false)
   const [conversation, setConversation] = useState(null) // { offering, typing, reply } on Her phone
   const [notice, setNotice] = useState(null) // { kind: 'lit' | 'error' | 'care', text }
   const [unlitId, setUnlitId] = useState(null) // saved, but She hasn't lit it yet
   const finishRef = useRef(null) // finishes the visit in progress; called once, by whoever gets there first
   const visitTimers = useRef([])
   const [showAuthMessage, setShowAuthMessage] = useState(null)
-  const [showHelpOverlay, setShowHelpOverlay] = useState(false) // Help/onboarding overlay - set on mount from localStorage
   const [currentView, setCurrentView] = useState('shrine')
   const [mounted, setMounted] = useState(false)
   const [remountKey, setRemountKey] = useState(0)
@@ -51,6 +52,7 @@ export default function ShrinePage() {
   }
   const [priceChange, setPriceChange] = useState(0)
   const [offerings, setOfferings] = useState([])
+  const hasMessages = offerings.some((o) => !o.isPlaceholder)
   const [totalOfferingsCount, setTotalOfferingsCount] = useState(0)
   const [isLoadingOfferings, setIsLoadingOfferings] = useState(true)
   const [sortOption, setSortOption] = useState('recent') // 'topBurners' or 'recent'
@@ -354,7 +356,7 @@ useEffect(() => {
     return offering
   }
 
-  // Generate St. GR80 placeholder candles to fill empty slots
+  // St. GR80's candle, for when nobody else's is burning
   const generateStGR80Candles = (startIndex, count) => {
     const placeholders = []
     for (let i = 0; i < count; i++) {
@@ -381,7 +383,7 @@ useEffect(() => {
     return placeholders
   }
 
-  // Fetch offerings from Firestore - always 80 candles total (users + St. GR80 placeholders)
+  // Fetch offerings from Firestore - up to 80 burning candles, or St. GR80's if there are none
   const fetchOfferings = useCallback(async () => {
     try {
       setIsLoadingOfferings(true)
@@ -399,14 +401,13 @@ useEffect(() => {
       }
       setTotalOfferingsCount(fetchedOfferings.length)
 
-      // Just one St. GR80 candle
-      fetchedOfferings.push(...generateStGR80Candles(fetchedOfferings.length, 1))
+      // St. GR80 keeps a candle lit only while nobody else has one
+      if (fetchedOfferings.length === 0) fetchedOfferings.push(...generateStGR80Candles(0, 1))
 
       setOfferings(fetchedOfferings)
     } catch (error) {
       console.error('[fetchOfferings] Error fetching offerings:', error)
-      // On error, show all St. GR80 candles
-      setOfferings(generateStGR80Candles(0, 80))
+      setOfferings(generateStGR80Candles(0, 1))
     } finally {
       setIsLoadingOfferings(false)
     }
@@ -499,12 +500,6 @@ useEffect(() => {
     // Then mount
     setMounted(true);
 
-    // Show help annotations on first visit
-    const hasVisited = localStorage.getItem('illumin80_visited')
-    if (!hasVisited) {
-      setShowHelpOverlay(true)
-      localStorage.setItem('illumin80_visited', '1')
-    }
   }, []);
 
   // Check if font is loaded and add fonts-loaded class
@@ -569,7 +564,6 @@ useEffect(() => {
     if (choirContextRef.current?.state === 'suspended') choirContextRef.current.resume()
 
     setNotice(null)
-    setShowHelpOverlay(false)
     setStage('sending')
     // The live listener may hear about the new candle before this request returns,
     // so claim it first or the arrival effect would play twice
@@ -748,14 +742,13 @@ useEffect(() => {
             onViewReset={() => {
               // View reset handled internally by UnifiedShrine
             }}
-            showHelpOverlay={showHelpOverlay}
-            onToggleHelp={() => setShowHelpOverlay(prev => !prev)}
             sortOption={sortOption}
             onSortChange={setSortOption}
             selectedCandle={selectedCandle}
             onRefreshOfferings={fetchOfferings}
             ritualStage={stage === 'sending' ? null : stage}
             conversation={conversation}
+            onZoomChange={setPhoneZoomed}
             onIgnite={handleIgnite}
           />
         ) : null}
@@ -885,36 +878,11 @@ useEffect(() => {
         </div>
       )}
       
-      {/* Help Button - bottom left, top right on phones */}
-      {!stage && <button
-        onClick={() => setShowHelpOverlay(prev => !prev)}
-        title="Show help annotations"
-        style={{
-          position: 'fixed',
-          ...(isMobileView ? { top: 24, right: 16 } : { bottom: 28, left: 28 }),
-          zIndex: 50,
-          width: 40,
-          height: 40,
-          borderRadius: 10,
-          background: showHelpOverlay
-            ? (is80sMode ? 'rgba(255, 0, 255, 0.15)' : 'rgba(212, 175, 55, 0.15)')
-            : (is80sMode ? 'rgba(255, 0, 255, 0.05)' : 'rgba(212, 175, 55, 0.05)'),
-          border: `1.5px solid ${showHelpOverlay
-            ? (is80sMode ? 'rgba(255, 0, 255, 0.5)' : 'rgba(212, 175, 55, 0.5)')
-            : (is80sMode ? 'rgba(255, 0, 255, 0.2)' : 'rgba(212, 175, 55, 0.2)')}`,
-          color: is80sMode ? '#ff00ff' : '#d4af37',
-          fontSize: '1.3rem',
-          fontWeight: 'bold',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'all 0.2s ease',
-          backdropFilter: 'blur(8px)',
-        }}
-      >
-        ?
-      </button>}
+      <ExploreHint
+        explored={hasMessages && (!!selectedCandle || (phoneZoomed && !stage))}
+        hidden={!hasMessages || !!stage || phoneZoomed}
+        isMobile={isMobileView}
+      />
 
       <PetitionBar
         value={draft}
@@ -927,6 +895,7 @@ useEffect(() => {
         onDismissNotice={() => setNotice(null)}
         hasCandle={!!user && offerings.some((o) => o.userId === user.id)}
         isMobile={isMobileView}
+        showHeading={!phoneZoomed}
       />
 
       {/* Sign-In Message Overlay */}

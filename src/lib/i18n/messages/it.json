@@ -116,24 +116,7 @@
     "stakeTab": "Stake",
     "lightIt": "Accenderla",
     "findMyCandle": "Trova La Mia Candela",
-    "helpAnnotations": {
-      "stats": {
-        "label": "Candele Dedicate agli Holder",
-        "description": "Ottieni una visione in tempo reale del sentiment e dell'andamento dei prezzi in un'unica vista. Le candele si muovono e cambiano colore al variare dei prezzi (vedi il Pannello Statistiche). Tocca qualsiasi candela per vedere chi l'ha accesa e quanto tempo rimane prima che si sciolga!"
-      },
-      "phone": {
-        "label": "Feed in Diretta",
-        "description": "Guarda le offerte arrivare in tempo reale dai devoti di RL80."
-      },
-      "actions": {
-        "label": "Altri Pulsanti!",
-        "description": "Prova la modalità anni '80, accedi/esci, o acquista più token con i pulsanti in alto a destra. Puoi aprire il pannello statistiche a destra per vedere ancora più dati!"
-      },
-      "candles": {
-        "label": "Pulsanti Azione",
-        "description": "Invia un messaggio a Nostra Signora e aggiungerà la tua candela verde al grafico del mercato"
-      }
-    },
+    "exploreHint": "Tocca una candela o il suo telefono per leggere i messaggi",
     "stats": {
       "stats": "STATISTICHE",
       "token": "Token",

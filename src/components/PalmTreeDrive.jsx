@@ -19,7 +19,6 @@ import DriveTitles from './DriveTitles';
 import DriveActions from './DriveActions';
 import introControls from './DriveIntroControls.module.css';
 import RL80SceneIntro, { INTRO_DURATION_MS, REDUCED_INTRO_DURATION_MS } from './RL80SceneIntro';
-import BuyModal from './BuyModal';
 import CyberNav from './CyberNav';
 import HorizontalRoadmap from './HorizontalRoadmap';
 import { createLowRider, LOW_RIDER_MODEL_URL, DEFAULT_TAP_BPM, DEFAULT_TAP_BEAT_OFFSET } from '@/lib/palmTreeDriveCar.mjs';
@@ -138,7 +137,6 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
   const [showEnterButton, setShowEnterButton] = useState(true); // Show "Take me there" button immediately
   const [hideLastText, setHideLastText] = useState(false); // Hide the last text block after delay
   const [shouldMorph, setShouldMorph] = useState(false); // Trigger morph animation
-  const [showBuyModal, setShowBuyModal] = useState(false); // Control BuyModal visibility
   const [isCyberNavOpen, setIsCyberNavOpen] = useState(false); // Control CyberNav menu visibility
   const [hasScrolled, setHasScrolled] = useState(false); // Track if user has started scrolling
   // Music player states
@@ -2303,8 +2301,6 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
     // Handle click on Mary
     const handleClick = (event) => {
       if (cameraHelperEnabled) return;
-      // Don't handle 3D clicks when Buy modal is open
-      if (showBuyModal) return;
       
       if (!maryGlowingRef.current || !mountRef.current) return;
       
@@ -2573,7 +2569,7 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
         <DriveTitles
           moment={titleMoment}
           actions={currentCameraStage === 4 && shouldMorph ? (
-            <DriveActions onBuy={() => setShowBuyModal(true)} onExplore={() => router.push('/fountain')} />
+            <DriveActions onText={() => router.push('/illumin80')} onExplore={() => router.push('/fountain')} />
           ) : null}
         />
       )}
@@ -2709,7 +2705,6 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
         }}
         showButton={false}
       />
-      <BuyModal isOpen={showBuyModal} onClose={() => setShowBuyModal(false)} />
     </div>
   );
 };
