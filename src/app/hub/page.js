@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import localFont from 'next/font/local';
+import OurLadyLogo from '@/components/OurLadyLogo';
 import styles from './page.module.css';
 
 // Arrival curtain. A visitor who bought the carny's ticket on /hailmary left
@@ -26,12 +26,6 @@ function arrivalColor() {
   } catch (e) {}
   return '#000';
 }
-
-const blackletter = localFont({
-  src: '../../../public/fonts/UnifrakturMaguntia-Regular.ttf',
-  weight: '400',
-  display: 'swap',
-});
 
 const OldsCoolTunnel = dynamic(() => import('@/components/OldsCoolTunnel'), {
   ssr: false,
@@ -89,10 +83,10 @@ export default function HubPage() {
         <Link
           href="/"
           prefetch={false}
-          className={`${styles.logo} ${blackletter.className}`}
-          aria-label="RL80 home"
+          className={styles.logo}
+          aria-label="Our Lady of Perpetual Profit. Return to home"
         >
-          RL80
+          <OurLadyLogo fontSize="inherit" />
         </Link>
 
         <nav className={styles.navigation} aria-label="Explore destinations">
