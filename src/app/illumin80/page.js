@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useUser, SignInButton } from '@clerk/nextjs'
 import PetitionBar from '@/components/PetitionBar'
 import ExploreHint from '@/components/ExploreHint'
+import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/LanguageProvider'
 import ShrineLeftPanel from '@/components/ShrineLeftPanel'
@@ -825,9 +826,14 @@ useEffect(() => {
           pointerEvents: "none",
           zIndex: 999,
         }}>
-          <div 
+          <Link
+            href="/"
             id="text"
+            aria-label="RL80 home"
             style={{
+              display: "block",
+              pointerEvents: "auto",
+              textDecoration: "none",
               position: "relative",
               fontFamily: "'UnifrakturMaguntia', serif",
               fontSize: "3rem",
@@ -874,7 +880,7 @@ useEffect(() => {
                 </div>
               );
             })}
-          </div>
+          </Link>
         </div>
       )}
       
