@@ -131,7 +131,7 @@
       },
       "candles": {
         "label": "Aktions-Buttons",
-        "description": "Zünden Sie eine Kerze an oder staken Sie Token durch Klicken auf die Stake- oder Streichholz-Symbole unten"
+        "description": "Schreiben Sie Unserer Lieben Frau und sie fügt Ihre grüne Kerze dem Marktchart hinzu"
       }
     },
     "stats": {
@@ -366,11 +366,24 @@
       "next": "Weiter"
     }
   },
+  "petitionBar": {
+    "replying": "Sie schreibt zurück",
+    "public": "Alle hier können Ihre Nachricht und Ihren Namen lesen.",
+    "placeholder": "Schreiben Sie Unserer Lieben Frau…",
+    "send": "Senden",
+    "close": "Schließen",
+    "sending": "Wird gesendet…",
+    "reading": "Sie liest Ihre Nachricht",
+    "lighting": "Sie fügt Ihre grüne Kerze dem Chart hinzu",
+    "lit": "Ihre grüne Kerze steht auf dem Chart. Sie brennt eine Woche lang.",
+    "blocked": "Diese Nachricht kann nicht öffentlich gezeigt werden. Versuchen Sie es anders zu sagen.",
+    "care": "Es klingt, als würden Sie etwas sehr Schweres tragen. Ihre Nachricht wurde nicht veröffentlicht. Bitte sprechen Sie jetzt mit jemandem, der helfen kann: Rufen Sie bei Gefahr den örtlichen Notruf an oder finden Sie ein kostenloses Hilfetelefon unter"
+  },
   "lightCandleModal": {
     "title": "Kerze Anzünden",
     "candleInfo": {
       "burnTime": "Deine Kerze brennt 24 Stunden lang",
-      "onePerWallet": "Eine aktive Kerze pro Wallet. Eine neue Kerze ersetzt die bestehende."
+      "oneAtATime": "Immer nur eine aktive Kerze. Eine neue Kerze ersetzt die bestehende."
     },
     "steps": {
       "step1": "Wähle Deine Absicht",

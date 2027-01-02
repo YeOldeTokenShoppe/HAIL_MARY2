@@ -131,7 +131,7 @@
       },
       "candles": {
         "label": "Boutons d'Action",
-        "description": "Allumez une bougie ou stakez des tokens en cliquant sur les icônes stake ou allumette ci-dessous"
+        "description": "Envoyez un message à Notre-Dame et elle ajoutera votre bougie verte au graphique du marché"
       }
     },
     "stats": {
@@ -366,11 +366,24 @@
       "next": "Suivant"
     }
   },
+  "petitionBar": {
+    "replying": "Elle vous répond",
+    "public": "Tout le monde ici peut lire votre message et votre nom.",
+    "placeholder": "Écrivez à Notre-Dame…",
+    "send": "Envoyer",
+    "close": "Fermer",
+    "sending": "Envoi…",
+    "reading": "Elle lit votre message",
+    "lighting": "Elle ajoute votre bougie verte au graphique",
+    "lit": "Votre bougie verte est sur le graphique. Elle brûlera pendant une semaine.",
+    "blocked": "Ce message ne peut pas être affiché publiquement. Essayez de le dire autrement.",
+    "care": "Vous semblez porter quelque chose de très lourd. Votre message n'a pas été publié. Parlez dès maintenant à quelqu'un qui peut vous aider : appelez le numéro d'urgence local si vous êtes en danger, ou trouvez une ligne d'écoute gratuite sur"
+  },
   "lightCandleModal": {
     "title": "Allumer une Bougie",
     "candleInfo": {
       "burnTime": "Votre bougie brûlera pendant 24 heures",
-      "onePerWallet": "Une bougie active par portefeuille. Allumer une nouvelle bougie remplace l'ancienne."
+      "oneAtATime": "Une seule bougie active à la fois. Allumer une nouvelle bougie remplace l'ancienne."
     },
     "steps": {
       "step1": "Choisissez Votre Intention",

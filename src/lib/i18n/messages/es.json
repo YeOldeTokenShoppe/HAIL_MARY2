@@ -131,7 +131,7 @@
       },
       "candles": {
         "label": "Botones de Acción",
-        "description": "Enciende una vela o stakea tokens haciendo clic en los íconos de stake o fósforo abajo"
+        "description": "Envía un mensaje a Nuestra Señora y añadirá tu vela verde al gráfico del mercado"
       }
     },
     "stats": {
@@ -366,11 +366,24 @@
       "next": "Siguiente"
     }
   },
+  "petitionBar": {
+    "replying": "Te está respondiendo",
+    "public": "Todos aquí pueden leer tu mensaje y tu nombre.",
+    "placeholder": "Escríbele a Nuestra Señora…",
+    "send": "Enviar",
+    "close": "Cerrar",
+    "sending": "Enviando…",
+    "reading": "Está leyendo tu mensaje",
+    "lighting": "Está añadiendo tu vela verde al gráfico",
+    "lit": "Tu vela verde está en el gráfico. Arderá durante una semana.",
+    "blocked": "Ese mensaje no puede mostrarse en público. Intenta decirlo de otra manera.",
+    "care": "Parece que llevas una carga muy pesada. Tu mensaje no se publicó. Por favor, habla ahora con alguien que pueda ayudarte: llama al número de emergencias local si estás en peligro, o busca una línea de ayuda gratuita en"
+  },
   "lightCandleModal": {
     "title": "Encender una Vela",
     "candleInfo": {
       "burnTime": "Tu vela arderá durante 24 horas",
-      "onePerWallet": "Una vela activa por billetera. Encender una nueva vela reemplaza la existente."
+      "oneAtATime": "Una vela activa a la vez. Encender una nueva vela reemplaza la actual."
     },
     "steps": {
       "step1": "Elige Tu Intención",

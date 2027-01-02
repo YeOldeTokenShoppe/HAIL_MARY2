@@ -134,7 +134,7 @@
       },
       "candles": {
         "label": "Light Utility",
-        "description": "Light a candle or stake tokens by clicking the stake or match icons below"
+        "description": "Send Our Lady a message and She’ll add your green candle to the market’s chart"
       }
     },
     "stats": {
@@ -326,11 +326,24 @@
       "next": "Next"
     }
   },
+  "petitionBar": {
+    "replying": "She’s writing back",
+    "public": "Everyone here can read your message and name.",
+    "placeholder": "Text Our Lady…",
+    "send": "Send",
+    "close": "Close",
+    "sending": "Sending…",
+    "reading": "She’s reading your message",
+    "lighting": "She’s adding your green candle to the chart",
+    "lit": "Your green candle is on the chart. It will burn for a week.",
+    "blocked": "That message can’t go on public display. Try saying it another way.",
+    "care": "It sounds like you’re carrying something very heavy. Your message wasn’t posted. Please talk to someone who can help right now: call your local emergency number if you’re in danger, or find a free helpline at"
+  },
   "lightCandleModal": {
     "title": "Light a Candle",
     "candleInfo": {
       "burnTime": "Your candle will burn for 24 hours",
-      "onePerWallet": "One active candle per wallet. Lighting a new candle replaces any existing one."
+      "oneAtATime": "One active candle at a time. Lighting a new candle replaces your current one."
     },
     "steps": {
       "step1": "Choose Your Intent",

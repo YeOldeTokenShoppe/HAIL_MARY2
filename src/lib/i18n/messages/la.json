@@ -131,7 +131,7 @@
       },
       "candles": {
         "label": "Bullae Actionum",
-        "description": "Accende candelam vel depone signa pulsando icones depositi vel sulfurati infra"
+        "description": "Mitte nuntium Dominae Nostrae et candelam tuam viridem tabulae mercatus addet"
       }
     },
     "stats": {
@@ -366,11 +366,24 @@
       "next": "Proximus"
     }
   },
+  "petitionBar": {
+    "replying": "Tibi rescribit",
+    "public": "Omnes hic nuntium et nomen tuum legere possunt.",
+    "placeholder": "Scribe Dominae Nostrae…",
+    "send": "Mitte",
+    "close": "Claude",
+    "sending": "Mittitur…",
+    "reading": "Nuntium tuum legit",
+    "lighting": "Candelam tuam viridem tabulae addit",
+    "lit": "Candela tua viridis in tabula est. Septem dies ardebit.",
+    "blocked": "Hic nuntius publice ostendi non potest. Aliter dicere conare.",
+    "care": "Onus gravissimum ferre videris. Nuntius tuus non est editus. Quaeso, loquere nunc cum aliquo qui adiuvare possit: si in periculo es, voca auxilium locale, vel quaere lineam auxilii gratuitam apud"
+  },
   "lightCandleModal": {
     "title": "Candelam Accende",
     "candleInfo": {
       "burnTime": "Candela tua XXIV horas ardebit",
-      "onePerWallet": "Una candela activa per sacculum. Nova candela veterem substituit."
+      "oneAtATime": "Una candela activa simul. Nova candela veterem substituit."
     },
     "steps": {
       "step1": "Elige Intentionem",

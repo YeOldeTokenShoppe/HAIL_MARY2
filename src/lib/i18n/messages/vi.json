@@ -131,7 +131,7 @@
       },
       "candles": {
         "label": "Nút Hành Động",
-        "description": "Thắp nến hoặc đặt cọc token bằng cách nhấp vào biểu tượng đặt cọc hoặc que diêm bên dưới"
+        "description": "Gửi tin nhắn cho Đức Mẹ và Người sẽ thêm nến xanh của bạn vào biểu đồ thị trường"
       }
     },
     "stats": {
@@ -366,11 +366,24 @@
       "next": "Tiếp"
     }
   },
+  "petitionBar": {
+    "replying": "Đức Mẹ đang trả lời",
+    "public": "Mọi người ở đây đều có thể đọc tin nhắn và tên của bạn.",
+    "placeholder": "Nhắn tin cho Đức Mẹ…",
+    "send": "Gửi",
+    "close": "Đóng",
+    "sending": "Đang gửi…",
+    "reading": "Đức Mẹ đang đọc tin nhắn của bạn",
+    "lighting": "Đức Mẹ đang thêm nến xanh của bạn vào biểu đồ",
+    "lit": "Nến xanh của bạn đã ở trên biểu đồ. Nến sẽ cháy trong một tuần.",
+    "blocked": "Tin nhắn này không thể hiển thị công khai. Hãy thử nói theo cách khác.",
+    "care": "Có vẻ bạn đang mang một gánh nặng rất lớn. Tin nhắn của bạn chưa được đăng. Hãy nói chuyện ngay với người có thể giúp bạn: gọi số khẩn cấp địa phương nếu bạn gặp nguy hiểm, hoặc tìm đường dây hỗ trợ miễn phí tại"
+  },
   "lightCandleModal": {
     "title": "Thắp Nến",
     "candleInfo": {
       "burnTime": "Nến của bạn sẽ cháy trong 24 giờ",
-      "onePerWallet": "Một nến hoạt động mỗi ví. Thắp nến mới sẽ thay thế nến hiện tại."
+      "oneAtATime": "Mỗi lần chỉ một nến hoạt động. Thắp nến mới sẽ thay thế nến hiện tại."
     },
     "steps": {
       "step1": "Chọn Ý Định",
