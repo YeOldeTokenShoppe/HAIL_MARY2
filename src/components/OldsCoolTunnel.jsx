@@ -22,9 +22,10 @@ import { createRideSounds } from '@/lib/rideSounds.mjs'
 import { createYearSign } from '@/lib/yearSign.mjs'
 import { connor } from '@/lib/talkingFace/characters/connor.js'
 
-// Trial: /hub?guide=1 has Connor give the tour, from a television in the cart.
-const TOUR_GUIDE = typeof window !== 'undefined'
-  && new URLSearchParams(window.location.search).get('guide') === '1'
+// On the /hub ride Connor gives the tour, from a television in the cart
+// (2027-01-01; a trial at /hub?guide=1 before). /hub?guide=0 is the ride without him.
+const TOUR_GUIDE = typeof window === 'undefined'
+  || new URLSearchParams(window.location.search).get('guide') !== '0'
 
 // The Time Machine's year counters (lib/yearSign.mjs), on the guided tour: the
 // station each one leads into, and the years it runs between.
