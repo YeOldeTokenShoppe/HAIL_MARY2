@@ -42,7 +42,7 @@ class SceneErrorBoundary extends Component {
   }
 }
 
-function FlickeringFlame({ position, index }) {
+export function FlickeringFlame({ position, index }) {
   const material = useRef();
   const uniforms = useMemo(() => ({ time: { value: 0 }, strength: { value: 1 } }), []);
   useFrame(({ clock }) => {
@@ -107,7 +107,7 @@ function FlickeringFlame({ position, index }) {
   );
 }
 
-function isExitDoor(object) {
+export function isExitDoor(object) {
   for (let node = object; node; node = node.parent) {
     if (/^(?:OuterDoor|InnerDoor)(?:_\d+)?$/i.test(node.name)) return true;
   }

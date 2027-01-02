@@ -13,7 +13,7 @@ const baseName = name => {
   }
   return name.replace(/[._]\d{3}$/, '');
 };
-const isStatue = name => !/plinth/i.test(name)
+export const isStatue = name => !/plinth/i.test(name)
   && (/statue|patronsaint/i.test(name) || IMPORTED_STATUES.has(baseName(name)));
 
 export function findStatueDisplays(model, roomCenter, floorY) {
