@@ -10,7 +10,7 @@ import { CANDLE_LIFE_SECONDS } from '@/utils/candleLife';
 import { TYPING_PER_SECOND, TYPING_DELAY } from '@/utils/ladyKeyboard';
 import useChoir from './useChoir';
 
-const DRAFT = 'sanctuary_draft';
+const DRAFT = 'mission_draft';
 
 export default function useTextOurLady() {
   const { t } = useLanguage();
@@ -37,7 +37,7 @@ export default function useTextOurLady() {
     orderBy('litAt', 'desc'),
     limit(40),
   ), (snapshot) => setBurning(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
-  (error) => console.error('[mission-sanctuary] candles:', error)), []);
+  (error) => console.error('[mission] candles:', error)), []);
 
   // Signing in can reload the page, so the message waits in sessionStorage
   useEffect(() => {

@@ -1,7 +1,7 @@
 'use client';
 
 // The mission control room: DJ booth, moons and gallery. It was the mission's interior
-// until Our Lady moved in (/mission-sanctuary); its code still lives in ../mission-interior.
+// until Our Lady moved in (/mission); its code still lives in ../mission-interior.
 import dynamic from 'next/dynamic';
 
 const MissionInteriorScene = dynamic(() => import('../mission-interior/MissionInteriorScene'), {

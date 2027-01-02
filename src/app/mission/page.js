@@ -20,7 +20,7 @@ const STATUE = { scale: [3, 3, 3], rotation: [0, -0.9, 0] }; // turned so She fa
 
 const toPhone = (behavior) => window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
 
-export default function MissionSanctuaryPage() {
+export default function MissionPage() {
   const lady = useTextOurLady();
   const { stage, restored } = lady;
   const [tall, setTall] = useState(false);

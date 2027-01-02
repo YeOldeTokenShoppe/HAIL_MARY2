@@ -2569,7 +2569,7 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
         <DriveTitles
           moment={titleMoment}
           actions={currentCameraStage === 4 && shouldMorph ? (
-            <DriveActions onText={() => router.push('/mission-sanctuary#phone')} onExplore={() => router.push('/fountain')} />
+            <DriveActions onText={() => router.push('/mission#phone')} onExplore={() => router.push('/fountain')} />
           ) : null}
         />
       )}
