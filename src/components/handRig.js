@@ -108,7 +108,7 @@ const damp = (speed, dt) => 1 - Math.exp(-speed * dt)
 // `stage` is 'reading' while a message is on Her phone, 'replying' while She types back,
 // 'lighting' while She lights the candle, else null;
 // `onIgnite(worldPosition)` fires when the wick catches.
-export function useHandRig(scene, floatRef, { paused = false, stage = null, onIgnite, mobile = false } = {}) {
+export function useHandRig(scene, floatRef, { paused = false, stage = null, onIgnite, mobile = false, stageScale = 1 } = {}) {
   const presence = usePointerPresence()
   const rig = useRef(null)
   const { scene: candleScene } = useGLTF('/models/tinyJapCanOnly.glb')
@@ -132,7 +132,7 @@ export function useHandRig(scene, floatRef, { paused = false, stage = null, onIg
       hit: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler(),
       normal: new THREE.Vector3(), eye: new THREE.Vector3(), offset: new THREE.Vector3(),
     }
-    const lighting = createMatchRitual(hand.parent, candleScene)
+    const lighting = createMatchRitual(hand.parent, candleScene, stageScale)
     rig.current.lighting = lighting
     return () => {
       lighting.dispose()
@@ -140,7 +140,7 @@ export function useHandRig(scene, floatRef, { paused = false, stage = null, onIg
       hand.quaternion.copy(rest.quaternion)
       rig.current = null
     }
-  }, [scene, candleScene])
+  }, [scene, candleScene, stageScale])
 
   useEffect(() => {
     const r = rig.current

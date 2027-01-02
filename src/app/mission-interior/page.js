@@ -1,12 +1,7 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const MissionInteriorScene = dynamic(() => import('./MissionInteriorScene'), {
-  ssr: false,
-  loading: () => <div style={{ padding: 24, color: '#c6f7ff' }}>Opening the mission…</div>,
-});
+// The fountain's mission door opens /mission-sanctuary now, and the room that was here is
+// at /mission-control. This keeps old links working.
+import { redirect } from 'next/navigation';
 
 export default function MissionInteriorPage() {
-  return <MissionInteriorScene />;
+  redirect('/mission-sanctuary');
 }

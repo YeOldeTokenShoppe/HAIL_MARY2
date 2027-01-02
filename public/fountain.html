@@ -5907,7 +5907,7 @@ const mark = goldLanded.marker;
                             if (/^EntranceDoor(?:_\d+)?$/i.test(node.name)) entranceDoor = node;
                         });
                         if (entranceDoor && window.parent !== window) {
-                            window.parent.postMessage({ type: 'fountainLinks', hrefs: ['/mission-interior'] }, window.location.origin);
+                            window.parent.postMessage({ type: 'fountainLinks', hrefs: ['/mission-sanctuary'] }, window.location.origin);
                         }
 						const fallRadius = 0.32; // Match the inner radius of the SDF's roundCyl
                 const fallHeight = 0.94; // Match the height from the SDF (bowl bottom to top water level approx)
@@ -9562,7 +9562,7 @@ const mark = goldLanded.marker;
             }
 
             // Keep the camera out of the mission. /fountain shows the mission from outside;
-            // its interior is /mission-interior's (reached through the entrance door). Zoom-to-
+            // its interior is /mission-sanctuary's (reached through the entrance door). Zoom-to-
             // cursor and panning could otherwise carry the camera through a wall or roof. The
             // building is a few solid blocks in world space (measured by ray-casting the roof
             // of mission3.glb after its 0.8 scale); while the user is in control, a camera that
@@ -9630,7 +9630,7 @@ const mark = goldLanded.marker;
                 trip.veil.style.opacity = Math.max(0, (t-.72)/.28);
                 if (t >= 1 && !trip.sent) {
                     trip.sent = true;
-                    const href = '/mission-interior';
+                    const href = '/mission-sanctuary';
                     if (window.parent !== window) window.parent.postMessage({ type: 'fountainNavigate', href }, window.location.origin);
                     else window.location.assign(href);
                     setTimeout(() => {

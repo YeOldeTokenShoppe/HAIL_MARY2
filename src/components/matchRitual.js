@@ -34,7 +34,8 @@ function makeFlame(geometry) {
   return group
 }
 
-export function createMatchRitual(parent, candleScene) {
+// `stageScale`: how big the hands are staged, compared with /illumin80
+export function createMatchRitual(parent, candleScene, stageScale = 1) {
   const T = RITUAL_TUNING
   const root = new THREE.Group()
   root.visible = false
@@ -88,7 +89,7 @@ export function createMatchRitual(parent, candleScene) {
   root.add(matchFlame)
 
   // Always in the scene at zero, so switching it on doesn't recompile every material
-  const light = new THREE.PointLight('#ff9a3c', 0, 5, 1.5)
+  const light = new THREE.PointLight('#ff9a3c', 0, 5 * stageScale, 1.5)
   parent.add(light)
 
   const s = {
@@ -118,7 +119,7 @@ export function createMatchRitual(parent, candleScene) {
     // Returns the candle's world position on the frame it catches, otherwise null.
     update(tip, q, dt, time) {
       if (!s.on) return null
-      const unit = T.candleScale / parent.getWorldScale(s.world).x // model units per candle unit
+      const unit = T.candleScale * stageScale / parent.getWorldScale(s.world).x // model units per candle unit
       const ease = (to, from, speed) => from + (to - from) * (1 - Math.exp(-speed * dt))
 
       match.position.copy(tip)
@@ -150,7 +151,7 @@ export function createMatchRitual(parent, candleScene) {
 
       light.position.copy(s.flame).lerp(s.wick, s.glow)
       light.position.z += 30
-      light.intensity = (3 * s.burn + 5 * s.glow) * flicker
+      light.intensity = (3 * s.burn + 5 * s.glow) * flicker * stageScale ** 1.5
 
       return caught ? candle.getWorldPosition(s.world).toArray() : null
     },

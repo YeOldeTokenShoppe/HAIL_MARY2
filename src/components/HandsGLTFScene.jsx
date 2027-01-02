@@ -28,7 +28,9 @@ export function HandsModel({ mousePosition, onLoad, hasReachedSection, isInView,
   // isMobileLocal downscale below (which was tuned for /illumin80's
   // framing). The landing-page chamber stages the model itself and
   // needs one source of truth; defaults preserve /illumin80 behavior.
-  stagingScale = null, stagingOffsetY = null }) {
+  stagingScale = null, stagingOffsetY = null,
+  // How big this staging is compared with /illumin80, so Her match and candle fit Her hand
+  ritualScale = 1 }) {
 
   // Get mobile state from parent or detect it locally
   const [isMobileLocal, setIsMobileLocal] = useState(false)
@@ -46,7 +48,7 @@ export function HandsModel({ mousePosition, onLoad, hasReachedSection, isInView,
   const modelPath = isMobileLocal ? '/models/hands_MOBILE.glb' : '/models/hands_MOBILE.glb'
   const gltf = useGLTF(modelPath)
   const floatRef = useRef()
-  useHandRig(gltf.scene, floatRef, { paused: isHighlighting, stage: ritualStage, onIgnite, mobile: isMobileLocal })
+  useHandRig(gltf.scene, floatRef, { paused: isHighlighting, stage: ritualStage, onIgnite, mobile: isMobileLocal, stageScale: ritualScale })
   const hasReportedLoad = useRef(false)
   const rightHandRef = useRef()
   const leftHandRef = useRef()

@@ -23,7 +23,7 @@ function getRootScrollProgress(parkScreens = 0) {
   const maxScroll =
     document.documentElement.scrollHeight - window.innerHeight
   const park = window.innerHeight * parkScreens
-  const travel = Math.max(window.innerHeight * 3.4, maxScroll - park, 1)
+  const travel = Math.max(window.innerHeight, maxScroll - park)
   const progress = window.scrollY / travel
   return Math.min(Math.max(progress, 0), 1)
 }
@@ -40,6 +40,7 @@ function CraneShotCamera({
   heightRange = [-0.5, 1.8],
   scrollDepth = false,
   parkScreens = 0,
+  endRadius = radius,
 }) {
   const { camera } = useThree()
   const timeRef = useRef(0)
@@ -65,7 +66,7 @@ function CraneShotCamera({
     const orbitX = radius * Math.sin(t * orbitSpeed)
     const orbitZ = radius * Math.cos(t * orbitSpeed)
     const x = orbitX * (1 - depth)
-    const z = orbitZ * (1 - depth) + radius * depth
+    const z = orbitZ * (1 - depth) + endRadius * depth
 
     // Crane sweep in the hero, then a simple downward ride as the page scrolls.
     const raw = 0.5 + 0.5 * Math.sin(t * craneSpeed - Math.PI / 2)
@@ -119,6 +120,8 @@ function StarfieldStatueScene({
   // completes and the camera parks (static shot for the chamber's
   // hold + reveal). 0 = original behavior, descent ends at the bottom.
   cameraParkScreens = 0,
+  // Camera distance at the bottom of the descent, if not cameraRadius
+  cameraEndRadius,
   // Real RL80 market direction in [-1, 1] — shifts the red/green balance
   // of the orbital candle helix so the shrine's mood tracks the token.
   // 0 keeps the authored bullish-lean default.
@@ -129,6 +132,8 @@ function StarfieldStatueScene({
   // Live count of currently-burning community candles for the HUD;
   // null/0 falls back to the static authored readout.
   litCandleCount = null,
+  // false drops the tilted monitor (bezel, scanlines, readouts) for full-screen use
+  framed = true,
   children,
 }) {
   const router = useRouter()
@@ -165,6 +170,7 @@ function StarfieldStatueScene({
         transform: 'perspective(800px) rotateX(1deg) rotateY(5deg)',
         cursor: href ? 'pointer' : 'default',
         transition: 'filter 0.3s ease',
+        ...(framed ? {} : { transform: 'none', border: 0, borderRadius: 0, boxShadow: 'none' }),
         ...style
       }}
       onMouseEnter={href ? (e) => {
@@ -179,11 +185,12 @@ function StarfieldStatueScene({
       width: '100%',
       height: '100%',
       position: 'relative',
-      transform: 'scaleX(1.2)',
-      borderRadius: '8px',
+      transform: framed ? 'scaleX(1.2)' : 'none',
+      borderRadius: framed ? '8px' : 0,
       overflow: 'hidden',
       background: '#000',
     }}>
+      {framed && <>
       {/* Monitor bezel frame */}
       <div style={{
         position: 'absolute',
@@ -293,6 +300,8 @@ function StarfieldStatueScene({
         </div>
       </div>
 
+      </>}
+
       {/* Keyframes for CRT flicker */}
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes crtFlicker {
@@ -333,7 +342,7 @@ function StarfieldStatueScene({
         frameloop={paused ? 'never' : 'always'}
         style={{
           background: 'transparent',
-          borderRadius: '12px',
+          borderRadius: framed ? '12px' : 0,
           touchAction: 'pan-y',
           visibility: paused ? 'hidden' : 'visible',
         }}
@@ -345,6 +354,7 @@ function StarfieldStatueScene({
             radius={cameraRadius}
             scrollDepth={scrollDepth}
             parkScreens={cameraParkScreens}
+            endRadius={cameraEndRadius}
           />
 
           {/* Ambient lighting */}

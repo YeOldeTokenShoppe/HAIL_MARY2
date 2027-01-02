@@ -13,12 +13,12 @@ useGLTF.preload('/models/tinyJapCanOnly.glb');
 export const FLAME_BLOOM_LAYER = 10;
 
 // Shared time uniform for flame animation
-const flameUniforms = {
+export const flameUniforms = {
   uTime: { value: 0 }
 };
 
 // Create flame material with flicker animation (from CandleShrine)
-function createFlameMaterial(phase = 0) {
+export function createFlameMaterial(phase = 0) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: flameUniforms.uTime,

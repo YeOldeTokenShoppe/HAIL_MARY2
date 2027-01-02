@@ -67,7 +67,7 @@ export async function POST(request) {
       ...(dedication ? { dedication } : {}),
       ...(design ? { design } : {}),
     };
-    const returnPath = slot.location === 'mission-interior' ? '/mission-interior' : '/fountain';
+    const returnPath = slot.location === 'mission-interior' ? '/mission-control' : '/fountain';
     const session = await createCheckoutSession({
       mode: 'subscription',
       client_reference_id: userId,
