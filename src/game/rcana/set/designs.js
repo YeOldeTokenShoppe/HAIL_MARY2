@@ -120,6 +120,17 @@ export const DESIGNS = [
   D('morningstar', 'Morning Star', 'event', 2, { played: true, free: true, pays: 125, pattern: { when: 'R', want: 'G', stop: 'R', within: 2, odds: 0.54 }, text: 'Bonus play, on a red candle: if a green candle turns within the next two Market Reports, before another red one, collect $125M' }),
   D('eveningstar', 'Evening Star', 'event', 2, { played: true, free: true, pays: 150, pattern: { when: 'G', want: 'R', stop: 'G', within: 2, odds: 0.41 }, text: 'Bonus play, on a green candle: if a red candle turns within the next two Market Reports, before another green one, collect $150M' }),
   D('doji', 'Doji', 'event', 2, { played: true, free: true, pays: 75, pattern: { when: 'D', want: 'move', stop: null, within: 1, odds: 0.78 }, text: 'Bonus play, on a doji: if the next Market Report’s candle is green or red, collect $75M' }),
+  // SEVEN MORE (2027-01-01; Michelle: "i'd like to have about a dozen or so", then "that would be great!"). Trial: pt3-trial-patterns12.mjs. They
+  // do other jobs than the five. `when` may be 'M' (a green or a red candle) and `after` is the colour the candle before it must have been.
+  // `each`: it pays for every candle of that colour within its reports, until the other colour turns. `does`, with `n` in $M, is no bet: it happens at
+  // once. 'collect' · 'take' from the rival's cash · 'mine', your next Asset sale pays n more · 'theirs', the rival's next pays n less.
+  D('soldiers', 'Three White Soldiers', 'event', 2, { played: true, free: true, pays: 100, pattern: { when: 'G', want: 'G', stop: 'R', within: 2, each: true, odds: 0.62, hits: 0.52 }, text: 'Bonus play, on a green candle: collect $100M for each of the next two Market Reports whose candle is green, until a red one turns' }),
+  D('crows', 'Three Black Crows', 'event', 2, { played: true, free: true, pays: 125, pattern: { when: 'R', want: 'R', stop: 'G', within: 2, each: true, odds: 0.48, hits: 0.39 }, text: 'Bonus play, on a red candle: collect $125M for each of the next two Market Reports whose candle is red, until a green one turns' }),
+  D('spinningtop', 'Spinning Top', 'event', 2, { played: true, free: true, pays: 250, pattern: { when: 'M', want: 'D', stop: null, within: 1, odds: 0.24 }, text: 'Bonus play, on a green or red candle: if the next Market Report’s candle is a doji, collect $250M' }),
+  D('bullengulf', 'Bullish Engulfing', 'event', 2, { played: true, free: true, pattern: { when: 'G', after: 'R', does: 'collect', n: 60 }, text: 'Bonus play, on a green candle straight after a red one: collect $60M' }),
+  D('bearengulf', 'Bearish Engulfing', 'event', 2, { played: true, free: true, pattern: { when: 'R', after: 'G', does: 'take', n: 40 }, text: 'Bonus play, on a red candle straight after a green one: take $40M from your rival' }),
+  D('hammer', 'Hammer', 'event', 2, { played: true, free: true, pattern: { when: 'R', does: 'mine', n: 75 }, text: 'Bonus play, on a red candle: your next Asset sale pays $75M more' }),
+  D('shootingstar', 'Shooting Star', 'event', 2, { played: true, free: true, pattern: { when: 'G', does: 'theirs', n: 75 }, text: 'Bonus play, on a green candle: your rival’s next Asset sale pays $75M less' }),
   // THE AUDIT (back in the set on 2026-12-03, as an Opportunity; it was a Relic until 2026-11-21, kept on file below). Devotion's look
   // at the rival's hand: it takes no action (`free`), opens the hand to its player, and one Calamity found there is discarded (`audit`),
   // to its owner's own discard pile. In the trial it had to take no action and be cheap to be played at all.
@@ -499,6 +510,13 @@ export const DEFINE = {
   morningstar: 'a fall, a pause, then a rise: traders read it as the market turning up',
   eveningstar: 'a rise, a pause, then a fall: traders read it as the market turning down',
   doji: 'a candle with no body: the price ended where it began, and the market is undecided',
+  soldiers: 'three rising candles in a row: traders read it as buyers taking charge',
+  crows: 'three falling candles in a row: traders read it as sellers taking charge',
+  spinningtop: 'a small candle with long wicks: neither buyers nor sellers won',
+  bullengulf: 'a green candle bigger than the red one before it: buyers took over',
+  bearengulf: 'a red candle bigger than the green one before it: sellers took over',
+  hammer: 'a small candle with a long wick below: the price fell, then fought its way back',
+  shootingstar: 'a small candle with a long wick above: the price soared, then fell back',
   'nativity-scene': 'the Niño is the Christ child, laid in the manger at midnight', // 2026-12-17 (Michelle: "what does that mean?")
   'el-toro': 'a stretch when prices keep rising',
   'el-oso': 'a stretch when prices keep falling',

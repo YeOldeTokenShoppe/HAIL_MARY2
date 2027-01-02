@@ -1,11 +1,12 @@
 {
-  "build": "9422638d6c",
+  "build": "1dab5f1240",
   "human": {
     "asks": [
       "acceptCan",
       "acceptGift",
       "acceptRose",
       "acceptTrade",
+      "answerRemedy",
       "auditPick",
       "beforeDraw",
       "buryFate",

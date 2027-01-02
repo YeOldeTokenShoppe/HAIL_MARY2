@@ -3570,3 +3570,85 @@ copy button's clipboard write was not tried.
   has first been turned), and each face is switched with `visibility` when the card is edge-on (271ms of 620ms), so the far side is not drawn
   before then whatever backface-visibility does. The first pass (the front staying live through the turn) is kept. Checked in desktop Chrome
   on the component's own CSS: the angle runs 0 to 180 and back, and the faces change places mid-turn, three turns running. NOT seen on an iPad.
+
+## Trial: two ideas from Shard Bugs, a Remedy answered from the hand and a mulligan (2027-01-01)
+
+Michelle, of borrowing from the Shard Bugs TCG's rules: "that sounds intriguing. Let's explore." Sim only (`pt3-trial-borrowed.mjs`); nothing in the engine, the set or the table's play changed. General shuffle, two bots, 12,000 games a row (±0.5) unless said.
+
+**Answering.** When a Calamity is played on you, discard a Remedy that could clear it and it is stopped (the Calamity goes to its owner's discard pile, its cost spent). Miracle Tortilla and Virgil answer anything, frauds included; The Stimulus a Tax Collector or a Liquidity Trap. An equipped Sacred Heart goes first. No Epiphany and no $50M for an answer.
+
+| | answers a game | rounds | behind at round 5 yet wins | Traders |
+|---|---:|---:|---:|---:|
+| today | – | 8.14 | 39.0% | 48-54% |
+| both answer, free | 0.68 (of 3.7 Calamities) | 7.99 | 38.1% | 48-54% |
+| both answer, at the card's cost | 0.68 | 8.03 | 38.3% | 48-54% |
+| a second Virgil and Tortilla in the shuffle, both answer, free (8,000) | 1.24 | 8.03 | 37.6% | 47-52% |
+
+- One bot answering against one that never does: 51.2% free, 50.8% at cost; 53.3% with the second copies. Keeping Remedies for frauds only is as good as answering everything (50.1%), so when to answer is open.
+- **Built decks move** (BOT's six, each against the other two of its strength, about 3,000 games, ±0.9), today → free: Steady Income 48.3 → 49.5, Long Shots 47.5 → 53.2, The Raider 54.9 → 47.7; hard: Compound Interest 52.0 → 46.9, Moonshots 50.5 → 54.1, Corporate Raider 48.6 → 49.9. At cost it is the same within a point.
+
+**A mulligan** (once, the same number of cards). A hand with no Asset is 13% of hands and wins 43.8%; one Asset 48.7%, two 50.9%, three 54.6%. Dealt no Asset, keeping wins 43.7% and redrawing 44.7% (9,000 each, ±0.5); dealt one or none, 46.5% and 47.0%. It rescues about a point of a bad hand: you draw two a turn, and the redraw averages only 1.5 Assets.
+
+Not measured: whether either is more fun; what a person does. Not built; for Michelle to choose. Also on this day: the Rules said The Octobot is dealt eight cards; it has been five since 2026-12-19, and the sentence is corrected (built).
+
+## Built: a Remedy answers from the hand; two of Virgil and Miracle Tortilla in the shuffle (2027-01-01)
+
+Michelle, of the trial above: "yes, please go ahead."
+- **The engine** (`pt3-sim.js`): `rules.remedyAnswers` and `answersTo`. A Calamity played on a player who holds a Remedy that fits asks `policy.answerRemedy`; the Remedy and the Calamity are both discarded. Free; an equipped Sacred Heart is offered first. `TWINS`: two of Virgil and Miracle Tortilla in the General shuffle (64 cards dealt, 32 each; it was 62).
+- **The table**: the question (each Calamity said to the one it lands on: `CALAMITY_ON_YOU`), the Coach's pick when there are several, the binder (a Remedy that answers is collected), the line on a Remedy with nothing to clear, and the Rules ("Answering a Calamity").
+- **The guided First Game** is played without either (`remedyAnswers: false, twins: false`): on seeds 212, 7 and 99 its log is the same, line for line, as before.
+- **Checked.** `--part built`, 9,000 games: 8.09 rounds (8.17), 1.23 answers a game, Traders 50.6% against The Octobot (50.9%), each between 48% and 54%. pt3-frames-test 18/18, pt3-view-test 48/48 (4 seeds), pt3-net-test and pt3-timeout-test pass. In headless Chrome without the art, at 1440 and 375 wide: the question for all seven Calamities, and one answered through the engine. Not seen: a whole game played through, an online game in a browser.
+- **Open.** (BOT's built decks were retuned the same day: next entry.) The Remedies' printed faces do not mention it. The build id has changed: an open online table is asked to reload.
+- **Found on the way:** the entry of 2026-12-20 says the shuffle holds two of each pattern card; the engine deals one of each, in every commit looked at. Not changed.
+
+## Built: BOT's built decks, retuned (2027-01-01)
+
+Michelle: "sure, let's re-tune the BOT's built decks." `pt3-trial-retune.mjs`: each deck against the Standard decks and the Devotion starter, every pair of different Traders in turn, 15,000 fresh games or more a deck. Degen is left out of the field: it is hidden from the start screen, and since a Remedy answers, its eight Calamities lose to every deck six games in ten (Devotion beats it 60.2%, 55.6% before).
+
+| | before | after | the change |
+|---|---:|---:|---|
+| Steady Income | 50.7% | 48.6% | none |
+| Long Shots | 53.8% | 50.9% | a Miracle Tortilla → a second Junk Bond |
+| The Raider | 48.3% | 51.2% | The Motherboard → Virgil |
+| Compound Interest | 61.9% | 63.8% | Day of the Dead → Virgil, The Rose → a second Miracle Tortilla |
+| Moonshots | 62.1% | 64.2% | Rewind → a second Virgil, Limit Order → a second Miracle Tortilla |
+| Corporate Raider | 63.0% | 65.8% | The Rose → a second Saint's Skull, Back to the 80s → a second Miracle Tortilla |
+
+("Before" is with a Remedy answering and the decks as they were, from 2,000 games an opponent: good to about a point.) All legal, all in character.
+
+## Trial: a dozen pattern cards? (2027-01-01; nothing built)
+
+Michelle: "I currently only have 5, but i'd like to have about a dozen or so." `pt3-trial-patterns12.mjs`, General shuffle, 10,000 games a row.
+
+**The chart.** 7.0 candles a game: 44% green, 33% red, 23% doji. After a green: 42% green, 35% red. Two greens running in 64% of games, three in 22%; two reds in 44%, three in 13%.
+
+| pattern cards in the shuffle | rounds | played a player | left in the hand at the end | Assets bought |
+|---|---:|---:|---:|---:|
+| none | 7.94 | – | – | 7.46 |
+| the five | 8.02 | 1.21 | 0.58 | 6.99 |
+| the five, two of each | 8.16 | 2.11 | 1.16 | 6.60 |
+| nine | 8.38 | 2.11 | 0.98 | 6.85 |
+| all twelve | 8.55 | 2.56 | 1.37 | 6.69 |
+| twelve in the set, six dealt to each game | 8.27 | 1.44 | 0.69 | 7.07 |
+
+Lead changes (2.0), comebacks (37 to 39%) and the Traders' spread do not move in any row. The seven tried, each $20M, a Bonus play, one pattern card a turn: **Bullish Engulfing** (green after red: collect $60M), **Bearish Engulfing** (red after green: take $40M from the rival), **Hammer** (on red: your next Asset sale pays $75M more), **Shooting Star** (on green: the rival's next sale pays $75M less), **Spinning Top** (on any green or red: $250M if a doji is next), **Three White Soldiers** (on green: $100M for each of the next two that is green, until a red), **Three Black Crows** (on red: $125M the same way). Played when held: 50% to 75%; holders win 48% to 50%. Soldiers and Crows needing two of their colour first were played 37% and 30% of the time.
+
+In a built deck (Steady Income, 9,000 games): none 49.7%, the five 52.1%, twelve (as first drafted) 48.3%.
+
+## Built: a dozen pattern cards, six to a game (2027-01-01)
+
+Michelle, of building all seven with six dealt a game and the drawn faces: "that would be great!"
+- **The set** (`designs.js`): Three White Soldiers, Three Black Crows, Spinning Top, Bullish Engulfing, Bearish Engulfing, Hammer, Shooting Star; numbers 98 to 104, unprinted, with DEFINE lines. New to `pattern`: `when: 'M'`, `after`, `each`, `does` and `n` (the note above them says what each means).
+- **The engine** (`pt3-sim.js`): `rules.patternDeal` 6 and `dealtPatterns`: which six is drawn from the seed by dice of its own, so dealt the old five the engine replays 60 of 60 seeds line for line. `rules.patternKeep`: pattern cards pinned in the binder are among the six (not in the Daily Challenge, nor online). `p.saleMods`: what Hammer and Shooting Star hold for a player's next sale; a Star takes no more than the sale pays. A built deck may hold any of the twelve.
+- **The table**: every line a pattern card says (`patternIf`, `patternDoes`, `patternOn`), the tag on a portfolio and the line in the offer for a Hammer or a Star, the Rules, the chart's window. **The faces** (`pt3-patface.js`, `PAT_SHAPE`): drawn like the five. The flavor lines are DRAFTS.
+- **Measured** (9,000 games against The Octobot, the old five → as built): 8.13 → 8.29 rounds, 1.22 → 1.43 pattern plays a player, Traders 51.9% → 50.6%, each between 48% and 54%. Played when held 51% to 81%; holders win 47% to 50% (Bullish Engulfing lowest, 46.9%).
+- **Checked**: frames 24/24, view 48/48, net 120/120, timeout 400/400; the First Game's log is the same on seeds 212, 7 and 99. In headless Chrome with the set's fonts (Spectral excepted), 1440 and 375 wide: the seven faces, each card played by either side, a sale with both on it. Not seen: a whole game played through, Safari, an online game in a browser.
+- **Found on the way:** the "two of each" of 2026-12-20 had gone into the Degen starter's list (43 cards since), not the shuffle's. Left as it is: Degen is hidden from the start screen.
+
+## Built: the last turn, a pattern card's payout, and a rival's plays left (2027-01-01)
+
+Three notes of Michelle's from a game.
+- **"The Coach advises me to buy assets on my last turn, when the Octobot has already surpassed 1 billion dollars."** `GreedyBot.late` (`rules.lateSense`), for the Coach and BOT alike: once anyone is at the goal, a play is worth only the cash it brings before the round ends. Assets that cannot be sold today, seeds, bets and Relics with nothing to do are never advised; sales are ranked by what they fetch. With nothing left the Coach says to end the turn, and why. Measured, 8,000 games, one bot that knows it against one that does not: 50.6% (49.2% when neither does), and Assets bought with the rival past the goal 18.2 → 0 per 100 games. A Hammer is now rated above the sale it adds to. The First Game keeps the old scoring (`lateSense: false`): its log is the same on seeds 212, 7 and 99.
+- **"I think I got paid out on a bonus play on candle patterns, but it wasn't clear."** It was a toast. Now `hooks.onBets`, as the candle settles them: a notice with the card, the candle and the money (`showBets`). Yours waits for Continue, except in an online game; a lost bet and BOT's are shown too. A pattern card that acts at once says what it did in a toast.
+- **"I find myself wondering how many more plays the October has."** `playsLeftHTML`: Plays left · Buy · Sell · Play (and +1 for an extra action), ticked as they are used, in BOT's turn feed and at the foot of each notice of its plays. In friend and ranked games too.
+- **Checked**: frames 24/24, view 48/48, net 90/90, timeout 400/400; headless Chrome at 1440, 375 and 712 by 325: BOT's turn, a bet that pays, the Coach on a last turn with and without something to sell. Not seen: a whole game played through, an online game in a browser.
