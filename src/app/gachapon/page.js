@@ -10,6 +10,7 @@ import BuyModal from '@/components/BuyModal';
 import { useUser } from '@clerk/nextjs';
 import { useMusic } from '@/components/MusicContext';
 import CoinLoader from '@/components/CoinLoader';
+import RL80LogoRays from '@/components/RL80LogoRays';
 
 
 // Dynamic import to avoid SSR issues with Three.js
@@ -195,31 +196,7 @@ export default function GachaponPage() {
             }}
           >
             RL80
-            {Array.from({length: 100}).map((_, i) => {
-              const index = i + 1;
-              return (
-                <div
-                  key={index}
-                  className="text__copy"
-                  style={{
-                    position: "absolute",
-                    pointerEvents: "none",
-                    zIndex: -1,
-                    top: 0,
-                    left: 0,
-                    color: `rgba(${201 - index * 2}, ${55 - index * 3}, ${256 - index * 2})`,
-                    filter: "blur(0.1rem)",
-                    transform: `translate(
-                      ${index * 0.1}rem,
-                      ${index * 0.1}rem
-                    ) scale(${1 + index * 0.01})`,
-                    opacity: (1 / index) * 1.5,
-                  }}
-                >
-                  RL80
-                </div>
-              );
-            })}
+            <RL80LogoRays is80sMode fontReady={fontLoaded} />
           </div>
         </Link>
       </div>

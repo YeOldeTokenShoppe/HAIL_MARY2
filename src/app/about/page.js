@@ -15,6 +15,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/LanguageProvider'
 import RetroFuturisticButton from '@/components/RetroFuturisticButton'
 import Footer from '@/components/Footer'
+import RL80LogoRays from '@/components/RL80LogoRays'
 // import HolyGrail from '@/components/HolyGrail'
 
 // Dynamic imports with no SSR for consistent loading
@@ -241,7 +242,7 @@ export default function CarouselPage() {
           }
         }
         
-        #text, .text__copy {
+        #text {
           font-family: 'UnifrakturMaguntia', serif !important;
 
   
@@ -513,30 +514,7 @@ export default function CarouselPage() {
             <Link href="/#final" style={{ textDecoration: 'none', color: 'inherit', display: 'inline-block' }}>
               RL80
             </Link>
-            {Array.from({length: 100}).map((_, i) => {
-              const index = i + 1;
-              return (
-                <div
-                  key={index}
-                  className="text__copy"
-                  style={{
-                    position: "absolute",
-                    pointerEvents: "none",
-                    zIndex: -1,
-                    top: 0,
-                    left: 0,
-                    color: is80sMode 
-                      ? `rgba(${201 - index * 2}, ${55 - index * 3}, ${256 - index * 2})` 
-                      : `rgba(${255 - index * 2}, ${255 - index * 3}, ${255 - index * 2})`,
-                    filter: "blur(0.1rem)",
-                    transform: `translate(${index * 0.1}rem, ${index * 0.1}rem) scale(${1 + index * 0.01})`,
-                    opacity: (1 / index) * 1.5,
-                  }}
-                >
-                  RL80
-                </div>
-              );
-            })}
+            <RL80LogoRays is80sMode={is80sMode} fontReady={fontLoaded} />
           </div>
         </div>
       )}

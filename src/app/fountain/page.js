@@ -16,6 +16,7 @@ import FountainDonationModal from '@/components/FountainDonationModal';
 import StatuePatronModal from '@/components/StatuePatronModal';
 import BuyModal from '@/components/BuyModal';
 import PolaroidSnapshot from '@/components/PolaroidSnapshot';
+import RL80LogoRays from '@/components/RL80LogoRays';
 import globalAudioManager from '@/lib/globalAudio';
 import { useUser, SignInButton, UserButton } from '@clerk/nextjs';
 
@@ -402,7 +403,7 @@ export default function FountainPage() {
           font-display: swap;
         }
         
-        #text, .text__copy {
+        #text {
           font-family: 'UnifrakturMaguntia', serif !important;
         }
 
@@ -424,11 +425,6 @@ export default function FountainPage() {
           outline: 2px solid rgba(212, 175, 55, 0.9) !important;
           outline-offset: 6px;
           border-radius: 6px;
-        }
-        /* text-shadow inherits — keep the glow on the face copy instead of
-           multiplying it across all 100 blurred echo layers. */
-        .text__copy {
-          text-shadow: none !important;
         }
 
         @keyframes spin {
@@ -572,31 +568,7 @@ export default function FountainPage() {
             }}
           >
             RL80
-            {Array.from({ length: 100 }).map((_, i) => {
-              const index = i + 1;
-              return (
-                <div
-                  key={index}
-                  className="text__copy"
-                  /* Decorative echo — without this the link announces as
-                     "RL80" a hundred times over. */
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    pointerEvents: "none",
-                    zIndex: -1,
-                    top: 0,
-                    left: 0,
-                    color: `rgba(${255 - index * 2}, ${255 - index * 3}, ${255 - index * 2})`,
-                    filter: "blur(0.1rem)",
-                    transform: `translate(${index * 0.1}rem, ${index * 0.1}rem) scale(${1 + index * 0.01})`,
-                    opacity: (1 / index) * 1.5,
-                  }}
-                >
-                  RL80
-                </div>
-              );
-            })}
+            <RL80LogoRays fontReady={fontLoaded} />
           </Link>
         </div>
 
