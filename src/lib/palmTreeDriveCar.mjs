@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const LOW_RIDER_MODEL_URL = '/models/lowRider_scene_V3_optimized.glb?v=lowrider-20261014-0932';
+export const LOW_RIDER_MODEL_URL = '/models/lowRider_scene_V4_web.glb?v=lowrider-20270101-1723';
 
 // Character clips loop during the drive; the car model is static.
 // 'HaloRotation' was dropped when the halo was deleted from the scene — restore it here if it comes back.

@@ -1120,7 +1120,7 @@ const PalmsScene = ({ onLoadingChange, onTitleMomentChange, onIntroComplete, has
     }
 
     // Load Palm Tree GLB with error handling and retry
-    const palmPath = '/models/palm2.glb';
+    const palmPath = '/models/palm3.glb?v=palm-20270101-1648';
     loadModelWithRetry(palmPath, (gltf) => {
       const palmModel = gltf.scene;
       
