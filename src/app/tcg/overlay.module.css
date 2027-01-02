@@ -11,7 +11,7 @@
   gap: 24px;
   pointer-events: none;
 }
-.stacked { justify-content: flex-start; }
+.stacked { justify-content: flex-start; gap: var(--fountain-gap); }
 .top, .social {
   display: flex;
   flex-direction: column;
@@ -26,4 +26,9 @@
   .top { align-self: flex-end; }
 }
 /* After the short-screen rules above, which would lay the icons across the page */
-.stacked .social { flex-direction: column; gap: var(--fountain-social-gap); }
+.stacked .social { flex-direction: column; gap: var(--fountain-gap); }
+.stacked .social a { animation: unfold .2s ease-out both; }
+.stacked .social a:nth-of-type(2) { animation-delay: .04s; }
+.stacked .social a:nth-of-type(3) { animation-delay: .08s; }
+@keyframes unfold { from { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .stacked .social a { animation: none; } }

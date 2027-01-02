@@ -5,8 +5,11 @@
 // door opens this at the top; "Text Our Lady" on the home page opens it at #phone.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import Chrome from '../tcg/Chrome';
 import PetitionBar from '@/components/PetitionBar';
+import OurLadyLogo from '@/components/OurLadyLogo';
+import controls from '../fountain/controls.module.css';
 import useTextOurLady from './useTextOurLady';
 
 const StarfieldStatueScene = dynamic(() => import('@/components/StarfieldStatueScene'), { ssr: false });
@@ -65,6 +68,9 @@ export default function MissionPage() {
       <style>{`
         html:has([data-descent]), html:has([data-descent]) body { height: auto; overflow: visible; }
         html:has([data-descent='held']) { overflow: hidden; scrollbar-gutter: stable; }
+        #home-logo { transition: filter .3s ease; }
+        #home-logo:hover, #home-logo:focus-visible { filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.75)); }
+        #home-logo:focus-visible { outline: 2px solid rgba(212, 175, 55, 0.9) !important; outline-offset: 6px; border-radius: 6px; }
       `}</style>
       <div style={{ position: 'fixed', inset: 0 }}>
         <StarfieldStatueScene framed={false} scrollDepth cameraParkScreens={PARK}
@@ -77,7 +83,14 @@ export default function MissionPage() {
         </StarfieldStatueScene>
       </div>
       <div style={{ position: 'fixed', inset: 0, zIndex: 20, pointerEvents: 'none', ...fade(!stage && !(zoomed && tall)) }}>
-        <Chrome overlay stacked={tall} fountainHref={FOUNTAIN} />
+        <Chrome overlay stacked fountainHref={FOUNTAIN} />
+        {/* Same logo, size and corner as /fountain */}
+        <div className={controls.logo}>
+          <Link href="/" id="home-logo" aria-label="Our Lady of Perpetual Profit. Return to home"
+            style={{ display: 'inline-block', textDecoration: 'none', pointerEvents: 'auto' }}>
+            <OurLadyLogo fontSize="inherit" />
+          </Link>
+        </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(36px, env(safe-area-inset-bottom))', textAlign: 'center', ...fade(place === 'top' && !stage) }}>
           <button onClick={() => toPhone('smooth')}
             style={{ pointerEvents: 'auto', padding: '14px 24px', border: 0, borderRadius: 28, background: 'rgba(10, 10, 20, 0.75)', color: '#f6e3a8', font: 'inherit', fontSize: 17, cursor: 'pointer' }}>
