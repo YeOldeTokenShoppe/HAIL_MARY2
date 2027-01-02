@@ -4790,7 +4790,7 @@ function candleSVG(k) { const hue = CANDLE_HUE[k.dir]; if (!k.dir) return `<svg 
   const h = 4 + k.size * 3, y = 10 - h / 2; return `<svg viewBox="0 0 10 20" aria-hidden="true"><line x1="5" y1="${Math.max(0.5, y - 2.5)}" x2="5" y2="${Math.min(19.5, y + h + 2.5)}" stroke="${hue}" stroke-width="1.4"/><rect x="2" y="${y}" width="6" height="${h}" rx=".8" fill="${hue}"/></svg>`; }
 const candleIco = (c, g) => { const k = candleOf(c, g); return k ? `<span class="candle-ico" title="${esc(k.say)}">${candleSVG(k)}</span>` : ''; };
 const candlePip = (c, g) => { const k = candleOf(c, g); return k ? `<i class="candle-pip" aria-hidden="true">${candleSVG(k)}</i>` : ''; };
-const candleChip = (c) => { const k = candleOf(c, S.g); return k ? `<span class="candle-chip" style="color:${CANDLE_HUE[k.dir]}">${candleSVG(k).replace('<svg ', '<svg class="candle-ico" ')}${esc(k.say.split(':')[0])}</span>` : ''; };
+const candleChip = (c) => { const k = candleOf(c, S && S.g); return k ? `<span class="candle-chip" style="color:${CANDLE_HUE[k.dir]}">${candleSVG(k).replace('<svg ', '<svg class="candle-ico" ')}${esc(k.say.split(':')[0])}</span>` : ''; };
 // THE CHART: the reports turned so far (g.chart, the engine's row), oldest first, each candle opening where the last one closed. The
 // newest is ringed, and a candle that made a TREND carries a small arrow.
 function candleRow(g) { const row = (g.chart || []).slice(PHONE.matches ? -8 : -14); if (!row.length) return ''; // a phone has room for the last eight
