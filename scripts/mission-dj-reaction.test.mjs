@@ -96,7 +96,12 @@ test('actual mission GLB clips bind, duck, and return without missing targets', 
   json.buffers[0].uri = `data:application/octet-stream;base64,${binary.toString('base64')}`;
   if (!globalThis.ProgressEvent) globalThis.ProgressEvent = class { constructor(type, init) { this.type = type; Object.assign(this, init); } };
   const gltf = await new GLTFLoader().parseAsync(JSON.stringify(json), '');
-  const r = createDJReaction(gltf.scene, gltf.animations);
+  // As DJAnimation.jsx does: the room's own clips, or the spare ones if its export left them out.
+  const own = findDJClips(gltf.animations);
+  const spare = readFileSync(new URL('../public/models/dj_clips.glb', import.meta.url));
+  const { animations } = own.idle || own.quietIdle ? gltf
+    : await new GLTFLoader().parseAsync(spare.buffer.slice(spare.byteOffset, spare.byteOffset + spare.byteLength), '');
+  const r = createDJReaction(gltf.scene, animations);
   assert.ok(r);
   assert.ok(r.duck);
   assert.notEqual(r.quietIdle, r.idle, 'actual GLB has its separate idle clip');

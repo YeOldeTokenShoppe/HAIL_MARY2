@@ -2,10 +2,26 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { createDJReaction } from './djReaction.mjs';
+import { createDJReaction, findDJClips } from './djReaction.mjs';
 
-export default function DJAnimation({ model, animations, reactionRef, musicPlaying = false }) {
+// The DJ's clips on their own (scripts/extract-dj-clips.py), for a room export that
+// left them out, as mission_interior4.glb did; without any the DJ stands in a T-pose.
+// A room that brings its own clips uses those, and this file is never fetched.
+const DJ_CLIPS_URL = '/models/dj_clips.glb?v=20270101';
+
+export default function DJAnimation(props) {
+  const clips = findDJClips(props.animations);
+  return clips.idle || clips.quietIdle ? <DJ {...props} /> : <DJWithSpareClips {...props} />;
+}
+
+function DJWithSpareClips(props) {
+  const { animations } = useGLTF(DJ_CLIPS_URL);
+  return <DJ {...props} animations={animations} />;
+}
+
+function DJ({ model, animations, reactionRef, musicPlaying = false }) {
   const controller = useRef(null);
   const playback = useRef(musicPlaying);
   playback.current = musicPlaying;
