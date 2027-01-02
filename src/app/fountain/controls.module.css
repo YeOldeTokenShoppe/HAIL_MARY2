@@ -28,17 +28,20 @@
   }
 }
 
-/* The RL80 wordmark. Phones, upright or sideways, tuck it into the corner. */
+/* The Our Lady of Perpetual Profit logo; the font-size scales all of it. Phones, upright or sideways, get it
+   smaller and nearer the corner. The top padding leaves room for the tilt, which lifts the right-hand end. */
 .logo {
   position: fixed;
   top: 20px;
   left: 20px;
   padding: 10px;
+  font-size: 3rem;
 }
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
   .logo {
     top: env(safe-area-inset-top, 0px);
     left: calc(6px + env(safe-area-inset-left, 0px));
-    padding: 4px;
+    padding: 16px 4px 4px;
+    font-size: 2.1rem;
   }
 }

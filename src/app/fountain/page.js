@@ -16,7 +16,7 @@ import FountainDonationModal from '@/components/FountainDonationModal';
 import StatuePatronModal from '@/components/StatuePatronModal';
 import BuyModal from '@/components/BuyModal';
 import PolaroidSnapshot from '@/components/PolaroidSnapshot';
-import RL80LogoRays from '@/components/RL80LogoRays';
+import OurLadyLogo from '@/components/OurLadyLogo';
 import globalAudioManager from '@/lib/globalAudio';
 import { useUser, SignInButton, UserButton } from '@clerk/nextjs';
 
@@ -230,7 +230,7 @@ export default function FountainPage() {
   useEffect(() => {
     const checkFont = async () => {
       try {
-        await document.fonts.load("1em 'UnifrakturMaguntia'");
+        await document.fonts.load("1em 'UnifrakturCook'");
         setFontLoaded(true);
         // Add fonts-loaded class to html to show the logo
         document.documentElement.classList.add('fonts-loaded');
@@ -395,33 +395,21 @@ export default function FountainPage() {
       overflow: "hidden",
     }}>
       <style jsx global>{`
-        @font-face {
-          font-family: 'UnifrakturMaguntia';
-          src: url('/fonts/UnifrakturMaguntia-Regular.ttf') format('truetype');
-          font-weight: normal;
-          font-style: normal;
-          font-display: swap;
-        }
-        
-        #text {
-          font-family: 'UnifrakturMaguntia', serif !important;
-        }
-
-        /* Home-link cue on the RL80 wordmark. In CSS rather than JS handlers
+        /* Home-link cue on the corner logo. In CSS rather than JS handlers
            so a re-render can't wipe it, and so :focus-visible can give the
-           keyboard its own ring without flashing one on every mouse click. */
-        #text {
-          transition: text-shadow 0.3s ease;
+           keyboard its own ring without flashing one on every mouse click.
+           A filter, since the logo's letters set their own text-shadow. */
+        #home-logo {
+          transition: filter 0.3s ease;
         }
-        #text:hover,
-        #text:focus-visible {
-          text-shadow: 0 0 12px rgba(212, 175, 55, 0.9),
-                       0 0 24px rgba(212, 175, 55, 0.45);
+        #home-logo:hover,
+        #home-logo:focus-visible {
+          filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.75));
         }
         /* !important is load-bearing: globals.css has a site-wide
            *:focus / *:active rule forcing outline:none !important, which
            would otherwise strip the keyboard ring off this link. */
-        #text:focus-visible {
+        #home-logo:focus-visible {
           outline: 2px solid rgba(212, 175, 55, 0.9) !important;
           outline-offset: 6px;
           border-radius: 6px;
@@ -538,12 +526,12 @@ export default function FountainPage() {
         </div>
       )} */}
       
-      {/* RL80 wordmark — the way back to the candelarium (the root page; the
+      {/* Our Lady of Perpetual Profit logo — the way back to the candelarium (the root page; the
           shrine is /illumin80). On this page it's the ONLY exit on phones (the
           social stack and music button are both desktop-only), so it's a real
           <Link>, not a div+onClick: reachable by keyboard, cmd/middle-clickable,
           and announced to screen readers. The glow on hover/focus is what tells
-          you it's a door at all — a corner wordmark over a 3D scene otherwise
+          you it's a door at all — a corner logo over a 3D scene otherwise
           reads as pure branding. */}
         <div className={controls.logo} style={{
           borderRadius: "8px",
@@ -554,21 +542,17 @@ export default function FountainPage() {
         }}>
           <Link
             href="/"
-            id="text"
+            id="home-logo"
             title="ex Machina"
-            aria-label="Return to home"
+            aria-label="Our Lady of Perpetual Profit. Return to home"
             style={{
               position: "relative",
               display: "inline-block",
-              fontFamily: "'UnifrakturMaguntia', serif",
-              fontSize: "3rem",
-              color: "#ffffff",
               textDecoration: "none",
               cursor: "pointer",
             }}
           >
-            RL80
-            <RL80LogoRays fontReady={fontLoaded} />
+            <OurLadyLogo fontSize="inherit" />
           </Link>
         </div>
 

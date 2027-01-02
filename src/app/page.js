@@ -8,7 +8,7 @@ import { useMusic } from '@/components/MusicContext';
 import CyberNav from '@/components/CyberNav';
 import CoinLoader from '@/components/CoinLoader';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import RL80LogoRays from '@/components/RL80LogoRays';
+import OurLadyLogo from '@/components/OurLadyLogo';
 
 
 
@@ -24,7 +24,6 @@ export default function Home() {
   const [entryStarting, setEntryStarting] = useState(false);
   const entryStartingRef = useRef(false);
   const [titleMoment, setTitleMoment] = useState('opening');
-  const [fontLoaded, setFontLoaded] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isMobileDevice, setIsMobileDevice] = useState(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   
@@ -143,14 +142,12 @@ export default function Home() {
     const checkFont = async () => {
       try {
         await document.fonts.load("1em 'UnifrakturMaguntia'");
-        setFontLoaded(true);
         // Add fonts-loaded class to body and html to reveal hidden font elements
         document.body.classList.add('fonts-loaded');
         document.documentElement.classList.add('fonts-loaded');
       } catch (e) {
         console.log('Font loading error:', e);
         setTimeout(() => {
-          setFontLoaded(true);
           // Add fonts-loaded class even on error after timeout
           document.body.classList.add('fonts-loaded');
           document.documentElement.classList.add('fonts-loaded');
@@ -185,14 +182,6 @@ export default function Home() {
   }, []);
   
   
-  // Debug logging
-  // useEffect(() => {
-  //   console.log('RL80 Logo Debug:', {
-  //     isSceneLoading,
-  //     fontLoaded,
-  //     shouldShowLogo: !isSceneLoading && fontLoaded
-  //   });
-  // }, [isSceneLoading, fontLoaded]);
 
   return (
     <div style={{ width: '100vw', minHeight: '100vh' }}>
@@ -256,18 +245,6 @@ export default function Home() {
 
       {/* Add inline keyframes for spin animation and font */}
       <style jsx global>{`
-        @font-face {
-          font-family: 'UnifrakturMaguntia';
-          src: url('/fonts/UnifrakturMaguntia-Regular.ttf') format('truetype');
-          font-weight: normal;
-          font-style: normal;
-          font-display: swap;
-        }
-        
-        #text {
-          font-family: 'UnifrakturMaguntia', serif !important;
-        }
-        
         @keyframes rotateVinyl {
           0% { transform: rotateZ(0deg); }
           100% { transform: rotateZ(360deg); }
@@ -278,39 +255,22 @@ export default function Home() {
         }
       `}</style>
       
-      {/* RL80 Logo - Top Left */}
+      {/* Our Lady of Perpetual Profit logo - Top Left. Shown only between the two titles ('hidden'): it fades out
+          as the finale title, which is the same name, fades in. */}
       {hasEntered && introComplete && !isSceneLoading && (
-        <div aria-hidden={titleMoment === 'opening'} style={{
+        <div aria-hidden={titleMoment !== 'hidden'} style={{
           position: "fixed",
           top: "20px", 
           left: "20px",
           borderRadius: "8px",
           padding: "10px",
-          opacity: titleMoment === 'opening' ? 0 : 1,
+          opacity: titleMoment !== 'hidden' ? 0 : 1,
           transition: 'opacity 0.7s ease',
-          transitionDelay: titleMoment === 'opening' ? '0s' : '0.7s',
-          pointerEvents: titleMoment === 'opening' ? 'none' : 'auto',
+          transitionDelay: titleMoment !== 'hidden' ? '0s' : '0.7s',
+          pointerEvents: titleMoment !== 'hidden' ? 'none' : 'auto',
           zIndex: 10,
         }}>
-        <div 
-            id="text"
-            style={{
-              position: "relative",
-              fontFamily: "'UnifrakturMaguntia', serif",
-              fontSize: isMobileView ? "3rem" : "4rem",
-              color: "#ffffff",
-              cursor: "pointer",
-              userSelect: "none",
-            }}
-            // onClick={(e) => {
-            //   e.preventDefault();
-            //   e.stopPropagation();
-            //   window.location.href = "/about";
-            // }}
-          >
-            RL80
-            <RL80LogoRays is80sMode={is80sMode} fontReady={fontLoaded} />
-          </div>
+          <OurLadyLogo fontSize={isMobileView ? "2.1rem" : "3rem"} is80sMode={is80sMode} />
         </div>
       )}
       

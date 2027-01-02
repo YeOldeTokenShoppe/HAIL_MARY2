@@ -1,0 +1,49 @@
+/* The "Our Lady of Perpetual Profit" logo: gold blackletter, tilted, with a stepped plum shadow and the favicon after "Profit".
+   Everything is in em, so the font-size alone scales it. The /tcg welcome screen draws the same logo with its own copy of
+   these rules (.olpp in src/game/playtest3/pt3-table.src.html), because the table is a standalone page. */
+.logo {
+  width: max-content;
+  text-align: left;
+  white-space: nowrap;
+  font-family: 'UnifrakturCook', serif;
+  font-weight: 900;
+  line-height: 0.75;
+  letter-spacing: 0;
+  color: #d4af37;
+  transform: rotate(-8deg) skew(-15deg);
+  user-select: none;
+  text-shadow:
+    rgba(83, 61, 74, 0.9) 0.023em 0.023em,
+    rgba(83, 61, 74, 0.9) 0.045em 0.045em,
+    rgba(83, 61, 74, 0.8) 0.068em 0.068em,
+    rgba(83, 61, 74, 0.8) 0.091em 0.091em,
+    rgba(83, 61, 74, 0.7) 0.114em 0.114em,
+    rgba(83, 61, 74, 0.7) 0.136em 0.136em,
+    rgba(83, 61, 74, 0.6) 0.159em 0.159em,
+    rgba(83, 61, 74, 0.6) 0.182em 0.182em,
+    rgba(255, 192, 203, 0.4) -0.023em -0.023em 0.114em,
+    rgba(0, 0, 0, 0.8) 0.227em 0.227em 0.341em;
+}
+/* 80s mode: white with a violet glow, as on /fountain and /illumin80 */
+.eighties {
+  color: #fff;
+  text-shadow:
+    0 0 20px rgba(201, 55, 255, 0.9),
+    0 0 40px rgba(201, 55, 255, 0.8),
+    0 0 60px rgba(201, 55, 255, 0.7),
+    4px 4px 12px rgba(201, 55, 255, 1),
+    -2px -2px 8px rgba(255, 0, 255, 0.8);
+}
+.line { display: block; }
+.of { font-size: 0.54em; }
+.last { display: block; position: relative; width: max-content; margin-left: 1em; }
+.icon {
+  position: absolute;
+  left: 100%;
+  bottom: 0.02em;
+  height: 0.56em;
+  width: auto;
+  max-width: none;
+  margin-left: 0.2em;
+  filter: drop-shadow(0.06em 0.07em 0 #533d4a);
+}
