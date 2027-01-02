@@ -122,6 +122,8 @@ function StarfieldStatueScene({
   cameraParkScreens = 0,
   // Camera distance at the bottom of the descent, if not cameraRadius
   cameraEndRadius,
+  // Candles lower than this height never cross in front (null = they circle all the way round)
+  clearFrontBelow = null,
   // Real RL80 market direction in [-1, 1] — shifts the red/green balance
   // of the orbital candle helix so the shrine's mood tracks the token.
   // 0 keeps the authored bullish-lean default.
@@ -399,7 +401,7 @@ function StarfieldStatueScene({
             {...statueProps}
           />
 
-          <MobileCandleOrbital priceDirection={priceDirection} />
+          <MobileCandleOrbital priceDirection={priceDirection} clearFrontBelow={clearFrontBelow} />
 
           {children}
 

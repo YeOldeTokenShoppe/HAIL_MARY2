@@ -11,6 +11,7 @@
   gap: 24px;
   pointer-events: none;
 }
+.stacked { justify-content: flex-start; }
 .top, .social {
   display: flex;
   flex-direction: column;
@@ -24,3 +25,5 @@
   .social { flex-direction: row; gap: 8px; }
   .top { align-self: flex-end; }
 }
+/* After the short-screen rules above, which would lay the icons across the page */
+.stacked .social { flex-direction: column; gap: var(--fountain-social-gap); }

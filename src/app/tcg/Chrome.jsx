@@ -25,9 +25,11 @@ const SOCIALS = [
   { href: "https://farcaster.xyz/rl80", label: "Farcaster", icon: "/farcaster_logo.webp" },
 ];
 
-export default function Playtest3Chrome({ overlay = false, hidden = false, fountainHref = "/fountain" }) {
+// `stacked` keeps the overlay's social icons right under the music button, for pages with
+// something at the bottom of a phone screen.
+export default function Playtest3Chrome({ overlay = false, stacked = false, hidden = false, fountainHref = "/fountain" }) {
   return (
-    <aside className={`${controls.page} ${overlay ? overlayStyles.overlay : "pt3-rail"}`} aria-label="Page controls" style={hidden ? { display: "none" } : undefined}>
+    <aside className={`${controls.page} ${overlay ? overlayStyles.overlay : "pt3-rail"} ${stacked ? overlayStyles.stacked : ""}`} aria-label="Page controls" style={hidden ? { display: "none" } : undefined}>
       {/* Top: the way back to the fountain, then the music player, which opens
           downward (disc · skip · close) so it stays inside the rail — a row
           would run out over the table's own header buttons beside the rail. */}

@@ -136,8 +136,10 @@ const globalCandleCache = {
   modelId: null
 };
 
+const worldSpot = new THREE.Vector3();
+
 // Orbital candle component that receives a cloned VCANDLE
-function OrbitalCandle({ angle, radius, candleObject, index, onClick, transitionState, isViewerOpen, yOffset = 0, redChance = 0.35 }) {
+function OrbitalCandle({ angle, radius, candleObject, index, onClick, transitionState, isViewerOpen, yOffset = 0, redChance = 0.35, clearFrontBelow = null }) {
   const groupRef = useRef();
   const candleRef = useRef();
   const frozenTimeRef = useRef(null);
@@ -352,7 +354,14 @@ function OrbitalCandle({ angle, radius, candleObject, index, onClick, transition
         
         const frontness = (z + radius * 0.7) / (radius * 1.4);
         const scale = 0.4 + frontness * 0.3;
-        groupRef.current.scale.setScalar(scale);
+        // Shrink away before coming round in front of whatever stands at the bottom
+        let shown = 1;
+        if (clearFrontBelow !== null && groupRef.current.parent) {
+          groupRef.current.parent.localToWorld(worldSpot.set(x, y, z));
+          if (worldSpot.y < clearFrontBelow) shown = 1 - THREE.MathUtils.smoothstep(worldSpot.z, -1, -0.55);
+        }
+        groupRef.current.visible = shown > 0.01;
+        groupRef.current.scale.setScalar(scale * Math.max(shown, 0.01));
         
         if (candleRef.current) {
           candleRef.current.traverse((child) => {
@@ -384,7 +393,7 @@ function OrbitalCandle({ angle, radius, candleObject, index, onClick, transition
 }
 
 // Main orbital system to be added to existing scene
-function MobileCandleOrbital({ candleData = [], onCandleClick, onPaginationChange, isViewerOpen = false, priceDirection = 0 }) {
+function MobileCandleOrbital({ candleData = [], onCandleClick, onPaginationChange, isViewerOpen = false, priceDirection = 0, clearFrontBelow = null }) {
   const groupRef = useRef();
   const [vcandleObjects, setVcandleObjects] = useState([]);
   const [currentPage, setCurrentPage] = useState(0);
@@ -640,6 +649,7 @@ function MobileCandleOrbital({ candleData = [], onCandleClick, onPaginationChang
             transitionState={transitionState}
             isViewerOpen={isViewerOpen}
             redChance={redChance}
+            clearFrontBelow={clearFrontBelow}
           />
         );
       })}
@@ -663,6 +673,7 @@ export default React.memo(MobileCandleOrbital, (prevProps, nextProps) => {
     prevProps.isViewerOpen === nextProps.isViewerOpen &&
     prevProps.onCandleClick === nextProps.onCandleClick &&
     prevProps.onPaginationChange === nextProps.onPaginationChange &&
-    prevProps.priceDirection === nextProps.priceDirection
+    prevProps.priceDirection === nextProps.priceDirection &&
+    prevProps.clearFrontBelow === nextProps.clearFrontBelow
   );
 });

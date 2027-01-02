@@ -5,7 +5,6 @@
 // door opens this at the top; "Text Our Lady" on the home page opens it at #phone.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import Chrome from '../tcg/Chrome';
 import PetitionBar from '@/components/PetitionBar';
 import useTextOurLady from './useTextOurLady';
@@ -69,18 +68,16 @@ export default function MissionPage() {
       `}</style>
       <div style={{ position: 'fixed', inset: 0 }}>
         <StarfieldStatueScene framed={false} scrollDepth cameraParkScreens={PARK}
-          cameraRadius={tall ? 3.5 : 2.4} cameraEndRadius={tall ? 2.6 : 2.2} statueProps={STATUE}>
+          cameraRadius={tall ? 3.5 : 2.4} cameraEndRadius={tall ? 2.6 : 2.2} statueProps={STATUE}
+          clearFrontBelow={tall ? -6.8 : null /* on a narrow screen they'd cover Her phone */}>
           {handsNeeded && (
             <HerHands offerings={lady.offerings} justLit={lady.justLit} stage={stage} conversation={lady.conversation}
               closeUp={closeUp} tall={tall} onPhone={onPhone} onIgnite={lady.ignite} />
           )}
         </StarfieldStatueScene>
       </div>
-      <div style={{ position: 'fixed', inset: 0, zIndex: 20, pointerEvents: 'none', ...fade(!stage) }}>
-        <Chrome overlay fountainHref={FOUNTAIN} />
-        <Link href={FOUNTAIN} style={{ position: 'absolute', top: 20, left: 24, padding: '10px 0', color: '#d1f7ff', fontSize: 15, pointerEvents: 'auto' }}>
-          ← Back to the fountain
-        </Link>
+      <div style={{ position: 'fixed', inset: 0, zIndex: 20, pointerEvents: 'none', ...fade(!stage && !(zoomed && tall)) }}>
+        <Chrome overlay stacked={tall} fountainHref={FOUNTAIN} />
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(36px, env(safe-area-inset-bottom))', textAlign: 'center', ...fade(place === 'top' && !stage) }}>
           <button onClick={() => toPhone('smooth')}
             style={{ pointerEvents: 'auto', padding: '14px 24px', border: 0, borderRadius: 28, background: 'rgba(10, 10, 20, 0.75)', color: '#f6e3a8', font: 'inherit', fontSize: 17, cursor: 'pointer' }}>
